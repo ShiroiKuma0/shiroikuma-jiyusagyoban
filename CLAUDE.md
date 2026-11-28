@@ -38,7 +38,8 @@ importable ZIP from any commit. The repo has no remote, ever. Canonical procedur
 
 ### Git remotes & branches
 - `origin` → `git@github.com:ShiroiKuma0/shiroikuma-jiyusagyoban` (push here).
-- `upstream` → `https://github.com/SysAdminDoc/OpenTasker` (fetch only).
+- `upstream` → `https://github.com/SysAdminDoc/RuleDeck` (fetch only) — the address upstream itself
+  declared at the rename. **Unreachable since about 2026-11-27**; see “Upstream went dark” below.
 - `master` — mirrors upstream, **fast-forward only**, no fork work.
 - `custom` — all our work; rebased onto `master` on each upstream sync.
 
@@ -139,6 +140,24 @@ screenshot of the running app is possible.
 - **Our feature work** (the "Send Intent" action) goes under `actions/` (impl + registration in the
   built-in bootstrap + an `ActionMetadata` entry), plus a `<queries>` entry in `AndroidManifest.xml` so
   the explicit intent to `shiroikuma.jami` resolves on Android 11+.
+
+## Upstream went dark (found 2026-11-28)
+One day after the rename to RuleDeck the upstream repository disappeared from public GitHub: both
+`SysAdminDoc/OpenTasker` and `SysAdminDoc/RuleDeck` answer “Not Found” (a mere rename would
+redirect), GitHub no longer lists this repository as a fork (parent “none”), and the other forks were
+re-rooted onto the oldest surviving one, `vaimalaviya1233/OpenTasker`. The author's account is alive;
+whether the repository was deleted or made private is unknown.
+
+- Our `master` holds the last public upstream state: `734d4dbe` (“record the v1.0.0 release tag”,
+  2026-11-26 20:07 UTC). Two surviving forks named RuleDeck stand at exactly that commit, so nothing
+  was missed.
+- **A failed `git fetch upstream` (“could not read Username”) therefore means “still gone”, not a
+  broken set-up.** Check with `gh api repos/SysAdminDoc/RuleDeck`; if it answers, sync as usual.
+- **Never rebase onto a third-party fork as if it were upstream.** `dhyankrishna24/RuleDeck` is ahead
+  of `734d4dbe`, but by that person's own redesign, not by upstream's work. A different source for
+  upstream is 白い熊's decision.
+- Until upstream returns the fork continues on its own; `BUILD_NUMBER` keeps counting and the pin
+  stays at `734d4dbe`.
 
 ## Upstream is RuleDeck now — which names follow it and which never do (1.0.0, 2026-11-26)
 Upstream renamed OpenTasker → RuleDeck in one commit (`15667b5f8`): packages `com.opentasker…` →

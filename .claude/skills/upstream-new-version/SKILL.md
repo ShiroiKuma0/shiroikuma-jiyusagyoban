@@ -8,6 +8,11 @@ description: Rebase this fork onto a new upstream release of SysAdminDoc/OpenTas
 This fork tracks [SysAdminDoc/OpenTasker](https://github.com/SysAdminDoc/OpenTasker). `master` mirrors
 upstream (fast-forward only); `custom` carries our patches and is rebased onto each new upstream tip.
 
+> **Upstream is unreachable since about 2026-11-27** (found 2026-11-28): `SysAdminDoc/OpenTasker` and
+> its new name `SysAdminDoc/RuleDeck` both answer “Not Found”. Before step 1 run
+> `gh api repos/SysAdminDoc/RuleDeck --jq .pushed_at`. “Not Found” means there is nothing to sync:
+> say so and stop — do not rebase onto a third-party fork. Details: `CLAUDE.md`, “Upstream went dark”.
+
 ## Branch / remote model
 
 | Branch | Role | Update mode |
@@ -16,7 +21,7 @@ upstream (fast-forward only); `custom` carries our patches and is rebased onto e
 | `custom` | Our patches; the working/dev branch. | rebased onto `master` each sync |
 
 `origin` = `git@github.com:ShiroiKuma0/shiroikuma-jiyusagyoban` (push). `upstream` =
-`https://github.com/SysAdminDoc/OpenTasker` (fetch only).
+`https://github.com/SysAdminDoc/RuleDeck` (fetch only; the project was OpenTasker until 1.0.0).
 
 ## Steps
 
