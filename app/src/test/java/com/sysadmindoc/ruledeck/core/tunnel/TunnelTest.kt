@@ -170,4 +170,57 @@ class TunnelTest {
         trace.trim()
         assertEquals(3, file.readLines().size)
     }
+
+    // ---- a tunnel opened for a while ---------------------------------------------------------
+
+    @Test
+    fun aWishWithoutAnEndHoldsAcrossReboots() {
+        assertNull(TunnelWish.over(untilMs = 0L, nowMs = 5_000L, madeInBoot = "", thisBoot = "boot-7"))
+    }
+
+    @Test
+    fun aWishIsOverWhenItsTimeIs() {
+        assertNull(TunnelWish.over(untilMs = 10_000L, nowMs = 9_999L, madeInBoot = "", thisBoot = "boot-7"))
+        assertTrue(TunnelWish.over(untilMs = 10_000L, nowMs = 10_000L, madeInBoot = "", thisBoot = "boot-7")!!.startsWith("its time was over"))
+    }
+
+    @Test
+    fun aWishOfOneBootDoesNotSurviveAReboot() {
+        // The app restarted inside the same boot (an update of the app): the tunnel returns.
+        assertNull(TunnelWish.over(untilMs = 10_000L, nowMs = 1_000L, madeInBoot = "boot-7", thisBoot = "boot-7"))
+        // The phone restarted, still inside the time: it does not.
+        assertEquals(
+            "the phone was restarted since it was opened",
+            TunnelWish.over(untilMs = 10_000L, nowMs = 1_000L, madeInBoot = "boot-7", thisBoot = "boot-8"),
+        )
+    }
+
+    @Test
+    fun theSessionsBoxCountsSessionsNotTheTunnelsOwnLines() {
+        com.sysadmindoc.ruledeck.i18n.Translations.forcedLanguage = "en"
+        try {
+            assertEquals(
+                "::: Sessions  （1）\n`2026-11-28 12:00:01  ssh  30 s`\n`2026-11-28 12:00:00  tunnel up`\n:::",
+                TunnelBox.sessions("2026-11-28 12:00:01  ssh  30 s\n2026-11-28 12:00:00  tunnel up"),
+            )
+            assertEquals("::: Sessions\nNothing came through.\n:::", TunnelBox.sessions(""))
+        } finally {
+            com.sysadmindoc.ruledeck.i18n.Translations.forcedLanguage = null
+        }
+    }
+
+    @Test
+    fun `a change of the network drops a tunnel that rode on it and hurries a waiting one`() {
+        // Wi-Fi coming or going moves the path.
+        assertEquals(TunnelNet.Act.DROP, TunnelNet.act(TunnelNet.Change.WIFI_WENT, up = true))
+        assertEquals(TunnelNet.Act.DROP, TunnelNet.act(TunnelNet.Change.WIFI_CAME, up = true))
+        assertEquals(TunnelNet.Act.DROP, TunnelNet.act(TunnelNet.Change.ALL_GONE, up = true))
+        assertEquals(TunnelNet.Act.KICK, TunnelNet.act(TunnelNet.Change.WIFI_CAME, up = false))
+        assertEquals(TunnelNet.Act.KICK, TunnelNet.act(TunnelNet.Change.ALL_GONE, up = false))
+        // Another network beside a standing one moves nothing for a tunnel that is up.
+        assertEquals(TunnelNet.Act.NONE, TunnelNet.act(TunnelNet.Change.OTHER_CAME, up = true))
+        assertEquals(TunnelNet.Act.KICK, TunnelNet.act(TunnelNet.Change.OTHER_CAME, up = false))
+        assertEquals(TunnelNet.Act.NONE, TunnelNet.act(TunnelNet.Change.OTHER_WENT, up = true))
+        assertEquals(TunnelNet.Act.NONE, TunnelNet.act(TunnelNet.Change.OTHER_WENT, up = false))
+    }
 }

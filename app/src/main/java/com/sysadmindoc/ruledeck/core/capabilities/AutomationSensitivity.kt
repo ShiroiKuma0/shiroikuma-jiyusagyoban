@@ -142,6 +142,7 @@ object AutomationSensitivityRegistry {
         "dialog.input",
         "dialog.list",
         "dialog.text",
+        "dialog.info",
         "email.compose",
         "file.mkdir",
         "file.move",

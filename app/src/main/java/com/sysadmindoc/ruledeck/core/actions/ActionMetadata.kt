@@ -1099,14 +1099,42 @@ fun registerActionMetadata() {
                 ActionField("ok", "OK label", hint = "default: OK"),
                 ActionField("cancel", "Cancel label", hint = "default: Cancel"),
                 ActionField("size", "Size", hint = "normal (default) / large / full — full nearly fills the screen and the body scrolls"),
-                ActionField("markup", "Formatted text", FieldType.CHECKBOX, hint = "read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*"),
+                ActionField("markup", "Formatted text", FieldType.CHECKBOX, hint = "read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*; ## {icon:name|colour} gives a section an icon,, {index} alone on a line a row of chips that jump to the sections, and {fold} alone on a line makes the sections fold"),
                 ActionField("text_scale", "Font scale", hint = "1 = the theme's own size (default), 1.5 = half again as big. Clamped 0.5–3"),
-                ActionField("icon", "Icon", hint = "a large icon above the title: power / reboot / screen / warning / delete / lock / question / info. Blank = none"),
+                ActionField("icon", "Icon", hint = "a large icon above the title: power / reboot / screen / warning / delete / lock / question / info / tunnel / key / root / phone / signal / sessions / state. Blank = none"),
+                ActionField("icon_in_title", "Icon beside the title", FieldType.CHECKBOX, hint = "the icon stands before the title, on its line, instead of large above it"),
                 ActionField("icon_color", "Icon colour", hint = "delete (red) / connect (green) / message (blue) / contact (light blue) / share (orange) / block (rose) / view (accent), or #RRGGBB. Blank = red for a dangerous question, else the dialog's icon colour"),
                 ActionField("danger", "Dangerous question", FieldType.CHECKBOX, hint = "the OK button is drawn in the delete red"),
                 ActionField("default_button", "Default button", hint = "ok (default) / cancel — the default button is the heavy one. Back and a tap outside always cancel"),
                 ActionField("store", "Store OK in", hint = "variable set to true/false (optional)"),
                 ActionField("timeout", "Close after (s)", FieldType.NUMBER, hint = "0 = wait indefinitely"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "dialog.info",
+            name = "Information Dialog",
+            description = "Show a message that stays until OK is pressed, without making the task wait. Messages under the same key that have not been dismissed yet are shown together, the newest first",
+            category = "Alert",
+            fields = listOf(
+                ActionField(
+                    "key", "Key", hint = "default: info — messages with the same key share one dialog",
+                    info = listOf(
+                        "While the dialog of a key is still open, a new message joins it instead of opening a second dialog.",
+                        "OK dismisses every message of that key at once.",
+                        "Only OK closes the dialog — a tap beside it and the back key do nothing.",
+                    ),
+                ),
+                ActionField("title", "Title"),
+                ActionField("text", "Text", FieldType.MULTILINE, hint = "formatted text: ## section, - bullet, ::: title … ::: box, **bold**, a back-quoted span is literal. Blank = show again what is waiting under the key"),
+                ActionField("icon", "Icon", hint = "the icon before the title: tunnel / key / root / phone / signal / sessions / state / lock / warning / info / power / reboot / screen / delete / question. Blank = none"),
+                ActionField("icon_color", "Icon colour", hint = "delete (red) / connect (green) / message (blue) / contact (light blue) / share (orange) / block (rose) / view (accent), or #RRGGBB. Blank = the dialog's icon colour"),
+                ActionField("size", "Size", hint = "normal (default) / large / full — full nearly fills the screen and the body scrolls"),
+                ActionField("text_scale", "Font scale", hint = "1 = the theme's own size (default), 1.5 = half again as big. Clamped 0.5–3"),
+                ActionField("ok", "OK label", hint = "default: OK"),
+                ActionField("var", "Store the number of messages in", hint = "variable (optional) — how many messages the dialog holds now"),
             )
         )
     )
@@ -1957,6 +1985,16 @@ fun registerActionMetadata() {
                         "If the computer refuses one forward, the tunnel is not kept: it is dialled again.",
                     ),
                 ),
+                ActionField(
+                    "minutes", "Close after (minutes)", FieldType.NUMBER,
+                    hint = "blank or 0 = no end: the tunnel stays until Close SSH Tunnel runs",
+                    info = listOf(
+                        "With a number the app closes the tunnel itself when that time is over, and does not open it again.",
+                        "Inside that time the tunnel still returns after a restart of the app.",
+                        "Running the action again moves the end and leaves a tunnel that is up alone.",
+                    ),
+                ),
+                ActionField("this_boot", "Not after a reboot", FieldType.CHECKBOX, hint = "after a restart of the phone the tunnel is not opened again"),
                 ActionField("var", "Store the answer in", hint = "variable (default: tunnel)"),
             )
         )
@@ -1990,11 +2028,12 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "ssh.tunnel.status",
             name = "SSH Tunnel Status",
-            description = "The state of the tunnel as lines: wanted (yes / no), tunnel (up / dialling / down), since, to, and for every forward whether its port on this phone answers (local name: up / down)",
+            description = "The state of the tunnel as lines: wanted (yes / no), tunnel (up / dialling / down), since, until (when a tunnel opened for a while closes itself), to, and for every forward whether its port on this phone answers (local name: up / down)",
             category = "Network",
             fields = listOf(
                 ActionField("probe", "Try the phone's ports", FieldType.CHECKBOX, hint = "default on — connects to each forward's port on this phone to see whether anything answers there"),
                 ActionField("trace_lines", "Lines of the trace", FieldType.NUMBER, hint = "default 0 — that many last lines of what the tunnel did follow after a line “---”"),
+                ActionField("format", "Format", hint = "blank = plain lines, for a task to match on. box = formatted text in titled boxes for a dialog, in the phone's language"),
                 ActionField("var", "Store the answer in", hint = "variable (default: tunnel)"),
             )
         )
@@ -2032,6 +2071,8 @@ fun registerActionMetadata() {
                 ActionField("from", "Hours from", hint = "watch: HH:mm"),
                 ActionField("to", "Hours to", hint = "watch: HH:mm — may be past midnight"),
                 ActionField("limit", "At most", FieldType.NUMBER, hint = "lines (default: list 40, watch 12)"),
+                ActionField("since_open", "Only since the tunnel was opened", FieldType.CHECKBOX, hint = "list: only what came through since the tunnel was last opened — also right after it was closed. The tunnel's own up and down lines are left out"),
+                ActionField("format", "Format", hint = "list: blank = plain lines. box = one titled box for a dialog, in the phone's language"),
                 ActionField("var", "Store the answer in", hint = "variable (default: tunnel_sessions)"),
             )
         )

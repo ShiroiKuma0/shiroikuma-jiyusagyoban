@@ -20,10 +20,12 @@ private fun store(ctx: ActionContext, args: Map<String, String>, default: String
  *
  * Args: "host", "port" (default 22), "user", "host_key" (the PC's host key, pinned — lines
  * `ssh-ed25519 AAAA…`), "forwards" (one per line: `name pc-address:port phone-address:port`),
- * "var" (default `tunnel`).
+ * "minutes" (blank or 0 = no end: the tunnel stays until it is closed), "this_boot" (true = not
+ * opened again after a reboot), "var" (default `tunnel`).
  *
  * The wish is stored: the app opens the tunnel again by itself whenever its process starts, until
- * `Close SSH Tunnel` runs. Running it again with the same settings changes nothing.
+ * `Close SSH Tunnel` runs — or, with "minutes", until that time is over, when the app closes the
+ * tunnel itself. Running it again with the same settings changes nothing but the end.
  */
 class TunnelOpenAction : Action {
     override val id = "ssh.tunnel.open"
@@ -41,7 +43,14 @@ class TunnelOpenAction : Action {
         val port = args["port"]?.trim()?.ifEmpty { null }?.let { it.toIntOrNull()?.takeIf { p -> p in 1..65535 } ?: return ActionResult.Failure("port is not a port number") } ?: 22
         val forwards = TunnelForward.parseAll(args["forwards"].orEmpty())
             ?: return ActionResult.Failure("forwards: one per line, “name pc-address:port phone-address:port”")
-        val said = withContext(Dispatchers.IO) { SshTunnel.open(ctx.app, TunnelConfig(host, port, user, hostKey, forwards)) }
+        val minutes = args["minutes"]?.trim().orEmpty().let { raw ->
+            if (raw.isEmpty()) 0 else raw.toIntOrNull()?.takeIf { it in 0..SshTunnel.MAX_LIMIT_MINUTES }
+                ?: return ActionResult.Failure("minutes: a whole number from 0 (no end) to ${SshTunnel.MAX_LIMIT_MINUTES}")
+        }
+        val until = if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0L
+        val said = withContext(Dispatchers.IO) {
+            SshTunnel.open(ctx.app, TunnelConfig(host, port, user, hostKey, forwards), until, truthy(args["this_boot"]))
+        }
         store(ctx, args, "tunnel", said)
         ctx.logger("Open SSH Tunnel: $said")
         return ActionResult.Success
@@ -75,7 +84,9 @@ class TunnelKickAction : Action {
 /**
  * `SSH Tunnel Status` — the state as lines: `wanted:`, `tunnel:` (up / dialling / down), `since:`,
  * `to:`, and `local <name>:` (up / down) for every forward's port on this phone.
- * Args: "probe" (default true), "trace_lines" (default 0), "var" (default `tunnel`).
+ * Args: "probe" (default true), "trace_lines" (default 0), "format" (`box` = formatted text in
+ * titled boxes for a dialog, in the phone's language — for reading, not for matching), "var"
+ * (default `tunnel`).
  */
 class TunnelStatusAction : Action {
     override val id = "ssh.tunnel.status"
@@ -84,7 +95,8 @@ class TunnelStatusAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val probe = args["probe"]?.trim().isNullOrEmpty() || truthy(args["probe"])
         val lines = args["trace_lines"]?.trim()?.toIntOrNull()?.coerceIn(0, 200) ?: 0
-        store(ctx, args, "tunnel", withContext(Dispatchers.IO) { SshTunnel.status(ctx.app, probe, lines) })
+        val box = args["format"]?.trim().equals("box", ignoreCase = true)
+        store(ctx, args, "tunnel", withContext(Dispatchers.IO) { SshTunnel.status(ctx.app, probe, lines, box) })
         return ActionResult.Success
     }
 }
@@ -115,7 +127,9 @@ class TunnelKeyAction : Action {
  * Args: "mode" — `list` (default): one line per session, newest first, with how long it lasted;
  * `watch`: `LAST=` the time of the last note, `N=` the sessions opened after "since" (epoch
  * seconds) and inside the hours "from"–"to" (`HH:mm`), then those sessions. "limit", "var"
- * (default `tunnel_sessions`).
+ * (default `tunnel_sessions`). In `list`: "since_open" (true = only what came through since the
+ * tunnel was last opened, the tunnel's own lines left out — also right after it was closed) and
+ * "format" (`box` = one titled box for a dialog).
  */
 class TunnelSessionsAction : Action {
     override val id = "ssh.tunnel.sessions"
@@ -132,7 +146,12 @@ class TunnelSessionsAction : Action {
                     limit = limit ?: 12,
                 )
             } else {
-                notes.list(limit ?: 40)
+                val rows = if (truthy(args["since_open"])) {
+                    notes.list(limit ?: 40, sinceEpoch = SshTunnel.openedAtMs(ctx.app) / 1000, sessionsOnly = true)
+                } else {
+                    notes.list(limit ?: 40)
+                }
+                if (args["format"]?.trim().equals("box", ignoreCase = true)) TunnelBox.sessions(rows) else rows
             }
         }
         store(ctx, args, "tunnel_sessions", text)

@@ -58,9 +58,14 @@ internal class TunnelNotes(private val file: File, private val keep: Int = 2000)
     /**
      * One line per session, newest first: when it began, its kind, how long it lasted. `…` = still
      * open, `?` = the tunnel went down and its end is not known. Empty when there are no notes.
+     *
+     * With [sinceEpoch] only what began at or after that moment; with [sessionsOnly] the lines of
+     * the tunnel itself coming up and going down are left out, and only the time of day is given —
+     * the short list of one tunnel opened for a while.
      */
     @Synchronized
-    fun list(limit: Int = 40, tail: Int = 400): String {
+    fun list(limit: Int = 40, tail: Int = 400, sinceEpoch: Long = 0L, sessionsOnly: Boolean = false): String {
+        fun time(stamp: String) = if (sessionsOnly && stamp.length >= 19) stamp.substring(11) else stamp
         class Row(val text: String, val began: Long, var length: String)
         val rows = ArrayList<Row>()
         val open = HashMap<String, Row>()
@@ -69,16 +74,16 @@ internal class TunnelNotes(private val file: File, private val keep: Int = 2000)
             when {
                 f[2] == "tunnel" -> {
                     if (f[3] == "down") { open.values.forEach { it.length = "  ?" }; open.clear() }
-                    rows += Row("${f[1]}  tunnel ${f[3]}", epoch, "")
+                    if (!sessionsOnly) rows += Row("${f[1]}  tunnel ${f[3]}", epoch, "")
                 }
-                f[3] == "open" -> Row("${f[1]}  ${f[2]}", epoch, "  …").also { rows += it; open[f[2] + f[4]] = it }
+                f[3] == "open" -> Row("${time(f[1])}  ${f[2]}", epoch, "  …").also { rows += it; open[f[2] + f[4]] = it }
                 f[3] == "close" -> open.remove(f[2] + f[4])?.let {
                     val seconds = epoch - it.began
                     it.length = "  " + if (seconds < 120) "$seconds s" else "${seconds / 60} min"
                 }
             }
         }
-        return rows.asReversed().take(limit).joinToString("\n") { it.text + it.length }
+        return rows.filter { it.began >= sinceEpoch }.asReversed().take(limit).joinToString("\n") { it.text + it.length }
     }
 
     /**

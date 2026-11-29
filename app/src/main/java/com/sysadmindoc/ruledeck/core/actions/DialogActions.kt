@@ -4,6 +4,7 @@ import android.content.Intent
 import com.opentasker.core.dialog.DialogActivity
 import com.sysadmindoc.ruledeck.core.dialog.DialogBridge
 import com.sysadmindoc.ruledeck.core.dialog.DialogOutcome
+import com.sysadmindoc.ruledeck.core.dialog.InfoPile
 import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
@@ -292,6 +293,7 @@ class TextDialogAction : Action {
             putExtra(DialogActivity.EXTRA_TEXT_SCALE, args["text_scale"]?.trim()?.toFloatOrNull() ?: 1f)
             putExtra(DialogActivity.EXTRA_ICON, args["icon"]?.trim().orEmpty())
             putExtra(DialogActivity.EXTRA_ICON_COLOR, args["icon_color"]?.trim().orEmpty())
+            putExtra(DialogActivity.EXTRA_ICON_IN_TITLE, truthy(args["icon_in_title"]))
             putExtra(
                 DialogActivity.EXTRA_DANGER,
                 args["danger"]?.trim()?.lowercase() in setOf("true", "1", "yes", "on"),
@@ -305,6 +307,55 @@ class TextDialogAction : Action {
             ctx.variables.set(store, if (outcome is DialogOutcome.Confirmed) "true" else "false")
         }
         ctx.logger("Text dialog: ${if (outcome is DialogOutcome.Confirmed) "OK" else "Cancel"}")
+        return ActionResult.Success
+    }
+}
+
+/**
+ * `Information Dialog` — put a message where it stays until it has been read (白い熊, 2026-11-29).
+ *
+ * For what a flash is too short for: the answer of a tunnel, a relay phone's note. The task does
+ * not wait. The dialog has OK and nothing else, and only OK closes it. A message posted under a
+ * "key" whose dialog has not been closed yet joins that dialog, the newest first, each under its
+ * time — see [InfoPile]. The body is formatted text, as a Text Dialog's with `markup`.
+ *
+ * Args: "key" (default `info`), "title", "text" (blank = show again what is waiting under the key,
+ * if anything), "icon", "icon_color", "size", "text_scale", "ok", "var" (optional: how many messages
+ * the dialog holds now).
+ */
+class InfoDialogAction : Action {
+    override val id = "dialog.info"
+    override val category = ActionCategory.SYSTEM
+    override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
+        val key = args["key"]?.trim()?.takeIf { it.isNotEmpty() } ?: "info"
+        val waiting = InfoPile.pile(key)
+        val text = args["text"].orEmpty()
+        // A call without a text only asks to see the pile again, and must not rename it.
+        val look = if (text.isBlank() && waiting != null) waiting.look else InfoPile.Look(
+            title = args["title"].orEmpty(),
+            icon = args["icon"]?.trim().orEmpty(),
+            iconColor = args["icon_color"]?.trim().orEmpty(),
+            size = args["size"]?.trim().orEmpty(),
+            textScale = args["text_scale"]?.trim()?.toFloatOrNull() ?: 1f,
+            ok = args["ok"].orEmpty(),
+        )
+        val any = InfoPile.post(key, look, text)
+        args["var"]?.trim()?.takeIf { it.isNotEmpty() }?.let { ctx.variables.set(it, (InfoPile.pile(key)?.entries?.size ?: 0).toString()) }
+        if (!any) {
+            ctx.logger("Information dialog “$key”: nothing is waiting")
+            return ActionResult.Success
+        }
+        // On the screen already: the dialog follows its pile and has the message by now.
+        if (DialogActivity.infoIsOnScreen(key)) return ActionResult.Success
+        val intent = Intent(ctx.app, DialogActivity::class.java).apply {
+            putExtra(DialogActivity.EXTRA_ID, "info:$key")
+            putExtra(DialogActivity.EXTRA_TYPE, DialogActivity.TYPE_INFO)
+            putExtra(DialogActivity.EXTRA_KEY, key)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+        }
+        // A dialog that cannot be opened loses nothing: the pile keeps the message for the next one.
+        runCatching { ctx.app.startActivity(intent) }
+            .onFailure { ctx.logger("Information dialog “$key” could not be opened: ${it.message}") }
         return ActionResult.Success
     }
 }

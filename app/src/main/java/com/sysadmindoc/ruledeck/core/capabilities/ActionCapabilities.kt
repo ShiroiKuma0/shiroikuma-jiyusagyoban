@@ -246,6 +246,7 @@ object ActionCapabilityRegistry {
         "dialog.input" to dialogCapability(),
         "dialog.list" to dialogCapability(),
         "dialog.text" to dialogCapability(),
+        "dialog.info" to dialogCapability(),
         "dialog.pickdir" to dialogCapability(),
         "shell.run" to ActionCapability(CapabilityLevel.RequiresSetup, "Needs Shizuku installed, started and granted — or, in root mode, root allowed to this app by the root manager and the switch “Allow tasks to run commands as root” on.", CapabilityRequirement.Shizuku, blocking = true),
         "shell.termux" to ActionCapability(CapabilityLevel.RequiresSetup, "Needs Termux, “Run commands in Termux environment” granted to this app, and allow-external-apps switched on in Termux."),

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,7 +33,28 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.Cable
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.VpnKey
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Computer
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.FactCheck
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SimCard
+import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -47,10 +71,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,6 +126,8 @@ class DialogActivity : ComponentActivity() {
     private var requestId: String? = null
     private var settled = false
     private var cancelWhenHidden = false
+    /** An information dialog: the key of the pile it shows ([InfoPile]). */
+    private var infoKey: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,6 +141,10 @@ class DialogActivity : ComponentActivity() {
         DialogBridge.takeSpec(id)?.let { intent.putExtras(it) }
         cancelWhenHidden = intent.getBooleanExtra(EXTRA_CANCEL_WHEN_HIDDEN, false)
         val type = intent.getStringExtra(EXTRA_TYPE) ?: TYPE_TEXT
+        if (type == TYPE_INFO) {
+            showInfo(intent.getStringExtra(EXTRA_KEY).orEmpty())
+            return
+        }
         if (type == TYPE_DIRECTORY) {
             // No dialog of our own: the system directory picker is the whole interaction, and its
             // answer (a real path, or nothing) settles the request. Registered here, before the
@@ -203,6 +246,7 @@ class DialogActivity : ComponentActivity() {
                         icon = dialogIconOf(intent.getStringExtra(EXTRA_ICON).orEmpty()),
                         iconColor = intent.getStringExtra(EXTRA_ICON_COLOR).orEmpty(),
                         danger = intent.getBooleanExtra(EXTRA_DANGER, false),
+                        iconInTitle = intent.getBooleanExtra(EXTRA_ICON_IN_TITLE, false),
                         cancelIsDefault = intent.getBooleanExtra(EXTRA_CANCEL_IS_DEFAULT, false),
                         markup = intent.getBooleanExtra(EXTRA_MARKUP, false),
                         size = dialogSizeOf(intent.getStringExtra(EXTRA_SIZE).orEmpty()),
@@ -213,6 +257,50 @@ class DialogActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * An information dialog: everything posted under [key] that has not been dismissed yet, the
+     * newest first, and one OK that dismisses it all. Nothing waits for it, so nothing is settled.
+     *
+     * It follows its pile while it is open — a message that arrives now appears in this dialog. Only
+     * OK closes it: a tap beside it or the back key would throw away what was meant to be read, which
+     * is the very fault of the flashes it replaces. One dialog per key: a newer one (opened because
+     * this one lay hidden behind another app) takes this one's place.
+     */
+    private fun showInfo(key: String) {
+        infoKey = key
+        synchronized(infoDialogs) { infoDialogs.put(key, java.lang.ref.WeakReference(this)) }?.get()
+            ?.takeIf { it !== this }?.finish()
+        setContent {
+            val prefs by ThemeStore.state.collectAsState()
+            val piles by InfoPile.piles.collectAsState()
+            val pile = piles[key]
+            RuleDeckTheme(prefs) {
+                if (pile == null) {
+                    // Dismissed from elsewhere (another dialog of the same key): nothing left to show.
+                    androidx.compose.runtime.LaunchedEffect(Unit) { finish() }
+                } else {
+                    TextDialog(
+                        InfoPile.title(pile), InfoPile.body(pile),
+                        okLabel = pile.look.ok.takeIf { it.isNotBlank() } ?: tr("OK"),
+                        cancelLabel = null, settingsTargets = emptyList(),
+                        icon = dialogIconOf(pile.look.icon), iconColor = pile.look.iconColor,
+                        markup = true, size = dialogSizeOf(pile.look.size),
+                        textScale = pile.look.textScale.coerceIn(0.5f, 3f),
+                        onlyOkCloses = true, iconInTitle = true,
+                        onOpenSettings = {},
+                        onConfirm = { InfoPile.dismiss(key); finish() },
+                        onCancel = {},
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        infoKey?.let { synchronized(infoDialogs) { infoOnScreen.add(it) } }
     }
 
     /**
@@ -268,10 +356,21 @@ class DialogActivity : ComponentActivity() {
      */
     override fun onStop() {
         super.onStop()
+        infoKey?.let { key ->
+            synchronized(infoDialogs) { if (infoDialogs[key]?.get() === this) infoOnScreen.remove(key) }
+        }
         if (cancelWhenHidden && !isChangingConfigurations && !isFinishing) settle(DialogOutcome.Cancelled)
     }
 
     override fun onDestroy() {
+        infoKey?.let { key ->
+            synchronized(infoDialogs) {
+                if (infoDialogs[key]?.get() === this) {
+                    infoDialogs.remove(key)
+                    infoOnScreen.remove(key)
+                }
+            }
+        }
         // If the user left without choosing, don't leave the action hanging.
         if (!settled) {
             settled = true
@@ -309,12 +408,24 @@ class DialogActivity : ComponentActivity() {
         const val EXTRA_TEXT_SCALE = "text_scale" // TEXT: font multiplier, 1 = the theme's own sizes
         const val EXTRA_ICON = "icon"             // TEXT: name of a large icon above the title (dialogIconOf)
         const val EXTRA_ICON_COLOR = "icon_color" // TEXT: a role word or #RRGGBB
+        const val EXTRA_ICON_IN_TITLE = "icon_in_title" // TEXT: the icon stands before the title, on its line
         const val EXTRA_DANGER = "danger"         // TEXT: OK is a dangerous answer — drawn in the Delete red
         const val EXTRA_CANCEL_IS_DEFAULT = "cancel_is_default" // TEXT: Cancel is the heavy pill, OK the thin one
 
         const val TYPE_INPUT = "input"
         const val TYPE_LIST = "list"
         const val TYPE_TEXT = "text"
+        const val TYPE_INFO = "info"    // an information dialog: shows the pile of EXTRA_KEY (InfoPile)
+        const val EXTRA_KEY = "key"     // INFO: which pile
+
+        // The information dialogs that are open, by key, and those of them that are on the screen
+        // (started). A dialog that is open but hidden behind another app cannot be read, so a new
+        // message opens a fresh one instead of quietly joining it.
+        private val infoDialogs = HashMap<String, java.lang.ref.WeakReference<DialogActivity>>()
+        private val infoOnScreen = HashSet<String>()
+
+        /** Whether the information dialog of [key] is in front of the user right now. */
+        fun infoIsOnScreen(key: String): Boolean = synchronized(infoDialogs) { key in infoOnScreen }
         const val TYPE_APP_MULTISELECT = "app_multiselect"
         const val TYPE_APP_SINGLESELECT = "app_singleselect"
         const val TYPE_LIST_MULTISELECT = "list_multiselect"
@@ -519,6 +630,14 @@ internal fun TextDialog(
     markup: Boolean,
     size: DialogSize,
     textScale: Float,
+    /** An information dialog: a tap beside it and the back key do nothing — only OK closes it. */
+    onlyOkCloses: Boolean = false,
+    /**
+     * The icon stands on the title's own line, before it and at the height of its letters, instead
+     * of large above it (白い熊, 2026-11-29). Above is for a question that must stop the hand; a
+     * dialog that only informs wants its room for the text.
+     */
+    iconInTitle: Boolean = false,
     onOpenSettings: (String) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
@@ -528,7 +647,7 @@ internal fun TextDialog(
     val okColors = if (danger) destructiveButtonColors() else null
     val okIsMain = !(cancelIsDefault && cancelLabel != null)
     AlertDialog(
-        icon = icon?.let { glyph ->
+        icon = icon?.takeIf { !iconInTitle }?.let { glyph ->
             {
                 Icon(
                     glyph,
@@ -538,13 +657,32 @@ internal fun TextDialog(
                 )
             }
         },
-        modifier = dialogModifier().then(size.surfaceModifier()),
+        // A “large” dialog takes its height from its text, and with the platform's width given up
+        // nothing stopped it at the screen's edge: a long text pushed the buttons off the screen, and
+        // an information dialog, which only OK closes, could then not be closed at all (measured on
+        // the phone, 2026-11-29). Bounded, the text scrolls and the buttons stay in sight.
+        modifier = dialogModifier().then(size.surfaceModifier()).then(
+            if (size == DialogSize.LARGE) {
+                Modifier.heightIn(max = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.9f)
+            } else Modifier,
+        ),
         // With no cancel button an outside/back dismissal resolves as OK — the only outcome — so the
         // dialog can never get stuck; with a cancel button it keeps the distinct Cancelled outcome.
-        onDismissRequest = if (cancelLabel == null) onConfirm else onCancel,
+        onDismissRequest = if (onlyOkCloses) ({}) else if (cancelLabel == null) onConfirm else onCancel,
         // headlineSmall is AlertDialog's own default for this slot, restated so the scale can reach it.
         title = {
-            if (title.isNotBlank()) {
+            if (icon != null && iconInTitle) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(34.dp * textScale),
+                        tint = dialogIconColor(iconColor, danger),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text(title, style = MaterialTheme.typography.headlineSmall.scaledBy(textScale))
+                }
+            } else if (title.isNotBlank()) {
                 Text(title, style = MaterialTheme.typography.headlineSmall.scaledBy(textScale))
             }
         },
@@ -562,13 +700,34 @@ internal fun TextDialog(
                     .border(1.5.dp, role(UiRole.DIALOG_FRAME), RoundedCornerShape(16.dp))
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             } else Modifier
+            val scroll = rememberScrollState()
+            // Two fingers resize the text itself, so that it wraps anew instead of running off the
+            // side (白い熊, 2026-11-29). The gesture is read before the scroll sees it and taken only
+            // while two fingers are down; one finger scrolls as ever.
+            var zoom by rememberSaveable { mutableFloatStateOf(1f) }
+            val bodyScale = textScale * zoom
             Column(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
-                modifier = frame.verticalScroll(rememberScrollState()),
+                modifier = frame
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val down = event.changes.count { it.pressed }
+                                if (down == 0) break
+                                if (down >= 2) {
+                                    val factor = event.calculateZoom()
+                                    if (factor != 1f) zoom = pinchZoom(zoom, factor)
+                                    event.changes.forEach { it.consume() }
+                                }
+                            }
+                        }
+                    }
+                    .verticalScroll(scroll),
             ) {
                 if (text.isNotBlank()) {
-                    if (markup) MarkupBody(text, textScale)
-                    else Text(text, style = MaterialTheme.typography.bodyMedium.scaledBy(textScale))
+                    if (markup) MarkupBody(text, bodyScale, scroll)
+                    else Text(text, style = MaterialTheme.typography.bodyMedium.scaledBy(bodyScale))
                 }
                 // One tap-through pill per missing permission → opens its System settings page.
                 settingsTargets.forEach { (reqName, label) -> SettingsPill(label) { onOpenSettings(reqName) } }
@@ -591,7 +750,11 @@ internal fun TextDialog(
         },
         // "large"/"full" have to opt out of the platform's fixed dialog width before any fillMaxWidth
         // on the surface can take effect.
-        properties = DialogProperties(usePlatformDefaultWidth = size == DialogSize.NORMAL),
+        properties = DialogProperties(
+            usePlatformDefaultWidth = size == DialogSize.NORMAL,
+            dismissOnBackPress = !onlyOkCloses,
+            dismissOnClickOutside = !onlyOkCloses,
+        ),
     )
 }
 
@@ -617,6 +780,29 @@ internal fun dialogIconOf(name: String): ImageVector? = when (name.trim().lowerc
     "lock" -> Icons.Filled.Lock
     "question" -> Icons.AutoMirrored.Filled.HelpOutline
     "info" -> Icons.Filled.Info
+    // What a message is about, for the icon beside a title (白い熊, 2026-11-29: not the bare “i”).
+    "tunnel", "cable" -> Icons.Filled.Cable
+    "key" -> Icons.Filled.VpnKey
+    "root", "admin" -> Icons.Filled.AdminPanelSettings
+    "phone", "relay" -> Icons.Filled.PhoneAndroid
+    "signal", "ping" -> Icons.Filled.Sensors
+    "sessions", "history" -> Icons.Filled.History
+    "state", "status" -> Icons.Filled.Insights
+    // What a chapter of a guide is about, for the icon of a `##` heading and of its index chip.
+    "apps" -> Icons.Filled.Apps
+    "master", "smartphone" -> Icons.Filled.Smartphone
+    "sim" -> Icons.Filled.SimCard
+    "groups", "chat" -> Icons.Filled.Forum
+    "settings" -> Icons.Filled.Settings
+    "test", "check" -> Icons.Filled.FactCheck
+    "call" -> Icons.Filled.Call
+    "add" -> Icons.Filled.AddCircle
+    "run", "play" -> Icons.Filled.PlayCircle
+    "update", "install" -> Icons.Filled.SystemUpdate
+    "workspace", "dashboard" -> Icons.Filled.Dashboard
+    "network", "vpn" -> Icons.Filled.VpnLock
+    "computer", "pc" -> Icons.Filled.Computer
+    "language" -> Icons.Filled.Language
     else -> null
 }
 
@@ -636,9 +822,24 @@ private fun dialogIconColor(spec: String, danger: Boolean): Color = when (spec.t
     "block", "rose" -> role(UiRole.ICON_BLOCK)
     "view", "accent" -> role(UiRole.ICON_VIEW)
     "warning" -> role(UiRole.WARNING)
+    // The seven section colours of the UI page, by what a chapter is (base, controls, words, frame,
+    // reaching out, warning, a brief flash).
+    "section_base", "base" -> role(UiRole.SECTION_BASE)
+    "section_controls", "controls" -> role(UiRole.SECTION_CONTROLS)
+    "section_words", "words" -> role(UiRole.SECTION_WORDS)
+    "section_frame", "frame" -> role(UiRole.SECTION_FRAME)
+    "section_reach", "reach" -> role(UiRole.SECTION_REACH)
+    "section_warning" -> role(UiRole.SECTION_WARNING)
+    "section_flash", "flash" -> role(UiRole.SECTION_FLASH)
     else -> runCatching { Color(android.graphics.Color.parseColor(spec.trim())) }
         .getOrElse { role(UiRole.DIALOG_ICON) }
 }
+
+/** The text's zoom after one step of a pinch: between a little over half and three times its size. */
+internal fun pinchZoom(zoom: Float, factor: Float): Float = (zoom * factor).coerceIn(PINCH_MIN, PINCH_MAX)
+
+internal const val PINCH_MIN = 0.6f
+internal const val PINCH_MAX = 3f
 
 /** How much of the screen a text dialog claims. */
 internal enum class DialogSize { NORMAL, LARGE, FULL }
@@ -665,6 +866,15 @@ private fun DialogSize.surfaceModifier(): Modifier = when (this) {
  *   `::: text` … `:::`   a rounded box titled `text` around the lines between (one level, no nesting)
  *   inline: `**bold**`, `__underline__`, `*italic*`, and a back-quoted span, which is literal
  *   `{badge:TEXT|#fill|#ink|#border}` a badge drawn in full colour, as a form's badge preview
+ *   `## {icon:NAME|COLOUR} text` a section whose heading carries an icon at its left (白い熊, 2026-11-29:
+ *                         a guide's chapters as the UI page's sections) — NAME as for the dialog's own
+ *                         icon, COLOUR a role word (`base`, `controls`, `words`, `frame`, `reach`,
+ *                         `warning`, `flash`, or any the dialog icon takes) or `#RRGGBB`
+ *   `{index}`  alone on a line: a wrapping row of chips, one per `##` section of the whole text, each
+ *              with its section's icon and colour; a tap scrolls to that section
+ *   `{fold}`   alone on a line, anywhere: every `##` section folds — closed at first, a tap on its
+ *              heading opens or closes it (› closed, ⌄ open), a tap on its chip opens it and scrolls
+ *              to it. What stands before the first `##` is always shown.
  *
  * The literal span is what makes a command writable at all: `**21*number#` in running text lost two
  * of its three asterisks to the italic rule, and `/ussd *#21#` its pair (携帯's guide, 2026-11-17).
@@ -680,7 +890,11 @@ private fun DialogSize.surfaceModifier(): Modifier = when (this) {
  * closes the outline and returns to the margin.
  */
 private sealed interface MarkupBlock {
-    data class Heading(val level: Int, val text: String) : MarkupBlock
+    data class Heading(val level: Int, val text: String, val icon: String = "", val iconColor: String = "") : MarkupBlock
+    /** The chapter index: one chip per `##` heading of the document. */
+    data object Index : MarkupBlock
+    /** Marks the whole text as folding; draws nothing itself. */
+    data object Fold : MarkupBlock
     data class Bullet(val text: String, val extraIndent: Int) : MarkupBlock
     data class Body(val text: String, val extraIndent: Int) : MarkupBlock
     data object Rule : MarkupBlock
@@ -732,14 +946,28 @@ private fun parseMarkupLine(raw: String): MarkupBlock {
     return when {
         trimmed.isEmpty() -> MarkupBlock.Blank
         trimmed.length >= 3 && trimmed.all { it == '-' } -> MarkupBlock.Rule
-        trimmed.startsWith("#### ") -> MarkupBlock.Heading(4, trimmed.removePrefix("#### "))
-        trimmed.startsWith("### ") -> MarkupBlock.Heading(3, trimmed.removePrefix("### "))
-        trimmed.startsWith("## ") -> MarkupBlock.Heading(2, trimmed.removePrefix("## "))
-        trimmed.startsWith("# ") -> MarkupBlock.Heading(1, trimmed.removePrefix("# "))
+        trimmed == "{index}" -> MarkupBlock.Index
+        trimmed == "{fold}" -> MarkupBlock.Fold
+        trimmed.startsWith("#### ") -> markupHeading(4, trimmed.removePrefix("#### "))
+        trimmed.startsWith("### ") -> markupHeading(3, trimmed.removePrefix("### "))
+        trimmed.startsWith("## ") -> markupHeading(2, trimmed.removePrefix("## "))
+        trimmed.startsWith("# ") -> markupHeading(1, trimmed.removePrefix("# "))
         trimmed.startsWith("- ") -> MarkupBlock.Bullet(trimmed.removePrefix("- "), extra)
         else -> MarkupBlock.Body(trimmed, extra)
     }
 }
+
+// `{icon:NAME}` or `{icon:NAME|COLOUR}` at the start of a heading. The closing brace is escaped:
+// Android's regex engine rejects a bare one that the JVM accepts.
+private val HEADING_ICON_RE = Regex("""^\{icon:([^|\}]*)(?:\|([^\}]*))?\}\s*(.*)$""")
+
+private fun markupHeading(level: Int, raw: String): MarkupBlock.Heading {
+    val m = HEADING_ICON_RE.find(raw.trim()) ?: return MarkupBlock.Heading(level, raw)
+    return MarkupBlock.Heading(level, m.groupValues[3], m.groupValues[1].trim(), m.groupValues[2].trim())
+}
+
+/** A heading's words without the inline markup, for a chip's label. */
+private fun plainOf(text: String): String = inlineSpans(text).text
 
 /**
  * Some fonts on the phone have no italic form of the katakana middle dot, and the synthesised slant
@@ -802,22 +1030,57 @@ private fun TextStyle.scaledBy(scale: Float): TextStyle =
 private fun indentStep(scale: Float) = 13.dp * scale
 
 @Composable
-internal fun MarkupBody(text: String, scale: Float) {
-    val blocks = parseMarkup(text)
+internal fun MarkupBody(text: String, scale: Float, scroll: ScrollState? = null) {
+    val blocks = remember(text) { parseMarkup(text) }
+    // Where each `##` section stands inside this column, for the chips of the index to scroll to.
+    val sectionTop = remember(text) { mutableStateMapOf<Int, Float>() }
+    val folding = remember(text) { blocks.any { it == MarkupBlock.Fold } }
+    // Which sections are open, by the place of their heading. Kept while the dialog stands.
+    val opened = remember(text) { mutableStateMapOf<Int, Boolean>() }
+    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth()) {
+        // The `##` section the walk is inside, and whether its content is shown.
+        var section = -1
+        fun hidden() = folding && section >= 0 && opened[section] != true
         // depth = the level of the heading currently in force; content sits one step past it.
         var depth = 0
         var seenSection = false
         var index = 0
         while (index < blocks.size) {
             when (val block = blocks[index]) {
+                MarkupBlock.Index -> {
+                    val sections = blocks.withIndex().filter { (_, b) -> b is MarkupBlock.Heading && b.level == 2 }
+                        .map { (i, b) -> i to (b as MarkupBlock.Heading) }
+                    MarkupIndex(sections, scale) { at ->
+                        if (folding) opened[at] = true
+                        scope.launch {
+                            // Let the opened section take its room first, or the scroll stops short.
+                            if (folding) { withFrameNanos { }; withFrameNanos { } }
+                            val top = sectionTop[at] ?: return@launch
+                            scroll?.animateScrollTo(top.toInt())
+                        }
+                    }
+                    index++
+                }
+                MarkupBlock.Fold -> index++
                 is MarkupBlock.Heading -> {
-                    MarkupHeading(block, scale, hairlineAbove = block.level == 2 && seenSection)
+                    if (block.level == 2) {
+                        val at = index
+                        section = at
+                        Column(Modifier.fillMaxWidth().onGloballyPositioned { sectionTop[at] = it.positionInParent().y }) {
+                            MarkupHeading(
+                                block, scale, hairlineAbove = seenSection,
+                                fold = if (folding) opened[at] == true else null,
+                                onFold = { opened[at] = opened[at] != true },
+                            )
+                        }
+                    } else if (!hidden()) MarkupHeading(block, scale, hairlineAbove = false)
                     if (block.level == 2) seenSection = true
                     depth = block.level
                     index++
                 }
                 MarkupBlock.Rule -> {
+                    section = -1
                     // A rule closes the outline: what follows it (a footer, a second document) is not
                     // filed under the last heading and must not inherit its indent.
                     HorizontalDivider(
@@ -825,14 +1088,18 @@ internal fun MarkupBody(text: String, scale: Float) {
                         color = MaterialTheme.colorScheme.primary,
                     )
                     depth = 0
+                    // The rule is the separation: a section that follows it is the first of a new
+                    // document and gets no hairline of its own above it (it stood between an
+                    // information dialog's time and its heading).
+                    seenSection = false
                     index++
                 }
                 MarkupBlock.Blank -> {
-                    Spacer(Modifier.height(9.dp * scale))
+                    if (!hidden()) Spacer(Modifier.height(9.dp * scale))
                     index++
                 }
                 is MarkupBlock.Boxed -> {
-                    MarkupBox(block, depth, scale)
+                    if (!hidden()) MarkupBox(block, depth, scale)
                     index++
                 }
                 else -> {
@@ -841,6 +1108,8 @@ internal fun MarkupBody(text: String, scale: Float) {
                     val run = mutableListOf<MarkupBlock>()
                     while (index < blocks.size &&
                         blocks[index] !is MarkupBlock.Heading &&
+                        blocks[index] != MarkupBlock.Index &&
+                        blocks[index] != MarkupBlock.Fold &&
                         blocks[index] !is MarkupBlock.Boxed &&
                         blocks[index] != MarkupBlock.Rule
                     ) {
@@ -848,7 +1117,7 @@ internal fun MarkupBody(text: String, scale: Float) {
                         index++
                     }
                     while (run.isNotEmpty() && run.last() == MarkupBlock.Blank) run.removeAt(run.size - 1)
-                    MarkupRun(run, depth, scale)
+                    if (!hidden()) MarkupRun(run, depth, scale)
                 }
             }
         }
@@ -861,7 +1130,14 @@ internal fun MarkupBody(text: String, scale: Float) {
  * hairline separating it from the section above — and `###`/`####` are its quieter sub-headers.
  */
 @Composable
-private fun MarkupHeading(block: MarkupBlock.Heading, scale: Float, hairlineAbove: Boolean) {
+private fun MarkupHeading(
+    block: MarkupBlock.Heading,
+    scale: Float,
+    hairlineAbove: Boolean,
+    // null = the section does not fold; else whether it is open.
+    fold: Boolean? = null,
+    onFold: () -> Unit = {},
+) {
     val step = indentStep(scale)
     val indent = step * (block.level - 2).coerceAtLeast(0)
     if (hairlineAbove) {
@@ -872,23 +1148,39 @@ private fun MarkupHeading(block: MarkupBlock.Heading, scale: Float, hairlineAbov
         )
     }
     when (block.level) {
-        1, 2 -> Column(
-            Modifier
-                .padding(start = indent, top = if (hairlineAbove) 12.dp else 2.dp, bottom = 6.dp)
-                // Max, not Min: with a CJK heading every character is a break point, so the minimum
-                // intrinsic width is one glyph and the rule would shrink to it. (Same trap the UI
-                // page's section header documents.)
-                .width(IntrinsicSize.Max),
-        ) {
-            Text(
-                inlineSpans(block.text),
-                style = (if (block.level == 1) MaterialTheme.typography.headlineSmall
-                else MaterialTheme.typography.titleMedium).scaledBy(scale),
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(3.dp))
-            HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.primary)
+        1, 2 -> {
+            val style = (if (block.level == 1) MaterialTheme.typography.headlineSmall
+            else MaterialTheme.typography.titleMedium).scaledBy(scale)
+            val icon = dialogIconOf(block.icon)
+            Row(
+                (if (fold != null) Modifier.fillMaxWidth().clickable(onClick = onFold) else Modifier)
+                    .padding(start = indent, top = if (hairlineAbove) 12.dp else 2.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                if (icon != null) {
+                    // As tall as the heading's own line, as the section icons of the UI page are.
+                    val side = labelIconSize(style)
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(side),
+                        tint = dialogIconColor(block.iconColor.ifBlank { "base" }, danger = false))
+                    Spacer(Modifier.width(side / 2))
+                }
+                // The title takes the room between the icon and the fold mark; inside it the rule is as
+                // wide as the words. (Max, not Min: with a CJK heading every character is a break
+                // point, so the minimum intrinsic width is one glyph and the rule would shrink to it.)
+                Box(if (fold != null) Modifier.weight(1f) else Modifier) {
+                    Column(Modifier.width(IntrinsicSize.Max)) {
+                        Text(inlineSpans(block.text), style = style, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(3.dp))
+                        HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                if (fold != null) {
+                    // › folded, ⌄ open, at the row's right end — as on the UI page.
+                    Text(if (fold) "⌄" else "›", style = style, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 10.dp))
+                }
+            }
         }
         else -> Text(
             inlineSpans(block.text),
@@ -899,6 +1191,50 @@ private fun MarkupHeading(block: MarkupBlock.Heading, scale: Float, hairlineAbov
             // Closer to what it introduces than to what came before it.
             modifier = Modifier.fillMaxWidth().padding(start = indent, top = 10.dp, bottom = 3.dp),
         )
+    }
+}
+
+/** An icon beside a label: 1.25 × the label's text size, never under 18 dp. */
+@Composable
+private fun labelIconSize(style: TextStyle, floor: Boolean = true) = with(LocalDensity.current) {
+    val side = (style.fontSize * 1.25f).toDp()
+    if (floor && side < 18.dp) 18.dp else side
+}
+
+/**
+ * The chapter index of a long text, in the look of the UI page's chip index: a wrapping row of small
+ * outlined chips, one per `##` section, each as wide as its icon and label, the icon in the section's
+ * colour. A tap scrolls to the section.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MarkupIndex(sections: List<Pair<Int, MarkupBlock.Heading>>, scale: Float, onJump: (Int) -> Unit) {
+    val style = MaterialTheme.typography.labelMedium.scaledBy(scale)
+    val frame = MaterialTheme.colorScheme.primary
+    FlowRow(
+        Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        sections.forEach { (at, heading) ->
+            val shape = RoundedCornerShape(50)
+            Row(
+                Modifier
+                    .clip(shape)
+                    .border(1.25.dp, frame, shape)
+                    .clickable { onJump(at) }
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                dialogIconOf(heading.icon)?.let { icon ->
+                    val side = labelIconSize(style, floor = false)
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(side),
+                        tint = dialogIconColor(heading.iconColor.ifBlank { "base" }, danger = false))
+                    Spacer(Modifier.width(side / 2))
+                }
+                Text(plainOf(heading.text), style = style, color = frame)
+            }
+        }
     }
 }
 
