@@ -314,6 +314,12 @@ object ActionCapabilityRegistry {
         "aod.set" to ActionCapability(CapabilityLevel.RequiresSetup, "Always-on display is a protected secure setting — requires Shizuku, and not every build honours it.", CapabilityRequirement.Shizuku, blocking = true),
         // Pins its own network and transfers over it; no special access beyond the declared
         // CHANGE_NETWORK_STATE, and it never changes the system's default route.
+        "ssh.tunnel.open" to ActionCapability(CapabilityLevel.Supported, "Opens a reverse ssh tunnel to a computer and keeps it open; the computer must have this phone's tunnel key in its authorized keys."),
+        "ssh.tunnel.close" to ActionCapability(CapabilityLevel.Supported, "Closes the reverse ssh tunnel; it stays closed until it is opened again."),
+        "ssh.tunnel.kick" to ActionCapability(CapabilityLevel.Supported, "Makes the reverse ssh tunnel dial again at once."),
+        "ssh.tunnel.status" to ActionCapability(CapabilityLevel.Supported, "Reads the state of the reverse ssh tunnel."),
+        "ssh.tunnel.key" to ActionCapability(CapabilityLevel.Supported, "Reads this phone's public tunnel key."),
+        "ssh.tunnel.sessions" to ActionCapability(CapabilityLevel.Supported, "Reads the notes of what came through the reverse ssh tunnel."),
         "net.speedtest.cancel" to ActionCapability(CapabilityLevel.Supported, "Aborts a running speed test immediately."),
         "net.speedtest" to ActionCapability(CapabilityLevel.Supported, "Measures download/upload throughput over a chosen transport (mobile or WiFi), time-boxed and byte-capped."),
         "audio.record.start" to ActionCapability(CapabilityLevel.RequiresSetup, "Records the microphone — needs the Microphone (RECORD_AUDIO) permission.", CapabilityRequirement.Microphone, blocking = true),

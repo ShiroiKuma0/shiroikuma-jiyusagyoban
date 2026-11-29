@@ -59,6 +59,17 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.conscrypt.**
 
+# The ssh client of the reverse tunnel (core/tunnel). It picks every algorithm class by NAME from a
+# table of strings, so nothing in it may be renamed or removed; what it can use but we do not ship
+# (unix sockets, the Pageant and ssh-agent bridges, Kerberos, log frameworks) is only warned about.
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn com.jcraft.jsch.**
+-dontwarn com.sun.jna.**
+-dontwarn org.newsclub.net.unix.**
+-dontwarn org.apache.logging.log4j.**
+-dontwarn org.slf4j.**
+-dontwarn org.ietf.jgss.**
+
 # kotlinx-serialization
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.AnnotationsKt

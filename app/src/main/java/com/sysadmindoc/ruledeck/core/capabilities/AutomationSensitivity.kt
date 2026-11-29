@@ -185,6 +185,14 @@ object AutomationSensitivityRegistry {
         "location.get",
         "net.speedtest",
         "net.speedtest.cancel",
+        // The reverse tunnel the app holds itself. Classed as the shell actions are: what comes
+        // through it is let in by the phone's own sshd and adbd, not by the tunnel.
+        "ssh.tunnel.open",
+        "ssh.tunnel.close",
+        "ssh.tunnel.kick",
+        "ssh.tunnel.status",
+        "ssh.tunnel.key",
+        "ssh.tunnel.sessions",
         "task.addaction",
         "task.editaction",
         "task.exists",

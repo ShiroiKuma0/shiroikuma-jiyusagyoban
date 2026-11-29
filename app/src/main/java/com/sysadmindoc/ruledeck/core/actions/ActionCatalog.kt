@@ -11,6 +11,12 @@ import com.sysadmindoc.ruledeck.core.capabilities.ActionCapabilityRegistry
 import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionRetrySafety
+import com.sysadmindoc.ruledeck.core.tunnel.TunnelCloseAction
+import com.sysadmindoc.ruledeck.core.tunnel.TunnelKeyAction
+import com.sysadmindoc.ruledeck.core.tunnel.TunnelKickAction
+import com.sysadmindoc.ruledeck.core.tunnel.TunnelOpenAction
+import com.sysadmindoc.ruledeck.core.tunnel.TunnelSessionsAction
+import com.sysadmindoc.ruledeck.core.tunnel.TunnelStatusAction
 
 typealias DeclaredAction = com.sysadmindoc.ruledeck.core.engine.DeclaredAction
 
@@ -259,6 +265,12 @@ object ActionCatalog {
         define("key.bindings", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::KeyBindingsAction),
         define("shell.run", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::ShellRunAction),
         define("shell.termux", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::TermuxShellAction),
+        define("ssh.tunnel.open", ActionCategory.NET, ActionRetrySafety.IDEMPOTENT, ::TunnelOpenAction),
+        define("ssh.tunnel.close", ActionCategory.NET, ActionRetrySafety.IDEMPOTENT, ::TunnelCloseAction),
+        define("ssh.tunnel.kick", ActionCategory.NET, ActionRetrySafety.IDEMPOTENT, ::TunnelKickAction),
+        define("ssh.tunnel.status", ActionCategory.NET, ActionRetrySafety.IDEMPOTENT, ::TunnelStatusAction),
+        define("ssh.tunnel.key", ActionCategory.NET, ActionRetrySafety.IDEMPOTENT, ::TunnelKeyAction),
+        define("ssh.tunnel.sessions", ActionCategory.NET, ActionRetrySafety.IDEMPOTENT, ::TunnelSessionsAction),
         define("net.speedtest", ActionCategory.NET, ActionRetrySafety.NEVER, ::SpeedTestAction),
         define("net.speedtest.cancel", ActionCategory.NET, ActionRetrySafety.IDEMPOTENT, ::CancelSpeedTestAction),
         define("sim.list", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::ReadSimsAction),

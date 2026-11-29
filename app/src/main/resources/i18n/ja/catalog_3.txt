@@ -1010,3 +1010,97 @@
 : #RRGGBB — 既定は #FF3D3D
 = Needs the “display over other apps” permission to show the panel, and Shizuku installed, started and granted for its switches.
 : パネルの表示には「他のアプリの上に重ねて表示」の権限が、切り替えには Shizuku のインストール・起動・許可が必要です。
+= Open SSH Tunnel
+: SSHトンネルを開く
+= Log in to a computer over ssh and have it listen on ports that lead back to this phone. The app holds the tunnel itself and redials when it drops; it opens it again after a restart, until Close SSH Tunnel runs
+: sshでPCにログインし、この端末へ戻ってくるポートをPC側で待ち受けさせます。トンネルはアプリ自身が保ち、切れれば掛け直します。再起動の後も、「SSHトンネルを閉じる」を実行するまでは自動で開き直します。
+= Computer
+: PC
+= its address, e.g. 10.9.0.2
+: PCのアドレス。例：10.9.0.2
+= default 22
+: 既定は22
+= Account
+: アカウント
+= the account on the computer that may only forward ports
+: ポートの転送だけが許されている、PC側のアカウント
+= The computer's host key
+: PCのホスト鍵
+= pinned: the line “ssh-ed25519 AAAA…” of the computer's own key — no other key is accepted
+: 固定します。PC自身の鍵の行「ssh-ed25519 AAAA…」を書きます。これ以外の鍵は受け付けません。
+= Forwards
+: 転送
+= one per line: name, the computer's address:port, this phone's address:port
+: 1行に1つ：名前、PC側のアドレス:ポート、この端末側のアドレス:ポート
+= Example: “ssh 127.0.0.1:2222 127.0.0.1:8022” — the computer listens on its own port 2222, and what connects there reaches port 8022 of this phone.
+: 例：「ssh 127.0.0.1:2222 127.0.0.1:8022」— PCが自分のポート2222で待ち受け、そこへの接続がこの端末のポート8022に届きます。
+= The name is what the status and the session notes call the forward.
+: 名前は、状態と接続の記録でその転送を呼ぶときに使われます。
+= If the computer refuses one forward, the tunnel is not kept: it is dialled again.
+: PCが転送を1つでも断ると、トンネルは保たずに掛け直します。
+= Store the answer in
+: 答えの保存先
+= variable (default: tunnel)
+: 変数（既定：tunnel）
+= Close SSH Tunnel
+: SSHトンネルを閉じる
+= Close the tunnel. It stays closed, also after a restart of the phone, until Open SSH Tunnel runs again
+: トンネルを閉じます。「SSHトンネルを開く」をもう一度実行するまで、端末を再起動しても閉じたままです。
+= Redial SSH Tunnel
+: SSHトンネルを掛け直す
+= Dial again at once instead of waiting — for a change of network. A tunnel that is up is left alone, and a closed one stays closed
+: 待たずにすぐ掛け直します。ネットワークが替わったときのためのものです。繋がっているトンネルには触れず、閉じてあるトンネルは閉じたままです。
+= SSH Tunnel Status
+: SSHトンネルの状態
+= The state of the tunnel as lines: wanted (yes / no), tunnel (up / dialling / down), since, to, and for every forward whether its port on this phone answers (local name: up / down)
+: トンネルの状態を行で返します：wanted（yes / no）、tunnel（up / dialling / down）、since、to、そして転送ごとに、この端末側のポートが応えるかどうか（local 名前: up / down）。
+= Try the phone's ports
+: 端末側のポートを確かめる
+= default on — connects to each forward's port on this phone to see whether anything answers there
+: 既定はオン。各転送のこの端末側のポートに接続し、何かが応えるかどうかを確かめます。
+= Lines of the trace
+: 経過の行数
+= default 0 — that many last lines of what the tunnel did follow after a line “---”
+: 既定は0。トンネルの経過の最後のその行数分を、「---」の行の後に付けます。
+= SSH Tunnel Key
+: SSHトンネルの鍵
+= This phone's public key for the tunnel, as a line for the computer's authorized keys. The key is made on first use, and its private half never leaves the app
+: この端末のトンネル用の公開鍵を、PCの authorized_keys に書く1行として返します。鍵は最初に使うときに作られ、秘密鍵がアプリの外に出ることはありません。
+= the name at the end of the line (default: jiyusagyoban-tunnel)
+: 行の末尾に付く名前（既定：jiyusagyoban-tunnel）
+= Store the key in
+: 鍵の保存先
+= variable (default: tunnel_key)
+: 変数（既定：tunnel_key）
+= Store the fingerprint in
+: 指紋の保存先
+= variable — “SHA256:…”, as ssh-keygen prints it
+: 変数。ssh-keygen が表示するのと同じ「SHA256:…」の形です。
+= SSH Tunnel Sessions
+: SSHトンネルの接続記録
+= What came through the tunnel, from the notes the app keeps: one line per connection
+: トンネルを通って来た接続を、アプリが付けている記録から返します。接続ごとに1行です。
+= default: list
+: 既定：list
+= list: one line per connection, newest first — when it began, the forward's name, how long it lasted. “…” = still open, “?” = the tunnel went down and the end is not known.
+: list：接続ごとに1行、新しい順。始まった日時、転送の名前、長さ。「…」＝まだ開いている、「?」＝トンネルが落ちて終わりが分からない。
+= watch: a line “LAST=” with the time of the last note, a line “N=” with the number of connections opened after “Since” and inside the hours, then those connections.
+: watch：最後の記録の時刻を示す「LAST=」の行、「いつから」より後に時間帯の中で開いた接続の数を示す「N=」の行、続いてその接続の一覧。
+= Since
+: いつから
+= watch: epoch seconds — only connections opened after it count
+: watch：エポック秒。これより後に開いた接続だけを数えます。
+= Hours from
+: 時間帯の始まり
+= watch: HH:mm
+: watch：HH:mm
+= Hours to
+: 時間帯の終わり
+= watch: HH:mm — may be past midnight
+: watch：HH:mm。日付をまたいでも構いません。
+= At most
+: 上限
+= lines (default: list 40, watch 12)
+: 行数（既定：list は40、watch は12）
+= variable (default: tunnel_sessions)
+: 変数（既定：tunnel_sessions）

@@ -338,3 +338,15 @@
 : — 終了しました。終了コード %1$s —
 = More about this switch
 : このスイッチの説明
+= Opens a reverse ssh tunnel to a computer and keeps it open; the computer must have this phone's tunnel key in its authorized keys.
+: PCへのssh逆トンネルを開いて保ちます。PCの authorized_keys に、この端末のトンネル用の鍵が登録されている必要があります。
+= Closes the reverse ssh tunnel; it stays closed until it is opened again.
+: ssh逆トンネルを閉じます。もう一度開くまで閉じたままです。
+= Makes the reverse ssh tunnel dial again at once.
+: ssh逆トンネルをすぐに掛け直させます。
+= Reads the state of the reverse ssh tunnel.
+: ssh逆トンネルの状態を読み取ります。
+= Reads this phone's public tunnel key.
+: この端末のトンネル用の公開鍵を読み取ります。
+= Reads the notes of what came through the reverse ssh tunnel.
+: ssh逆トンネルを通って来た接続の記録を読み取ります。

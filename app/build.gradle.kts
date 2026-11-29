@@ -541,6 +541,11 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
     // On-device APK signing for the generated per-target share-relay APKs (core/share/relay).
     implementation(libs.apksig)
+    // The reverse tunnel to the PC that the app holds itself (core/tunnel): an ssh client, and
+    // Bouncy Castle for what Android's own providers lack on older releases — ed25519 keys,
+    // curve25519 key exchange, chacha20-poly1305.
+    implementation(libs.jsch)
+    implementation(libs.bouncycastle.bcprov)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)

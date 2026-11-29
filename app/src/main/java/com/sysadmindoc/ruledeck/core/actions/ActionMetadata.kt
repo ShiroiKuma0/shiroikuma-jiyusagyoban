@@ -1935,6 +1935,106 @@ fun registerActionMetadata() {
     // --- 接続: measuring each SIM's real throughput ------------------------------------------------
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "ssh.tunnel.open",
+            name = "Open SSH Tunnel",
+            description = "Log in to a computer over ssh and have it listen on ports that lead back to this phone. The app holds the tunnel itself and redials when it drops; it opens it again after a restart, until Close SSH Tunnel runs",
+            category = "Network",
+            fields = listOf(
+                ActionField("host", "Computer", required = true, hint = "its address, e.g. 10.9.0.2"),
+                ActionField("port", "Port", FieldType.NUMBER, hint = "default 22"),
+                ActionField("user", "Account", required = true, hint = "the account on the computer that may only forward ports"),
+                ActionField("host_key", "The computer's host key", FieldType.MULTILINE, required = true, hint = "pinned: the line “ssh-ed25519 AAAA…” of the computer's own key — no other key is accepted"),
+                ActionField(
+                    "forwards", "Forwards", FieldType.MULTILINE, required = true,
+                    hint = "one per line: name, the computer's address:port, this phone's address:port",
+                    info = listOf(
+                        "Example: “ssh 127.0.0.1:2222 127.0.0.1:8022” — the computer listens on its own port 2222, and what connects there reaches port 8022 of this phone.",
+                        "The name is what the status and the session notes call the forward.",
+                        "If the computer refuses one forward, the tunnel is not kept: it is dialled again.",
+                    ),
+                ),
+                ActionField("var", "Store the answer in", hint = "variable (default: tunnel)"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "ssh.tunnel.close",
+            name = "Close SSH Tunnel",
+            description = "Close the tunnel. It stays closed, also after a restart of the phone, until Open SSH Tunnel runs again",
+            category = "Network",
+            fields = listOf(
+                ActionField("var", "Store the answer in", hint = "variable (default: tunnel)"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "ssh.tunnel.kick",
+            name = "Redial SSH Tunnel",
+            description = "Dial again at once instead of waiting — for a change of network. A tunnel that is up is left alone, and a closed one stays closed",
+            category = "Network",
+            fields = listOf(
+                ActionField("var", "Store the answer in", hint = "variable (default: tunnel)"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "ssh.tunnel.status",
+            name = "SSH Tunnel Status",
+            description = "The state of the tunnel as lines: wanted (yes / no), tunnel (up / dialling / down), since, to, and for every forward whether its port on this phone answers (local name: up / down)",
+            category = "Network",
+            fields = listOf(
+                ActionField("probe", "Try the phone's ports", FieldType.CHECKBOX, hint = "default on — connects to each forward's port on this phone to see whether anything answers there"),
+                ActionField("trace_lines", "Lines of the trace", FieldType.NUMBER, hint = "default 0 — that many last lines of what the tunnel did follow after a line “---”"),
+                ActionField("var", "Store the answer in", hint = "variable (default: tunnel)"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "ssh.tunnel.key",
+            name = "SSH Tunnel Key",
+            description = "This phone's public key for the tunnel, as a line for the computer's authorized keys. The key is made on first use, and its private half never leaves the app",
+            category = "Network",
+            fields = listOf(
+                ActionField("comment", "Comment", hint = "the name at the end of the line (default: jiyusagyoban-tunnel)"),
+                ActionField("var", "Store the key in", hint = "variable (default: tunnel_key)"),
+                ActionField("fingerprint_var", "Store the fingerprint in", hint = "variable — “SHA256:…”, as ssh-keygen prints it"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "ssh.tunnel.sessions",
+            name = "SSH Tunnel Sessions",
+            description = "What came through the tunnel, from the notes the app keeps: one line per connection",
+            category = "Network",
+            fields = listOf(
+                ActionField(
+                    "mode", "Mode", FieldType.DROPDOWN, options = listOf("list", "watch"), hint = "default: list",
+                    info = listOf(
+                        "list: one line per connection, newest first — when it began, the forward's name, how long it lasted. “…” = still open, “?” = the tunnel went down and the end is not known.",
+                        "watch: a line “LAST=” with the time of the last note, a line “N=” with the number of connections opened after “Since” and inside the hours, then those connections.",
+                    ),
+                ),
+                ActionField("since", "Since", FieldType.NUMBER, hint = "watch: epoch seconds — only connections opened after it count"),
+                ActionField("from", "Hours from", hint = "watch: HH:mm"),
+                ActionField("to", "Hours to", hint = "watch: HH:mm — may be past midnight"),
+                ActionField("limit", "At most", FieldType.NUMBER, hint = "lines (default: list 40, watch 12)"),
+                ActionField("var", "Store the answer in", hint = "variable (default: tunnel_sessions)"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "net.speedtest",
             name = "Speed Test",
             description = "Measure download/upload throughput over a chosen transport. Pins its own network, so a mobile test runs with WiFi still connected — WiFi never has to be switched off",
