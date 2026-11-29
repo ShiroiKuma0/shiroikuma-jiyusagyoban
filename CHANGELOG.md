@@ -9,6 +9,46 @@ Keeping our block strictly above upstream's own heading is not cosmetic: upstrea
 release directly under that heading, so their insertions and ours never touch and this file merges
 cleanly on a rebase instead of conflicting on every sync.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+012 — 2026-11-29
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+010`. The database stays at version 41.
+Build `+011` was a step towards this one and was not published.
+
+### An ssh reverse tunnel the app holds itself
+
+- **The app has its own ssh client and keeps a reverse tunnel open.** It logs in to a computer and
+  has it listen on ports that lead back to the phone — to the phone's ssh server, to adb, to
+  anything that listens on the phone. Until now this needed a script in Termux with a loop around
+  `ssh -N -R`; when Android killed Termux, the loop went with it and nothing dialled again. Here
+  the loop is a thread of the app's own process, which the automation service keeps alive.
+- **The wish is stored, and that is the kill switch.** “Open SSH Tunnel” remembers that the tunnel
+  is meant to be up: after the app's process or the phone starts again, the app opens it again by
+  itself. “Close SSH Tunnel” remembers the opposite, and the tunnel stays closed — also after a
+  reboot — until it is opened again.
+- **The key is made on the phone and never leaves the app.** An ed25519 key, made on first use and
+  kept in the app's private storage. “SSH Tunnel Key” gives the public half as a line for the
+  computer's `authorized_keys`, with its fingerprint. There is no password login.
+- **The computer's host key is pinned.** The step carries the host key; a computer that shows any
+  other key is refused.
+- **It redials by what happened.** A tunnel that was up and dropped is dialled again after 2 s. One
+  that never came up is retried every 5 s for two minutes, then every 15 s up to ten minutes, then
+  every minute. When the computer accepted the login but refused the ports — the dead session
+  before still holds them — or Android cut the dial off, it is retried every second, eight times.
+  “Redial SSH Tunnel” dials at once, for a task that runs on a change of network; a tunnel that is
+  up is left alone.
+- **“SSH Tunnel Status” says what a task needs to know**, as lines to show or to match: whether the
+  tunnel is meant to be up, whether it is up, dialling or down and since when, where it leads, and
+  for every forward whether its port on the phone answers — so that a task can start what is
+  missing. The last lines of the supervisor's trace follow on request.
+- **Session notes.** Every connection that comes through the tunnel is noted with its time, its
+  kind and its end. “SSH Tunnel Sessions” lists them, one line per session with how long it
+  lasted, or counts those that began inside given hours since the last look — for a task that
+  reports connections at night. Notes that end inside a tunnel after a hard kill are closed at the
+  next start.
+- **Six new actions** under Network — Open, Close, Redial, Status, Key, Sessions — all with their
+  Japanese names and descriptions. They are local-only: no remote trigger may run them.
+- Built with JSch 2.27.2 and Bouncy Castle 1.86.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+010 — 2026-11-28
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+006`. The database stays at version 41.
