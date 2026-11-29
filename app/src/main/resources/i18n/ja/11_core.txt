@@ -308,6 +308,8 @@
 # shizukuCapability("<feature>") — the sentence as it is composed
 = WiFi toggle on Android 10+ runs through Shizuku — install and start Shizuku, then grant this app access.
 : Android 10以降でのWi-Fiの切り替えはShizukuを通して行います。Shizukuをインストールして起動し、このアプリにアクセスを許可してください。
+= Reboot runs through Shizuku — install and start Shizuku, then grant this app access.
+: 再起動はShizukuを通して行います。Shizukuをインストールして起動し、このアプリにアクセスを許可してください。
 = Airplane mode runs through Shizuku — install and start Shizuku, then grant this app access.
 : 機内モードはShizukuを通して行います。Shizukuをインストールして起動し、このアプリにアクセスを許可してください。
 = Mobile data runs through Shizuku — install and start Shizuku, then grant this app access.

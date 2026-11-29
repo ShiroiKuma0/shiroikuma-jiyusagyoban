@@ -93,7 +93,29 @@ class TaskRunner(
     internal var returnedValue: ReturnedValue? = null
         private set
 
-    suspend fun run(task: Task): TaskRunReport {
+    /**
+     * Runs [task] and writes every step that failed into the run trace, with the step's own error
+     * line. Until 2026-11-29 the trace said only "enter" and "done": a step that failed inside a
+     * background run (the tunnel keeper's Termux call at 13:05 that day) left no reason anywhere
+     * that can be read from outside the app.
+     */
+    suspend fun run(task: Task): TaskRunReport = runUntraced(task).also { report ->
+        val failed = report.traces.filter {
+            it.status == ActionTraceStatus.FAILURE || it.status == ActionTraceStatus.TIMEOUT
+        }
+        failed.take(MAX_TRACED_FAILURES).forEach { step ->
+            RunTrace.line(
+                "FAIL '${task.name}' #${task.id} step ${step.index + 1} ${step.actionType}" +
+                    (if (report.success) " (run went on)" else "") + ": " +
+                    step.message.replace('\n', ' ').take(MAX_TRACED_MESSAGE),
+            )
+        }
+        if (failed.size > MAX_TRACED_FAILURES) {
+            RunTrace.line("FAIL '${task.name}' #${task.id} … and ${failed.size - MAX_TRACED_FAILURES} more failed steps")
+        }
+    }
+
+    private suspend fun runUntraced(task: Task): TaskRunReport {
         runningTask = task
         stopThisRun = false
         returnedValue = null
@@ -1295,6 +1317,10 @@ private fun rewriteParamSugar(text: String): String =
 
 /** Safety cap on total interpreted steps to bound pathological flow.foreach loops. */
 internal const val MAX_FLOW_STEPS = 100_000
+
+/** How many failed steps of one run reach the run trace, and how much of each error line. */
+private const val MAX_TRACED_FAILURES = 6
+private const val MAX_TRACED_MESSAGE = 400
 private const val FLOW_ERROR_MESSAGE = "FLOW_ERROR_MESSAGE"
 private const val FLOW_ERROR_ACTION = "FLOW_ERROR_ACTION"
 private const val FLOW_ERROR_INDEX = "FLOW_ERROR_INDEX"

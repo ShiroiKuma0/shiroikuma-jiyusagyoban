@@ -187,7 +187,10 @@ object ActionCapabilityRegistry {
         "track.fastforward" to mediaKeyCapability("Fast forward via media key dispatch."),
         "media.mute" to volumeCapability("Mutes a stream. May be blocked by Do Not Disturb policy."),
         "tts.speak" to audioOutputCapability("Uses Android TTS engine to speak text aloud."),
-        "reboot" to elevatedUnsupported("reboot", "Reboot requires privileged device-owner or system app access."),
+        // Fork: RebootAction runs `svc power reboot` through ShizukuShell — a plain Shizuku-gated
+        // action like power.off and wake. Upstream's elevatedUnsupported() here marked the step
+        // Unsupported on every phone and made the pre-flight refuse the task (白い熊, 2026-11-29).
+        "reboot" to shizukuCapability("Reboot"),
         "power.off" to ActionCapability(CapabilityLevel.RequiresSetup, "Powers off the device through Shizuku — install and start Shizuku, then grant this app access.", CapabilityRequirement.Shizuku, blocking = true),
         // Upstream's lock action now works: a force-lock-only device admin, activated from Setup.
         // The fork's old "Unsupported" claim would refuse to add an action that runs.

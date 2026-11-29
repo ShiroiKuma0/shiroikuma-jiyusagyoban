@@ -77,16 +77,32 @@ class VibrateAction : DeclaredAction(ActionCatalog.require("vibrate")) {
 }
 
 /**
- * Reboot device.
+ * Reboot device — through the fork's plain Shizuku shell (`svc power reboot`, falling back to
+ * `reboot`), exactly as [PowerOffAction] and [WakeAction] work.
  *
- * The Shizuku allowlist only admits a normal reboot. Metadata exposes no mode field, and
- * leftover `mode` args from an import are ignored rather than failing the reboot.
+ * Upstream sends this through its "elevated" user-service transport, which the phones do not
+ * have: the step was marked Unsupported and the pre-flight refused every task containing it
+ * (白い熊, 2026-11-29). The shell user may reboot — `adb reboot` is the same call.
+ *
+ * Only a normal reboot. Metadata exposes no mode field, and leftover `mode` args from an import
+ * are ignored rather than failing the reboot.
  */
 class RebootAction : DeclaredAction(ActionCatalog.require("reboot")) {
 
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
-        ctx.logger("Reboot")
-        return ctx.runShizukuAction("reboot", "Reboot")
+        if (!ShizukuShell.available()) {
+            return ActionResult.Failure("reboot needs Shizuku running + access granted")
+        }
+        return withContext(Dispatchers.IO) {
+            val ok = runCatching { ShizukuShell.exec("svc power reboot").exitCode == 0 }.getOrDefault(false) ||
+                runCatching { ShizukuShell.exec("reboot").exitCode == 0 }.getOrDefault(false)
+            if (ok) {
+                ctx.logger("Reboot")
+                ActionResult.Success
+            } else {
+                ActionResult.Failure("reboot command failed")
+            }
+        }
     }
 }
 

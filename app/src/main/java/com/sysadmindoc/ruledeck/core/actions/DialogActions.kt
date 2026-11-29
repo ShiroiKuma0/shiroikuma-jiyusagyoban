@@ -265,6 +265,12 @@ class PickDirectoryAction : Action {
  * `size` ("normal" / "large" / "full") and `markup` turn the same action into a readable page: a
  * reference sheet needs the width, and headings/bold/underline, that the default narrow dialog of
  * unstyled text cannot give it. Both default off, so every existing dialog looks exactly as before.
+ *
+ * A question that must not be answered by accident (白い熊, 2026-11-29 — power off and reboot, run
+ * from a launcher shortcut): `icon` puts a large coloured icon above the title (a name from
+ * [com.opentasker.core.dialog.dialogIconOf]; `icon_color` is a role word or `#RRGGBB`), `danger`
+ * lends the OK pill the Delete red, and `default_button` = `cancel` makes Cancel the heavy pill —
+ * OK is then the thin one. Back, a tap outside and the timeout already mean Cancel.
  */
 class TextDialogAction : Action {
     override val id = "dialog.text"
@@ -284,6 +290,16 @@ class TextDialogAction : Action {
             // Unset or unreadable (an unexpanded "%Sheet_Scale" before its settings task has ever
             // run) means the theme's own sizes — never a broken dialog.
             putExtra(DialogActivity.EXTRA_TEXT_SCALE, args["text_scale"]?.trim()?.toFloatOrNull() ?: 1f)
+            putExtra(DialogActivity.EXTRA_ICON, args["icon"]?.trim().orEmpty())
+            putExtra(DialogActivity.EXTRA_ICON_COLOR, args["icon_color"]?.trim().orEmpty())
+            putExtra(
+                DialogActivity.EXTRA_DANGER,
+                args["danger"]?.trim()?.lowercase() in setOf("true", "1", "yes", "on"),
+            )
+            putExtra(
+                DialogActivity.EXTRA_CANCEL_IS_DEFAULT,
+                args["default_button"]?.trim()?.lowercase() == "cancel",
+            )
         }
         args["store"]?.trim()?.takeIf { it.isNotEmpty() }?.let { store ->
             ctx.variables.set(store, if (outcome is DialogOutcome.Confirmed) "true" else "false")

@@ -28,7 +28,21 @@ import androidx.compose.foundation.verticalScroll
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.sysadmindoc.ruledeck.ui.components.destructiveButtonColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -186,6 +200,10 @@ class DialogActivity : ComponentActivity() {
                         onConfirm = { picked -> settle(DialogOutcome.Confirmed(picked.joinToString("\n"))) },
                         onCancel = { settle(DialogOutcome.Cancelled) })
                     else -> TextDialog(title, text, okLabel, textCancelLabel, settingsTargets,
+                        icon = dialogIconOf(intent.getStringExtra(EXTRA_ICON).orEmpty()),
+                        iconColor = intent.getStringExtra(EXTRA_ICON_COLOR).orEmpty(),
+                        danger = intent.getBooleanExtra(EXTRA_DANGER, false),
+                        cancelIsDefault = intent.getBooleanExtra(EXTRA_CANCEL_IS_DEFAULT, false),
                         markup = intent.getBooleanExtra(EXTRA_MARKUP, false),
                         size = dialogSizeOf(intent.getStringExtra(EXTRA_SIZE).orEmpty()),
                         textScale = intent.getFloatExtra(EXTRA_TEXT_SCALE, 1f).coerceIn(0.5f, 3f),
@@ -289,6 +307,10 @@ class DialogActivity : ComponentActivity() {
         const val EXTRA_MARKUP = "markup" // TEXT: read the body as the lightweight markup below
         const val EXTRA_SIZE = "size"     // TEXT: "normal" (default) / "large" / "full"
         const val EXTRA_TEXT_SCALE = "text_scale" // TEXT: font multiplier, 1 = the theme's own sizes
+        const val EXTRA_ICON = "icon"             // TEXT: name of a large icon above the title (dialogIconOf)
+        const val EXTRA_ICON_COLOR = "icon_color" // TEXT: a role word or #RRGGBB
+        const val EXTRA_DANGER = "danger"         // TEXT: OK is a dangerous answer — drawn in the Delete red
+        const val EXTRA_CANCEL_IS_DEFAULT = "cancel_is_default" // TEXT: Cancel is the heavy pill, OK the thin one
 
         const val TYPE_INPUT = "input"
         const val TYPE_LIST = "list"
@@ -484,12 +506,16 @@ private fun ListMultiSelectDialog(
 }
 
 @Composable
-private fun TextDialog(
+internal fun TextDialog(
     title: String,
     text: String,
     okLabel: String,
     cancelLabel: String?,
     settingsTargets: List<Pair<String, String>>,
+    icon: ImageVector? = null,
+    iconColor: String = "",
+    danger: Boolean = false,
+    cancelIsDefault: Boolean = false,
     markup: Boolean,
     size: DialogSize,
     textScale: Float,
@@ -497,7 +523,21 @@ private fun TextDialog(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
+    // The default answer is the heavy pill (3 dp, bold) and the other one the thin pill. A dangerous
+    // OK lends the Delete red to its frame and label, and stays unfilled like every pill.
+    val okColors = if (danger) destructiveButtonColors() else null
+    val okIsMain = !(cancelIsDefault && cancelLabel != null)
     AlertDialog(
+        icon = icon?.let { glyph ->
+            {
+                Icon(
+                    glyph,
+                    contentDescription = null,
+                    modifier = Modifier.size(64.dp * textScale),
+                    tint = dialogIconColor(iconColor, danger),
+                )
+            }
+        },
         modifier = dialogModifier().then(size.surfaceModifier()),
         // With no cancel button an outside/back dismissal resolves as OK — the only outcome — so the
         // dialog can never get stuck; with a cancel button it keeps the distinct Cancelled outcome.
@@ -534,10 +574,21 @@ private fun TextDialog(
                 settingsTargets.forEach { (reqName, label) -> SettingsPill(label) { onOpenSettings(reqName) } }
             }
         },
-        confirmButton = { Button(onClick = onConfirm) { Text(okLabel) } },
+        // The default answer stands at the right end, where the thumb lands — so with Cancel as the
+        // default the two change places: Cancel right and heavy, the dangerous OK left and thin
+        // (白い熊, 2026-11-29). The slot called "confirm" is merely the right-hand one.
+        confirmButton = {
+            if (okIsMain) Button(onClick = onConfirm, colors = okColors) { Text(okLabel) }
+            else Button(onClick = onCancel) { Text(cancelLabel.orEmpty()) }
+        },
         // An explicitly blank cancel label (dialog.text with cancel="") drops the dismiss button —
         // for acknowledgment-only dialogs where there is nothing to cancel.
-        dismissButton = cancelLabel?.let { { OutlinedButton(onClick = onCancel) { Text(it) } } },
+        dismissButton = cancelLabel?.let {
+            {
+                if (okIsMain) OutlinedButton(onClick = onCancel) { Text(it) }
+                else OutlinedButton(onClick = onConfirm, colors = okColors) { Text(okLabel) }
+            }
+        },
         // "large"/"full" have to opt out of the platform's fixed dialog width before any fillMaxWidth
         // on the surface can take effect.
         properties = DialogProperties(usePlatformDefaultWidth = size == DialogSize.NORMAL),
@@ -552,6 +603,42 @@ private fun TextDialog(
 // unreadable. `size` widens the surface; `markup` gives the body headings, bold and underline so the
 // sheet has structure rather than being one grey block.
 // ---------------------------------------------------------------------------------------------
+
+/**
+ * The icon a `dialog.text` may carry above its title, by the word its `icon` field holds. A word
+ * that names none gives no icon — never a broken dialog.
+ */
+internal fun dialogIconOf(name: String): ImageVector? = when (name.trim().lowercase()) {
+    "power", "power_off", "poweroff", "shutdown" -> Icons.Filled.PowerSettingsNew
+    "reboot", "restart" -> Icons.Filled.RestartAlt
+    "screen", "screen_off", "sleep" -> Icons.Filled.Bedtime
+    "warning" -> Icons.Filled.Warning
+    "delete" -> Icons.Filled.Delete
+    "lock" -> Icons.Filled.Lock
+    "question" -> Icons.AutoMirrored.Filled.HelpOutline
+    "info" -> Icons.Filled.Info
+    else -> null
+}
+
+/**
+ * The colour of that icon: a role word (what the dialog is about, as in the menus), a literal
+ * `#RRGGBB`, or — left blank — the Delete red for a dangerous question and the dialog's own icon
+ * role for every other.
+ */
+@Composable
+private fun dialogIconColor(spec: String, danger: Boolean): Color = when (spec.trim().lowercase()) {
+    "" -> role(if (danger) UiRole.DELETE else UiRole.DIALOG_ICON)
+    "delete", "danger", "red" -> role(UiRole.DELETE)
+    "connect", "green" -> role(UiRole.ICON_CONNECT)
+    "message", "blue" -> role(UiRole.ICON_MESSAGE)
+    "contact" -> role(UiRole.ICON_CONTACT)
+    "share", "orange" -> role(UiRole.ICON_SHARE)
+    "block", "rose" -> role(UiRole.ICON_BLOCK)
+    "view", "accent" -> role(UiRole.ICON_VIEW)
+    "warning" -> role(UiRole.WARNING)
+    else -> runCatching { Color(android.graphics.Color.parseColor(spec.trim())) }
+        .getOrElse { role(UiRole.DIALOG_ICON) }
+}
 
 /** How much of the screen a text dialog claims. */
 internal enum class DialogSize { NORMAL, LARGE, FULL }

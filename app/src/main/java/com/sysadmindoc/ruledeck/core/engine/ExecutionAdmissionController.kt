@@ -28,7 +28,13 @@ data class ExecutionAdmissionLimits(
     }
 
     companion object {
-        const val DEFAULT_GLOBAL_MAX_ACTIVE = 8
+        /**
+         * 16 in the fork, upstream's 8 (白い熊, 2026-11-29). At a full minute this workspace fires
+         * the clock, the battery line, the 携帯 rounds and the watchdogs together; with 8 places a
+         * profile's run was refused outright — six times in one afternoon, the tunnel's sshd keeper
+         * among them at 14:00:00. A refused run is not queued, it is lost.
+         */
+        const val DEFAULT_GLOBAL_MAX_ACTIVE = 16
         const val DEFAULT_PROFILE_MAX_ACTIVE = 2
         const val DEFAULT_GLOBAL_BURST_LIMIT = 32
         const val DEFAULT_PROFILE_BURST_LIMIT = 8

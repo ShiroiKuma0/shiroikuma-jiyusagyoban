@@ -57,7 +57,7 @@ class RuleDeckBundleCodecTest {
                     name = "Restricted",
                     actions = listOf(
                         ActionSpec(type = "notify.show"),
-                        ActionSpec(type = "reboot"),
+                        ActionSpec(type = "tile.set"),
                         ActionSpec(type = "log"),
                     ),
                 )
@@ -66,10 +66,9 @@ class RuleDeckBundleCodecTest {
 
         val requirements = bundle.metadata.capabilityRequirements.associateBy { it.actionId }
         assertEquals(CapabilityLevel.RequiresSetup, requirements.getValue("notify.show").level)
-        // Upstream made reboot setup-gated in 8b32a9b when it added the Shizuku user service. The fork
-        // keeps it Unsupported: shell access is not enough for a reboot, it wants device-owner or
-        // system-app privilege, so it fails closed rather than pretending Shizuku helps.
-        assertEquals(CapabilityLevel.Unsupported, requirements.getValue("reboot").level)
+        // The unsupported exemplar is `tile.set` (an unimplemented placeholder). It used to be
+        // `reboot`, which the fork runs through the plain Shizuku shell since 2026-11-29.
+        assertEquals(CapabilityLevel.Unsupported, requirements.getValue("tile.set").level)
         assertFalse(requirements.containsKey("log"))
         assertFalse(bundle.metadata.warnings.any { it.contains("manifest did not match") })
     }
@@ -93,9 +92,9 @@ class RuleDeckBundleCodecTest {
         val bundle = RuleDeckBundle(
             appVersion = "0.2.13",
             exportedAtEpochMs = 123L,
-            // `reboot`, not upstream's `app.kill`: in the fork app.kill runs through Shizuku and is
+            // `tile.set`, not upstream's `app.kill`: in the fork app.kill runs through Shizuku and is
             // therefore supported, so it would raise no "unsupported actions" warning at all.
-            tasks = listOf(Task(id = 1, name = "Task", actions = listOf(ActionSpec(type = "reboot")))),
+            tasks = listOf(Task(id = 1, name = "Task", actions = listOf(ActionSpec(type = "tile.set")))),
             profiles = listOf(Profile(id = 1, name = "Broken", enterTaskId = 99, exitTaskId = 42)),
         )
 

@@ -51,10 +51,6 @@ class ActionRegistrationCompletenessTest {
             // The same landing pad for a MacroDroid action the importer could not map (upstream
             // 0.2.88 added the MacroDroid importer beside the Tasker one).
             "macrodroid.unsupported",
-            // Shell access is not enough: it wants device-owner or system-app privilege. (The fork's
-            // polarity is the reverse of upstream's here — app.kill runs through Shizuku and is
-            // addable, reboot is not.)
-            "reboot",
             // Android 13+ blocks direct Bluetooth enable/disable for ordinary apps.
             "bluetooth.set",
             // Upstream 0.2.95's hotspot needs Android 11. A JVM test reports SDK 0, so it reads as

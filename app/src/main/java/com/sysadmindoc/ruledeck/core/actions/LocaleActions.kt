@@ -42,10 +42,28 @@ class GetLocaleAction : Action {
 }
 
 /**
+ * The system's locale list after the user picks [target]'s language in Settings: the entry of that
+ * language which the list already holds goes first, unchanged (the list's "en-JP" stays "en-JP",
+ * whatever region the request named), and the rest follow in their old order. Before 2026-11-29 the
+ * requested tag itself was put in front, so a task asking for "en-CZ" on a phone holding "en-JP"
+ * ADDED a third entry instead of choosing the second.
+ */
+internal fun promoteLocale(existing: List<Locale>, target: Locale): List<Locale> {
+    val held = existing.firstOrNull { it.language == target.language }
+    val first = held ?: target
+    return listOf(first) + existing.filter { it !== held && it.toLanguageTag() != first.toLanguageTag() }
+}
+
+/**
  * `Set Locale` — change the system locale, persistently, without root.
  *
+ * It does what tapping a language in Settings → 言語と地域 does (白い熊, 2026-11-29): the entry of
+ * that LANGUAGE which the system's list already holds moves to the top, exactly as it stands —
+ * region included — and every other entry keeps its order. Nothing is added and nothing removed.
+ * Only a language the list does not hold yet is put in front as the tag given. ([promoteLocale])
+ *
  * Args:
- *   - "locale":     a BCP-47 tag ("en-CZ"), or two comma-separated tags ("ja-CZ,en-CZ")
+ *   - "locale":     a language or BCP-47 tag ("en", "en-JP"), or two comma-separated ones ("ja,en")
  *                   meaning toggle: set the first whose language differs from the current one.
  *   - "result_var": optional variable that receives the tag actually set.
  *
@@ -106,19 +124,14 @@ class SetLocaleAction : Action {
             // language. Replacing the list with LocaleList(target) alone dropped the other language
             // from the system (EMUI removed English from 言語と地域 on the ja switch, 白い熊 2026-07-23).
             val existing = config.locales
-            val ordered = buildList {
-                add(target)
-                for (i in 0 until existing.size()) {
-                    val loc = existing[i]
-                    if (loc.toLanguageTag() != target.toLanguageTag()) add(loc)
-                }
-            }
+            val ordered = promoteLocale((0 until existing.size()).map { existing[it] }, target)
+            val chosen = ordered.first()
             config.setLocales(LocaleList(*ordered.toTypedArray()))
             // userSetLocale=true marks the change as user-chosen so the framework persists it.
             runCatching { Configuration::class.java.getField("userSetLocale").setBoolean(config, true) }
             am.javaClass.getMethod("updatePersistentConfiguration", Configuration::class.java).invoke(am, config)
-            args["result_var"]?.trim()?.ifBlank { null }?.let { ctx.variables.set(it, target.toLanguageTag()) }
-            ctx.logger("Set locale: ${current.toLanguageTag()} → ${target.toLanguageTag()}")
+            args["result_var"]?.trim()?.ifBlank { null }?.let { ctx.variables.set(it, chosen.toLanguageTag()) }
+            ctx.logger("Set locale: ${current.toLanguageTag()} → ${chosen.toLanguageTag()}")
             ActionResult.Success
         } catch (e: Exception) {
             // A hidden-API block surfaces as NoSuchMethodException — name it so the fallback

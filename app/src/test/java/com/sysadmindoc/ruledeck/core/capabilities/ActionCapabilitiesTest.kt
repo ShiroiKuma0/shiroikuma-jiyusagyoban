@@ -10,9 +10,8 @@ class ActionCapabilitiesTest {
     @Test
     fun unsupportedActionsCannotBeAddedFromUi() {
         // `wifi.toggle` is NOT in this list any more: the fork drives it through Shizuku, so it is
-        // setup-gated and addable. These two genuinely cannot work — reboot needs device-owner
-        // privilege, and the Quick Settings tile update is unimplemented.
-        assertFalse(ActionCapabilityRegistry.get("reboot").canAdd)
+        // setup-gated and addable. Nor is `reboot` (2026-11-29): the shell user may reboot, so it
+        // runs through the plain Shizuku shell. The Quick Settings tile update is unimplemented.
         assertFalse(ActionCapabilityRegistry.get("tile.set").canAdd)
     }
 
@@ -24,10 +23,8 @@ class ActionCapabilitiesTest {
      * the thing the fork exists to change.
      */
     fun elevatedActionsAreSetupGatedOnShizuku() {
-        // `reboot` is the exception and stays unsupported: shell access is not enough for it, it wants
-        // device-owner or system-app privilege, so it fails closed rather than pretending Shizuku helps.
         // The hotspot is a framework call with its own SDK floor; theHotspotActionNeedsAndroidEleven… covers it.
-        (ShizukuPowerBackend.elevatedActionIds - ShizukuPowerBackend.frameworkActionIds - "reboot").forEach { actionId ->
+        (ShizukuPowerBackend.elevatedActionIds - ShizukuPowerBackend.frameworkActionIds).forEach { actionId ->
             val capability = ActionCapabilityRegistry.get(actionId)
             assertEquals("$actionId should be setup-gated", CapabilityLevel.RequiresSetup, capability.level)
             assertTrue("$actionId must remain addable", capability.canAdd)
@@ -54,11 +51,14 @@ class ActionCapabilitiesTest {
     }
 
     @Test
-    fun rebootStaysUnsupportedBecauseShizukuIsNotEnoughForIt() {
+    fun rebootIsSetupGatedOnShizukuLikePowerOff() {
+        // Marked Unsupported it could not even be run: the pre-flight refuses a task that holds an
+        // unsupported step. The shell user may reboot (`svc power reboot`), so Shizuku is enough.
         val capability = ActionCapabilityRegistry.get("reboot")
 
-        assertEquals(CapabilityLevel.Unsupported, capability.level)
-        assertFalse(capability.canAdd)
+        assertEquals(CapabilityLevel.RequiresSetup, capability.level)
+        assertTrue(capability.canAdd)
+        assertEquals(CapabilityRequirement.Shizuku, capability.requirement)
     }
 
     @Test

@@ -536,6 +536,8 @@
 : システムロケールを永続的に変更します（root不要）。adbで一度だけ、次の2つを許可しておく必要があります：pm grant shiroikuma.jiyusagyoban android.permission.CHANGE_CONFIGURATION + appops set shiroikuma.jiyusagyoban WRITE_SETTINGS allow
 = Locale
 : ロケール
+= ja or en — or ja,en to toggle (sets the one not current). As in Settings: the language's entry in the system's list moves to the top as it stands, the rest keep their order
+: ja または en — ja,en と書くと切り替え（今のものでない方を設定します）。設定アプリと同じ動き：システムの一覧にあるその言語の項目がそのまま先頭へ移り、他は順番を保ちます
 = en-CZ — or ja-CZ,en-CZ to toggle (sets the one not current)
 : en-CZ — または ja-CZ,en-CZ で切り替え（現在のものでない方を設定）
 = Store set tag into

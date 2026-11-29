@@ -1101,6 +1101,10 @@ fun registerActionMetadata() {
                 ActionField("size", "Size", hint = "normal (default) / large / full — full nearly fills the screen and the body scrolls"),
                 ActionField("markup", "Formatted text", FieldType.CHECKBOX, hint = "read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*"),
                 ActionField("text_scale", "Font scale", hint = "1 = the theme's own size (default), 1.5 = half again as big. Clamped 0.5–3"),
+                ActionField("icon", "Icon", hint = "a large icon above the title: power / reboot / screen / warning / delete / lock / question / info. Blank = none"),
+                ActionField("icon_color", "Icon colour", hint = "delete (red) / connect (green) / message (blue) / contact (light blue) / share (orange) / block (rose) / view (accent), or #RRGGBB. Blank = red for a dangerous question, else the dialog's icon colour"),
+                ActionField("danger", "Dangerous question", FieldType.CHECKBOX, hint = "the OK button is drawn in the delete red"),
+                ActionField("default_button", "Default button", hint = "ok (default) / cancel — the default button is the heavy one. Back and a tap outside always cancel"),
                 ActionField("store", "Store OK in", hint = "variable set to true/false (optional)"),
                 ActionField("timeout", "Close after (s)", FieldType.NUMBER, hint = "0 = wait indefinitely"),
             )
@@ -3017,7 +3021,7 @@ fun registerActionMetadata() {
             category = "Settings",
             fields = listOf(
                 ActionField("locale", "Locale", required = true,
-                    hint = "en-CZ — or ja-CZ,en-CZ to toggle (sets the one not current)"),
+                    hint = "ja or en — or ja,en to toggle (sets the one not current). As in Settings: the language's entry in the system's list moves to the top as it stands, the rest keep their order"),
                 ActionField("result_var", "Store set tag into", hint = "variable receiving the tag actually set"),
             )
         )

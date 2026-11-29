@@ -780,6 +780,20 @@
 : フォントの倍率
 = 1 = the theme's own size (default), 1.5 = half again as big. Clamped 0.5–3
 : 1 = テーマ本来のサイズ（既定）、1.5 = その1.5倍。0.5–3 の範囲に収められます。
+= a large icon above the title: power / reboot / screen / warning / delete / lock / question / info. Blank = none
+: 題名の上に置く大きなアイコン：power / reboot / screen / warning / delete / lock / question / info。空欄 = なし
+= Icon colour
+: アイコンの色
+= delete (red) / connect (green) / message (blue) / contact (light blue) / share (orange) / block (rose) / view (accent), or #RRGGBB. Blank = red for a dangerous question, else the dialog's icon colour
+: delete（赤） / connect（緑） / message（青） / contact（水色） / share（橙） / block（薔薇色） / view（基調色）、または #RRGGBB。空欄 = 危険な問いなら赤、それ以外はダイアログのアイコンの色
+= Dangerous question
+: 危険な問い
+= the OK button is drawn in the delete red
+: OKのボタンを削除の赤で描きます
+= Default button
+: 既定のボタン
+= ok (default) / cancel — the default button is the heavy one. Back and a tap outside always cancel
+: ok（既定） / cancel — 既定のボタンが太い方になります。「戻る」と外側のタップは常にキャンセルです
 = Store OK in
 : OKの格納先
 = variable set to true/false (optional)
