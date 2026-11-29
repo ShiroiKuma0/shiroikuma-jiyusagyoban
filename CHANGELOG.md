@@ -9,6 +9,57 @@ Keeping our block strictly above upstream's own heading is not cosmetic: upstrea
 release directly under that heading, so their insertions and ours never touch and this file merges
 cleanly on a rebase instead of conflicting on every sync.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+016 — 2026-11-29
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+012`. The database stays at version 41.
+Builds `+013`, `+014` and `+015` were steps towards this one and were not published.
+
+### Reboot works
+
+- **“Reboot Device” runs through the plain Shizuku shell** — `svc power reboot`, and `reboot` if
+  that fails — exactly as “Power Off” and “Wake” do. Upstream sends the step through its “elevated”
+  user-service transport, which a phone without it cannot use: the step was marked “Unsupported”,
+  and a task that holds an unsupported step is refused before it starts. It is now an ordinary
+  Shizuku-gated step: install and start Shizuku, grant the app access.
+
+### A question that cannot be answered by accident
+
+- **“Text Dialog” can ask before something that cannot be taken back.** Four new fields:
+  - **Icon** — a large icon above the title: `power`, `reboot`, `screen`, `warning`, `delete`,
+    `lock`, `question` or `info`.
+  - **Icon colour** — a role word (`delete` red, `connect` green, `message` blue, `contact` light
+    blue, `share` orange, `block` rose, `view` accent) or `#RRGGBB`. Left blank it is red for a
+    dangerous question and the dialog's own icon colour otherwise.
+  - **Dangerous question** — the OK pill takes the delete red on its frame and label. It stays
+    unfilled, like every pill.
+  - **Default button** — `cancel` makes Cancel the heavy pill and puts it at the right end, where
+    the thumb lands; the dangerous OK is then the thin pill at the left. Back and a tap outside
+    cancel, as before.
+- All four have Japanese labels and hints in the editor. Every existing dialog looks as it did.
+
+### “Set Locale” does what a tap in Settings does
+
+- **The language's entry in the system's list moves to the top as it stands; the rest keep their
+  order.** Nothing is added and nothing removed — the behaviour of tapping a language in the
+  system's own language list. The step now takes a bare language (`ja`, `en`, or `ja,en` to
+  toggle). Until now it put the requested tag itself in front, so a task asking for `en-CZ` on a
+  phone whose list held `en-JP` added a third entry instead of choosing the second.
+- Only a language the list does not hold yet is put in front as the tag given.
+
+### The run trace says why a step failed
+
+- **Every failed step of a run is written to the run trace with its own error line**:
+  `FAIL '<task>' #<id> step <n> <action>: <message>`, with “(run went on)” where the step was
+  allowed to fail. Until now the trace said only that a run entered and was done; a step that
+  failed in a background run left its reason nowhere that can be read from outside the app. At
+  most six lines per run, each cut at 400 characters.
+
+### Fixes
+
+- **Sixteen runs at once instead of eight.** At a full minute a workspace with many profiles —
+  a clock, a battery line, watchdogs — filled all eight places, and a further run was refused
+  outright: it is not queued, it is lost. Seen six times in one afternoon.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+012 — 2026-11-29
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+010`. The database stays at version 41.
