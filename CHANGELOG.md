@@ -9,6 +9,58 @@ Keeping our block strictly above upstream's own heading is not cosmetic: upstrea
 release directly under that heading, so their insertions and ours never touch and this file merges
 cleanly on a rebase instead of conflicting on every sync.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+024 — 2026-11-29
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+016`. The database stays at version 41.
+Builds `+017` to `+023` were steps towards this one and were not published.
+
+### A phone's ssh tunnel, held for a while
+
+- **“Open SSH Tunnel” takes a time limit.** New fields **Minutes** and **This boot only**: a tunnel
+  opened for a while closes itself on the second and says so in its trace. Inside its time it comes
+  back by itself after an update or a restart of the app; after a reboot of the phone it is not
+  opened again. Asking again for a tunnel that is open only moves its end.
+- **The tunnel notices a change of network at once.** The supervisor watches the real networks under
+  it — not a VPN, which stays up while the Wi-Fi beneath it comes and goes — and drops and redials
+  when Wi-Fi comes or goes, holding the phone awake for up to 45 seconds to finish. Its keep-alive and
+  timeouts alone stand still while the phone sleeps: a tunnel whose Wi-Fi had gone was noticed dead
+  only after three and a half minutes.
+- **“SSH Tunnel Status” and “SSH Tunnel Sessions” can answer as boxes for reading** (`format` =
+  `box`): the tunnel, the ports on this phone, the last steps, what came through — titled, in the
+  phone's language. The plain lines for matching are unchanged.
+- **“SSH Tunnel Sessions” can be limited to what came through since the tunnel was opened.**
+
+### Messages that stay until they are read
+
+- **New action “Information Dialog”** (`dialog.info`). It stays until OK is pressed, has no Cancel,
+  and does not make the task wait. A message that arrives while the one before is still on screen
+  joins it in the same dialog, the newest first, each with its time — so the dialog always shows
+  everything not yet dismissed. Messages are gathered per key; the title counts them.
+- **A text dialog's icon can stand on the title's line** (“Icon in title”), instead of large above
+  it, and there are icons for what a message is about: `tunnel`, `key`, `root`, `phone`, `signal`,
+  `sessions`, `state`.
+- A large dialog is never taller than nine tenths of the screen, so its OK button stays reachable.
+
+### A long text as a guide
+
+- **A section heading can carry a coloured icon**: `## {icon:name|colour} title`. The colours are
+  the seven section colours of the UI page (`base`, `controls`, `words`, `frame`, `reach`,
+  `section_warning`, `flash`), or any colour word the dialog's own icon takes.
+- **`{index}` alone on a line draws a chapter index**: a wrapping row of outlined chips, one per
+  section, each as wide as its content, with its section's icon in its colour. A tap scrolls to the
+  section.
+- **`{fold}` alone on a line makes the sections fold**: closed at first, › when closed and ⌄ when
+  open at the right of the heading; a tap on the heading opens or closes it, a tap on its chip
+  opens it and scrolls to it.
+- **Two fingers resize the text of a text dialog**, from a little over half to three times its size.
+  The text wraps anew at the new size; one finger scrolls as before.
+- New icon names for chapters: `apps`, `master`, `sim`, `groups`, `settings`, `test`, `call`, `add`,
+  `run`, `update`, `workspace`, `network`, `computer`, `language`.
+
+### Japanese
+
+- Every new field, hint and box label has its Japanese text.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+016 — 2026-11-29
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+012`. The database stays at version 41.
