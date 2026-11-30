@@ -109,7 +109,7 @@ fun HuaweiSleepCard(
         ((today.timeInMillis / 86_400_000L) - (night.timeInMillis / 86_400_000L)).toInt()
     }
     val dated = remember(s) {
-        java.text.SimpleDateFormat("M/d", java.util.Locale.getDefault())
+        java.text.SimpleDateFormat("M月d日", java.util.Locale.getDefault())
             .format(java.util.Date(s.startSeconds * 1000L))
     }
 

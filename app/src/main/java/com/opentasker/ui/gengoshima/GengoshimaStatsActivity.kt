@@ -150,7 +150,7 @@ private fun StatsScreen(onClose: () -> Unit) {
 
         Card("島ごと / Per island") {
             val playsBy = plays.associate { it.sentenceId to it.plays }
-            val fmt = DateTimeFormatter.ofPattern("M/d")
+            val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
             islands.forEach { i ->
                 val mine = sentences.filter { it.islandId == i.id }
                 val ready = mine.filter { it.state == GengoshimaSentenceEntity.STATE_READY }

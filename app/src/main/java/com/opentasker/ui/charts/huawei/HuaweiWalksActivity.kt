@@ -603,7 +603,7 @@ class HuaweiWalksActivity : ComponentActivity() {
                                                 }
                                                 else {
                                                     val fmt = java.text.SimpleDateFormat(
-                                                        "MM-dd HH:mm", java.util.Locale.US,
+                                                        "yyyy-MM-dd HH:mm", java.util.Locale.US,
                                                     )
                                                     val when_ = walks
                                                         .mapNotNull { it.summary.startSeconds }

@@ -88,6 +88,7 @@ import com.opentasker.core.gengoshima.GengoshimaPlaybackService.Companion.EXTRA_
 import com.opentasker.core.gengoshima.GengoshimaPlaybackService.Companion.EXTRA_TOKENS
 import com.sysadmindoc.ruledeck.core.gengoshima.GengoshimaSettings
 import com.sysadmindoc.ruledeck.core.gengoshima.Translator
+import com.sysadmindoc.ruledeck.core.gengoshima.VocabPhrases
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaIslandEntity
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaPlayEntity
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaSentenceEntity
@@ -816,11 +817,13 @@ private fun PlayingScreen(c: MediaController, onClose: () -> Unit) {
             } else {
                 FuriganaLine(
                     ja, tokens,
-                    // A word 白い熊 has filed opens their own entry; any other goes to 辞書 as before.
+                    // A word 白い熊 has filed opens their own entry — also when it is one word of a filed
+                    // phrase (VocabPhrases); any other goes to 辞書 as before.
                     onWord = { t ->
                         c.pause()
                         val word = t.base.ifBlank { t.surface }
-                        val filed = filedTerms[word] ?: filedTerms[t.surface]
+                        val filed = VocabPhrases.at(tokens, tokens.indexOfFirst { it === t }, filedTerms)
+                            ?: filedTerms[word] ?: filedTerms[t.surface]
                         if (filed != null) context.startActivity(GengoshimaVocabActivity.intent(context, filed)) else lookUp(context, word)
                     },
                     onWordLong = { t ->

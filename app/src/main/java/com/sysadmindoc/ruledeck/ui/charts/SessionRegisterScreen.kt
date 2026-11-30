@@ -1433,7 +1433,7 @@ private fun weekdayOf(dateKey: Long): java.time.DayOfWeek? = runCatching {
 private fun EntryCard(e: SessionRegister.Entry, zone: ZoneId) {
     val lang = LocalBandLanguage.current
     val style = LocalChartStyle.current
-    val day = remember(zone) { DateTimeFormatter.ofPattern("MM-dd").withZone(zone) }
+    val day = remember(zone) { DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(zone) }
     val time = remember(zone) { DateTimeFormatter.ofPattern("HH:mm").withZone(zone) }
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

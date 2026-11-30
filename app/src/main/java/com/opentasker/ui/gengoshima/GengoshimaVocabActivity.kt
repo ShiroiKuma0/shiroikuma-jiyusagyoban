@@ -66,9 +66,11 @@ import com.sysadmindoc.ruledeck.core.gengoshima.Translator
 import com.sysadmindoc.ruledeck.core.gengoshima.VocabImport
 import com.sysadmindoc.ruledeck.core.gengoshima.VocabImporter
 import com.sysadmindoc.ruledeck.core.gengoshima.VocabJisho
+import com.sysadmindoc.ruledeck.core.gengoshima.VocabPhrases
 import com.sysadmindoc.ruledeck.core.gengoshima.VocabSearch
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaIslandEntity
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaSentenceEntity
+import com.sysadmindoc.ruledeck.core.storage.GengoshimaVocabEntity
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import com.sysadmindoc.ruledeck.ui.components.Button
 import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
@@ -328,6 +330,16 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
         VocabImport.export(islands.filter { islandId == null || it.id == islandId }, vocab, sentences),
     )
 
+    // A link from one entry to another: the entry left is remembered, so that back returns to it.
+    var jump by remember { mutableStateOf(0) }
+    val trail = remember { ArrayList<Long>() }
+    fun follow(id: Long) {
+        open?.let { trail += it }
+        if (shown.none { it.vocab.id == id }) { ui.tab = TAB_ALL; query = ""; ui.starredOnly = false }
+        open = id; jump++
+    }
+    if (open == null) trail.clear()
+
     val listState = rememberLazyListState()
     val openIndex = open?.let { id -> shown.indexOfFirst { it.vocab.id == id } }?.takeIf { it >= 0 }
 
@@ -352,11 +364,22 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
         PaperTabBar(tabs = tabs, selectedId = tab, onSelect = ::select, onLongPress = { if (it > TAB_ALL) islandMenu = it })
 
         if (openIndex != null) {
-            BackHandler { if (open == asked) { asked = null; open = null; onReturn() } else open = null }
-            SingleTerm(
+            BackHandler {
+                val before = generateSequence { trail.removeLastOrNull() }.firstOrNull { id -> shown.any { it.vocab.id == id } }
+                when {
+                    before != null -> { open = before; jump++ }
+                    open == asked -> { asked = null; open = null; onReturn() }
+                    else -> open = null
+                }
+            }
+            // A link builds the pager anew, on the entry it leads to.
+            androidx.compose.runtime.key(jump) { SingleTerm(
                 entries = shown,
                 start = openIndex,
                 others = ::others,
+                inside = { e -> VocabPhrases.inside(e.vocab.term, vocab) { it.term } },
+                containing = { e -> VocabPhrases.containing(e.vocab.term, vocab) { it.term } },
+                onLink = ::follow,
                 englishFirst = ui.englishFirst,
                 showIsland = tab <= TAB_ALL,
                 player = player,
@@ -379,7 +402,7 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
                         open = null
                     }
                 },
-            )
+            ) }
             return@Column
         }
 
@@ -658,6 +681,9 @@ private fun SingleTerm(
     entries: List<VocabEntry>,
     start: Int,
     others: (VocabEntry) -> List<Pair<GengoshimaIslandEntity?, GengoshimaSentenceEntity>>,
+    inside: (VocabEntry) -> List<GengoshimaVocabEntity>,
+    containing: (VocabEntry) -> List<GengoshimaVocabEntity>,
+    onLink: (Long) -> Unit,
     englishFirst: Boolean,
     showIsland: Boolean,
     player: CardPlayer,
@@ -685,6 +711,18 @@ private fun SingleTerm(
     HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.Top, key = { entries[it].vocab.id }) { page ->
         val entry = entries[page]
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // The shorter filed terms this phrase is made of, each a link to its own entry.
+            val parts = remember(entry.vocab.term, inside) { inside(entry) }
+            if (parts.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                item { Text("この中の語", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                items(parts.size) { k -> OutlinedButton(onClick = { onLink(parts[k].id) }) { Text("${parts[k].term} ›") } }
+            }
+            // And the other way: the longer filed phrases this term is written in.
+            val wholes = remember(entry.vocab.term, containing) { containing(entry) }
+            if (wholes.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                item { Text("この語を含む語", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                items(wholes.size) { k -> OutlinedButton(onClick = { onLink(wholes[k].id) }) { Text("${wholes[k].term} ›") } }
+            }
             VocabCard(
                 entry = entry,
                 others = others(entry),

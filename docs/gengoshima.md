@@ -198,6 +198,14 @@ not; no term cards in 暗記.
 
 - **A filed word tapped in the player** opens 白い熊's own entry (`GengoshimaVocabActivity.intent(context,
   termId)`); Back returns to the player. Any other word goes to 辞書 as before.
+  A word that is part of a filed **phrase** opens the phrase (`VocabPhrases.at`, 2026-11-30): every run of
+  neighbouring words holding the tapped one is compared with the filed terms, as written and with its
+  last word in dictionary form; the longest run wins.
+  The entry of a phrase carries, above its card, a row 「この中の語」 of links to the shorter filed terms
+  written inside it (`VocabPhrases.inside`, by spelling, longest first); Back from a linked entry
+  returns to the entry it was reached from, and from the first one to the player.
+  The other way too: a short term's entry carries 「この語を含む語」, links to the longer filed terms it
+  is written in (`VocabPhrases.containing`, shortest first).
 - **A long press on a word** in the player or the island editor is 「語彙に追加」: the dictionary form,
   the sentence's island, the sentence as first example. A word already filed opens instead.
 - **編集** and **例文を追加** on the single-term view. A changed spelling or reading drops 辞書's cached

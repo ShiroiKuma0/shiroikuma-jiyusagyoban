@@ -208,8 +208,8 @@ class HuaweiProbeAction : Action {
                         else -> "#"
                     }
                 }
-                val first = times.firstOrNull()?.let { java.text.SimpleDateFormat("MM-dd HH:mm").format(it * 1000) }
-                val last = times.lastOrNull()?.let { java.text.SimpleDateFormat("MM-dd HH:mm").format(it * 1000) }
+                val first = times.firstOrNull()?.let { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(it * 1000) }
+                val last = times.lastOrNull()?.let { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(it * 1000) }
                 // Values, not only counts: a metric can be present in every minute and still draw
                 // nothing, because its readings are zeros the chart is told to treat as absent.
                 val vals = runCatching { dao.range(metric, dayAgo, now).map { it.value } }
@@ -229,7 +229,7 @@ class HuaweiProbeAction : Action {
             line("segments ${runCatching { sleepDao.count() }.getOrDefault(-1)}")
             val newest = runCatching { sleepDao.newestSession() }.getOrNull()
             line("newest session start " + (newest?.let {
-                java.text.SimpleDateFormat("MM-dd HH:mm").format(it * 1000)
+                java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(it * 1000)
             } ?: "none"))
             newest?.let { st ->
                 runCatching { sleepDao.session(st) }.getOrNull()?.forEach {
@@ -245,7 +245,7 @@ class HuaweiProbeAction : Action {
             line("=== recent syncs ===")
             runCatching { db.huaweiSyncDao().recent(8) }.getOrDefault(emptyList()).forEach {
                 line("  %s ok=%s %s".format(
-                    java.text.SimpleDateFormat("MM-dd HH:mm").format(it.startedAt),
+                    java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(it.startedAt),
                     it.ok, (it.message ?: "").take(90),
                 ))
             }
