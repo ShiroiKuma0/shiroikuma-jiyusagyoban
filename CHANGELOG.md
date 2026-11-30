@@ -9,6 +9,34 @@ Keeping our block strictly above upstream's own heading is not cosmetic: upstrea
 release directly under that heading, so their insertions and ours never touch and this file merges
 cleanly on a rebase instead of conflicting on every sync.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+028 — 2026-11-30
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+024`. The database stays at version 41.
+Builds `+025` to `+027` were steps towards this one and were not published.
+
+### 言語島 — phrases in the vocabulary
+
+- **A tapped word opens the filed phrase it belongs to.** In the player a tap on a word used to open
+  白い熊's own 語彙 entry only when that single word was filed; a word that is one part of a filed
+  phrase went to the dictionary. Now every run of neighbouring words that holds the tapped one is
+  compared with the filed terms — as written, and with its last word in dictionary form, so
+  「気をつけて」 finds a filed 「気をつける」. The longest run wins: the phrase goes before a single word
+  filed inside it. A word no filed term covers goes to the dictionary as before.
+- **An entry links to the terms inside it.** Above its card the entry of a phrase carries a row
+  「この中の語」: one pill per shorter filed term written inside it, the longest first.
+- **And to the phrases around it.** A short term's entry carries a row 「この語を含む語」: one pill per
+  longer filed term it is written in, the shortest first. A term in the middle carries both rows.
+- **Back follows the links.** From a linked entry Back returns to the entry it was reached from,
+  link by link, and from the first one to the player.
+- Both rows match by spelling: a term that stands conjugated inside a phrase gets no link.
+
+### Dates always carry their year
+
+- The walks search of 健康, the text of the Huawei probe action, the session register and the
+  per-island line of the 言語島 statistics wrote a date as “11-29” or “11/29”. They now write
+  “2026-11-29”, with the time where there was one.
+- The sleep card's title for an older night, where the full date has no room, says “11月29日”.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+024 — 2026-11-29
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+016`. The database stays at version 41.
