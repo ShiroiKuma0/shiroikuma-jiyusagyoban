@@ -7,7 +7,7 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.0.0+2026-11-26.20-07.g734d4dbe+028`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.0.0+2026-11-26.20-07.g734d4dbe+031`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
 [![version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -450,7 +450,7 @@ recomputes both figures from source and fails the build if this line drifts.
 
 **Notification (5)** — Show Notification *(tap-task + 3 action buttons)* · Cancel Notification · **Dismiss App Notifications** *(by package)* · Say (Text-to-Speech) · Progress Notification
 
-**Alert (7)** — **Form Dialog** *(labelled text, colour, badge and choice fields in one dialog, each prefilled from its variable and written only on OK; choices from arrays in a pill picker)* · Input Dialog · List Dialog · **Text Dialog** *(＋ near-fullscreen `size`, a `markup` body with headings/bold/underline and a heading-driven indent, and `text_scale`)* · **Pick From List → Variable** *(checkbox multi-select with a 全選択 master toggle and indented sub-options)* · **List Scene Gestures** *(which gesture on which scene runs which task)* · **List Key Bindings** *(which physical-key press runs which task, with its conditions)*
+**Alert (9)** — **Busy Dialog Show / Hide** *(a panel with a turning wheel over whatever is on screen while a task waits; keyed, takes no touches, goes away by itself after its timeout)* · **Form Dialog** *(labelled text, colour, badge and choice fields in one dialog, each prefilled from its variable and written only on OK; choices from arrays in a pill picker)* · Input Dialog · List Dialog · **Text Dialog** *(＋ near-fullscreen `size`, a `markup` body with headings/bold/underline and a heading-driven indent, and `text_scale`)* · **Pick From List → Variable** *(checkbox multi-select with a 全選択 master toggle and indented sub-options)* · **List Scene Gestures** *(which gesture on which scene runs which task)* · **List Key Bindings** *(which physical-key press runs which task, with its conditions)*
 
 **Tasks (4)** — **Add Action to Task** *(idempotent, optionally re-sorting the matched block)* · **Task Exists** · **Sort Tasks** · **Edit Action**
 

@@ -9,6 +9,34 @@ Keeping our block strictly above upstream's own heading is not cosmetic: upstrea
 release directly under that heading, so their insertions and ours never touch and this file merges
 cleanly on a rebase instead of conflicting on every sync.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+031 — 2026-12-01
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+028`. The database stays at version 41.
+Builds `+029` and `+030` were steps towards this one and were not published.
+
+### A busy dialog for tasks that make you wait
+
+- **Two new actions, “Busy dialog — show” and “Busy dialog — hide”** (`dialog.busy`,
+  `dialog.busy.hide`; 「処理中ダイアログ — 表示」/「処理中ダイアログ — 消す」), in the Alert category. A task
+  that starts something slow — a connection check, a language switch — raises a small panel with a
+  turning wheel, a title and a text, and takes it down again when the wait is over.
+- The panel is drawn over whatever is on the screen, in the theme's own colours: black ground, the
+  accent as frame, wheel and text. It takes no touches and no focus, so the screen under it stays
+  usable.
+- Each dialog has a key, so a task hides its own and no other; a blank key hides all of them.
+- A dialog never stays for good: it takes itself down after its timeout (60 seconds unless the task
+  says otherwise, 1 to 600), should the task that raised it fail before hiding it.
+- The actions count is 263.
+
+### Tasks started from a shortcut or a widget
+
+- **No false “That task is already running”.** A task that switches the phone's language made the
+  system build the shortcut's screen a second time while the run was still going, and that second
+  copy announced a second start. A copy the system builds anew is no tap: it now says nothing and
+  goes.
+- **The message that nothing ran is in the theme's colours.** It was a system toast, black on white
+  whatever the theme said; it is now the app's own flash.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+028 — 2026-11-30
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+024`. The database stays at version 41.
