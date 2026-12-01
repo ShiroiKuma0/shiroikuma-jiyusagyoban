@@ -143,6 +143,8 @@ object AutomationSensitivityRegistry {
         "dialog.list",
         "dialog.text",
         "dialog.info",
+        "dialog.busy",
+        "dialog.busy.hide",
         "email.compose",
         "file.mkdir",
         "file.move",

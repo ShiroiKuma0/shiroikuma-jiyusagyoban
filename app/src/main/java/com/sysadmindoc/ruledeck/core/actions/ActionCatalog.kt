@@ -250,6 +250,8 @@ object ActionCatalog {
         define("dialog.form", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::FormDialogAction),
         define("dialog.text", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::TextDialogAction),
         define("dialog.info", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::InfoDialogAction),
+        define("dialog.busy", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::BusyDialogShowAction),
+        define("dialog.busy.hide", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::BusyDialogHideAction),
         define("dialog.pickdir", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::PickDirectoryAction),
         define("project.export", ActionCategory.APP, ActionRetrySafety.NEVER, ::ProjectExportAction),
         define("package.install", ActionCategory.APP, ActionRetrySafety.NEVER, ::PackageInstallAction),

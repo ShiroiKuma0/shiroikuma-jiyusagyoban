@@ -1194,3 +1194,21 @@
 : アイコンを、タイトルの上に大きく置く代わりに、タイトルと同じ行の先頭に置きます
 = the icon before the title: tunnel / key / root / phone / signal / sessions / state / lock / warning / info / power / reboot / screen / delete / question. Blank = none
 : タイトルの前に置くアイコン：tunnel / key / root / phone / signal / sessions / state / lock / warning / info / power / reboot / screen / delete / question。空欄 = なし
+= Busy Dialog — Show
+: 処理中ダイアログ — 表示
+= Show a small dialog with a turning wheel while the task works and has nothing to show yet. The task goes on at once; Busy Dialog — Hide takes it down. It takes no touches and always goes away by itself after the time given
+: タスクが作業中で、まだ見せるものが無い間、回る輪の付いた小さなダイアログを表示します。タスクはすぐ先へ進み、「処理中ダイアログ — 消す」で消えます。タップは受け取らず、指定した時間が過ぎれば必ず自分で消えます。
+= default: busy — Hide names the same key
+: 既定：busy — 消す時も同じキーを指定します
+= what the task is doing now, e.g. Checking the connection…
+: タスクが今していること。例：接続を確認中…
+= Seconds until it goes away by itself
+: 自分で消えるまでの秒数
+= default 60, at most 600 — so that a task that stopped half-way leaves no dialog behind
+: 既定 60、最大 600 — 途中で止まったタスクがダイアログを残さないように
+= Busy Dialog — Hide
+: 処理中ダイアログ — 消す
+= Take the busy dialog down. Put it on every path the task can end by — the good one and each failure
+: 処理中ダイアログを消します。タスクが終わり得るすべての道 — 成功の道と、失敗のそれぞれ — に置きます。
+= the key given to Show. Blank = every busy dialog
+: 表示の時に指定したキー。空欄 = すべての処理中ダイアログ

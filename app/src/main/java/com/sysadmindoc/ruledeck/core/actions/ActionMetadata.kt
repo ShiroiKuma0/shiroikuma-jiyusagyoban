@@ -1141,6 +1141,33 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "dialog.busy",
+            name = "Busy Dialog — Show",
+            description = "Show a small dialog with a turning wheel while the task works and has nothing to show yet. The task goes on at once; Busy Dialog — Hide takes it down. It takes no touches and always goes away by itself after the time given",
+            category = "Alert",
+            fields = listOf(
+                ActionField("key", "Key", hint = "default: busy — Hide names the same key"),
+                ActionField("title", "Title"),
+                ActionField("text", "Text", FieldType.MULTILINE, hint = "what the task is doing now, e.g. Checking the connection…"),
+                ActionField("timeout", "Seconds until it goes away by itself", FieldType.NUMBER, hint = "default 60, at most 600 — so that a task that stopped half-way leaves no dialog behind"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "dialog.busy.hide",
+            name = "Busy Dialog — Hide",
+            description = "Take the busy dialog down. Put it on every path the task can end by — the good one and each failure",
+            category = "Alert",
+            fields = listOf(
+                ActionField("key", "Key", hint = "the key given to Show. Blank = every busy dialog"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "scene.gestures",
             name = "List Scene Gestures",
             description = "Write a formatted listing of which gesture on which scene runs which task. Scenes with no gesture bound are left out. Pair it with a Text Dialog set to formatted text for a reference sheet that cannot go stale",

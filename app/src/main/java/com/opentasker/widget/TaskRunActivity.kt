@@ -16,7 +16,6 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.Gravity
-import android.widget.Toast
 import com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt
 import com.sysadmindoc.ruledeck.R
 import com.sysadmindoc.ruledeck.core.actions.FlashOverlay
@@ -37,6 +36,17 @@ class TaskRunActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Built anew by the system, not opened by a tap — a task that switches the phone's language
+        // used to make the system build this screen a second time while its own run was still going,
+        // and that second copy then announced “That task is already running” (白い熊, 2026-11-30). Such a
+        // copy is not a tap: it says nothing and goes. Keeping the first screen through the change
+        // instead (configChanges in the manifest, +030) was worse — this see-through screen then stood
+        // over the launcher while the launcher was built anew, and the phone showed plain black.
+        if (savedInstanceState != null) {
+            finish()
+            return
+        }
 
         val taskId = intent.getLongExtra(EXTRA_TASK_ID, -1L)
         val taskName = intent.getStringExtra(EXTRA_TASK_NAME)?.trim().orEmpty()
@@ -166,8 +176,12 @@ class TaskRunActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Says why nothing ran, in the flash's own colours — a system toast is black on white whatever the
+     * theme says. Without the overlay permission the flash itself falls back to a toast.
+     */
     private fun finishWithMessage(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        showThemedFlash(message)
         finish()
     }
 
