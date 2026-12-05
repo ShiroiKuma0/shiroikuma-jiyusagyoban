@@ -60,7 +60,9 @@ object RunTrace {
 
     fun line(text: String) {
         val target = file ?: return
-        val entry = "${synchronized(stamp) { stamp.format(Date()) }} [${Thread.currentThread().name}] $text\n"
+        // The zone is read anew for every line: a formatter keeps the zone it was made in, and a phone
+        // that travelled stamped its trace in the old one (seen 2026-12-05, CET lines on a phone in WITA).
+        val entry = "${synchronized(stamp) { stamp.timeZone = java.util.TimeZone.getDefault(); stamp.format(Date()) }} [${Thread.currentThread().name}] $text\n"
         synchronized(this) {
             runCatching {
                 if (target.length() > MAX_BYTES) target.renameTo(File(target.parentFile, ROTATED))

@@ -984,8 +984,8 @@
 : 「共有タイル」画面を開きます。アプリまたはタスクを選び、タイルの名前とアイコンを編集して、システムの共有ダイアログに専用のタイル（小さな補助パッケージ）を作成します。アプリのタイルはアプリの凍結を解除して共有された内容を渡し、タスクのタイルは共有されたファイルを渡してタスクを始めます。
 = Connection Panel
 : 接続パネル
-= Open a panel with the connection switches: Wi-Fi, Bluetooth, airplane mode, SIM1, SIM2 and mobile data. Airplane mode first switches both SIMs off and keeps Wi-Fi and Bluetooth as they were. The panel stays until Close is tapped and keeps a record of what was done. The switches need Shizuku; the SIM switches work on Huawei phones
-: 接続の切り替えをまとめたパネルを開きます：Wi-Fi、Bluetooth、機内モード、SIM1、SIM2、モバイルデータ。機内モードをオンにすると、先に両方の SIM をオフにし、Wi-Fi と Bluetooth は元の状態のまま保ちます。パネルは「閉じる」を押すまで表示され、行った操作を記録します。切り替えには Shizuku が必要で、SIM の切り替えは Huawei の端末で動作します
+= Open a panel with the connection switches: Wi-Fi, Bluetooth, airplane mode, SIM1, SIM2 and mobile data. The Wi-Fi tile names the connected network and the Bluetooth tile the connected devices; a long press on either lists the saved networks or the paired devices, and a tap on one connects to it. Airplane mode first switches both SIMs off and keeps Wi-Fi and Bluetooth as they were. The panel stays until Close is tapped and keeps a record of what was done. The switches and the lists need Shizuku; the SIM switches work on Huawei phones
+: 接続の切り替えをまとめたパネルを開きます：Wi-Fi、Bluetooth、機内モード、SIM1、SIM2、モバイルデータ。Wi-Fi のタイルには接続中のネットワーク名、Bluetooth のタイルには接続中のデバイス名が出ます。どちらかを長押しすると、保存済みのネットワークまたはペアリング済みのデバイスの一覧が開き、タップするとそれに接続します。機内モードをオンにすると、先に両方の SIM をオフにし、Wi-Fi と Bluetooth は元の状態のまま保ちます。パネルは「閉じる」を押すまで表示され、行った操作を記録します。切り替えと一覧には Shizuku が必要で、SIM の切り替えは Huawei の端末で動作します
 = Wi-Fi icon colour
 : Wi-Fi アイコンの色
 = Bluetooth icon colour

@@ -622,11 +622,12 @@ private fun secs(v: Int): String = when {
     else -> "%.1fh".format(v / 3_600.0)
 }
 
-private val STAMP: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault())
+// Getters, not values: the zone is the phone's zone now, not the one the process started in.
+private val STAMP: DateTimeFormatter
+    get() = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault())
 
-private val DAY: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault())
+private val DAY: DateTimeFormatter
+    get() = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault())
 
 private fun stamp(millis: Long): String = STAMP.format(Instant.ofEpochMilli(millis))
 

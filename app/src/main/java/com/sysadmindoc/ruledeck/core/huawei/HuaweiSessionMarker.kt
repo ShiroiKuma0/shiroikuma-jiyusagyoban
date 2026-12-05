@@ -39,7 +39,8 @@ object HuaweiSessionMarker {
     private const val PREFS = "huawei_session"
     private const val KEY_SINCE = "open_since"
 
-    private val STAMP = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+    // A getter, not a value: a formatter keeps the time zone it was made in for the life of the process.
+    private val STAMP get() = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
 
     /** The link is open. Any earlier mark still standing is returned — see [takeUnclean]. */
     fun open(context: Context) {

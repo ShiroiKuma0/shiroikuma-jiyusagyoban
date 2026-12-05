@@ -448,7 +448,8 @@ private fun WalkCell(
  * around it do is a different date to scan for. Java's short `E` in this locale is the single
  * character — 日, 土 — which is what makes the full form fit at all.
  */
-private val WHEN_FORMAT = SimpleDateFormat("yyyy-MM-dd (E) HH:mm", Locale.JAPANESE)
+// A getter, not a value: a formatter keeps the time zone it was made in for the life of the process.
+private val WHEN_FORMAT get() = SimpleDateFormat("yyyy-MM-dd (E) HH:mm", Locale.JAPANESE)
 
 internal fun walkWhen(walk: HuaweiWorkoutStore.Workout): String =
     WHEN_FORMAT.format(Date(walk.startSeconds * 1000L))

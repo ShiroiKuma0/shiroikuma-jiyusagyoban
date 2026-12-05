@@ -28,6 +28,7 @@ class TimeEventReceiver : BroadcastReceiver() {
                 // do not resurrect, and do not schedule the next tick.
                 if (EngineShutdown.refuse(context, "per-minute tick")) {
                     runCatching { TimeEventScheduler(context).cancel() }
+                    runCatching { com.sysadmindoc.ruledeck.core.engine.EngineGuard.disarm(context) }
                     return
                 }
                 // Upstream's missed-trigger ledger: the tick that actually arrived has to be booked
@@ -49,6 +50,8 @@ class TimeEventReceiver : BroadcastReceiver() {
                     AppLogger.error(TAG, "Error processing time event", e)
                 } finally {
                     TimeEventScheduler(context).scheduleNextMinute()
+                    // The dead man's switch: while these ticks arrive, the guard stays quiet.
+                    runCatching { com.sysadmindoc.ruledeck.core.engine.EngineGuard.arm(context) }
                 }
                 // Task alarms: set them again after a restart, and run whatever is overdue.
                 runCatching { TaskAlarms.sweep(context) }

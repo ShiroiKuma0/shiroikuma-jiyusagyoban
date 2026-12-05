@@ -91,7 +91,8 @@ private val GREY = Color(0xFF9E9E9E)
 
 /** One row of the Monitor's aggregated task-activity view: a task's run count + last run + failures. */
 private data class TaskActivity(val name: String, val count: Int, val lastAt: Long, val fails: Int)
-private val CLOCK_FMT = SimpleDateFormat("HH:mm:ss", Locale.US)
+// A getter, not a value: a formatter keeps the time zone it was made in for the life of the process.
+private val CLOCK_FMT get() = SimpleDateFormat("HH:mm:ss", Locale.US)
 
 /**
  * Engine monitor — an honest "is everything that should be running, actually running?" view, plus the

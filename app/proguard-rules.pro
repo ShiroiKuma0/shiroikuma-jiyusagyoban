@@ -47,6 +47,14 @@
 }
 -keep class com.sysadmindoc.ruledeck.core.telephony.ITelephonyBridge* { *; }
 
+# Connection bridge (Shizuku UserService) — the same again: instantiated BY NAME in the privileged
+# process, and its AIDL stub must survive intact.
+-keep class com.sysadmindoc.ruledeck.core.connection.ConnectionBridgeService {
+    <init>(...);
+    *;
+}
+-keep class com.sysadmindoc.ruledeck.core.connection.IConnectionBridge* { *; }
+
 # RE2J internals (uses sun.misc.Unsafe fallback)
 -dontwarn com.google.re2j.**
 -keep class com.google.re2j.** { *; }

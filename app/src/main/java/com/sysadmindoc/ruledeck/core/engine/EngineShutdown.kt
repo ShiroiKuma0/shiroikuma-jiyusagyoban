@@ -75,6 +75,8 @@ object EngineShutdown {
             .apply()
         cached = true
         _stopped.value = true
+        // The guard reads the flag from another process; do not leave it a window before the write lands.
+        runCatching { EngineGuard.disarm(context) }
         synchronized(refusalRing) { refusalRing.clear() }
         AppLogger.info(TAG, "App stopped by the user — external entry points will be refused")
     }

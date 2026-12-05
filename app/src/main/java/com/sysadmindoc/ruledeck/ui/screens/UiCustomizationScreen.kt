@@ -92,6 +92,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.graphics.drawable.toBitmap
 import com.sysadmindoc.ruledeck.BuildConfig
 import com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt
+import com.sysadmindoc.ruledeck.core.diagnostics.Diag
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.i18n.trc
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -123,6 +124,8 @@ import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BorderOuter
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.CheckBox
@@ -375,6 +378,31 @@ fun UiCustomizationScreen(
     var chartColorTarget by remember { mutableStateOf<ChartColorTarget?>(null) }
     var roleTarget by remember { mutableStateOf<UiRole?>(null) }
     var confirmResetColours by remember { mutableStateOf(false) }
+
+    // Diagnostics: the switches as stored, what the diag directory holds (counted off the main
+    // thread, again after every change), and the purge that waits for its warning.
+    var diagOn by remember { mutableStateOf(Diag.Kind.entries.associateWith { Diag.isOn(context, it) }) }
+    var diagKeepDays by remember { mutableStateOf(Diag.keepDays(context)) }
+    var diagRefresh by remember { mutableStateOf(0) }
+    var confirmPurge by remember { mutableStateOf<Diag.Stored?>(null) }
+    val diagStored by androidx.compose.runtime.produceState<Diag.Stored?>(null, diagRefresh, diagOn) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Diag.inventory(context) }
+    }
+    val diagExport = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
+    ) { tree ->
+        if (tree != null) scope.launch {
+            val done = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Diag.exportTo(context, tree) }
+            snackbarHostState.showSnackbar(
+                if (done == null) tr("Could not write to that directory.")
+                else tr("%1\$d files copied to %2\$s.", done.second, done.first),
+            )
+        }
+    }
+    // Retention runs when the page is left, as well as at start.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { Thread { runCatching { Diag.cleanUp(context.applicationContext) } }.start() }
+    }
 
     // The page is a folding accordion: its sections in 白い熊's order, each folded unless it is in the
     // open set. Both live in the page's own preferences, so they travel in the export.
@@ -1420,6 +1448,89 @@ fun UiCustomizationScreen(
 
             }
             // --- Maintenance: what puts the page, or parts of it, back the way it shipped ---
+            "diag" -> {
+            item { SettingNote(tr("Nothing is recorded until a switch here is on. The files are plain text in the app's own diag directory.")) }
+            item { SubHeader(1, tr("App health")) }
+            items(Diag.Kind.entries.toList(), key = { "diag-${it.key}" }) { kind ->
+                SwitchRow(
+                    level = 1,
+                    label = tr(kind.title),
+                    description = tr(kind.note),
+                    checked = diagOn[kind] == true,
+                    icon = Icons.Filled.BugReport,
+                    onCheckedChange = { on ->
+                        Diag.set(context, kind, on)
+                        diagOn = diagOn + (kind to on)
+                    },
+                )
+            }
+            item { SubHeader(1, tr("Recorded data")) }
+            item {
+                val stored = diagStored
+                SettingNote(
+                    when {
+                        stored == null -> tr("Counting…")
+                        stored.files == 0 -> tr("Stored: nothing yet.")
+                        else -> tr(
+                            "Stored: %1\$d files, %2\$s, %3\$s – %4\$s.",
+                            stored.files, Diag.sizeText(stored.bytes), stored.firstDay ?: "?", stored.lastDay ?: "?",
+                        )
+                    },
+                )
+            }
+            item {
+                SliderRow(
+                    level = 1, label = tr("Keep for"),
+                    value = diagKeepDays,
+                    valueText = if (diagKeepDays == 0) tr("ever") else tr("%1\$d days", diagKeepDays),
+                    range = 0f..90f,
+                    onChange = { v ->
+                        diagKeepDays = v
+                        Diag.setKeepDays(context, v)
+                    },
+                )
+            }
+            item {
+                PillRow(
+                    level = 1,
+                    label = tr("Export"),
+                    description = tr("Copies every file into a new dated subdirectory of a directory you pick; /sdcard/tmp is offered first."),
+                    main = true,
+                    opens = true,
+                    icon = Icons.Filled.ImportExport,
+                    onClick = {
+                        diagExport.launch(
+                            android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:tmp"),
+                        )
+                    },
+                )
+            }
+            item {
+                PillRow(
+                    level = 1,
+                    label = tr("Share"),
+                    description = tr("Hands every file to another app."),
+                    opens = true,
+                    icon = Icons.Filled.Share,
+                    onClick = {
+                        val send = Diag.shareIntent(context)
+                        if (send == null) scope.launch { snackbarHostState.showSnackbar(tr("Stored: nothing yet.")) }
+                        else runCatching { context.startActivity(android.content.Intent.createChooser(send, tr("Share"))) }
+                    },
+                )
+            }
+            item {
+                PillRow(
+                    level = 1,
+                    label = tr("Purge"),
+                    description = tr("Deletes every recorded file, after a warning that says what will go."),
+                    destructive = true,
+                    icon = Icons.Filled.Delete,
+                    iconRole = IconRole.DELETE,
+                    onClick = { diagStored?.takeIf { it.files > 0 }?.let { confirmPurge = it } },
+                )
+            }
+            }
             "maintenance" -> {
             item {
                 PillRow(
@@ -1526,6 +1637,34 @@ fun UiCustomizationScreen(
                 onBack()
             },
             onDirChanged = { eximRefresh++ },
+        )
+    }
+
+    confirmPurge?.let { stored ->
+        AlertDialog(
+            onDismissRequest = { confirmPurge = null },
+            title = { Text(tr("Delete all diagnostic records?")) },
+            text = {
+                Text(
+                    tr("%1\$d files, %2\$s, will be deleted forever:", stored.files, Diag.sizeText(stored.bytes)) + "\n\n" +
+                        stored.kinds.joinToString("\n") {
+                            tr("%1\$s: %2\$d files, %3\$s, %4\$s – %5\$s", it.kind, it.files, Diag.sizeText(it.bytes), it.firstDay, it.lastDay)
+                        },
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        confirmPurge = null
+                        scope.launch {
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Diag.purge(context) }
+                            diagRefresh++
+                        }
+                    },
+                    colors = destructiveButtonColors(),
+                ) { Text(tr("Delete forever")) }
+            },
+            dismissButton = { OutlinedButton(onClick = { confirmPurge = null }) { Text(tr("Cancel")) } },
         )
     }
 
@@ -1742,6 +1881,7 @@ internal val PAGE_SECTIONS: List<PageSection> = listOf(
     PageSection("ocr", "「文字認識」 OCR", "OCR", Icons.Filled.CenterFocusStrong, UiRole.SECTION_WORDS),
     PageSection("importreview", "Import review", "Import", Icons.Filled.Download, UiRole.SECTION_REACH),
     PageSection("charts", "「健康」 charts", "健康", Icons.Filled.BarChart, UiRole.SECTION_BASE),
+    PageSection("diag", "Diagnostics", "Diag", Icons.Filled.BugReport, UiRole.SECTION_FRAME),
     PageSection("maintenance", "Maintenance", "Reset", Icons.Filled.Build, UiRole.SECTION_WARNING),
 ).also { sections -> check(sections.mapNotNull { it.roles }.toSet() == RoleSection.entries.toSet()) { "a role section has no place on the UI page" } }
 

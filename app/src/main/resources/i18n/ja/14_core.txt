@@ -362,5 +362,183 @@
 : %1$s をオンにできませんでした。
 = %1$s could not be switched off.
 : %1$s をオフにできませんでした。
+= Wi-Fi networks
+: Wi-Fi ネットワーク
+= Bluetooth devices
+: Bluetooth デバイス
+= Wi-Fi settings
+: Wi-Fi の設定
+= Bluetooth settings
+: Bluetooth の設定
+= Connected
+: 接続済み
+= No saved networks.
+: 保存済みのネットワークはありません。
+= No paired devices.
+: ペアリング済みのデバイスはありません。
+= Switch Wi-Fi on first.
+: 先に Wi-Fi をオンにしてください。
+= Switch Bluetooth on first.
+: 先に Bluetooth をオンにしてください。
+= Already connected to %1$s.
+: %1$s にはすでに接続しています。
+= Connecting to %1$s…
+: %1$s に接続しています…
+= Disconnecting from %1$s…
+: %1$s から切断しています…
+= Connected to %1$s.
+: %1$s に接続しました。
+= Disconnected from %1$s.
+: %1$s から切断しました。
+= Could not connect to %1$s.
+: %1$s に接続できませんでした。
+= Could not disconnect from %1$s.
+: %1$s から切断できませんでした。
+= Connect
+: 接続
+= Disconnect
+: 切断
+= Forget this network
+: このネットワークを削除
+= Tap again to forget %1$s.
+: もう一度タップすると %1$s を削除します。
+= %1$s forgotten.
+: %1$s を削除しました。
+= Could not forget %1$s.
+: %1$s を削除できませんでした。
+= In range
+: 接続可能
+= Saved
+: 保存済み
+= Saved, not in range
+: 保存済み（圏外）
+= Open
+: 暗号化なし
+= No networks found.
+: ネットワークが見つかりません。
+= Password
+: パスワード
+= A Wi-Fi password has at least 8 characters.
+: Wi-Fi のパスワードは 8 文字以上です。
+= This kind of network is set up in the system's Wi-Fi settings.
+: この種類のネットワークは、システムの Wi-Fi 設定で設定します。
+= Could not connect to %1$s — check the password. The network is saved; forget it to type the password again.
+: %1$s に接続できませんでした — パスワードを確かめてください。ネットワークは保存されています。パスワードを入れ直すには、一度削除してください。
+= In use: %1$s
+: 使用中: %1$s
+= Use %1$s
+: %1$s を使う
+= Switching %1$s to %2$s…
+: %1$s を %2$s に切り替えています…
+= %1$s is on %2$s now.
+: %1$s は %2$s で接続しました。
+= %1$s is held on %2$s now.
+: %1$s を %2$s に固定しました。
+= Held on one access point.
+: 一つのアクセスポイントに固定中。
+= Held on %1$s — the phone does not change the band by itself.
+: %1$s に固定中 — 電話は自分では帯域を変えません。
+= Let the phone choose the band
+: 帯域を電話に任せる
+= Automatic (prefer 5 GHz)
+: 自動（5 GHz を優先）
+= Automatic: 5 GHz while it is usable, 2.4 GHz only when 5 GHz fades.
+: 自動: 使える間は 5 GHz、5 GHz が弱くなった時だけ 2.4 GHz。
+= %1$s: the band is chosen automatically, 5 GHz preferred.
+: %1$s: 帯域は自動で選びます（5 GHz を優先）。
+= Now on %1$s.
+: 現在 %1$s。
+= %1$s: the phone chooses the band again.
+: %1$s: 帯域は再び電話が選びます。
+= Could not free %1$s.
+: %1$s の固定を解除できませんでした。
+= Could not switch %1$s to %2$s.
+: %1$s を %2$s に切り替えられませんでした。
+= %1$s stays tied to one access point. Forget it and join it again if it will not connect elsewhere.
+: %1$s は一つのアクセスポイントに固定されたままです。ほかの場所で接続できない時は、削除して接続し直してください。
+= Available devices
+: 使用可能なデバイス
+= Searching…
+: 検索中…
+= Search again
+: もう一度検索
+= Tap to pair
+: タップしてペアリング
+= Could not pair with %1$s.
+: %1$s とペアリングできませんでした。
+= Pairing with %1$s — answer the system's prompt.
+: %1$s とペアリングしています — システムの確認に答えてください。
 = Open a project, then pick the task to make a shortcut for.
 : プロジェクトを開いて、ショートカットにするタスクを選びます。
+= Engine stoppages
+: エンジンの停止
+= The engine had stopped
+: エンジンが止まっていました
+= Stopped %1$s, started again %2$s.
+: %1$s に停止、%2$s に再開しました。
+= Stopped %1$s; it could not be started again. Open the app.
+: %1$s に停止し、再開できませんでした。アプリを開いてください。
+= It had crashed.
+: クラッシュが原因です。
+= The system had ended it.
+: システムに終了させられました。
+= Nothing ran in between.
+: その間は何も動いていません。
+= Diagnostics
+: 診断
+= Diag
+: 診断
+= Nothing is recorded until a switch here is on. The files are plain text in the app's own diag directory.
+: ここのスイッチを入れるまで何も記録しません。ファイルはアプリ自身の diag ディレクトリに置くテキストです。
+= App health
+: アプリの状態
+= Crashes and restarts
+: クラッシュと再起動
+= Each start of the app, how the run before it ended (crash, killed by the system, …), every error the app prints on its way down, and each time the guard had to start the engine again.
+: アプリの起動のたびに、前回の終わり方（クラッシュ、システムによる終了など）、落ちる際にアプリが出したエラー、見張りがエンジンを起こし直した時を記録します。
+= Recorded data
+: 記録したデータ
+= Counting…
+: 数えています…
+= Stored: nothing yet.
+: 保存: まだ何もありません。
+= Stored: %1$d files, %2$s, %3$s – %4$s.
+: 保存: %1$d 件、%2$s、%3$s – %4$s。
+= Keep for
+: 保存期間
+= ever
+: 無期限
+= %1$d days
+: %1$d 日
+= Copies every file into a new dated subdirectory of a directory you pick; /sdcard/tmp is offered first.
+: 選んだディレクトリの中に日付付きのサブディレクトリを作り、全ファイルをコピーします。最初に /sdcard/tmp を示します。
+= Hands every file to another app.
+: 全ファイルを他のアプリに渡します。
+= Purge
+: 全消去
+= Deletes every recorded file, after a warning that says what will go.
+: 記録したファイルをすべて削除します。消える内容を示す警告の後で。
+= Delete all diagnostic records?
+: 診断の記録をすべて削除しますか？
+= %1$d files, %2$s, will be deleted forever:
+: %1$d 件、%2$s を完全に削除します:
+= %1$s: %2$d files, %3$s, %4$s – %5$s
+: %1$s: %2$d 件、%3$s、%4$s – %5$s
+= Delete forever
+: 完全に削除
+= Could not write to that directory.
+: そのディレクトリに書き込めませんでした。
+= %1$d files copied to %2$s.
+: %1$d 件を %2$s にコピーしました。
+= Diagnostics recording
+: 診断の記録
+= Recording diagnostics
+: 診断を記録中
+= Mark
+: 目印
+= Turn all off
+: すべて切る
+= Mark #%1$d
+: 目印 #%1$d
+= Share
+: 共有

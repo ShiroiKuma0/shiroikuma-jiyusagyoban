@@ -831,6 +831,18 @@
             </intent-filter>
         </receiver>
 
+        <!-- The two buttons of the "recording diagnostics" notification: Mark and Turn all off. -->
+        <receiver
+            android:name="com.sysadmindoc.ruledeck.core.diagnostics.DiagReceiver"
+            android:exported="false" />
+
+        <!-- The way back from a crash loop. A process of its own on purpose: Android refuses to start
+             a process it has marked as crashing for a broadcast, and that mark is per process. -->
+        <receiver
+            android:name="com.sysadmindoc.ruledeck.core.engine.EngineGuardReceiver"
+            android:process=":guard"
+            android:exported="false" />
+
         <receiver
             android:name="com.opentasker.automation.receiver.TimeEventReceiver"
             android:exported="false">

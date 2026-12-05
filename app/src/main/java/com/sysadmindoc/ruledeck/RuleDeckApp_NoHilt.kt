@@ -129,6 +129,9 @@ class RuleDeckApp_NoHilt : Application() {
         // journal against rows the running engine is still writing — marking live tasks as
         // interrupted — and schedule the workers twice. The player needs none of it.
         if (isSideProcess()) return
+        // The diagnostic records that are switched on (UI page → Diagnostics); first, so that a
+        // start that fails further down still leaves its lines.
+        runCatching { com.sysadmindoc.ruledeck.core.diagnostics.Diag.onProcessStart(this) }
         // A recorder dies with its process, so a "recording" notification still up now is a lie.
         com.opentasker.core.actions.RecordingNotification.clear(this)
         installStrictModeInDebug()

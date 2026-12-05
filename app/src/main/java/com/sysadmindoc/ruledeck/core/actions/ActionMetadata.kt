@@ -2941,7 +2941,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "connection.panel",
             name = "Connection Panel",
-            description = "Open a panel with the connection switches: Wi-Fi, Bluetooth, airplane mode, SIM1, SIM2 and mobile data. Airplane mode first switches both SIMs off and keeps Wi-Fi and Bluetooth as they were. The panel stays until Close is tapped and keeps a record of what was done. The switches need Shizuku; the SIM switches work on Huawei phones",
+            description = "Open a panel with the connection switches: Wi-Fi, Bluetooth, airplane mode, SIM1, SIM2 and mobile data. The Wi-Fi tile names the connected network and the Bluetooth tile the connected devices; a long press on either lists the saved networks or the paired devices, and a tap on one connects to it. Airplane mode first switches both SIMs off and keeps Wi-Fi and Bluetooth as they were. The panel stays until Close is tapped and keeps a record of what was done. The switches and the lists need Shizuku; the SIM switches work on Huawei phones",
             category = "Settings",
             fields = listOf(
                 ActionField("wifi_color", "Wi-Fi icon colour", hint = "#RRGGBB — default #304FFE"),

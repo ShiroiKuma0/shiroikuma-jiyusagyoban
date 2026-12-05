@@ -60,6 +60,7 @@ object ArticleWriter {
 
     private val FORBIDDEN = charArrayOf('/', '\\', ':', '*', '?', '"', '<', '>', '|')
 
-    private val STAMP = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
-    private val BUILT_AT = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+    // A getter, not a value: a formatter keeps the time zone it was made in for the life of the process.
+    private val STAMP get() = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
+    private val BUILT_AT get() = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
 }
