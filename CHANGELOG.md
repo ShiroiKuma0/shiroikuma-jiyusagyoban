@@ -9,6 +9,66 @@ Keeping our block strictly above upstream's own heading is not cosmetic: upstrea
 release directly under that heading, so their insertions and ours never touch and this file merges
 cleanly on a rebase instead of conflicting on every sync.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+055 — 2026-12-05
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+031`. The database stays at version 41.
+Builds `+032` to `+054` were steps towards this one and were not published.
+
+### A transfer dialog with real progress
+
+- **Three new actions, “Transfer dialog — show”, “— update” and “— hide”** (`dialog.transfer`,
+  `dialog.transfer.update`, `dialog.transfer.hide`), in the Alert category. It is a dialog of its
+  own, apart from the busy dialog: checking a connection and sending are two different things.
+- It shows a title, the name of what is sent, a bar, the amount done of the total with the
+  percentage, the speed over the last seconds and the time left, and a free line of text for the
+  task (the route taken, for instance).
+- **Several files get a line each** under the overall figures: a tick when done, a marker with its
+  own amount and bar while in flight, dimmed while waiting. Five lines are seen at once; more
+  scroll, and the file in flight is kept in view.
+- The task only reports bytes — in all, and per file; percentage, speed and time left are worked
+  out by the dialog. Until the first figure arrives the bar runs without an end.
+- A thin outlined “Cancel” pill, when the task names a variable for it: a tap sets the variable and
+  the pill reads “Cancelling…”; what stopping means is the task's to decide.
+- Only the panel is a window, in the theme's colours, so the screen under it stays usable during a
+  long transfer. It takes itself down when no update has come within its timeout (60 seconds
+  unless the task says otherwise, at most 600).
+- The actions count is 266.
+
+### Connections panel: Wi-Fi and Bluetooth lists
+
+- A long press on Wi-Fi or Bluetooth opens a list like the system's: connected, in range, saved.
+  New networks are joined, with a password where one is needed; new devices are paired.
+- A network's page names the band in use and offers the other one. The list area is taller, and a
+  standing scroll bar and a fading edge show when there is more below.
+- The privileged layer behind it is a Shizuku user service: connect at one access point, release,
+  scan, and read the access point a saved network is tied to.
+
+### The Wi-Fi band: chosen by hand or kept automatically
+
+- **A band chosen by hand is held** (“Use 5 GHz” / “Use 2.4 GHz”); “Let the phone choose the band”
+  frees the network again.
+- **“Automatic (prefer 5 GHz)”**, per network, leaves the choice to a keeper in the engine: 5 GHz
+  while it is usable; 2.4 GHz only when 5 GHz has been weak for a minute and 2.4 GHz is clearly
+  stronger; back after three good minutes; at most one change in ten minutes; none during a call or
+  with the screen off.
+- **A falling 5 GHz link is left at once:** two losses of the Wi-Fi within three minutes on 5 GHz
+  go to 2.4 GHz immediately, also with the screen off, and 5 GHz is then left alone for 15 minutes,
+  the next time 30, 60, 120. The pause survives a restart of the app.
+- A restart of the engine no longer jumps to 5 GHz at once; that happens only after a choice by
+  hand.
+- Every decision of the keeper goes to the run trace as a “wifi-band:” line.
+
+### Fixes and behaviour
+
+- A band change ties the saved network to the target access point first and leaves the old one
+  after that. Before, a network still tied to the old access point was rejoined there and the
+  change was lost.
+- A run started by a notification names the notification's app and channel in its trigger line of
+  the run trace — never its title or text.
+- Stamps and clock texts are formatted with the time zone of the moment of use, not with the one
+  the process started in.
+- Every new string has its Japanese translation.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+031 — 2026-12-01
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+028`. The database stays at version 41.
