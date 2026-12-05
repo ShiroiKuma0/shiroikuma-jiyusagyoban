@@ -122,7 +122,15 @@ private suspend fun executeAndLogTaskBody(
     onAdmitted: () -> Unit = {},
 ): TaskExecutionResult = withContext(currentCoroutineContext()) {
     RunTrace.attach(appContext)
-    RunTrace.line("trigger '${task.name}' #${task.id} source=$source profile=${profileId ?: "-"}")
+    // A run started by a notification names WHICH one: app, channel, standing or not. Never its
+    // title or text — the trace is a file on shared storage, and those are private. Without this the
+    // question "what made the message tone play at 01:20?" (2026-12-06) had no answer in the trace.
+    val notification = (eventLocals["NOTIF_PACKAGE"] ?: initialVariables["NOTIF_PACKAGE"])?.takeIf { it.isNotEmpty() }?.let { pkg ->
+        val channel = eventLocals["NOTIF_CHANNEL"] ?: initialVariables["NOTIF_CHANNEL"].orEmpty()
+        val ongoing = eventLocals["NOTIF_ONGOING"] ?: initialVariables["NOTIF_ONGOING"].orEmpty()
+        " notification=$pkg channel=${channel.ifEmpty { "-" }}${if (ongoing == "true") " ongoing" else ""}"
+    }.orEmpty()
+    RunTrace.line("trigger '${task.name}' #${task.id} source=$source profile=${profileId ?: "-"}$notification")
     // Switched off in the editor. Checked HERE, at the one place every run funnels through, so a
     // profile, a widget, `task.run`, a shortcut and the adb bridge all obey it — a gate that only
     // covered the profile path would be a switch that quietly does nothing when pressed elsewhere.

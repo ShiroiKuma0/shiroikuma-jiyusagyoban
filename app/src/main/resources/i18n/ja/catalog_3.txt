@@ -1212,3 +1212,57 @@
 : 処理中ダイアログを消します。タスクが終わり得るすべての道 — 成功の道と、失敗のそれぞれ — に置きます。
 = the key given to Show. Blank = every busy dialog
 : 表示の時に指定したキー。空欄 = すべての処理中ダイアログ
+= Transfer Dialog — Show
+: 転送ダイアログ — 表示
+= Show a dialog for a transfer: what is being moved, a bar, how much of how much, the speed and the time left. The task goes on at once and reports the bytes done with Transfer Dialog — Update; percentage, speed and time left are worked out from those reports. Only the dialog itself is a window, so the screen around it stays usable
+: 転送のためのダイアログを表示します：何を送っているか、進み具合の棒、全体のうちどれだけ済んだか、速度、残り時間。タスクはすぐ先へ進み、済んだバイト数を「転送ダイアログ — 更新」で知らせます。百分率・速度・残り時間は、その知らせから計算されます。ウィンドウになるのはダイアログだけなので、周りの画面はそのまま使えます
+= default: transfer — Update and Hide name the same key
+: 既定：transfer — 更新と消す時も同じキーを指定します
+= e.g. Send to PC
+: 例：PC へ送る
+= What is transferred
+: 転送するもの
+= a file name, or “3 files”. Blank = taken from Files
+: ファイル名、または「3 件」。空欄 = 「ファイル」から決まります
+= one name per line. With more than one, each gets its own line of progress under the overall one
+: 一行に一つの名前。二つ以上なら、全体の進み具合の下に、それぞれの行が出ます
+= Files
+: ファイル
+= File sizes
+: ファイルの大きさ
+= their sizes in bytes, comma-separated, in the order of Files
+: バイト数をコンマ区切りで、「ファイル」と同じ順に
+= Bytes done per file
+: ファイルごとの済んだバイト数
+= comma-separated, in the order of Files — which file is done, which is in flight
+: コンマ区切りで、「ファイル」と同じ順に — どれが済み、どれが転送中かが分かります
+= Bytes in all
+: 全体のバイト数
+= blank or 0 when not known — the bar then runs to and fro
+: 分からない時は空欄か 0 — その間、棒は左右に動きます
+= set to 1 when Cancel is pressed; the task looks at it between reports and stops the transfer. Blank = no button
+: 「キャンセル」が押されると 1 になります。タスクは知らせの合間にこれを見て、転送を止めます。空欄 = ボタンなし
+= counted from the last update. Default 60, at most 600 — so that a task that stopped half-way leaves no dialog behind
+: 最後の更新から数えます。既定 60、最大 600 — 途中で止まったタスクがダイアログを残さないように
+= Transfer Dialog — Update
+: 転送ダイアログ — 更新
+= Report how far the transfer is: the bytes done by now. The dialog shows them against the total, with percentage, speed and time left. Nothing happens when no dialog is up
+: 転送がどこまで進んだか — 今までに済んだバイト数 — を知らせます。ダイアログはそれを全体と並べ、百分率・速度・残り時間と共に表示します。ダイアログが出ていなければ何も起きません
+= the key given to Show
+: 表示の時に指定したキー
+= as measured — e.g. the size of the file at its destination
+: 測った値 — 例：送り先でのファイルの大きさ
+= only when it became known, or changed, after Show
+: 表示の後で分かった時、または変わった時だけ
+= only to change it, e.g. to the next file's name
+: 変える時だけ。例：次のファイルの名前
+= Note line
+: 注記の行
+= an extra line under the figures, e.g. directly over the Wi-Fi
+: 数字の下のもう一行。例：Wi-Fi で直接
+= Transfer Dialog — Hide
+: 転送ダイアログ — 消す
+= Take the transfer dialog down. Put it on every path the task can end by — the good one, each failure, and the cancelled one
+: 転送ダイアログを消します。タスクが終わり得るすべての道 — 成功の道、失敗のそれぞれ、キャンセルの道 — に置きます
+= the key given to Show. Blank = every transfer dialog
+: 表示の時に指定したキー。空欄 = すべての転送ダイアログ

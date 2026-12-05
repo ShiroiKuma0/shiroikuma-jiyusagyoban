@@ -1168,6 +1168,54 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "dialog.transfer",
+            name = "Transfer Dialog — Show",
+            description = "Show a dialog for a transfer: what is being moved, a bar, how much of how much, the speed and the time left. The task goes on at once and reports the bytes done with Transfer Dialog — Update; percentage, speed and time left are worked out from those reports. Only the dialog itself is a window, so the screen around it stays usable",
+            category = "Alert",
+            fields = listOf(
+                ActionField("key", "Key", hint = "default: transfer — Update and Hide name the same key"),
+                ActionField("title", "Title", hint = "e.g. Send to PC"),
+                ActionField("name", "What is transferred", hint = "a file name, or “3 files”. Blank = taken from Files"),
+                ActionField("files", "Files", FieldType.MULTILINE, hint = "one name per line. With more than one, each gets its own line of progress under the overall one"),
+                ActionField("sizes", "File sizes", hint = "their sizes in bytes, comma-separated, in the order of Files"),
+                ActionField("bytes_total", "Bytes in all", FieldType.NUMBER, hint = "blank or 0 when not known — the bar then runs to and fro"),
+                ActionField("cancel_var", "Cancel variable", hint = "set to 1 when Cancel is pressed; the task looks at it between reports and stops the transfer. Blank = no button"),
+                ActionField("timeout", "Seconds until it goes away by itself", FieldType.NUMBER, hint = "counted from the last update. Default 60, at most 600 — so that a task that stopped half-way leaves no dialog behind")
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "dialog.transfer.update",
+            name = "Transfer Dialog — Update",
+            description = "Report how far the transfer is: the bytes done by now. The dialog shows them against the total, with percentage, speed and time left. Nothing happens when no dialog is up",
+            category = "Alert",
+            fields = listOf(
+                ActionField("key", "Key", hint = "the key given to Show"),
+                ActionField("bytes", "Bytes done", FieldType.NUMBER, hint = "as measured — e.g. the size of the file at its destination"),
+                ActionField("file_bytes", "Bytes done per file", hint = "comma-separated, in the order of Files — which file is done, which is in flight"),
+                ActionField("bytes_total", "Bytes in all", FieldType.NUMBER, hint = "only when it became known, or changed, after Show"),
+                ActionField("name", "What is transferred", hint = "only to change it, e.g. to the next file's name"),
+                ActionField("note", "Note line", hint = "an extra line under the figures, e.g. directly over the Wi-Fi")
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "dialog.transfer.hide",
+            name = "Transfer Dialog — Hide",
+            description = "Take the transfer dialog down. Put it on every path the task can end by — the good one, each failure, and the cancelled one",
+            category = "Alert",
+            fields = listOf(
+                ActionField("key", "Key", hint = "the key given to Show. Blank = every transfer dialog"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "scene.gestures",
             name = "List Scene Gestures",
             description = "Write a formatted listing of which gesture on which scene runs which task. Scenes with no gesture bound are left out. Pair it with a Text Dialog set to formatted text for a reference sheet that cannot go stale",

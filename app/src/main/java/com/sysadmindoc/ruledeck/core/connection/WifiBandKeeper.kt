@@ -2,6 +2,10 @@ package com.sysadmindoc.ruledeck.core.connection
 
 import android.content.Context
 import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import android.os.PowerManager
 import android.os.SystemClock
@@ -35,6 +39,11 @@ import kotlinx.coroutines.withContext
  * heard elsewhere → freed and reconnected; not heard at all for a while → freed, so that nothing
  * stays tied when the place is left.
  *
+ * - a link that DROPS is bad whatever its figures say: two losses of the Wi-Fi within three minutes on
+ *   5 GHz go to 2.4 GHz at once (not held back by the ten-minute rule, and with the screen off too),
+ *   and 5 GHz is then left alone for fifteen minutes. Seen 2026-12-06 01:19: tied to 5 GHz at
+ *   −77 dBm and 30 Mb/s — "usable" by the figures — the link fell every 48 seconds.
+ *
  * Needs the Shizuku bridge (the Master); without it the keeper does nothing.
  */
 object WifiBandKeeper {
@@ -46,8 +55,12 @@ object WifiBandKeeper {
     private const val BETWEEN_SWITCHES_MS = 600_000L
     private const val LOST_FOR_MS = 60_000L
     private const val TICK_MS = 30_000L
+    private const val DROPS_WITHIN_MS = 180_000L
+    private const val AVOID_5_MS = 900_000L
     private const val PREFS = "wifi_band_keeper"
     private const val KEY = "auto_ssids"
+    private const val KEY_AVOID = "avoid_5_until_wall_ms"
+    private const val KEY_AVOID_STEP = "avoid_5_step"
 
     private var job: Job? = null
     private var badSince = 0L
@@ -55,6 +68,13 @@ object WifiBandKeeper {
     private var lostSince = 0L
     private var lastSwitch = 0L
     private var lastScan = 0L
+    private var avoid5Until = 0L
+    private val drops = java.util.concurrent.ConcurrentLinkedDeque<Long>()
+    private var watching = false
+
+    /** Set by a choice in the panel: act at the next look. A restart of the engine does not set it. */
+    @Volatile private var eager = false
+    private var avoidStep = 0
 
     fun autoSsids(context: Context): Set<String> =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY, emptySet()).orEmpty().toSet()
@@ -69,7 +89,12 @@ object WifiBandKeeper {
         badSince = 0L
         goodSince = 0L
         lostSince = 0L
+        avoid5Until = 0L
+        drops.clear()
+        avoidStep = 0
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_AVOID).apply()
         // A choice just made by hand is acted on at the next look, not ten minutes later.
+        eager = on
         if (on) lastSwitch = 0L
     }
 
@@ -77,6 +102,30 @@ object WifiBandKeeper {
     fun start(context: Context, scope: CoroutineScope) {
         if (job?.isActive == true) return
         val app = context.applicationContext
+        if (!watching) {
+            watching = true
+            runCatching {
+                val manager = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+                val request = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
+                manager.registerNetworkCallback(
+                    request,
+                    object : ConnectivityManager.NetworkCallback() {
+                        override fun onLost(network: Network) {
+                            drops.add(SystemClock.elapsedRealtime())
+                            while (drops.size > 20) drops.pollFirst()
+                        }
+                    },
+                )
+            }.onFailure { watching = false }
+        }
+        // What an earlier process had learned about this place's 5 GHz still counts.
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).let { prefs ->
+            val left = prefs.getLong(KEY_AVOID, 0L) - System.currentTimeMillis()
+            if (left > 0 && left <= AVOID_5_MS * 8) {
+                avoid5Until = SystemClock.elapsedRealtime() + left
+                avoidStep = prefs.getInt(KEY_AVOID_STEP, 0)
+            }
+        }
         job = scope.launch(Dispatchers.Default) {
             delay(20_000)
             while (isActive) {
@@ -90,10 +139,13 @@ object WifiBandKeeper {
         val auto = autoSsids(context)
         if (auto.isEmpty()) return
         val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        if (!power.isInteractive) return
         val wifi = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
         if (!wifi.isWifiEnabled) return
         val elapsed = SystemClock.elapsedRealtime()
+        val recentDrops = drops.count { elapsed - it <= DROPS_WITHIN_MS }
+        // Screen off: nobody waits for throughput, so nothing is tuned — but a falling link is
+        // still rescued, and so is a network tied to an access point that is gone.
+        if (!power.isInteractive && recentDrops < 2 && ConnectionBridge.wifiNow()?.ssid?.isNotEmpty() == true) return
         val now = withContext(Dispatchers.IO) { ConnectionBridge.wifiNow() }
         if (elapsed - lastScan >= 60_000L) {
             lastScan = elapsed
@@ -133,16 +185,36 @@ object WifiBandKeeper {
         val calling = (context.getSystemService(Context.AUDIO_SERVICE) as AudioManager).mode != AudioManager.MODE_NORMAL
         val mayChange = !calling && (lastSwitch == 0L || elapsed - lastSwitch >= BETWEEN_SWITCHES_MS)
 
+        if (band != WifiBand.GHZ_2_4 && recentDrops >= 2) {
+            drops.clear()
+            // 15 min, then 30, 60, 120: a place where 5 GHz keeps falling is not tried every quarter
+            // of an hour all night. Kept across a restart of the engine (wall clock).
+            val pause = AVOID_5_MS shl minOf(avoidStep, 3)
+            avoidStep++
+            avoid5Until = elapsed + pause
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(KEY_AVOID, System.currentTimeMillis() + pause).putInt(KEY_AVOID_STEP, avoidStep).apply()
+            if (best24 != null && !calling) {
+                change(context, now, best24, "$recentDrops losses of the Wi-Fi in three minutes on ${band.label} at $rssi dBm; 5 GHz left alone for ${pause / 60_000} min")
+            } else {
+                // No 2.4 GHz to go to (or a call): at least untie it, so the phone may roam.
+                ConnectionBridge.wifiRelease(context, now.networkId)
+                RunTrace.line("wifi-band: \"${now.ssid}\" freed — $recentDrops losses in three minutes on ${band.label} at $rssi dBm, ${if (calling) "in a call" else "no 2.4 GHz heard"}")
+            }
+            return
+        }
+        if (!power.isInteractive) return
+
         if (band == WifiBand.GHZ_2_4) {
             badSince = 0L
-            val good = best5 != null && best5.level >= GOOD_5
+            val good = best5 != null && best5.level >= GOOD_5 && elapsed >= avoid5Until
             if (!good) {
                 goodSince = 0L
                 return
             }
             if (goodSince == 0L) goodSince = elapsed
             // A choice made a moment ago (lastSwitch reset) goes over at once; otherwise 5 GHz must hold.
-            val held = elapsed - goodSince >= GOOD_FOR_MS || lastSwitch == 0L
+            val held = elapsed - goodSince >= GOOD_FOR_MS || eager
             if (held && mayChange) change(context, now, best5!!, "5 GHz heard at ${best5.level} dBm, on 2.4 GHz at $rssi dBm")
         } else {
             goodSince = 0L
@@ -151,7 +223,8 @@ object WifiBandKeeper {
             if (!(bad && better)) {
                 badSince = 0L
                 // Tied to nothing yet (the mode was just switched on while on 5 GHz) → tie it here.
-                if (lastSwitch == 0L) {
+                if (eager) {
+                    eager = false
                     lastSwitch = elapsed - BETWEEN_SWITCHES_MS
                     val at = own.filter { it.band == band }.maxByOrNull { it.level }
                     if (at != null && ConnectionBridge.wifiPinned(context, now.networkId).isEmpty()) {
@@ -172,6 +245,7 @@ object WifiBandKeeper {
     private suspend fun change(context: Context, now: WifiNow, target: AccessPoint, why: String) {
         val elapsed = SystemClock.elapsedRealtime()
         lastSwitch = elapsed
+        eager = false
         badSince = 0L
         goodSince = 0L
         RunTrace.line("wifi-band: \"${now.ssid}\" → ${target.band.label} ($why)")
@@ -204,6 +278,9 @@ object WifiBandKeeper {
         } else {
             RunTrace.line("wifi-band: \"${now.ssid}\" is on ${target.band.label}")
         }
+        // The losses this change itself caused are not the link's.
+        delay(2_000)
+        drops.clear()
     }
 
     private suspend fun await(timeoutMs: Long, reached: () -> Boolean): Boolean {
