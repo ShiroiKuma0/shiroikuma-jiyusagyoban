@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -93,7 +94,7 @@ fun NightCurvesCard(
             // No usual yet means no score — and then a neutral bar, never a reassuring green one.
             val step = usualDrop?.let { MarkerHistory.descentStep(it - drop) }
             val tint = step?.let { ChartPalette.scale(it) } ?: sectionNote
-            val date = java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+            val date = java.time.Instant.ofEpochMilli(ms).atOwn(zone).toLocalDate()
 
             Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 // The same 6 dp bar the deviation strip's rows carry, in the same colours.

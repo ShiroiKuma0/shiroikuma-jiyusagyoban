@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.present
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -246,12 +248,12 @@ fun DayGrid(
     // Today, marked wherever it lands. Five weeks of squares are five weeks of squares: without a
     // fixed point 白い熊 has to count columns to find the morning being asked about, and the tile most
     // likely to be tapped is exactly the one hardest to locate. (白い熊, 2026-08-16.)
-    val todayEpochDay = remember(zone) { LocalDate.now(zone).toEpochDay() }
-        val labels = remember(zone) { DateTimeFormatter.ofPattern("d").withZone(zone) }
+    val todayEpochDay = remember(zone) { LocalDate.now(zone.present()).toEpochDay() }
+        val labels = remember(zone) { DateTimeFormatter.ofPattern("d") }
 
     // Pad the head so the first column really is Monday.
     val first = days.firstOrNull() ?: return
-    val firstDow = Instant.ofEpochMilli(first.epochDay * 86_400_000L).atZone(zone).dayOfWeek.value // 1=Mon
+    val firstDow = Instant.ofEpochMilli(first.epochDay * 86_400_000L).atOwn(zone).dayOfWeek.value // 1=Mon
     val cells: List<DayGridCell?> = List(firstDow - 1) { null } + days
 
     val lang = LocalBandLanguage.current
@@ -358,7 +360,7 @@ fun DayGrid(
                             } else {
                                 RatingDayCell(
                                     cell = cell,
-                                    day = labels.format(Instant.ofEpochMilli(cell.epochDay * 86_400_000L)),
+                                    day = labels.format(Instant.ofEpochMilli(cell.epochDay * 86_400_000L).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id())),
                                     today = cell.epochDay == todayEpochDay,
                                     height = ratingCell,
                                     onTap = { onTap(cell.epochDay) },
@@ -375,7 +377,7 @@ fun DayGrid(
                             Spacer(Modifier.height(38.dp))
                         } else {
                             val dayNumber = labels.format(
-                                Instant.ofEpochMilli(cell.epochDay * 86_400_000L),
+                                Instant.ofEpochMilli(cell.epochDay * 86_400_000L).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id()),
                             )
                             if (!dateInTile) {
                                 Text(

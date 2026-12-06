@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.present
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -648,19 +650,19 @@ fun WeightDialog(
     onDismiss: () -> Unit,
 ) {
     val lang = LocalBandLanguage.current
-    val zone = remember { java.time.ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     var typed by rememberSaveable { mutableStateOf(currentKg?.let { String.format(java.util.Locale.ROOT, "%.1f", it) }.orEmpty()) }
     var invalid by rememberSaveable { mutableStateOf(false) }
     var whenInvalid by rememberSaveable { mutableStateOf(false) }
     // "yyyyMMddHHmm", one digit per box.
     var digits by rememberSaveable {
-        val start = currentAtMs?.let { java.time.Instant.ofEpochMilli(it).atZone(zone).toLocalDateTime() }
+        val start = currentAtMs?.let { java.time.Instant.ofEpochMilli(it).atOwn(zone).toLocalDateTime() }
             ?: java.time.LocalDate.of((dateKey / 10_000L).toInt(), ((dateKey / 100L) % 100L).toInt(), (dateKey % 100L).toInt())
                 .let { day ->
                     // Today opens at the minute it is now — a weighing being entered as it happens;
                     // 07:00 on today's pill was a time 白い熊 then had to correct (2026-11-03).
                     // A past morning has no "now", so it keeps the usual weighing time.
-                    val now = java.time.LocalDateTime.now(zone)
+                    val now = java.time.LocalDateTime.now(zone.present())
                     if (day == now.toLocalDate()) now.withSecond(0).withNano(0) else day.atTime(7, 0)
                 }
         mutableStateOf(start.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmm")))
@@ -669,9 +671,9 @@ fun WeightDialog(
     val focus = remember { FocusRequester() }
     val boxes = remember { List(12) { FocusRequester() } }
     fun save() {
-        val at = chosen?.takeIf { !it.toLocalDate().isAfter(java.time.LocalDate.now(zone)) }
+        val at = chosen?.takeIf { !it.toLocalDate().isAfter(java.time.LocalDate.now(zone.present())) }
         if (at == null) { whenInvalid = true; return }
-        val atMs = at.atZone(zone).toInstant().toEpochMilli()
+        val atMs = at.atOwn(zone).toInstant().toEpochMilli()
         if (typed.isBlank()) return onSave(atMs, null)
         val kg = parseWeightKg(typed)
         if (kg == null) invalid = true else onSave(atMs, kg)
@@ -840,7 +842,7 @@ fun NightEdgePill(atMs: Long?, end: Boolean, authored: Boolean, modifier: Modifi
     val lang = LocalBandLanguage.current
     val ink = if (authored) ANNOTATION_INK else ANNOTATION_INK.copy(alpha = ADD_ALPHA)
     val clock = atMs?.let {
-        java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault())
+        java.time.Instant.ofEpochMilli(it).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id())
             .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
     }
     val add = if (end) AnnotationText.wokeAdd else AnnotationText.asleepAdd
@@ -891,19 +893,19 @@ fun NightEdgeDialog(
     onDismiss: () -> Unit,
 ) {
     val lang = LocalBandLanguage.current
-    val zone = remember { java.time.ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     var invalid by rememberSaveable { mutableStateOf(false) }
     var digits by rememberSaveable {
-        val start = currentMs?.let { java.time.Instant.ofEpochMilli(it).atZone(zone).toLocalDateTime() }
+        val start = currentMs?.let { java.time.Instant.ofEpochMilli(it).atOwn(zone).toLocalDateTime() }
             ?: java.time.LocalDate.of((dateKey / 10_000L).toInt(), ((dateKey / 100L) % 100L).toInt(), (dateKey % 100L).toInt())
                 .atTime(0, 0)
         mutableStateOf(start.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmm")))
     }
     val boxes = remember { List(12) { FocusRequester() } }
     fun save() {
-        val at = weighingTimeOf(digits)?.atZone(zone)?.toInstant()?.toEpochMilli()
+        val at = weighingTimeOf(digits)?.atOwn(zone)?.toInstant()?.toEpochMilli()
         val bad = if (at == null) true else if (end) {
-            val day = java.time.Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+            val day = java.time.Instant.ofEpochMilli(at).atOwn(zone).toLocalDate()
             val key = day.year * 10_000L + day.monthValue * 100L + day.dayOfMonth
             val start = otherMs ?: (at - 1)
             key != dateKey || at <= start || at > start + 18 * 3_600_000L || at > System.currentTimeMillis()

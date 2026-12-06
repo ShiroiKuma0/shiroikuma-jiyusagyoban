@@ -133,7 +133,7 @@ fun CompareCard(
             // One tick set for both tracks and the rail: a shared time axis is the point, and
             // computing it twice invites the two halves to disagree by a pixel.
             val ticks = ChartTicks.labelled(
-                ChartTicks.forSpan(viewport.startMs, viewport.endMs, java.time.ZoneId.systemDefault()),
+                ChartTicks.forSpan(viewport.startMs, viewport.endMs, com.sysadmindoc.ruledeck.core.time.OwnZone.id()),
             )
             drawGrid(upper, ticks)
             drawGrid(lower, ticks)

@@ -219,6 +219,7 @@ class RuleDeckApp_NoHilt : Application() {
                 com.sysadmindoc.ruledeck.core.engine.variables.VariableGuard.init(this@RuleDeckApp_NoHilt)
                 com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope.init(requireNotNull(_db).variableDao())
                 com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope.set(0L, "APPVER", com.sysadmindoc.ruledeck.BuildConfig.VERSION_NAME)
+                com.sysadmindoc.ruledeck.core.time.OwnZone.init(this@RuleDeckApp_NoHilt)
 
                 runCatching {
                     val recovery = reconcileExecutionJournal(db, processStartedAtMs = processStartedAtMs)

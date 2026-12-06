@@ -74,7 +74,7 @@ fun MetricPlot(
     selection: SpanSelectionState? = null,
 ) {
     val measurer = rememberTextMeasurer()
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val spec = chart.spec
     val style = LocalChartStyle.current
     val color = style.colorFor(spec.key)
@@ -166,7 +166,7 @@ fun BloodPressurePlot(
     crosshair: CrosshairState? = null,
 ) {
     val measurer = rememberTextMeasurer()
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val style = LocalChartStyle.current
     val accent = MaterialTheme.colorScheme.primary
 
@@ -201,7 +201,7 @@ fun SleepPlot(
     crosshair: CrosshairState? = null,
 ) {
     val measurer = rememberTextMeasurer()
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val runs = remember(chart) { chart.sessions.flatMap { it.runs } }
     val style = LocalChartStyle.current
     val accent = MaterialTheme.colorScheme.primary

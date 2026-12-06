@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Path
@@ -150,7 +151,7 @@ fun SessionRegisterScreen(
     BackHandler(onBack = onBack)
     val lang = LocalBandLanguage.current
     val style = LocalChartStyle.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     // The night being rated, by the key it is filed under — one piece of state for both entry points,
     // so a tile and a table line cannot open two different editors. Saveable because a rotation with
     // the dialog open must not silently drop the night 白い熊 had chosen.
@@ -239,7 +240,7 @@ fun SessionRegisterScreen(
                 }
 
                 sleepHeldAtMs?.let { at ->
-                    val time = java.time.Instant.ofEpochMilli(at).atZone(zone)
+                    val time = java.time.Instant.ofEpochMilli(at).atOwn(zone)
                         .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
                     Card(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -527,11 +528,10 @@ private fun NightsCard(
                     val opensAMonth = i < rows.lastIndex &&
                         BandMonths.ofDateKey(rows[i + 1].dateKey) != ym
                     if (i < rows.lastIndex && !opensAMonth) {
-                        when (weekdayOf(row.dateKey)) {
-                            java.time.DayOfWeek.MONDAY -> 2.5.dp
-                            java.time.DayOfWeek.SATURDAY -> 1.dp
-                            else -> null
-                        }?.let { thickness ->
+                        // By what lies BETWEEN this row and the next, not by this row's weekday: a
+                        // night without a row (a flight, 2026-12-05) took its rule with it, and the
+                        // Sunday stood against the Friday with nothing between (白い熊, 2026-12-06).
+                        weekRuleBetween(row.dateKey, rows[i + 1].dateKey)?.let { thickness ->
                             Box(Modifier.width(NightColumns.TOTAL).height(thickness).background(sectionInk))
                         }
                     }
@@ -894,7 +894,9 @@ private fun NightTableRow(
         // ONE line: the day bold, the weekday after it at label size in the note ink. It was two
         // lines, which made the date cell taller than every cell beside it and the row taller than
         // it needed to be — and a row's height is paid on all 33 of them.
-        val (day, weekday) = nightDateParts(row.dateKey, lang)
+        // The day alone: the month stands in the sub-heading above the rows (白い熊, 2026-12-06).
+        val (monthDay, weekday) = nightDateParts(row.dateKey, lang)
+        val day = monthDay.substringAfter('-')
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = sectionInk)) { append(day) }
@@ -1420,33 +1422,50 @@ private fun RateNightDialog(
     }
 }
 
-/** The weekday a `yyyyMMdd` key falls on, for the week rules. */
-private fun weekdayOf(dateKey: Long): java.time.DayOfWeek? = runCatching {
+/** The day a `yyyyMMdd` key names, for the week rules. */
+private fun dayOf(dateKey: Long): java.time.LocalDate? = runCatching {
     java.time.LocalDate.of(
         (dateKey / 10_000L).toInt(),
         ((dateKey / 100L) % 100L).toInt(),
         (dateKey % 100L).toInt(),
-    ).dayOfWeek
+    )
 }.getOrNull()
+
+/**
+ * The rule under the row of [upper] when the next row down is [lower] (an earlier day): thick when
+ * a week ends between them (the lower day lies before the upper one's Monday), thin when the
+ * weekend ends between them (the upper day is a Saturday or Sunday and the lower one lies before
+ * that Saturday), none otherwise. Days without a row between the two do not hide a rule.
+ */
+internal fun weekRuleBetween(upper: Long, lower: Long): androidx.compose.ui.unit.Dp? {
+    val u = dayOf(upper) ?: return null
+    val l = dayOf(lower) ?: return null
+    val monday = u.minusDays((u.dayOfWeek.value - 1).toLong())
+    return when {
+        l < monday -> 2.5.dp
+        u.dayOfWeek.value >= 6 && l < monday.plusDays(5) -> 1.dp
+        else -> null
+    }
+}
 
 @Composable
 private fun EntryCard(e: SessionRegister.Entry, zone: ZoneId) {
     val lang = LocalBandLanguage.current
     val style = LocalChartStyle.current
-    val day = remember(zone) { DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(zone) }
-    val time = remember(zone) { DateTimeFormatter.ofPattern("HH:mm").withZone(zone) }
+    val day = remember(zone) { DateTimeFormatter.ofPattern("yyyy-MM-dd") }
+    val time = remember(zone) { DateTimeFormatter.ofPattern("HH:mm") }
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    day.format(Instant.ofEpochMilli(e.session.startMs)),
+                    day.format(Instant.ofEpochMilli(e.session.startMs).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id())),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
                     BandText.registerSession[lang].format(
-                        time.format(Instant.ofEpochMilli(e.session.startMs)),
+                        time.format(Instant.ofEpochMilli(e.session.startMs).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id())),
                         e.session.minutes,
                         e.metMinutes.roundToInt(),
                     ),

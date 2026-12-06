@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.present
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -76,7 +78,7 @@ fun HuaweiWorkoutCalendarScreen(
     BackHandler(onBack = onBack)
     val lang = LocalBandLanguage.current
     val accent = HuaweiText.accentFor(kind)
-    val today = remember(zone) { LocalDate.now(zone) }
+    val today = remember(zone) { LocalDate.now(zone.present()) }
 
     // EVERY session on a day, not one of them.
     //
@@ -86,14 +88,14 @@ fun HuaweiWorkoutCalendarScreen(
     // the tile has to offer both rather than quietly pick.
     val byDay = remember(workouts, zone) {
         workouts.groupBy {
-            RehabLog.dateKeyOf(java.time.Instant.ofEpochSecond(it.startSeconds).atZone(zone).toLocalDate())
+            RehabLog.dateKeyOf(java.time.Instant.ofEpochSecond(it.startSeconds).atOwn(zone).toLocalDate())
         }
     }
     // The day whose sessions are being chosen between. Null unless a tile held more than one.
     var choosing by remember { mutableStateOf<List<HuaweiWorkoutStore.Workout>>(emptyList()) }
     val first = remember(workouts, today) {
         workouts.minOfOrNull { it.startSeconds }
-            ?.let { java.time.Instant.ofEpochSecond(it).atZone(zone).toLocalDate() }
+            ?.let { java.time.Instant.ofEpochSecond(it).atOwn(zone).toLocalDate() }
             ?: today.minusWeeks(4)
     }
     // Whole weeks from the Monday on or before the first record, so the grid never starts ragged.

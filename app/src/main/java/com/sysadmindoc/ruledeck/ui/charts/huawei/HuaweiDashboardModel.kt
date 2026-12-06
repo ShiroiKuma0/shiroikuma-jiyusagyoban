@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.present
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -233,7 +235,7 @@ class HuaweiDashboardModel(
                 rehabDays = com.sysadmindoc.ruledeck.core.band.RehabLog.all(appContext) +
                     com.sysadmindoc.ruledeck.core.huawei.HuaweiWorkoutStore.rehabDays(
                         com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt.db.huaweiWorkoutDao(),
-                        java.time.ZoneId.systemDefault(),
+                        com.sysadmindoc.ruledeck.core.time.OwnZone.id(),
                     ),
                 rehabNotes = com.sysadmindoc.ruledeck.core.band.DayNotes.REHAB.all(appContext),
             )
@@ -280,10 +282,10 @@ class HuaweiDashboardModel(
             HuaweiUnknownField(key, times.size, times.minOrNull(), times.maxOrNull())
         }
 
-        val zone = java.time.ZoneId.systemDefault()
+        val zone = com.sysadmindoc.ruledeck.core.time.OwnZone.id()
         val derived = buildDerived(charts, cutoverMs, zone)
         val morningKey = com.sysadmindoc.ruledeck.ui.charts.RecoveryBuild.ratableMorning(
-            java.time.LocalDateTime.now(zone),
+            java.time.LocalDateTime.now(zone.present()),
         )
 
         return HuaweiDashboardState(
@@ -322,7 +324,7 @@ class HuaweiDashboardModel(
                 rehabDays = com.sysadmindoc.ruledeck.core.band.RehabLog.all(appContext) +
                     com.sysadmindoc.ruledeck.core.huawei.HuaweiWorkoutStore.rehabDays(
                         com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt.db.huaweiWorkoutDao(),
-                        java.time.ZoneId.systemDefault(),
+                        com.sysadmindoc.ruledeck.core.time.OwnZone.id(),
                     ),
             rehabNotes = com.sysadmindoc.ruledeck.core.band.DayNotes.REHAB.all(appContext),
             feltEnabled = com.sysadmindoc.ruledeck.core.band.RecoveryLog.enabled(appContext),
@@ -394,11 +396,11 @@ class HuaweiDashboardModel(
             HuaweiNights.all(db, cutoverMs, humeSessions),
             com.sysadmindoc.ruledeck.core.band.NightStarts.all(appContext),
             com.sysadmindoc.ruledeck.core.band.NightEnds.all(appContext),
-        ) { ms -> com.sysadmindoc.ruledeck.core.band.RehabLog.dateKeyOf(java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()) }
+        ) { ms -> com.sysadmindoc.ruledeck.core.band.RehabLog.dateKeyOf(java.time.Instant.ofEpochMilli(ms).atOwn(zone).toLocalDate()) }
         val boundary = cutoverMs ?: Long.MAX_VALUE
         val humeNights = nights.count { it.endMs < boundary }
 
-        val zoneOffsetMs = zone.rules.getOffset(java.time.Instant.now()).totalSeconds * 1000L
+        val zoneOffsetMs = com.sysadmindoc.ruledeck.core.time.OwnZone.offsetOf(zone, java.time.Instant.now()).totalSeconds * 1000L
         val minuteOfDayOf: (Long) -> Double =
             { ms -> com.sysadmindoc.ruledeck.ui.charts.SleepShape.minuteOfDay(ms, zone).toDouble() }
 
@@ -419,10 +421,11 @@ class HuaweiDashboardModel(
             sessionOpen = com.sysadmindoc.ruledeck.core.band.TrainingSessions.openStart(appContext) != null,
             // yyyyMMdd of an instant, the key every rating and every register row is filed under.
             localDateOf = { ms ->
-                val d = java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+                val d = java.time.Instant.ofEpochMilli(ms).atOwn(zone).toLocalDate()
                 d.year * 10_000L + d.monthValue * 100L + d.dayOfMonth
             },
             zoneOffsetMs = zoneOffsetMs,
+            offsetMsAt = { ms -> com.sysadmindoc.ruledeck.core.time.OwnZone.offsetOf(zone, java.time.Instant.ofEpochMilli(ms)).totalSeconds * 1000L },
             todayEpochDay = (System.currentTimeMillis() + zoneOffsetMs) / 86_400_000L,
             nowMs = System.currentTimeMillis(),
             minuteOfDayOf = minuteOfDayOf,
@@ -435,7 +438,14 @@ class HuaweiDashboardModel(
         // the watch's naps too, and taking its last entry handed the health index a morning nap,
         // which scored sleep 0 "Very bad" beside a table grading the same morning's 10 h 14 a 4
         // (2026-10-25). The resting-HR window below it was reading the nap as well.
-        val latest = com.sysadmindoc.ruledeck.ui.charts.RecoverySource.nights(nights, minuteOfDayOf).lastOrNull()
+        //
+        // The table's nights, short ones included — the same "last night" the 回復 card reads, so
+        // the index and the card never speak of two nights (白い熊, 2026-12-06). A nap is still out:
+        // the night-midpoint test is the same.
+        val latest = com.sysadmindoc.ruledeck.ui.charts.RecoverySource.tableNights(nights, minuteOfDayOf) { ms ->
+            val d = java.time.Instant.ofEpochMilli(ms).atOwn(zone).toLocalDate()
+            d.year * 10_000L + d.monthValue * 100L + d.dayOfMonth
+        }.lastOrNull()
         // One row per day, back across everything on record — the Huawei era and, before it, the
         // Hume one. The rows are built from the SAME series the charts draw, so a day's figures and
         // its curve can never disagree: they are the same points counted twice, not two sources.
@@ -643,7 +653,7 @@ class HuaweiDashboardModel(
 
     fun setFelt(rating: Int) {
         val key = com.sysadmindoc.ruledeck.ui.charts.RecoveryBuild.ratableMorning(
-            java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()),
+            java.time.LocalDateTime.now(com.sysadmindoc.ruledeck.core.time.OwnZone.id().present()),
         )
         if (com.sysadmindoc.ruledeck.core.band.RecoveryLog.rating(appContext, key) == rating) {
             com.sysadmindoc.ruledeck.core.band.RecoveryLog.clear(appContext, key)
@@ -723,7 +733,7 @@ class HuaweiDashboardModel(
         runCatching { db.bodyWeightDao().all() }.getOrDefault(emptyList())
             .associateBy { w ->
                 com.sysadmindoc.ruledeck.core.band.RehabLog.dateKeyOf(
-                    java.time.Instant.ofEpochMilli(w.epochMs).atZone(zone).toLocalDate(),
+                    java.time.Instant.ofEpochMilli(w.epochMs).atOwn(zone).toLocalDate(),
                 )
             }
 
@@ -733,13 +743,13 @@ class HuaweiDashboardModel(
             // Ascending by instant, so a later weighing on the same day overwrites an earlier one.
             .associate { w ->
                 com.sysadmindoc.ruledeck.core.band.RehabLog.dateKeyOf(
-                    java.time.Instant.ofEpochMilli(w.epochMs).atZone(zone).toLocalDate(),
+                    java.time.Instant.ofEpochMilli(w.epochMs).atOwn(zone).toLocalDate(),
                 ) to w.kg
             }
 
     /** The morning the card's own note belongs to — the same one [setFelt] rates. */
     fun morningKeyNow(): Long = com.sysadmindoc.ruledeck.ui.charts.RecoveryBuild.ratableMorning(
-        java.time.LocalDateTime.now(java.time.ZoneId.systemDefault()),
+        java.time.LocalDateTime.now(com.sysadmindoc.ruledeck.core.time.OwnZone.id().present()),
     )
 
     /**
@@ -753,14 +763,14 @@ class HuaweiDashboardModel(
      * settled on; without, every reading, which is what a measurement taken by hand is.
      */
     private suspend fun loadDayValues(key: String, lastPerDay: Boolean): List<HuaweiDayValue> {
-        val zone = java.time.ZoneId.systemDefault()
+        val zone = com.sysadmindoc.ruledeck.core.time.OwnZone.id()
         val all = runCatching {
             db.huaweiSampleDao().range(HuaweiKeys.storageKey(key), 0L, Long.MAX_VALUE / 2000)
                 .filter { it.value > 0 }
                 .map { HuaweiDayValue(it.epochSeconds * 1000L, it.value) }
         }.getOrDefault(emptyList()).sortedBy { it.tMs }
         if (!lastPerDay) return all
-        return all.groupBy { java.time.Instant.ofEpochMilli(it.tMs).atZone(zone).toLocalDate() }
+        return all.groupBy { java.time.Instant.ofEpochMilli(it.tMs).atOwn(zone).toLocalDate() }
             .values.map { it.last() }.sortedBy { it.tMs }
     }
 

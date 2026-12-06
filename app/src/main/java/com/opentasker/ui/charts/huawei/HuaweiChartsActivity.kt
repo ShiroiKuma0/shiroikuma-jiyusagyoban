@@ -1,5 +1,6 @@
 package com.opentasker.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.present
 import com.sysadmindoc.ruledeck.ui.charts.huawei.*
 import android.content.Context
 import android.content.Intent
@@ -241,8 +242,8 @@ class HuaweiChartsActivity : ComponentActivity() {
                                 },
                             )
                         } else if (rehabOpen) {
-                            val zone = java.time.ZoneId.systemDefault()
-                            val today = java.time.LocalDate.now(zone)
+                            val zone = com.sysadmindoc.ruledeck.core.time.OwnZone.id()
+                            val today = java.time.LocalDate.now(zone.present())
                             // The whole record, and never less than the register's own window — so
                             // the two calendars cover at least the same weeks and a day marked in
                             // one is findable in the other.
@@ -268,7 +269,7 @@ class HuaweiChartsActivity : ComponentActivity() {
                             // One strip row's own history. Its own branch rather than a synthetic
                             // MetricChart: these are per-NIGHT derived values and the chart detail
                             // screen exists to clean raw sample series — see MarkerHistory.
-                            val markerZone = java.time.ZoneId.systemDefault()
+                            val markerZone = com.sysadmindoc.ruledeck.core.time.OwnZone.id()
                             val series = state.markerHistory[openMarker]
                             if (series == null || series.nights.isEmpty()) {
                                 up()

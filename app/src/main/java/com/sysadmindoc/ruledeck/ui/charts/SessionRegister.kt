@@ -362,8 +362,10 @@ object SessionRegister {
         weights: Map<Long, Double> = emptyMap(),
         /** An instant → its `yyyyMMdd` local date. Applied to a night's END, which names it. */
         dateOfNight: (Long) -> Long = { 0L },
+        /** The offset that held at an instant — a journey changes it, so one number for all days is wrong. Defaults to [zoneOffsetMs]. */
+        offsetMsAt: (Long) -> Long = { zoneOffsetMs },
     ): Register {
-        fun dayOf(ms: Long) = (ms + zoneOffsetMs) / 86_400_000L
+        fun dayOf(ms: Long) = (ms + offsetMsAt(ms)) / 86_400_000L
 
         val entries = sessions.sortedByDescending { it.startMs }.map { s ->
             val inside = spotPoints.filter { it.tMs in s.startMs until s.endMs }

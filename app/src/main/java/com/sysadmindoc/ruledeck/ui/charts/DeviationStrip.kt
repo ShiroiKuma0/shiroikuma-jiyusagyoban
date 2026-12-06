@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -352,7 +353,7 @@ private fun HrCurveChart(
     onOpen: (() -> Unit)?,
 ) {
     val lang = LocalBandLanguage.current
-    val zone = remember { java.time.ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     // Exactly [SPARK_SPAN_BPM] beats top to bottom, snapped to the gridline step so both bounds are
     // round numbers — a 20-point axis that reads 55–80 is a 25-point axis, which is what the first
     // attempt at this drew (白い熊, 2026-09-13).
@@ -372,7 +373,7 @@ private fun HrCurveChart(
     fun clockAt(fraction: Double): String {
         if (startMs == null || endMs == null || endMs <= startMs) return ""
         val t = startMs + ((endMs - startMs) * fraction).toLong()
-        return java.time.Instant.ofEpochMilli(t).atZone(zone)
+        return java.time.Instant.ofEpochMilli(t).atOwn(zone)
             .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
     }
 

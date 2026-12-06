@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.band
 
+import com.sysadmindoc.ruledeck.core.time.present
 import android.content.Context
 import androidx.core.content.edit
 
@@ -45,7 +46,7 @@ object RehabLog {
 
     /** Today, in the device's own zone — the day a tick from the card belongs to. */
     fun today(zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Long =
-        dateKeyOf(java.time.LocalDate.now(zone))
+        dateKeyOf(java.time.LocalDate.now(zone.present()))
 
     fun done(context: Context, dateKey: Long): Boolean =
         prefs(context).getBoolean(dateKey.toString(), false)

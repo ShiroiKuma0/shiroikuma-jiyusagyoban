@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -62,7 +63,7 @@ object MetricHistory {
     fun days(points: List<ChartPoint>, zone: ZoneId, limit: Int = 90): List<MetricDay> {
         if (points.isEmpty()) return emptyList()
         return points
-            .groupBy { Instant.ofEpochMilli(it.tMs).atZone(zone).toLocalDate() }
+            .groupBy { Instant.ofEpochMilli(it.tMs).atOwn(zone).toLocalDate() }
             .entries
             .sortedByDescending { it.key }
             .take(limit)
@@ -94,7 +95,7 @@ object MetricHistory {
             .take(limit)
             .map { s ->
                 SleepNight(
-                    date = Instant.ofEpochMilli(s.startMs).atZone(zone).toLocalDate(),
+                    date = Instant.ofEpochMilli(s.startMs).atOwn(zone).toLocalDate(),
                     startMs = s.startMs,
                     endMs = s.endMs,
                     totalMinutes = s.totalMinutes,

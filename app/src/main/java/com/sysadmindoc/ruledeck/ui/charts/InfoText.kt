@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -90,15 +91,15 @@ fun InfoBody(text: String, modifier: Modifier = Modifier, bold: Boolean = false)
  * ISO order also sorts as text, which is why the day table can be read down the column.
  */
 object BandDates {
-    private val zone: ZoneId get() = ZoneId.systemDefault()
+    private val zone: ZoneId get() = com.sysadmindoc.ruledeck.core.time.OwnZone.id()
 
     val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
     val DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
     val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-    fun date(tMs: Long): String = DATE.withZone(zone).format(Instant.ofEpochMilli(tMs))
-    fun dateTime(tMs: Long): String = DATE_TIME.withZone(zone).format(Instant.ofEpochMilli(tMs))
-    fun time(tMs: Long): String = TIME.withZone(zone).format(Instant.ofEpochMilli(tMs))
+    fun date(tMs: Long): String = DATE.format(Instant.ofEpochMilli(tMs).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id()))
+    fun dateTime(tMs: Long): String = DATE_TIME.format(Instant.ofEpochMilli(tMs).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id()))
+    fun time(tMs: Long): String = TIME.format(Instant.ofEpochMilli(tMs).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id()))
 
     /** `22:41 → 08:33` — a night's extent, which is a different thing from its duration. */
     fun span(startMs: Long, endMs: Long): String = "${time(startMs)} → ${time(endMs)}"

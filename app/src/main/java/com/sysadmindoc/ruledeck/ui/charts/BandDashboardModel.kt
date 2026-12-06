@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.present
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -223,7 +225,7 @@ class BandDashboardModel(
                 message = BandText.noData,
             )
         }
-        val zone = ZoneId.systemDefault()
+        val zone = com.sysadmindoc.ruledeck.core.time.OwnZone.id()
         val from = oldest
         val to = newest + 1
 
@@ -248,8 +250,8 @@ class BandDashboardModel(
         val sleep = loadSleep(zone)
         val bp = loadBloodPressure(dao, from, to)
 
-        val today = LocalDate.now(zone)
-        val zoneOffsetMs = zone.rules.getOffset(java.time.Instant.now()).totalSeconds * 1000L
+        val today = LocalDate.now(zone.present())
+        val zoneOffsetMs = com.sysadmindoc.ruledeck.core.time.OwnZone.offsetOf(zone, java.time.Instant.now()).totalSeconds * 1000L
         // One definition, two readers: the recovery build's own clock arithmetic, and the nap test
         // that keeps a daytime sleep out of the recovery baseline.
         val minuteOfDayOf: (Long) -> Double = { ms -> SleepShape.minuteOfDay(ms, zone).toDouble() }
@@ -285,6 +287,7 @@ class BandDashboardModel(
             sessionOpen = TrainingSessions.openStart(appContext) != null,
             localDateOf = { ms -> localDateKeyOf(ms, zone) },
             zoneOffsetMs = zoneOffsetMs,
+            offsetMsAt = { ms -> com.sysadmindoc.ruledeck.core.time.OwnZone.offsetOf(zone, java.time.Instant.ofEpochMilli(ms)).totalSeconds * 1000L },
             todayEpochDay = (System.currentTimeMillis() + zoneOffsetMs) / 86_400_000L,
             nowMs = System.currentTimeMillis(),
             offsetsByDay = offsetsByDay(sleep.sessions, zone),
@@ -356,7 +359,7 @@ class BandDashboardModel(
     private fun offsetsByDay(sessions: List<SleepSession>, zone: ZoneId): Map<Long, Int> =
         sessions.associate { s ->
             val instant = java.time.Instant.ofEpochMilli(s.startMs)
-            val offsetMin = zone.rules.getOffset(instant).totalSeconds / 60
+            val offsetMin = com.sysadmindoc.ruledeck.core.time.OwnZone.offsetOf(zone, instant).totalSeconds / 60
             (s.startMs / 86_400_000L) to offsetMin
         }
 
@@ -366,7 +369,7 @@ class BandDashboardModel(
 
     /** `yyyyMMdd` of an instant in [zone]. */
     private fun localDateKeyOf(ms: Long, zone: ZoneId): Long =
-        localDateKey(java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate())
+        localDateKey(java.time.Instant.ofEpochMilli(ms).atOwn(zone).toLocalDate())
 
     /**
      * The morning a score is filed under: today's, always. See [RecoveryBuild.ratableMorning] for why
@@ -374,7 +377,7 @@ class BandDashboardModel(
      * where this is not.
      */
     private fun feltKey(zone: ZoneId): Long =
-        RecoveryBuild.ratableMorning(java.time.LocalDateTime.now(zone))
+        RecoveryBuild.ratableMorning(java.time.LocalDateTime.now(zone.present()))
 
     /** `yyyyMMdd` morning of the night the card's markers describe, or null if none is on record. */
     private fun recordedMorningKey(nightEndMs: Long?, zone: ZoneId): Long? =
@@ -388,7 +391,7 @@ class BandDashboardModel(
      * in by hand, and the old rule, which read the key off the last recorded night, could not offer it
      * at all. (白い熊, 2026-08-16.)
      */
-    fun setFeltToday(rating: Int) = setFelt(feltKey(ZoneId.systemDefault()), rating)
+    fun setFeltToday(rating: Int) = setFelt(feltKey(com.sysadmindoc.ruledeck.core.time.OwnZone.id()), rating)
 
     /**
      * Rate — or un-rate — ONE named night, whichever night it is.
@@ -644,7 +647,7 @@ object BandLocalTimes {
             ((localTs / 10_000L) % 100).toInt(),
             ((localTs / 100L) % 100).toInt(),
             (localTs % 100).toInt(),
-        ).atZone(zone).toInstant().toEpochMilli()
+        ).atOwn(zone).toInstant().toEpochMilli()
     }.getOrNull()
 }
 

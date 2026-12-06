@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -71,7 +72,7 @@ object DailySummary {
         hrv: List<ChartPoint> = emptyList(),
     ): List<DaySummary> {
         fun dayOf(tMs: Long): LocalDate =
-            java.time.Instant.ofEpochMilli(tMs).atZone(zone).toLocalDate()
+            java.time.Instant.ofEpochMilli(tMs).atOwn(zone).toLocalDate()
 
         val hrByDay = hr.groupBy { dayOf(it.tMs) }
         val spo2ByDay = spo2.groupBy { dayOf(it.tMs) }

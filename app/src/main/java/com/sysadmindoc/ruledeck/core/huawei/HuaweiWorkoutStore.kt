@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.huawei
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import com.sysadmindoc.ruledeck.core.storage.HuaweiMapCutoutEntity
 import com.sysadmindoc.ruledeck.core.storage.HuaweiWorkoutBlobEntity
 import com.sysadmindoc.ruledeck.core.storage.HuaweiWorkoutDao
@@ -220,7 +221,7 @@ object HuaweiWorkoutStore {
                 // The same `yyyyMMdd` key the manual log uses, so the two are one set at the point
                 // of use and the calendar never has to know which of them marked a day.
                 com.sysadmindoc.ruledeck.core.band.RehabLog.dateKeyOf(
-                    java.time.Instant.ofEpochSecond(it.startSeconds).atZone(zone).toLocalDate(),
+                    java.time.Instant.ofEpochSecond(it.startSeconds).atOwn(zone).toLocalDate(),
                 )
             }
 

@@ -303,7 +303,9 @@ object RecoverySource {
         continuity = SleepShape.continuity(session),
         // A session with no runs at all has no staging to report, and 0 minutes of deep sleep is a
         // very different claim from "this night was never staged".
-        deepMinutes = session.deep.toDouble().takeIf { session.totalMinutes > 0 },
+        // The same holds for a night the watch delivered as one unstaged piece: "Deep 0h00" in
+        // red beside an empty Deep+REM cell said two things about one fact (白い熊, 2026-12-06).
+        deepMinutes = session.deep.toDouble().takeIf { session.totalMinutes - session.unstaged > 0 },
         deepRemShare = session.deepRemShare,
         lowestHr = lowestHr(session, hrPoints),
         spo2 = nightMedian(session, spo2Points),
@@ -493,10 +495,15 @@ object RecoverySource {
     }
 
     /** Daily MET-minute totals, keyed by day index (epoch days), from per-minute step points. */
-    fun dailyLoad(stepPoints: List<ChartPoint>, zoneOffsetMs: Long): Map<Long, Double> {
+    fun dailyLoad(
+        stepPoints: List<ChartPoint>,
+        zoneOffsetMs: Long,
+        /** The offset that held at an instant — a journey changes it, so one number for all days is wrong. Defaults to [zoneOffsetMs]. */
+        offsetMsAt: (Long) -> Long = { zoneOffsetMs },
+    ): Map<Long, Double> {
         val out = HashMap<Long, Double>()
         for (p in stepPoints) {
-            val day = (p.tMs + zoneOffsetMs) / 86_400_000L
+            val day = (p.tMs + offsetMsAt(p.tMs)) / 86_400_000L
             out[day] = (out[day] ?: 0.0) + metMinutes(p.value)
         }
         return out
@@ -557,8 +564,9 @@ object RecoverySource {
         stepPoints: List<ChartPoint>,
         zoneOffsetMs: Long,
         todayEpochDay: Long,
+        offsetMsAt: (Long) -> Long = { zoneOffsetMs },
     ): Pair<Long, List<ChartPoint>>? {
-        val byDay = stepPoints.groupBy { (it.tMs + zoneOffsetMs) / 86_400_000L }
+        val byDay = stepPoints.groupBy { (it.tMs + offsetMsAt(it.tMs)) / 86_400_000L }
         return (0..7).asSequence()
             .map { todayEpochDay - it }
             .mapNotNull { day -> byDay[day]?.let { day to it } }

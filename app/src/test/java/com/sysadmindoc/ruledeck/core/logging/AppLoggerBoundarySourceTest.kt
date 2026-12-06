@@ -37,6 +37,9 @@ class AppLoggerBoundarySourceTest {
         repoRoot.resolve("app/src/main/java/com/sysadmindoc/ruledeck/core/logging/AppLogger.kt"),
         repoRoot.resolve("core/common/src/main/kotlin/com/sysadmindoc/ruledeck/core/logging/AppLogger.kt"),
         repoRoot.resolve("app/src/main/java/com/sysadmindoc/ruledeck/core/input/KeyGrabberService.kt"),
+        // The guard runs in its own small process exactly when the main one is dead, so AppLogger
+        // and its trace file may not be there; and ERROR is the one level EMUI's logcat keeps.
+        repoRoot.resolve("app/src/main/java/com/sysadmindoc/ruledeck/core/engine/EngineGuard.kt"),
     ).map(Path::normalize)
 
     @Test

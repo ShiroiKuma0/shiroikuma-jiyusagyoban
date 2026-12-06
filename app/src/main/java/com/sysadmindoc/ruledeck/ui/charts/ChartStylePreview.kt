@@ -50,7 +50,7 @@ import kotlin.math.sin
 fun ChartStylePreview(prefs: ThemePrefs, modifier: Modifier = Modifier) {
     val style = remember(prefs) { ChartStyle.from(prefs) }
     val measurer = rememberTextMeasurer()
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val accent = MaterialTheme.colorScheme.primary
     val sample = remember { SampleSeries.build() }
     // A fixed clock, so the preview is the same picture every time the page opens.

@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import com.sysadmindoc.ruledeck.core.storage.AppDatabase
 import com.sysadmindoc.ruledeck.core.storage.HuaweiSleepEntity
 import com.sysadmindoc.ruledeck.ui.charts.SleepRun
@@ -133,7 +134,7 @@ object HuaweiNights {
      *    a morning return to bed joins the night before it (see [MORNING_GAP_SECONDS]). The stage-5
      *    fragments the watch scatters through the afternoon are never joined to anything.
      */
-    fun nights(parts: List<Part>, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): List<List<Part>> {
+    fun nights(parts: List<Part>, zone: java.time.ZoneId = com.sysadmindoc.ruledeck.core.time.OwnZone.id()): List<List<Part>> {
         val kept = ArrayList<Part>()
         for (p in parts.sortedBy { it.startSeconds }) {
             val last = kept.lastOrNull()
@@ -179,7 +180,7 @@ object HuaweiNights {
     }
 
     private fun minuteOfDay(seconds: Long, zone: java.time.ZoneId): Int =
-        java.time.Instant.ofEpochSecond(seconds).atZone(zone).toLocalTime().let { it.hour * 60 + it.minute }
+        java.time.Instant.ofEpochSecond(seconds).atOwn(zone).toLocalTime().let { it.hour * 60 + it.minute }
 
     private const val AWAKE = 4
 }

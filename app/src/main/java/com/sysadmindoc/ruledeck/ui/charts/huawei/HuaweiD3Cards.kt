@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -150,7 +151,7 @@ object HuaweiD3Text {
 }
 
 private val WHEN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-private fun stamp(ms: Long, zone: ZoneId): String = WHEN.format(Instant.ofEpochMilli(ms).atZone(zone))
+private fun stamp(ms: Long, zone: ZoneId): String = WHEN.format(Instant.ofEpochMilli(ms).atOwn(zone))
 
 // --- blood pressure ----------------------------------------------------------------------------
 
@@ -190,7 +191,7 @@ fun HuaweiBloodPressureDetailScreen(
     BackHandler(onBack = onBack)
     val lang = LocalBandLanguage.current
     val style = LocalChartStyle.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val oldestFirst = remember(readings) { readings.sortedBy { it.tMs } }
     val accent = ChartPalette.BLOOD_PRESSURE
 
@@ -318,7 +319,7 @@ private val ECG_COLOR = ChartPalette.STEPS
 @Composable
 fun HuaweiEcgCard(recordings: List<HuaweiEcgRecording>, onClick: () -> Unit) {
     val lang = LocalBandLanguage.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val latest = recordings.firstOrNull() ?: return
     SectionCard(accent = ECG_COLOR, onClick = onClick) {
         SectionTitle(HuaweiD3Text.ecg[lang], ECG_COLOR)
@@ -344,7 +345,7 @@ fun HuaweiEcgDetailScreen(
     BackHandler(onBack = onBack)
     val lang = LocalBandLanguage.current
     val style = LocalChartStyle.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,

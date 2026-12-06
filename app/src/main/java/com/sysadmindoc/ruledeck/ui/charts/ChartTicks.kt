@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
@@ -44,7 +45,7 @@ object ChartTicks {
 
         val scale = scaleFor(span)
         val ticks = mutableListOf<ChartTick>()
-        val from = ZonedDateTime.ofInstant(Instant.ofEpochMilli(startMs), zone)
+        val from = Instant.ofEpochMilli(startMs).atOwn(zone)
 
         var cursor = floorTo(from, scale)
         var guard = 0

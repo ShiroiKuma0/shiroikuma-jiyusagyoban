@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -153,8 +154,8 @@ fun BpReadingBars(
     val measurer = rememberTextMeasurer()
     val style = LocalChartStyle.current
     val lang = LocalBandLanguage.current
-    val zone = remember { ZoneId.systemDefault() }
-    val days = remember(readings) { readings.map { Instant.ofEpochMilli(it.tMs).atZone(zone).toLocalDate() } }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
+    val days = remember(readings) { readings.map { Instant.ofEpochMilli(it.tMs).atOwn(zone).toLocalDate() } }
     // A day boundary costs this much extra, in slots: enough to read as a gap, not as a missing day.
     val dayGap = 0.16f
     val units = remember(days) { readings.size + dayGap * days.zipWithNext().count { (a, b) -> a != b } }

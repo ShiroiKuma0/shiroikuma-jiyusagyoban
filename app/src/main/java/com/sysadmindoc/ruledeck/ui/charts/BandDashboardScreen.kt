@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -496,5 +497,4 @@ fun BandChip(rung: BandRung) {
 
 private fun formatMillis(millis: Long): String = DateTimeFormatter
     .ofPattern("yyyy-MM-dd HH:mm")
-    .withZone(ZoneId.systemDefault())
-    .format(Instant.ofEpochMilli(millis))
+    .format(Instant.ofEpochMilli(millis).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id()))

@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,7 +77,7 @@ fun MarkSessionScreen(
     BackHandler(onBack = onBack)
     val lang = LocalBandLanguage.current
     val style = LocalChartStyle.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val chart = state.metrics.firstOrNull { it.spec.key == BandMetric.HEART_RATE }
 
     val bounds = state.bounds
@@ -143,12 +144,12 @@ fun MarkSessionScreen(
 
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val fmt = remember(zone) { DateTimeFormatter.ofPattern("HH:mm").withZone(zone) }
+                    val fmt = remember(zone) { DateTimeFormatter.ofPattern("HH:mm") }
                     Text(
                         if (start != null && end != null && minutes != null) {
                             BandText.markSessionSpan[lang].format(
-                                fmt.format(Instant.ofEpochMilli(start)),
-                                fmt.format(Instant.ofEpochMilli(end)),
+                                fmt.format(Instant.ofEpochMilli(start).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id())),
+                                fmt.format(Instant.ofEpochMilli(end).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id())),
                                 minutes,
                             )
                         } else {

@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +98,7 @@ private val DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd EEE")
 
 /** Checks per local day for the seven days ending today: (day, all, not normal). */
 internal fun pwaWeek(checks: List<HuaweiPwaCheck>, zone: ZoneId, today: LocalDate): List<Triple<LocalDate, Int, Int>> {
-    val byDay = checks.groupBy { Instant.ofEpochMilli(it.tMs).atZone(zone).toLocalDate() }
+    val byDay = checks.groupBy { Instant.ofEpochMilli(it.tMs).atOwn(zone).toLocalDate() }
     return (6 downTo 0).map { back ->
         val day = today.minusDays(back.toLong())
         val list = byDay[day].orEmpty()
@@ -112,9 +113,9 @@ fun HuaweiArrhythmiaCard(
     onClick: () -> Unit,
 ) {
     val lang = LocalBandLanguage.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val latest = checks.firstOrNull() ?: return
-    val week = pwaWeek(checks, zone, Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate())
+    val week = pwaWeek(checks, zone, Instant.ofEpochMilli(nowMs).atOwn(zone).toLocalDate())
     val total = week.sumOf { it.second }
     val bad = week.sumOf { it.third }
     SectionCard(accent = PWA_COLOR, onClick = onClick) {
@@ -122,7 +123,7 @@ fun HuaweiArrhythmiaCard(
         Text(HuaweiPwaText.headline[lang].format(total),
             style = MaterialTheme.typography.headlineSmall, color = PWA_COLOR)
         NoteText(HuaweiPwaText.counts[lang].format(total - bad, bad,
-            TIME.format(Instant.ofEpochMilli(latest.tMs).atZone(zone))))
+            TIME.format(Instant.ofEpochMilli(latest.tMs).atOwn(zone))))
         PwaWeekBars(week, height = 72.dp)
     }
 }
@@ -173,9 +174,9 @@ fun HuaweiArrhythmiaDetailScreen(
     BackHandler(onBack = onBack)
     val lang = LocalBandLanguage.current
     val style = LocalChartStyle.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val days = remember(checks) {
-        checks.groupBy { Instant.ofEpochMilli(it.tMs).atZone(zone).toLocalDate() }.toList()
+        checks.groupBy { Instant.ofEpochMilli(it.tMs).atOwn(zone).toLocalDate() }.toList()
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -186,7 +187,7 @@ fun HuaweiArrhythmiaDetailScreen(
         item("week") {
             SectionCard(accent = PWA_COLOR) {
                 SectionTitle(HuaweiPwaText.lastWeek[lang], PWA_COLOR)
-                PwaWeekBars(pwaWeek(checks, zone, Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()), height = 160.dp)
+                PwaWeekBars(pwaWeek(checks, zone, Instant.ofEpochMilli(nowMs).atOwn(zone).toLocalDate()), height = 160.dp)
             }
         }
         item("all") {
@@ -202,7 +203,7 @@ fun HuaweiArrhythmiaDetailScreen(
                     )
                     Text(
                         list.reversed().joinToString("  ") { c ->
-                            val t = TIME.format(Instant.ofEpochMilli(c.tMs).atZone(zone))
+                            val t = TIME.format(Instant.ofEpochMilli(c.tMs).atOwn(zone))
                             if (c.normal) t else "$t ${HuaweiPwaText.abnormal[lang]} (${HuaweiPwaText.code[lang].format(c.result)})"
                         },
                         fontFamily = FontFamily.Monospace,

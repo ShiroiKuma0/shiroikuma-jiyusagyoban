@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -206,7 +207,7 @@ internal fun Hypnogram(
 ) {
     val lang = LocalBandLanguage.current
     val measurer = rememberTextMeasurer()
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val style = LocalChartStyle.current
     val accent = MaterialTheme.colorScheme.primary
 
@@ -275,7 +276,7 @@ internal object HuaweiSleepFormat {
     private val CLOCK = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
 
     fun clock(epochSeconds: Long): String =
-        CLOCK.format(java.time.Instant.ofEpochSecond(epochSeconds).atZone(ZoneId.systemDefault()))
+        CLOCK.format(java.time.Instant.ofEpochSecond(epochSeconds).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id()))
 
     /** Hours and minutes, never a bare minute count — nobody reads a night in minutes. */
     fun hm(seconds: Int): String {

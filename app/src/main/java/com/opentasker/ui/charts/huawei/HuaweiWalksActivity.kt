@@ -302,7 +302,7 @@ class HuaweiWalksActivity : ComponentActivity() {
                         }
 
                         if (calendar) {
-                            val zone = remember { java.time.ZoneId.systemDefault() }
+                            val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
                             HuaweiWorkoutCalendarScreen(
                                 kind = kind,
                                 workouts = state.walks,

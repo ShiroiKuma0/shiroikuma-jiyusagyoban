@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -251,11 +252,10 @@ fun NightScoreBreakdownDialog(
             }
             score.continuity?.takeIf { score.broken }?.let { c ->
                 val clock = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
-                    .withZone(java.time.ZoneId.systemDefault())
                 val up = if (c.longestWakeFromMs != null && c.longestWakeToMs != null) {
                     BandText.scoreBrokenUp[lang].format(
-                        clock.format(java.time.Instant.ofEpochMilli(c.longestWakeFromMs)),
-                        clock.format(java.time.Instant.ofEpochMilli(c.longestWakeToMs)),
+                        clock.format(java.time.Instant.ofEpochMilli(c.longestWakeFromMs).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id())),
+                        clock.format(java.time.Instant.ofEpochMilli(c.longestWakeToMs).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id())),
                     )
                 } else ""
                 Text(

@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -357,7 +358,7 @@ private fun SyncHeader(
                         Text(
                             HuaweiText.historyHeld[lang].format(
                                 "%.1f".format(span / 86_400.0),
-                                DAY.format(Instant.ofEpochSecond(s.oldestSampleSeconds!!)),
+                                DAY.format(Instant.ofEpochSecond(s.oldestSampleSeconds!!).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id())),
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = axisInk,
@@ -624,10 +625,10 @@ private fun secs(v: Int): String = when {
 
 // Getters, not values: the zone is the phone's zone now, not the one the process started in.
 private val STAMP: DateTimeFormatter
-    get() = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault())
+    get() = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
 private val DAY: DateTimeFormatter
-    get() = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault())
+    get() = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
-private fun stamp(millis: Long): String = STAMP.format(Instant.ofEpochMilli(millis))
+private fun stamp(millis: Long): String = STAMP.format(Instant.ofEpochMilli(millis).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id()))
 

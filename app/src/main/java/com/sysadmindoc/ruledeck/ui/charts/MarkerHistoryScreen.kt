@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -234,7 +235,7 @@ private fun NightRow(
 
 /** `yyyy-MM-dd` of the morning a night is filed under. */
 private fun nightLabel(endMs: Long, zone: java.time.ZoneId): String =
-    java.time.Instant.ofEpochMilli(endMs).atZone(zone).toLocalDate().toString()
+    java.time.Instant.ofEpochMilli(endMs).atOwn(zone).toLocalDate().toString()
 
 /**
  * A round gridline step for a given range — 1, 2, 5 or a power of ten of those.

@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -125,7 +126,7 @@ fun RecentCurvesCard(
         // out-weigh the picture. Oldest to newest, which is the order they were drawn.
         NoteText(
             usable.joinToString(" · ") {
-                java.time.Instant.ofEpochMilli(it.first).atZone(zone).toLocalDate().toString()
+                java.time.Instant.ofEpochMilli(it.first).atOwn(zone).toLocalDate().toString()
             },
         )
     }

@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
@@ -29,11 +30,11 @@ object HuaweiBpExport {
         readings: List<HuaweiBpReading>,
         format: Format,
         newestFirst: Boolean = true,
-        zone: ZoneId = ZoneId.systemDefault(),
+        zone: ZoneId = com.sysadmindoc.ruledeck.core.time.OwnZone.id(),
     ): String {
         val ordered = if (newestFirst) readings.sortedByDescending { it.tMs } else readings.sortedBy { it.tMs }
         val lines = ordered.map { r ->
-            val at = Instant.ofEpochMilli(r.tMs).atZone(zone)
+            val at = Instant.ofEpochMilli(r.tMs).atOwn(zone)
             val sys = r.systolic.toInt()
             val dia = r.diastolic.toInt()
             val pulse = r.pulse?.toInt()
@@ -54,10 +55,10 @@ object HuaweiBpExport {
         newestFirst: Boolean,
         dir: File,
         nowMs: Long = System.currentTimeMillis(),
-        zone: ZoneId = ZoneId.systemDefault(),
+        zone: ZoneId = com.sysadmindoc.ruledeck.core.time.OwnZone.id(),
     ): File? = runCatching {
         dir.mkdirs()
-        val name = "blood-pressure_${STAMP.format(Instant.ofEpochMilli(nowMs).atZone(zone))}.${format.extension}"
+        val name = "blood-pressure_${STAMP.format(Instant.ofEpochMilli(nowMs).atOwn(zone))}.${format.extension}"
         File(dir, name).apply { writeText(render(readings, format, newestFirst, zone)) }
     }.getOrNull()
 }

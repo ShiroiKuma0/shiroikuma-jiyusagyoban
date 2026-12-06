@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import java.time.Instant
 import java.time.ZoneId
 
@@ -163,7 +164,7 @@ object SleepShape {
         minuteOfDay >= NIGHT_FROM_MINUTE || minuteOfDay < NIGHT_TO_MINUTE
 
     fun minuteOfDay(ms: Long, zone: ZoneId): Int =
-        Instant.ofEpochMilli(ms).atZone(zone).toLocalTime().let { it.hour * 60 + it.minute }
+        Instant.ofEpochMilli(ms).atOwn(zone).toLocalTime().let { it.hour * 60 + it.minute }
 
     fun isNight(session: SleepSession, zone: ZoneId): Boolean =
         isNightMidpoint(minuteOfDay(midpointMs(session), zone))

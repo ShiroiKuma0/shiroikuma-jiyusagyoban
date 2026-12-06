@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.time.atOwn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +57,7 @@ fun HuaweiValueCard(
 ) {
     val lang = LocalBandLanguage.current
     val style = LocalChartStyle.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val oldestFirst = remember(values) { values.sortedBy { it.tMs } }
     val latest = oldestFirst.lastOrNull() ?: return
     ChartCard(
@@ -66,7 +67,7 @@ fun HuaweiValueCard(
         unit = spec.unit,
         band = null,
         subtitle = ValueText.count[lang].format(
-            oldestFirst.size, DAY.format(Instant.ofEpochMilli(oldestFirst.first().tMs).atZone(zone)),
+            oldestFirst.size, DAY.format(Instant.ofEpochMilli(oldestFirst.first().tMs).atOwn(zone)),
         ),
         accent = spec.color,
         onClick = onClick,
@@ -89,7 +90,7 @@ fun HuaweiValueDetailScreen(
     BackHandler(onBack = onBack)
     val lang = LocalBandLanguage.current
     val style = LocalChartStyle.current
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
     val oldestFirst = remember(values) { values.sortedBy { it.tMs } }
     val accent = spec.color
     LazyColumn(
@@ -113,7 +114,7 @@ fun HuaweiValueDetailScreen(
                 SectionTitle(ValueText.readings[lang], accent)
                 oldestFirst.asReversed().forEach { r ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(WHEN.format(Instant.ofEpochMilli(r.tMs).atZone(zone)), fontFamily = FontFamily.Monospace,
+                        Text(WHEN.format(Instant.ofEpochMilli(r.tMs).atOwn(zone)), fontFamily = FontFamily.Monospace,
                             style = MaterialTheme.typography.bodyMedium)
                         val step = scale.grade(r.value)
                         Text(

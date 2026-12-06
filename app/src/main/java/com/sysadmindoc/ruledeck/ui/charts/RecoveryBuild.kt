@@ -142,6 +142,8 @@ object RecoveryBuild {
         sessionOpen: Boolean,
         localDateOf: (Long) -> Long,
         zoneOffsetMs: Long,
+        /** The offset that held at an instant — a journey changes it, so one number for all days is wrong. Defaults to [zoneOffsetMs]. */
+        offsetMsAt: (Long) -> Long = { zoneOffsetMs },
         todayEpochDay: Long,
         nowMs: Long,
         /** Epoch-day → the device's UTC offset in minutes that day, for the travel check. */
@@ -154,9 +156,9 @@ object RecoveryBuild {
 
         // The spot population, which is the only one that tracks exertion — see MetricSpecs.HEART_RATE.
         val spotPoints = metrics.firstOrNull { it.spec.key == BandMetric.HEART_RATE }?.spots.orEmpty()
-        val load = buildLoad(stepPoints, spotPoints, sessions_, sessionOpen, zoneOffsetMs, todayEpochDay, nowMs)
+        val load = buildLoad(stepPoints, spotPoints, sessions_, sessionOpen, zoneOffsetMs, todayEpochDay, nowMs, offsetMsAt)
         val sri = SleepRegularity.of(sessions)
-        val peakDay = RecoverySource.lastCompleteDay(stepPoints, zoneOffsetMs, todayEpochDay)
+        val peakDay = RecoverySource.lastCompleteDay(stepPoints, zoneOffsetMs, todayEpochDay, offsetMsAt)
         val peak30 = peakDay?.let { RecoverySource.peakCadence(it.second, 30) }
 
         val nights = RecoverySource.nights(sessions, minuteOfDayOf)
@@ -194,6 +196,7 @@ object RecoveryBuild {
             spotPoints = spotPoints,
             restingHr = restingSpot,
             zoneOffsetMs = zoneOffsetMs,
+            offsetMsAt = offsetMsAt,
             fromEpochDay = gridFrom,
             toEpochDay = todayEpochDay,
             ratings = ratings,
@@ -206,19 +209,25 @@ object RecoveryBuild {
             return Assembled(null, load, sri, null, peak30, peakDay?.first, regime, register)
         }
 
-        val onsets = nights.map(minuteOfDayOf.let { f -> { n: SleepSession -> f(n.startMs) } })
-        val lastNight = nights.last()
+        // "Last night" is the newest night the table shows — a short one too. The card's score is
+        // read off the table's newest row, so reading the markers off the newest FULL night put two
+        // nights under one date: on 2026-12-06 a 2 h 57 night headed the card as "12-06" above the
+        // figures of 12-04 (白い熊, 2026-12-06). A short night is judged against every full night
+        // before it and still joins no baseline; its nocturnal figure stays empty, as in its row.
+        val short = tableHistory.lastOrNull()?.takeIf { it.startMs > history.last().startMs }
+        val latest = short ?: history.last()
+        val before = if (short != null) nights else nights.dropLast(1)
+        val lastNight = sessions.firstOrNull { it.startMs == latest.startMs } ?: nights.last()
         val sleepScore = SleepScore.score(
             asleepMinutes = RecoverySource.sleepMinutes(lastNight),
             awakeMinutes = lastNight.awake.toDouble(),
-            onsetMinuteOfDay = onsets.last(),
-            previousOnsetsMinutesOfDay = onsets.dropLast(1),
+            onsetMinuteOfDay = minuteOfDayOf(lastNight.startMs),
+            previousOnsetsMinutesOfDay = before.map { minuteOfDayOf(it.startMs) },
         )
 
-        val latest = history.last()
         // The current night is judged against the ones BEFORE it, never including itself: a value
         // cannot be part of the baseline it is measured against.
-        val prior = history.dropLast(1).takeLast(Recovery.BASELINE_NIGHTS)
+        val prior = (if (short != null) history else history.dropLast(1)).takeLast(Recovery.BASELINE_NIGHTS)
 
         val r = readingsFor(latest, prior, feltFor)
         // Over the whole history, not just the baseline window: a run is a property of the sequence
@@ -264,7 +273,7 @@ object RecoveryBuild {
             regime = regime,
             register = register,
             lastNightHrCurve = latest.hrCurve,
-            markerHistory = markerHistory(history, assembledRecovery.markers.associateBy { it.marker }),
+            markerHistory = markerHistory(history + listOfNotNull(short), assembledRecovery.markers.associateBy { it.marker }),
             // Against the nights BEFORE it, as the night table scores the same curve — so the strip's
             // bar and the table's cell are one grade (2026-10-25). It was every night, this one too.
             descent = descentOf(prior, latest),
@@ -526,8 +535,9 @@ object RecoveryBuild {
         zoneOffsetMs: Long,
         todayEpochDay: Long,
         nowMs: Long,
+        offsetMsAt: (Long) -> Long = { zoneOffsetMs },
     ): LoadReading {
-        val daily = if (stepPoints.isEmpty()) emptyMap() else RecoverySource.dailyLoad(stepPoints, zoneOffsetMs)
+        val daily = if (stepPoints.isEmpty()) emptyMap() else RecoverySource.dailyLoad(stepPoints, zoneOffsetMs, offsetMsAt)
         val resting = RecoverySource.restingSpotHr(spotPoints)
         val weekAgo = nowMs - 7 * 86_400_000L
         val recent = sessions.filter { it.startMs >= weekAgo }
