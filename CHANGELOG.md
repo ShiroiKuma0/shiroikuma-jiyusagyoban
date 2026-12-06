@@ -9,6 +9,48 @@ Keeping our block strictly above upstream's own heading is not cosmetic: upstrea
 release directly under that heading, so their insertions and ours never touch and this file merges
 cleanly on a rebase instead of conflicting on every sync.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+060 — 2026-12-06
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+055`. The database stays at version 41.
+Builds `+056` to `+059` were steps towards this one and were not published.
+
+### 健康 keeps its own record of time zones
+
+- **A night keeps the clock it was slept by.** Until now every date and every time of day in 健康
+  was worked out in the zone the phone stood in at the moment of looking. After a journey across
+  seven zones every night slept at home read as an afternoon nap: the night table lost its scores,
+  blood pressure, skin temperature and heart rates, and only the ratings were left.
+- 健康 now holds a record of zones: a home zone, and a line for each change, with the minute it
+  took effect. Each instant is read in the zone that held at that instant — dates, the night test
+  (the middle of a sleep between 21:00 and 09:00), the day of a rating, a walk, a workout, a weight.
+- **Two settings in 「健康の設定 -- [727][01]」:** `%Health_HomeZone` (default `Europe/Prague`) and
+  `%Health_ZoneChanges`, one line per change as `yyyy-MM-dd HH:mm Zone`, the time being the clock
+  of the zone switched to.
+- **Later changes are noted by the app itself**, at the system's notice of a new zone and whenever
+  it finds the phone in another zone than the record ends in. A hand-written line is only needed
+  for a change made before this build, or to correct the minute.
+- “Now” and “today” stay the phone's present zone. The run trace says once per start which record
+  is in force (`own-zone: …`).
+
+### 健康 — the night table and the cards
+
+- **“Last night” is the newest night of the table, a short one too**, on the Recovery card, in
+  “Against your own normal”, in the sleep score and in the Health Index. The card's score was read
+  off the newest row while its readings came from the newest night of four hours or more, so after
+  a night of under four hours one date headed the figures of another night. A short night is
+  judged against the full nights before it, joins no baseline, and has no night heart rate.
+- **Deep reads “—” on a night the watch delivered unstaged**, as Deep+REM beside it already did;
+  it read “0h00” in red.
+- **The date column shows the day alone** (“06 Sun”): the month stands in the sub-heading above
+  the rows.
+- **The weekend and week lines no longer vanish with a missing night.** They are drawn by what lies
+  between two neighbouring rows, so a Sunday directly above a Friday still gets its line.
+
+### Under the hood
+
+- The logger rule (no direct system-log calls outside the app's logger) names the engine guard as
+  an exception: it runs in its own process exactly when the main one is dead.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+055 — 2026-12-05
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+031`. The database stays at version 41.
