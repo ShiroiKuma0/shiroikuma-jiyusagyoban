@@ -9,6 +9,24 @@ Keeping our block strictly above upstream's own heading is not cosmetic: upstrea
 release directly under that heading, so their insertions and ours never touch and this file merges
 cleanly on a rebase instead of conflicting on every sync.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+061 — 2026-12-07
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+060`. The database stays at version 41.
+
+### Connections panel — a band held by hand can no longer wreck the link
+
+- **A hold is watched.** “Use 5 GHz” ties the network to one access point so that the phone does
+  not drift back to the stronger 2.4 GHz. On a 5 GHz access point at −75 to −81 dBm that tie fought
+  the phone's own roaming: the Wi-Fi fell every 25–40 seconds for an hour, and nothing undid it.
+  Now two losses of the Wi-Fi within three minutes remove the hold — with the screen off too — and
+  the phone chooses the band again.
+- **A held network that stays disconnected for a minute is freed** and, while it is still heard,
+  joined again by whichever access point answers.
+- **Both are said**: a flash and a line in the panel's record, in English and Japanese.
+- **“Automatic (prefer 5 GHz)” never stays tied to an access point of another band** than the one
+  the phone is on — a hold left over when the automatic choice was switched on. The network is tied
+  where it is; with nothing to tie to, it is freed.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+060 — 2026-12-06
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+055`. The database stays at version 41.
