@@ -290,6 +290,7 @@ class AutomationService : Service() {
                 reloadProfiles()
                 if (!autoStartDone) {
                     autoStartDone = true
+                    com.sysadmindoc.ruledeck.core.connection.WifiBandKeeper.tell = com.sysadmindoc.ruledeck.core.actions.ConnectionPanel::tell
                     com.sysadmindoc.ruledeck.core.connection.WifiBandKeeper.start(this@AutomationService, scope)
                     runAutoStartTasks()
                 }

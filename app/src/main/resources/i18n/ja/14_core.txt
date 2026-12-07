@@ -450,6 +450,10 @@
 : 現在 %1$s。
 = %1$s: the phone chooses the band again.
 : %1$s: 帯域は再び電話が選びます。
+= %1$s: the hold was removed — the Wi-Fi fell %2$d times in three minutes. The phone chooses the band again.
+: %1$s: 固定を解除しました — Wi-Fi が 3 分間に %2$d 回切れました。帯域は再び電話が選びます。
+= %1$s: the hold was removed — the phone could not stay connected. The phone chooses the band again.
+: %1$s: 固定を解除しました — 接続を保てませんでした。帯域は再び電話が選びます。
 = Could not free %1$s.
 : %1$s の固定を解除できませんでした。
 = Could not switch %1$s to %2$s.

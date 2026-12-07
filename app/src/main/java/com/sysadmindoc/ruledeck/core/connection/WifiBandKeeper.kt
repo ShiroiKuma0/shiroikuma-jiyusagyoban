@@ -10,6 +10,7 @@ import android.net.wifi.WifiManager
 import android.os.PowerManager
 import android.os.SystemClock
 import com.sysadmindoc.ruledeck.core.engine.RunTrace
+import com.sysadmindoc.ruledeck.i18n.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,6 +45,13 @@ import kotlinx.coroutines.withContext
  *   and 5 GHz is then left alone for fifteen minutes. Seen 2026-12-06 01:19: tied to 5 GHz at
  *   −77 dBm and 30 Mb/s — "usable" by the figures — the link fell every 48 seconds.
  *
+ * - a HOLD made by hand (“Use 5 GHz” in the panel) has the same net (2026-12-08): two losses within
+ *   three minutes free the network, and so does a minute without it. Seen that day: held on 5 GHz
+ *   at −75 to −81 dBm, the phone roamed to the strong 2.4 GHz access point, was pulled back by the
+ *   tie, and fell off every 25–40 seconds for an hour.
+ * - the automatic choice never leaves the network tied to an access point of ANOTHER band than the
+ *   one it is on (a hold left over when “Automatic” was switched on): it is tied where it is.
+ *
  * Needs the Shizuku bridge (the Master); without it the keeper does nothing.
  */
 object WifiBandKeeper {
@@ -59,6 +67,7 @@ object WifiBandKeeper {
     private const val AVOID_5_MS = 900_000L
     private const val PREFS = "wifi_band_keeper"
     private const val KEY = "auto_ssids"
+    private const val KEY_HELD = "held_ssids"
     private const val KEY_AVOID = "avoid_5_until_wall_ms"
     private const val KEY_AVOID_STEP = "avoid_5_step"
 
@@ -80,6 +89,24 @@ object WifiBandKeeper {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY, emptySet()).orEmpty().toSet()
 
     fun isAuto(context: Context, ssid: String) = ssid in autoSsids(context)
+
+    /** The networks 白い熊 holds on one band by hand; the keeper only watches that the hold does no harm. */
+    fun heldSsids(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY_HELD, emptySet()).orEmpty().toSet()
+
+    fun setHeld(context: Context, ssid: String, on: Boolean) {
+        val now = heldSsids(context)
+        if ((ssid in now) == on) return
+        val next = if (on) now + ssid else now - ssid
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet(KEY_HELD, next).apply()
+        if (on) {
+            drops.clear()
+            lostSince = 0L
+        }
+    }
+
+    /** Told to 白い熊 when the keeper undoes a hold (the panel's record and a flash). */
+    @Volatile var tell: ((Context, String) -> Unit)? = null
 
     fun setAuto(context: Context, ssid: String, on: Boolean) {
         val now = autoSsids(context)
@@ -137,7 +164,8 @@ object WifiBandKeeper {
 
     private suspend fun tick(context: Context) {
         val auto = autoSsids(context)
-        if (auto.isEmpty()) return
+        val held = heldSsids(context) - auto
+        if (auto.isEmpty() && held.isEmpty()) return
         val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wifi = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
         if (!wifi.isWifiEnabled) return
@@ -159,16 +187,38 @@ object WifiBandKeeper {
             if (elapsed - lostSince < LOST_FOR_MS) return
             lostSince = elapsed
             val saved = withContext(Dispatchers.IO) { ConnectionBridge.savedNetworks() }.orEmpty()
-            for (network in saved.filter { it.ssid in auto }) {
-                if (ConnectionBridge.wifiPinned(context, network.id).isEmpty()) continue
+            for (network in saved.filter { it.ssid in auto || it.ssid in held }) {
+                if (ConnectionBridge.wifiPinned(context, network.id).isEmpty()) {
+                    setHeld(context, network.ssid, false)
+                    continue
+                }
                 ConnectionBridge.wifiRelease(context, network.id)
                 val heard = points.any { it.ssid == network.ssid }
                 RunTrace.line("wifi-band: \"${network.ssid}\" freed (not connected for a minute, ${if (heard) "still heard → reconnecting" else "not heard"})")
+                if (network.ssid in held) {
+                    setHeld(context, network.ssid, false)
+                    if (heard) tell?.invoke(context, "⚠ " + tr("%1\$s: the hold was removed — the phone could not stay connected. The phone chooses the band again.", network.ssid))
+                }
                 if (heard) ConnectionBridge.wifiConnect(context, network.id)
             }
             return
         }
         lostSince = 0L
+        if (now.ssid in held) {
+            // A hold made by hand: nothing is tuned, but a hold on which the link keeps falling is undone.
+            if (recentDrops >= 2) {
+                drops.clear()
+                val failure = ConnectionBridge.wifiRelease(context, now.networkId)
+                RunTrace.line("wifi-band: \"${now.ssid}\" hold removed — $recentDrops losses of the Wi-Fi in three minutes${failure?.let { " (freeing: $it)" }.orEmpty()}")
+                if (failure == null) {
+                    setHeld(context, now.ssid, false)
+                    tell?.invoke(context, "⚠ " + tr("%1\$s: the hold was removed — the Wi-Fi fell %2\$d times in three minutes. The phone chooses the band again.", now.ssid, recentDrops))
+                }
+            } else if (power.isInteractive && ConnectionBridge.wifiPinned(context, now.networkId).isEmpty()) {
+                setHeld(context, now.ssid, false)
+            }
+            return
+        }
         if (now.ssid !in auto) {
             badSince = 0L
             goodSince = 0L
@@ -204,6 +254,16 @@ object WifiBandKeeper {
             return
         }
         if (!power.isInteractive) return
+
+        // Tied to an access point of another band than the one it is on (a hold left over when
+        // “Automatic” was switched on, or the phone roamed away from it): the tie would pull the
+        // phone back and forth. Tie it where it is; nothing to tie to → free it.
+        val pinned = ConnectionBridge.wifiPinned(context, now.networkId)
+        if (pinned.isNotEmpty() && own.firstOrNull { it.bssid.equals(pinned, ignoreCase = true) }?.band != band) {
+            val at = own.filter { it.band == band }.maxByOrNull { it.level }
+            if (at != null) ConnectionBridge.wifiConnectAt(context, now.networkId, at.bssid) else ConnectionBridge.wifiRelease(context, now.networkId)
+            RunTrace.line("wifi-band: \"${now.ssid}\" was tied to an access point of another band than ${band.label} — ${if (at != null) "tied here" else "freed"}")
+        }
 
         if (band == WifiBand.GHZ_2_4) {
             badSince = 0L

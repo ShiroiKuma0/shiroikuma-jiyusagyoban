@@ -597,6 +597,7 @@ internal object ConnectionPanel {
                         WifiBandKeeper.setAuto(context, entry.name, false)
                         val failure = withContext(Dispatchers.IO) { ConnectionBridge.wifiRelease(context, entry.key.toInt()) }
                         if (failure == null) {
+                            WifiBandKeeper.setHeld(context, entry.name, false)
                             note(context, "✓ " + tr("%1\$s: the phone chooses the band again.", entry.name))
                         } else {
                             failed(context, tr("Could not free %1\$s.", entry.name), failure)
@@ -1051,6 +1052,8 @@ internal object ConnectionPanel {
             withContext(Dispatchers.IO) { ConnectionBridge.wifiConnect(context, id) }
             awaitThat(20_000) { ConnectionBridge.wifiNow()?.ssid == entry.name }
         }
+        // The keeper watches a hold: one on which the Wi-Fi keeps falling is removed again.
+        WifiBandKeeper.setHeld(context, entry.name, done)
         if (done) {
             note(context, "✓ " + tr("%1\$s is held on %2\$s now.", entry.name, band.label))
         } else {
@@ -1131,6 +1134,16 @@ internal object ConnectionPanel {
     }
 
     // --- the record ----------------------------------------------------------------------------
+
+    /** A line from outside the panel (the band keeper): into the record, and flashed. Any thread. */
+    fun tell(context: Context, text: String) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            runCatching {
+                loadRecord(context.applicationContext)
+                note(context.applicationContext, text)
+            }
+        }
+    }
 
     private fun note(context: Context, text: String, flash: Boolean = true) {
         val line = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date()) + "  " + text
