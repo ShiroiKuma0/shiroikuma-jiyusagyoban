@@ -52,11 +52,13 @@ build_output.txt
 build_*.bat
 build.sh
 
-# shiroikuma fork: CLAUDE.md, .claude/skills, .md docs and hand-off.md ARE committed, so
-# upstream's blanket `*.md` rule — and the `docs/` rule that came with it — are deliberately NOT
-# taken: our documentation is the fork's working memory and belongs in the history. Only
-# host-specific local Claude settings stay out.
+# shiroikuma fork: CLAUDE.md, .md docs and hand-off.md ARE committed, so upstream's blanket `*.md`
+# rule — and the `docs/` rule that came with it — are deliberately NOT taken: our documentation is
+# the fork's working memory and belongs in the history. Nothing that steers a chat is tracked: no
+# local skills, no Claude settings (the permissions live in the untracked settings.local.json).
 .claude/settings.local.json
+/.claude/settings.json
+/.claude/skills/
 
 # AI config for tools this fork does not use.
 AGENTS.md

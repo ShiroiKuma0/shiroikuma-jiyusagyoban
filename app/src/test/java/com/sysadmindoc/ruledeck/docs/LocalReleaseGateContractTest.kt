@@ -33,7 +33,7 @@ class LocalReleaseGateContractTest {
         assertTrue(manifest.contains("android.permission.VIBRATE"))
     }
 // RETIRED: upstream's release-gate process (one documented command owning every local release
-// boundary). This fork releases through its own build-apk / publish-version skills.
+// boundary). This fork releases through the global skills “up”, “c” and “p”.
 
     private companion object {
         /** Keep in step with JVM_TEST_FLOOR in app/build.gradle.kts. */

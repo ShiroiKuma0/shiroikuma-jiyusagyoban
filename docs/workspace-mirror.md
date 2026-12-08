@@ -1,4 +1,4 @@
-# workspace-mirror — version-controlled mirror of the 白い熊 自由作業盤 app workspace
+# Workspace mirror — version-controlled mirror of the 白い熊 自由作業盤 app workspace
 
 A git repo holds an **exploded** copy of the entire app workspace — one JSON file per
 task / profile / scene / widget-template, grouped by project — so Claude can consult, diff, and modify

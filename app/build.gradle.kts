@@ -224,8 +224,8 @@ val upstreamBaseStamp = if (upstreamBaseSha.length == 8) {
     ""
 }
 
-// `+` opens each top-level group. Never `~`: git check-ref-format rejects it, so /publish-version
-// could not tag the release; it sorts above every digit (putting 0.2.8 after 0.2.86); and dpkg
+// `+` opens each top-level group. Never `~`: git check-ref-format rejects it, so the release tag
+// could not carry it; it sorts above every digit (putting 0.2.8 after 0.2.86); and dpkg
 // reads it as a pre-release marker. Never `_` either — not a legal character in a Debian version,
 // which the electron-builder sister forks build from this same string.
 val upstreamPin = when {

@@ -83,7 +83,7 @@ go. Parser: `app/src/main/java/com/sysadmindoc/ruledeck/core/gengoshima/VocabImp
      --es shiroikuma.jiyusagyoban.extra.PATH <file in /sdcard/tmp> --es shiroikuma.jiyusagyoban.extra.GENERATE true
    ```
 
-   The broadcast must be ordered and explicit, as for every bridge (`workspace-mirror` skill). Over
+   The broadcast must be ordered and explicit, as for every bridge (`docs/workspace-mirror.md`). Over
    the bridge a file with any unreadable line is refused whole, the lines named in the reply.
 
 「直前の取り込みを取り消す」 in the 語彙 menu takes the last import back: its sentences (with their

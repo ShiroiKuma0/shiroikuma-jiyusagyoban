@@ -1,8 +1,3 @@
----
-name: literate-bundles
-description: HARD RULE for every OpenTasker JSON bundle (or any JSON) produced for 白い熊 — it must arrive already documented as a "literate programming" artifact: useful per-action labels, a per-task note, and full variable docs at the point of definition. Apply whenever generating/editing an importable bundle (tasks/profiles/variables) or any JSON 白い熊 will read. NOT an opt-in formatting pass — bundles are wrong if shipped uncommented.
----
-
 # Literate bundles — comment everything useful, nothing pointless
 
 白い熊's rule (2026-06-29): **anything you produce in JSON must arrive already commented, descriptively
@@ -107,5 +102,5 @@ Give the generator a flag that emits the minimal slice (e.g. `gen_sumo_clock.py 
 narrow patch is reproducible, not hand-carved. The full-project bundle is only the fallback — a first
 install, or a cross-cutting change that really touches everything.
 
-See [[literate-bundles-rule]], [[minimal-reimport-set]], [[reference-by-name-not-id]], the `task-spec`
-skill (action field order incl. Action label), and [[clear-import-instructions]].
+See the memories [[literate-bundles-rule]], [[minimal-reimport-set]], [[reference-by-name-not-id]] and
+[[clear-import-instructions]]; the bundle format itself is `docs/bundle-schema.md`.
