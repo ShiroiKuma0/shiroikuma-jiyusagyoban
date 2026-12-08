@@ -145,8 +145,21 @@ screenshot of the running app is possible.
 One day after the rename to RuleDeck the upstream repository disappeared from public GitHub: both
 `SysAdminDoc/OpenTasker` and `SysAdminDoc/RuleDeck` answer “Not Found” (a mere rename would
 redirect), GitHub no longer lists this repository as a fork (parent “none”), and the other forks were
-re-rooted onto the oldest surviving one, `vaimalaviya1233/OpenTasker`. The author's account is alive;
-whether the repository was deleted or made private is unknown.
+re-rooted onto the oldest surviving one, `vaimalaviya1233/OpenTasker`. The author's account is alive.
+
+**The author made it private on purpose** (established 2026-12-07) — it was not deleted and not moved:
+- On 2026-11-27 at 16:52 UTC the author filed three removal requests, in their own words “I've made
+  the repo private”: `offa/android-foss#827`, `timschneeb/awesome-shizuku#206` and
+  `ImranR98/apps.obtainium.imranr.dev#2053`. Six minutes later the commit `d11a1f9b` (“Remove RuleDeck
+  from the profile”) took the project out of the profile repository `SysAdminDoc/SysAdminDoc`.
+- No reason was given. A question in `offa/android-foss#827` (2026-12-02), asking whether it returns
+  under another name, stood unanswered on 2026-12-07 — that thread is the place to look for news.
+- No new name and no new home, as of 2026-12-07: nothing among the account's public repositories, no
+  project on GitLab, Bitbucket or SourceHut, no package on F-Droid or IzzyOnDroid, and a GitHub code
+  search for `com.sysadmindoc.ruledeck` finds only this repository. A Codeberg account `SysAdminDoc`
+  was registered on 2026-11-25, the day before the rename, and holds no repository — the one other
+  place worth a look. (Codeberg's repository search refused the query that day; not searched.)
+- GitHub now lists this repository as the parent of `forktnet/opentasker`.
 
 - Our `master` holds the last public upstream state: `734d4dbe` (“record the v1.0.0 release tag”,
   2026-11-26 20:07 UTC). Two surviving forks named RuleDeck stand at exactly that commit, so nothing

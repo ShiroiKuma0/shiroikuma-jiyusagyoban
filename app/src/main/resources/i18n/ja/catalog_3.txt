@@ -1214,8 +1214,8 @@
 : 表示の時に指定したキー。空欄 = すべての処理中ダイアログ
 = Transfer Dialog — Show
 : 転送ダイアログ — 表示
-= Show a dialog for a transfer: what is being moved, a bar, how much of how much, the speed and the time left. The task goes on at once and reports the bytes done with Transfer Dialog — Update; percentage, speed and time left are worked out from those reports. Only the dialog itself is a window, so the screen around it stays usable
-: 転送のためのダイアログを表示します：何を送っているか、進み具合の棒、全体のうちどれだけ済んだか、速度、残り時間。タスクはすぐ先へ進み、済んだバイト数を「転送ダイアログ — 更新」で知らせます。百分率・速度・残り時間は、その知らせから計算されます。ウィンドウになるのはダイアログだけなので、周りの画面はそのまま使えます
+= Show a dialog for a transfer: what is being moved, a bar, how much of how much, the speed and the time left. The task goes on at once and reports the bytes done with Transfer Dialog — Update; percentage, speed and time left are worked out from those reports. The dialog is nearly as large as the screen and lists every file with its own progress; “Continue in the background” takes it away and leaves a notification, and a tap on that brings it back — the transfer goes on either way
+: 転送のためのダイアログを表示します：何を送っているか、進み具合の棒、全体のうちどれだけ済んだか、速度、残り時間。タスクはすぐ先へ進み、済んだバイト数を「転送ダイアログ — 更新」で知らせます。百分率・速度・残り時間は、その知らせから計算されます。ダイアログは画面とほぼ同じ大きさで、ファイルごとの進み具合を並べます。「裏で続ける」を押すとダイアログは消えて通知が残り、その通知をタップすると戻ります。どちらの間も転送は続きます
 = default: transfer — Update and Hide name the same key
 : 既定：transfer — 更新と消す時も同じキーを指定します
 = e.g. Send to PC

@@ -1170,7 +1170,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "dialog.transfer",
             name = "Transfer Dialog — Show",
-            description = "Show a dialog for a transfer: what is being moved, a bar, how much of how much, the speed and the time left. The task goes on at once and reports the bytes done with Transfer Dialog — Update; percentage, speed and time left are worked out from those reports. Only the dialog itself is a window, so the screen around it stays usable",
+            description = "Show a dialog for a transfer: what is being moved, a bar, how much of how much, the speed and the time left. The task goes on at once and reports the bytes done with Transfer Dialog — Update; percentage, speed and time left are worked out from those reports. The dialog is nearly as large as the screen and lists every file with its own progress; “Continue in the background” takes it away and leaves a notification, and a tap on that brings it back — the transfer goes on either way",
             category = "Alert",
             fields = listOf(
                 ActionField("key", "Key", hint = "default: transfer — Update and Hide name the same key"),
