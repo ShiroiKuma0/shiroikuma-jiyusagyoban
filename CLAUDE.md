@@ -1,19 +1,21 @@
 # CLAUDE.md — guide for Claude Code in this repo
 
-**shiroikuma-jiyusagyoban** — 白い熊's fork of [OpenTasker](https://github.com/SysAdminDoc/OpenTasker), a
-FOSS, Tasker-style Android automation app (native Kotlin + Jetpack Compose, Room, WorkManager; no native
-code). Renamed to install side-by-side with upstream. The fork's reason for existing: add a **generic
-"Send Intent" action** so OpenTasker tasks can fire arbitrary Android intents — specifically the
-token-gated automation intents exposed by the sister apps (e.g. `白い熊 GNU Jami` /
-`shiroikuma.jami`'s send-message / place-call / open-conversation intents).
+**shiroikuma-jiyusagyoban** — 白い熊's fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)
+(called OpenTasker until its 1.0.0), a FOSS, Tasker-style Android automation app (native Kotlin +
+Jetpack Compose, Room, WorkManager; no native code). Renamed to install side-by-side with upstream. The
+fork began by adding a **generic "Send Intent" action** so tasks can fire arbitrary Android intents —
+specifically the token-gated automation intents exposed by the sister apps (e.g. `白い熊 GNU Jami` /
+`shiroikuma.jami`'s send-message / place-call / open-conversation intents); it now carries 白い熊's
+whole automation workspace.
 
 This repo (`ShiroiKuma0/shiroikuma-jiyusagyoban`) is a fork. We track upstream
-(`SysAdminDoc/OpenTasker`) on `master` and layer our customizations on `custom`.
+(`SysAdminDoc/RuleDeck`) on `master` and layer our customizations on `custom`.
 
-## Read this first
+## Sync, commit, release
 
-Before any work, read **`.claude/skills/build-apk/SKILL.md`** (canonical build + transfer) and
-**`.claude/skills/upstream-new-version/SKILL.md`** (upstream sync + rebase).
+Sync, commit and release are the global skills “up”, “c” and “p”, with this repository's sheet
+`~/.claude/skills/up/repos/shiroikuma-jiyusagyoban.md` (build command, delivery, extra steps, what
+must survive a sync). The fork's history is `CHANGELOG-shiroikuma.md`; `CHANGELOG.md` is upstream's.
 
 ## Tasker reference projects (for porting)
 
@@ -32,7 +34,7 @@ grouped by project (`<project>/{tasks,profiles,scenes}/`, `_widgets/`, `_orphans
 the per-item JSON directly instead of asking 白い熊 to screenshot. Since 2026-10-13 it also holds the app's
 internal data under `data/` (健康, 言語島, maps, fonts, icons, the satellite capture): “export all” is the
 `EXPORT_DATA` backup ZIP → `scripts/explode-data.py` (both halves) → commit; `scripts/implode.py` rebuilds an
-importable ZIP from any commit. The repo has no remote, ever. Canonical procedure: **`.claude/skills/workspace-mirror/SKILL.md`**.
+importable ZIP from any commit. The repo has no remote, ever. Canonical procedure: **`docs/workspace-mirror.md`**.
 
 ## Fork workflow — READ THIS FIRST
 
@@ -50,46 +52,31 @@ importable ZIP from any commit. The repo has no remote, ever. Canonical procedur
 | namespace (R/BuildConfig pkg) | `com.sysadmindoc.ruledeck` (upstream's, since the 1.0.0 rename) | `app/build.gradle.kts` |
 | App label | `白い熊 自由作業盤` | `app_name` in `app/src/main/res/values/strings.xml` |
 | App icon | black-yellow (yellow foreground + black background) | `app/src/main/res/mipmap/*`, `values/colors.xml` |
-| Version tail | `versionName = "<base>+<base date>.<HH-MM>.g<sha8>+NNN"`, `versionCode = <base>*10000+N` | `app/build.gradle.kts` fork blocks |
+| Version | `versionName = "<base>+<base date>.<HH-MM>.g<sha8>+NNN"`, `versionCode = FORK_VERSION_CODE` | `app/build.gradle.kts` fork blocks, `gradle.properties` |
 | Signing | gitignored `keystore.properties` → `~/.android-keystores/shiroikuma-jiyusagyoban.jks` (alias `sagyoban`) | `app/build.gradle.kts` |
 
 ### Versioning & APK naming
-- **Upstream tracking: `git`** — `custom` is rebased onto every upstream commit, so the fork
+- **Upstream tracking: `tip`** — `custom` is rebased onto every upstream commit, so the fork
   versionName pins the upstream base: `<upstream>+<base date>.<HH-MM>.g<sha>+<BUILD_NUMBER, 3 digits>`.
-  See the global **`git-versioning`** skill. (Upstream sat on `0.2.79` for the whole 10-commit
-  stretch that became `+2`/`+3` — the literal alone says nothing about how current we are.)
-- Upstream base lives in `app/build.gradle.kts` as `appVersionName` (e.g. `0.2.79`) / `appVersionCode`
-  (e.g. `81`) — these track upstream and update automatically on rebase. **Never hand-edit them.**
+  See the global **`git-versioning`** skill — upstream's version literal alone says nothing about how
+  current we are.
+- Upstream base lives in `app/build.gradle.kts` as `appVersionName` (`1.0.0`) / `appVersionCode`
+  (`100`) — these track upstream and update automatically on rebase. **Never hand-edit them.**
 - The pin is `git merge-base HEAD master` (the upstream commit our patches sit on — not our HEAD, not
   `master`'s tip) shortened to 8 chars, plus that commit's own committer date **and time, in UTC**
   (`%ct` epoch → `yyyy-MM-dd.HH-mm`; never `--date=format:`, which renders the commit's own zone).
   It moves only on a sync. The time is not decoration: two syncs on one day used to leave the random
   sha as the deciding sort field, so the newer APK landed anywhere in the list (白い熊, 2026-08-12).
-- `BUILD_NUMBER` (in `gradle.properties`) is our per-build `N`:
-  `versionName = "<base>+<YYYY-MM-DD>.<HH-MM>.g<sha8>+<NNN>"`, `versionCode = <base code>*10000 + N`.
-  Zero-padded to 3 digits **in the name only**; `versionCode` and `gradle.properties` keep the plain
-  integer. The `buildFork` task bumps it after every successful build.
-- **`BUILD_NUMBER` runs MONOTONICALLY. Reset it to `1` ONLY when `appVersionCode` itself moves** —
-  never merely because a sync moved the `.g<sha>` pin. (白い熊, 2026-08-10; this supersedes the
-  2026-08-02 "reset on every version change" rule, which was wrong.)
-- **Why:** an installer compares `versionCode` and nothing else — the date and sha in `versionName`
-  are cosmetic, so a fresh pin does not make a build newer. `versionCode = appVersionCode * 10000 + N`,
-  and upstream leaves `appVersionCode` standing for months (0.2.79 took ten commits without a bump;
-  0.2.82 is on its third sync). Resetting `N` on such a sync therefore sends `versionCode` *backwards*
-  — 840030 installed, 840002 offered — and makes **every** sync a downgrade by construction.
-- The `buildFork` task enforces this: it records `LAST_BUILT_VERSION_CODE` in `gradle.properties` and
-  **refuses to build** a `versionCode` that does not exceed it, rather than letting the failure be
-  discovered on the phone. Raise `BUILD_NUMBER` past the last built tail; never lower it.
-- `adb install -r -d` (`-d` allows a version-code downgrade) stays the escape hatch for a *deliberate*
-  rollback to an older APK, not the routine path for a sync. Never `adb uninstall` to work around an
-  install refusal — that wipes the workspace database.
+- `gradle.properties` holds the NEXT build's numbers, and `buildFork` raises them: `BUILD_NUMBER`
+  (the `+NNN`, zero-padded in the name only; it starts again at `+000` when the pin differs from
+  `LAST_BUILT_PIN`) and `FORK_VERSION_CODE` (the versionCode — a plain number, one higher with every
+  build, never reset, computed from nothing; it started at 1000063 on 2026-12-08).
+- `adb install -r -d` (`-d` allows a version-code downgrade) is only for a *deliberate* rollback to an
+  older APK. Never `adb uninstall` — that wipes the workspace database.
 - APK: `shiroikuma-jiyusagyoban_<versionName>_arm64-v8a.apk`, copied to `~/tmp/`. The versionName
-  contains no `_` — but **not** for the reason this file used to give. Those globs are
-  `shiroikuma-jiyusagyoban_*.apk` with a greedy `*`, picked with `ls -t`, and nothing splits an APK
-  name on `_`, so an underscore would not break them (checked 2026-08-12). The real ban is
-  **Debian**: `_` is not legal in a Debian version and the electron-builder sister forks build
-  `.deb`/`.rpm` from this same string. `~` is banned too — `git check-ref-format` rejects it, so
-  `/publish-version` could not tag the release.
+  never contains `_` (not legal in a Debian version; the electron-builder sister forks build
+  `.deb`/`.rpm` from this same string) or `~` (`git check-ref-format` rejects it, so it could not be
+  the release tag).
 
 ### Build commands
 ```bash
@@ -132,7 +119,7 @@ screenshot of the running app is possible.
 - Android SDK at `~/android-sdk`; `compileSdk 36`, `targetSdk 35`, `minSdk 26`,
   `buildToolsVersion 36.0.0`. Gradle wrapper 9.4.1.
 
-## Architecture (upstream OpenTasker)
+## Architecture (upstream RuleDeck)
 - Compose UI; `MainActivity`. Engine in `app/src/main/java/com/sysadmindoc/ruledeck/core/` (and, for the files that declare a manifest component or a worker, `…/com/opentasker/core/` — see the next section) — `engine/Action.kt`
   defines the trivial `Action` interface (`id`, `category`, `suspend run(ctx, args: Map<String,String>)`)
   plus `ActionRegistry`. `actions/*Actions.kt` hold the built-ins; `actions/ActionMetadata.kt` drives the
@@ -169,7 +156,7 @@ re-rooted onto the oldest surviving one, `vaimalaviya1233/OpenTasker`. The autho
 - **Never rebase onto a third-party fork as if it were upstream.** `dhyankrishna24/RuleDeck` is ahead
   of `734d4dbe`, but by that person's own redesign, not by upstream's work. A different source for
   upstream is 白い熊's decision.
-- Until upstream returns the fork continues on its own; `BUILD_NUMBER` keeps counting and the pin
+- Until upstream returns the fork continues on its own; the counter keeps counting and the pin
   stays at `734d4dbe`.
 
 ## Upstream is RuleDeck now — which names follow it and which never do (1.0.0, 2026-11-26)
@@ -230,28 +217,19 @@ settings (the API key above all) over from a fresh export — a settings re-impo
   be tidied once imported.
 - **Always ask 白い熊 to confirm a shipped bundle, then sync the mirror.** Whenever you hand over a JSON
   bundle, explicitly **request confirmation** that it imported / works. The moment 白い熊 OKs it, update
-  the workspace mirror (`~/〇/[666] 私資料/[666][60792] …`) to match and **commit it** — see the
-  `workspace-mirror` skill.
+  the workspace mirror (`~/〇/[666] 私資料/[666][60792] …`) to match and **commit it** — see
+  `docs/workspace-mirror.md`.
 - **Always run `adb` with `dangerouslyDisableSandbox: true`** (the sandbox blocks adb's server
   socket, so `adb devices` shows empty). Every `adb` invocation goes through the unsandboxed path.
-- **Install builds automatically over wireless adb** (白い熊, 2026-07-12 — reverses the old
-  never-install rule): after every build, `adb install -r -d` the new APK, push a copy to
-  `/sdcard/tmp/` (leaving every older APK in place), and `am start` the app. `adb uninstall` stays
-  forbidden. Full cycle: the
-  `dev-cycle` section of the `build-apk` skill.
 - **Dev cycle (2026-07-12).** The app exposes a broadcast bridge (`WorkspaceTransferReceiver`) for
   headless workspace transfer — `EXPORT_WORKSPACE` writes a full export to `/sdcard/tmp/`,
-  `IMPORT_BUNDLE` imports a JSON from there (see the `workspace-mirror` skill for the exact
+  `IMPORT_BUNDLE` imports a JSON from there (see `docs/workspace-mirror.md` for the exact
   commands). Before starting new task/profile/scene work: export all → explode into the mirror →
   commit (baseline). During development: build → install → import bundles via the bridge → 白い熊
   tests. On acceptance: export all → sync + commit the mirror → **move** (not copy) the final export
   to `/sdcard/〇/[979] バックアップ/[979][60792] 白い熊 自由作業盤/` and the final APK to
   `/sdcard/〇/[979] バックアップ/` → clean `/sdcard/tmp/` of the cycle's remaining intermediates
   (after a completed cycle it holds none of our files).
-- **Never commit/push unprompted. On 白い熊's "Push", commit + push BOTH repos.** (1) the code repo —
-  `custom` → `git push --force-with-lease origin custom`, `master` fast-forwards (this is the only one
-  on github); (2) the workspace mirror at `~/〇/[666] 私資料/[666][60792] …` — a **local `git commit`
-  only; it has NO github/remote and never will**. Build-only until 白い熊 says "Push."
 - **A Room schema bump must be replayed before it ships:** `python3 scripts/check-room-migration.py`
   (`--all` replays EVERY exported version forward to the current one, which is the check that
   actually covers an installed database — the default span only checks the newest hop).
@@ -262,10 +240,3 @@ settings (the API key above all) over from a fresh export — a settings re-impo
   `AutoMigration`s; the fork registers every migration by hand, so any column whose entity carries
   `@ColumnInfo(defaultValue = …)` must spell the `DEFAULT` out in its own `ALTER TABLE`.
 - `keystore.properties` and `*.jks` are gitignored — never commit them.
-- On a new upstream version, run the `upstream-new-version` skill (rebase `custom`, reset
-  `BUILD_NUMBER=1`, build `+1`).
-
-## Commit convention — no Claude attribution
-Do **not** add any `Co-Authored-By: Claude …` trailer, nor a "🤖 Generated with Claude Code" /
-Anthropic-attribution line, to commit messages or PR bodies in this repo. End the message at the last
-line of the body. This overrides the harness default. (Global rule: `~/.claude/CLAUDE.md`.)
