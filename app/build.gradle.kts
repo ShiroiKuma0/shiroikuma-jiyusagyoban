@@ -166,19 +166,19 @@ val FDROID_MIN_SCREENSHOTS = 4
 /** Store metadata files are LF regardless of the build host. */
 val NEWLINE = 10.toChar().toString()
 
-// --- shiroikuma fork: per-build version tail ---
-// forkVersionName = "<upstreamBase>+<base date>.<HH-MM>.g<base sha>+NNN",
-// forkVersionCode = <upstreamCode>*10000 + N, where N = BUILD_NUMBER from gradle.properties, bumped
-// by every build. `+` separates the three top-level groups — upstream's version, the pin, our
-// counter — while the pin's own date, time and sha stay dot-joined, since they describe one commit.
+// --- shiroikuma fork: version ---
+// forkVersionName = "<upstreamBase>+<base date>.<HH-MM>.g<base sha>+NNN". `+` separates the three
+// top-level groups — upstream's version, the pin, our counter — while the pin's own date, time and sha
+// stay dot-joined, since they describe one commit.
 //
-// N runs MONOTONICALLY. It is reset to 1 only when appVersionCode itself moves — never merely because
-// a sync moved the .g<sha> pin. An installer compares versionCode and nothing else; the date and sha
-// in versionName are cosmetic. Since upstream leaves appVersionCode standing for months at a time
-// (0.2.79 took ten commits without a bump; 0.2.82 is on its third sync), resetting on every sync made
-// every sync a downgrade: 840030 installed, 840002 offered. buildFork enforces the invariant below.
-val forkBuildNumber = (project.findProperty("BUILD_NUMBER") as String?)?.trim()?.toIntOrNull() ?: 1
-val lastBuiltVersionCode = (project.findProperty("LAST_BUILT_VERSION_CODE") as String?)?.trim()?.toIntOrNull() ?: 0
+// NNN is BUILD_NUMBER (gradle.properties) and starts again at 000 on every new pin; versionCode is
+// FORK_VERSION_CODE, a plain number one higher with every build and never reset — so a new base can
+// restart the counter without the versionCode ever going backwards. buildFork raises both.
+// Rules: ~/.claude/skills/up/RULES.md, heading 3.
+val storedBuildNumber = (project.findProperty("BUILD_NUMBER") as String?)?.trim()?.toIntOrNull() ?: 0
+val forkVersionCode = (project.findProperty("FORK_VERSION_CODE") as String?)?.trim()?.toIntOrNull()
+    ?: error("gradle.properties has no FORK_VERSION_CODE")
+val lastBuiltPin = (project.findProperty("LAST_BUILT_PIN") as String?)?.trim().orEmpty()
 
 // `providers.exec`, NOT a raw ProcessBuilder: this build has Gradle's configuration cache on, which
 // refuses an external process started at configuration time. The provider API is the supported form —
@@ -234,10 +234,13 @@ val upstreamPin = when {
     else -> "+g$upstreamBaseSha"          // git present but the timestamp lookup failed
 }
 
-// Zero-padded in the NAME only, so +002 sorts before +010. versionCode keeps the plain integer.
+// A pin other than the last build's is a new base: the counter starts again at 000.
+val pinText = upstreamPin.removePrefix("+")
+val forkBuildNumber = if (pinText.isNotEmpty() && lastBuiltPin.isNotEmpty() && pinText != lastBuiltPin) 0 else storedBuildNumber
+
+// Zero-padded in the NAME only, so +002 sorts before +010.
 val paddedBuild = forkBuildNumber.toString().padStart(3, '0')
 val forkVersionName = "$appVersionName$upstreamPin+$paddedBuild"
-val forkVersionCode = appVersionCode * 10000 + forkBuildNumber
 
 // --- shiroikuma fork: release signing from a gitignored keystore.properties ---
 // (falls back to the upstream RULEDECK_* env vars when the file is absent).
@@ -2250,7 +2253,7 @@ base {
 
 tasks.register("buildFork") {
     group = "build"
-    description = "Build the signed release APK, copy it to ~/tmp, and bump BUILD_NUMBER for next time."
+    description = "Build the signed release APK, copy it to ~/tmp, and raise BUILD_NUMBER and FORK_VERSION_CODE for next time."
     dependsOn("assembleRelease")
     // Configuration-cache-safe: capture every project-derived value HERE (configuration time) —
     // the doLast lambda must not touch `layout` / `rootProject` / other project services.
@@ -2258,38 +2261,31 @@ tasks.register("buildFork") {
     val outputDirProvider = layout.buildDirectory.dir("outputs/apk/release")
     val propsFile = rootProject.file("gradle.properties")
     val versionCode = forkVersionCode
-    val nextBuildNumber = forkBuildNumber + 1
-    // The guard that makes the monotonic rule a fact rather than a convention: a build whose
-    // versionCode does not exceed the highest one this repo has already produced cannot install over
-    // it, so refuse to produce it at all rather than discover it on the phone.
-    check(versionCode > lastBuiltVersionCode) {
-        "versionCode $versionCode would not exceed the last built $lastBuiltVersionCode — an installer " +
-            "reads this as a downgrade and refuses the update. Raise BUILD_NUMBER in gradle.properties " +
-            "(it must keep running upward while appVersionCode stays at $appVersionCode); reset it to 1 " +
-            "only when appVersionCode itself moves."
-    }
+    val builtPin = pinText
+    val next = mapOf(
+        "BUILD_NUMBER" to (forkBuildNumber + 1).toString(),
+        "FORK_VERSION_CODE" to (forkVersionCode + 1).toString(),
+        "LAST_BUILT_PIN" to builtPin,
+    )
     doLast {
         val outputDir = outputDirProvider.get().asFile
         val targetDir = File(System.getProperty("user.home"), "tmp").apply { mkdirs() }
         val apk = outputDir.listFiles { _, name -> name.endsWith(".apk") }?.firstOrNull()
             ?: throw GradleException("No APK found in $outputDir")
+        // Never overwrite an older build.
         val target = File(targetDir, apkName)
-        apk.copyTo(target, overwrite = true)
+        if (target.exists()) throw GradleException("$target exists already — a build never reuses a number")
+        apk.copyTo(target)
         println("\u001b[1;36m>>> ${target.absolutePath}\u001b[0m")
         println("\u001b[1;36m>>> versionCode $versionCode\u001b[0m")
 
-        // Auto-increment BUILD_NUMBER, and record the code just built as the new floor.
-        val text = propsFile.readText()
-        val bumped =
-            if (Regex("(?m)^BUILD_NUMBER=").containsMatchIn(text))
-                text.replace(Regex("(?m)^BUILD_NUMBER=.*$"), "BUILD_NUMBER=$nextBuildNumber")
-            else text.trimEnd() + "\n\n# shiroikuma fork: per-build version tail\nBUILD_NUMBER=$nextBuildNumber\n"
-        propsFile.writeText(
-            if (Regex("(?m)^LAST_BUILT_VERSION_CODE=").containsMatchIn(bumped))
-                bumped.replace(Regex("(?m)^LAST_BUILT_VERSION_CODE=.*$"), "LAST_BUILT_VERSION_CODE=$versionCode")
-            else bumped.trimEnd() + "\nLAST_BUILT_VERSION_CODE=$versionCode\n"
-        )
-        println("\u001b[1;36m>>> BUILD_NUMBER bumped to $nextBuildNumber\u001b[0m")
+        var text = propsFile.readText()
+        next.forEach { (key, value) ->
+            val line = Regex("(?m)^$key=.*$")
+            text = if (line.containsMatchIn(text)) text.replace(line, "$key=$value") else text.trimEnd() + "\n$key=$value\n"
+        }
+        propsFile.writeText(text)
+        println("\u001b[1;36m>>> next: +${next["BUILD_NUMBER"]!!.padStart(3, '0')}, versionCode ${next["FORK_VERSION_CODE"]}\u001b[0m")
     }
 }
 
