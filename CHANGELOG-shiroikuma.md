@@ -4,7 +4,10 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
-## Unreleased
+## 1.0.0+2026-11-26.20-07.g734d4dbe+063 — 2026-12-08
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+061`. The database stays at version 41. The first
+build whose version code is the plain `FORK_VERSION_CODE`: 1000063.
 
 ### 白い熊 自由作業盤
 
@@ -21,6 +24,16 @@ OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote
   at `+000` whenever the base moves to a new upstream commit. `buildFork` refuses to overwrite an APK
   that exists already.
 - **This file is the fork's own changelog**; upstream's `CHANGELOG.md` is upstream's text again.
+- **“Send to PC” no longer flashes its progress questions.** Every 1.5 s the task asked the PC how
+  much had arrived, and each answer (“|544607|544607,0,0,0,0”) was flashed at the bottom of the
+  screen; every shell step of the task is quiet now (task bundle `okuru-progress_2026-12-08_01-24-26.json`).
+- **Under the hood:** the repository's own Claude skills are retired — the workspace-mirror and
+  literate-bundles notes became `docs/workspace-mirror.md` and `docs/literate-bundles.md`; sync, commit
+  and release follow the shared fork rules. `.claude/settings.json` is no longer tracked.
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27, and the base stays at `734d4dbe`.
 
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+061 — 2026-12-07
 
