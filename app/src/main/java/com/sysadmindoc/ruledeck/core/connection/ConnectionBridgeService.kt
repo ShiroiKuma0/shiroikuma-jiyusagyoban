@@ -197,10 +197,48 @@ class ConnectionBridgeService : IConnectionBridge.Stub {
         }
     }
 
+    override fun wifiPassword(networkId: Int): String {
+        val wifi = wifiManager() ?: return "!the Wi-Fi service is not available"
+        return try {
+            // One saved network can come back once per security type (WPA2 and WPA3 of a network that
+            // offers both); they share the id and the password.
+            val configs = savedConfigs(wifi, "getPrivilegedConfiguredNetworks").filter { it.networkId == networkId }
+            if (configs.isEmpty()) return "!the saved network $networkId was not found"
+            val hidden = if (configs.any { it.hiddenSSID }) 1 else 0
+            fun has(config: WifiConfiguration, bit: Int) = config.allowedKeyManagement?.get(bit) == true
+            val key = configs.firstNotNullOfOrNull { it.preSharedKey?.takeIf(String::isNotEmpty) }
+            val wep = configs.firstNotNullOfOrNull { it.wepKeys?.firstOrNull()?.takeIf(String::isNotEmpty) }
+            when {
+                key == MASKED || wep == MASKED -> "!the phone gave the password masked"
+                key != null -> {
+                    val kind = if (configs.none { has(it, KEY_MGMT_WPA_PSK) } && configs.any { has(it, KEY_MGMT_SAE) }) "SAE" else "WPA"
+                    "$kind\t$hidden\t${unquoted(key)}"
+                }
+                wep != null -> "WEP\t$hidden\t${unquoted(wep)}"
+                configs.any { has(it, KEY_MGMT_WPA_EAP) || has(it, KEY_MGMT_IEEE8021X) } -> "EAP\t$hidden\t"
+                else -> "nopass\t$hidden\t"
+            }
+        } catch (t: Throwable) {
+            "!${reason(t)}"
+        }
+    }
+
+    /** A passphrase is held in double quotes; a raw key (64 hexadecimal digits) is held bare. */
+    private fun unquoted(key: String): String =
+        if (key.length >= 2 && key.startsWith('"') && key.endsWith('"')) key.substring(1, key.length - 1) else key
+
     /** The saved network as the service holds it; its password is masked. */
-    private fun savedConfig(wifi: Any, networkId: Int): WifiConfiguration? {
-        val method = wifi.javaClass.methods.firstOrNull { it.name == "getConfiguredNetworks" } ?: return null
-        // (callingPackage, featureId, callerNetworksOnly) — the package must be one of this uid's own.
+    private fun savedConfig(wifi: Any, networkId: Int): WifiConfiguration? =
+        savedConfigs(wifi, "getConfiguredNetworks").firstOrNull { it.networkId == networkId }
+
+    /**
+     * The saved networks: `getConfiguredNetworks` masks every password, `getPrivilegedConfiguredNetworks`
+     * (READ_WIFI_CREDENTIAL) hands them over.
+     */
+    private fun savedConfigs(wifi: Any, call: String): List<WifiConfiguration> {
+        val method = wifi.javaClass.methods.firstOrNull { it.name == call }
+            ?: throw NoSuchMethodException("$call: missing on this build")
+        // (callingPackage, featureId[, callerNetworksOnly][, extras]) — the package must be one of this uid's own.
         var packageGiven = false
         val args = method.parameterTypes.map<Class<*>, Any?> { type ->
             when {
@@ -209,6 +247,7 @@ class ConnectionBridgeService : IConnectionBridge.Stub {
                     SHELL_PACKAGE
                 }
                 type == Boolean::class.javaPrimitiveType -> false
+                type == Bundle::class.java -> Bundle()
                 else -> null
             }
         }.toTypedArray()
@@ -216,8 +255,7 @@ class ConnectionBridgeService : IConnectionBridge.Stub {
         val list = answer as? List<*>
             ?: answer?.javaClass?.methods?.firstOrNull { it.name == "getList" && it.parameterTypes.isEmpty() }
                 ?.invoke(answer) as? List<*>
-        @Suppress("DEPRECATION")
-        return list.orEmpty().filterIsInstance<WifiConfiguration>().firstOrNull { it.networkId == networkId }
+        return list.orEmpty().filterIsInstance<WifiConfiguration>()
     }
 
     private fun wifiManager(): Any? = try {
@@ -339,5 +377,12 @@ class ConnectionBridgeService : IConnectionBridge.Stub {
     private companion object {
         const val SHELL_PACKAGE = "com.android.shell"
         const val ANY_BSSID = "any"
+        const val MASKED = "*"
+
+        // WifiConfiguration.KeyMgmt; SAE is hidden from apps before Android 10's later SDKs.
+        const val KEY_MGMT_WPA_PSK = 1
+        const val KEY_MGMT_WPA_EAP = 2
+        const val KEY_MGMT_IEEE8021X = 3
+        const val KEY_MGMT_SAE = 8
     }
 }

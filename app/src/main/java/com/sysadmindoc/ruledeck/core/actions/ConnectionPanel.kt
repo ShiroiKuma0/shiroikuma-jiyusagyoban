@@ -1,8 +1,11 @@
 package com.sysadmindoc.ruledeck.core.actions
 
 import android.bluetooth.BluetoothManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -13,6 +16,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.wifi.WifiManager
+import android.os.PersistableBundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.InputType
@@ -31,6 +35,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.graphics.PathParser
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import com.google.zxing.qrcode.encoder.Encoder
 import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
@@ -520,7 +527,7 @@ internal object ConnectionPanel {
             setOnClickListener { onTap(this) }
         }
 
-    /** Main thread. A saved network's own page: connect or disconnect, its bands, and forget. */
+    /** Main thread. A saved network's own page: connect or disconnect, its bands, its password, and forget. */
     private fun openDetail(context: Context, entry: Entry) {
         val box = pickerList ?: return
         val accent = ThemeStore.state.value.flashBorder
@@ -608,6 +615,7 @@ internal object ConnectionPanel {
                 at + 1,
             )
         }
+        addPasswordPill(context, box, entry, accent)
         // Forgetting throws the password away, so it takes a second tap.
         box.addView(
             actionPill(context, tr("Forget this network"), false, FORGET_COLOUR) { pill ->
@@ -623,6 +631,127 @@ internal object ConnectionPanel {
                 }
             },
         )
+    }
+
+    /**
+     * "Show password" on a saved network's page: the password in large type, a pill that copies it,
+     * and the code another device's camera reads to join. All of it goes when the pill is tapped
+     * again or the page closes, and none of it is written to the record.
+     */
+    private fun addPasswordPill(context: Context, box: LinearLayout, entry: Entry, accent: Int) {
+        val id = entry.key.toIntOrNull() ?: return
+        val density = context.resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+        val shown = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+            )
+        }
+        var loading = false
+        box.addView(
+            actionPill(context, tr("Show password"), false, accent) { pill ->
+                if (shown.visibility == View.VISIBLE) {
+                    shown.removeAllViews()
+                    shown.visibility = View.GONE
+                    pill.text = tr("Show password")
+                    return@actionPill
+                }
+                if (loading) return@actionPill
+                loading = true
+                scope?.launch {
+                    val secret = withContext(Dispatchers.IO) { ConnectionBridge.wifiPassword(context, id) }
+                    loading = false
+                    if (detail != entry || pickerList !== box) return@launch
+                    when {
+                        secret.failure != null -> {
+                            failed(context, tr("Could not read the password of %1\$s.", entry.name), secret.failure)
+                            return@launch
+                        }
+                        secret.kind == "EAP" -> shown.addView(line(context, tr("This network has no password of its own.")))
+                        secret.kind == "nopass" -> shown.addView(line(context, tr("This network is open — it has no password.")))
+                        else -> {
+                            shown.addView(
+                                TextView(context).apply {
+                                    text = secret.password
+                                    setTextColor(accent)
+                                    textSize = 22f
+                                    typeface = Typeface.MONOSPACE
+                                    setPadding(dp(16), dp(6), dp(16), dp(12))
+                                },
+                            )
+                            shown.addView(
+                                actionPill(context, tr("Copy"), false, accent) {
+                                    val clip = ClipData.newPlainText(entry.name, secret.password).apply {
+                                        // Keeps it out of the clipboard preview where the system knows the mark (13 on).
+                                        description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+                                    }
+                                    val copied = runCatching {
+                                        (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
+                                    }.isSuccess
+                                    flash(context, if (copied) "✓ " + tr("Password copied.") else "✗ " + tr("Could not copy the password."))
+                                },
+                            )
+                        }
+                    }
+                    ConnectionBridge.wifiQrText(entry.name, secret)?.let { text ->
+                        // As large as the page allows, up to 300 dp: a code read across a table wants size.
+                        val room = minOf(dp(300), (if (box.width > 0) box.width else dp(300)) - dp(24))
+                        val code = withContext(Dispatchers.Default) { runCatching { qrBitmap(text, room) }.getOrNull() }
+                        if (code != null && detail == entry && pickerList === box) {
+                            shown.addView(line(context, tr("Scan with another device to join:")))
+                            shown.addView(
+                                ImageView(context).apply {
+                                    // Black on white with its quiet zone: the one place the theme gives way, because cameras read nothing else reliably.
+                                    setImageBitmap(code)
+                                    scaleType = ImageView.ScaleType.FIT_XY
+                                    layoutParams = LinearLayout.LayoutParams(code.width, code.height).apply {
+                                        gravity = Gravity.CENTER_HORIZONTAL
+                                        bottomMargin = dp(12)
+                                    }
+                                },
+                            )
+                        }
+                    }
+                    shown.visibility = View.VISIBLE
+                    pill.text = tr("Hide password")
+                }
+            },
+        )
+        box.addView(shown)
+    }
+
+    /**
+     * Drawn at its final size, a whole number of pixels per module, with four modules of white around
+     * it — a small bitmap stretched by the view came out blurred (白い熊's phone, +064).
+     */
+    private fun qrBitmap(text: String, room: Int): Bitmap {
+        val matrix = Encoder.encode(text, ErrorCorrectionLevel.M, mapOf(EncodeHintType.CHARACTER_SET to "UTF-8")).matrix
+        val quiet = 4
+        val cell = maxOf(2, room / (matrix.width + 2 * quiet))
+        val side = cell * (matrix.width + 2 * quiet)
+        val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        bitmap.eraseColor(Color.WHITE)
+        val canvas = Canvas(bitmap)
+        val black = Paint().apply { color = Color.BLACK }
+        for (y in 0 until matrix.height) {
+            for (x in 0 until matrix.width) {
+                if (matrix.get(x, y).toInt() == 1) {
+                    val left = ((x + quiet) * cell).toFloat()
+                    val top = ((y + quiet) * cell).toFloat()
+                    canvas.drawRect(left, top, left + cell, top + cell, black)
+                }
+            }
+        }
+        return bitmap
+    }
+
+    /** A list that is as tall as what it holds, up to [maxHeight]; only what exceeds that scrolls. */
+    private class BoundedScrollView(context: Context, private val maxHeight: Int) : ScrollView(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(maxHeight, View.MeasureSpec.AT_MOST))
+        }
     }
 
     /** Main thread. The page that asks for the password of a network the phone has not saved. */
@@ -1385,17 +1514,18 @@ internal object ConnectionPanel {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
             addView(
-                // Taller than before (a network's page has up to seven rows since the band modes), and
-                // what does not fit is SHOWN to continue: a standing scroll bar and a fading lower edge.
-                // Without them a cut-off last row read as a broken page (白い熊's phone, 2026-12-06).
-                ScrollView(context).apply {
+                // As tall as its rows, up to what the screen permits (白い熊, 2026-12-09: no reason not to
+                // show more) — the screen less the title, the two pills under the list and a margin.
+                // What still does not fit is SHOWN to continue: a standing scroll bar and a fading lower
+                // edge. Without them a cut-off last row read as a broken page (白い熊's phone, 2026-12-06).
+                BoundedScrollView(context, maxOf(dp(200), metrics.heightPixels * 9 / 10 - dp(170))).apply {
                     addView(rows)
                     isScrollbarFadingEnabled = false
                     isVerticalScrollBarEnabled = true
                     isVerticalFadingEdgeEnabled = true
                     setFadingEdgeLength(dp(28))
                 },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, minOf(dp(440), metrics.heightPixels * 6 / 10)).apply {
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     bottomMargin = dp(12)
                 },
             )
@@ -1429,7 +1559,7 @@ internal object ConnectionPanel {
         }
         // The whole screen is ours while the panel is open: a tap beside it lands on this dimmed
         // layer and is swallowed, so nothing closes the panel but its own button.
-        val width = minOf(metrics.widthPixels - dp(24), dp(400))
+        val width = minOf(metrics.widthPixels - dp(24), dp(520))
         val scrim = FrameLayout(context).apply {
             setBackgroundColor(0x99000000.toInt())
             isClickable = true

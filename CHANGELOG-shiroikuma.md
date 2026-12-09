@@ -4,6 +4,23 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## Unreleased
+
+### 白い熊 自由作業盤
+
+- **The connection panel shows the password of a saved Wi-Fi network.** The page a long press on a
+  saved network opens has a new pill, “Show password”: the password in large type, a “Copy” pill,
+  and the QR code another device scans to join the network. It works for every saved network,
+  whether its password was typed in the panel or in the system's own Wi-Fi page; an open network
+  shows its code without a password, and a network without a password of its own (EAP) says so. A
+  second tap, or leaving the page, hides it again, and the password is never written to the
+  panel's record. Needs Shizuku, as connecting does. The QR code is drawn with ZXing's encoder
+  (`com.google.zxing:core` 3.5.4, new dependency).
+- **The connection panel's lists use the screen.** The list of networks or devices, and a
+  network's own page, are as tall as what they hold — up to nine tenths of the screen — instead of
+  stopping at a fixed height with room to spare; the panel is also wider where the screen is (up
+  to 520 dp, from 400).
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+063 — 2026-12-08
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+061`. The database stays at version 41. The first

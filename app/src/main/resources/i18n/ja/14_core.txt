@@ -406,6 +406,22 @@
 : %1$s を削除しました。
 = Could not forget %1$s.
 : %1$s を削除できませんでした。
+= Show password
+: パスワードを表示
+= Hide password
+: パスワードを隠す
+= Could not read the password of %1$s.
+: %1$s のパスワードを読み取れませんでした。
+= This network has no password of its own.
+: このネットワークには固有のパスワードがありません。
+= This network is open — it has no password.
+: このネットワークは暗号化されておらず、パスワードはありません。
+= Password copied.
+: パスワードをコピーしました。
+= Could not copy the password.
+: パスワードをコピーできませんでした。
+= Scan with another device to join:
+: 別の端末で読み取ると接続できます:
 = In range
 : 接続可能
 = Saved

@@ -47,4 +47,12 @@ interface IConnectionBridge {
      * `!` means that it could not be read, and the rest is the reason.
      */
     String wifiPinned(int networkId) = 8;
+
+    /**
+     * The password of the saved network with this id, as `<kind>\t<1 hidden | 0 not>\t<password>`:
+     * kind is WPA, SAE or WEP, `nopass` for an open network and `EAP` for one that has no password of
+     * its own (both with an empty password). A first character `!` means that it could not be read,
+     * and the rest is the reason. Needs READ_WIFI_CREDENTIAL, which the shell user holds.
+     */
+    String wifiPassword(int networkId) = 9;
 }

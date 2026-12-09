@@ -549,6 +549,8 @@ dependencies {
     // curve25519 key exchange, chacha20-poly1305.
     implementation(libs.jsch)
     implementation(libs.bouncycastle.bcprov)
+    // The QR code of a saved Wi-Fi network on the connection panel (the encoder only; nothing scans).
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)

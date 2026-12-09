@@ -98,4 +98,23 @@ class ConnectionBridgeParsingTest {
         assertEquals("'Guest House Net'", ConnectionBridge.quote("Guest House Net"))
         assertEquals("'it'\\''s; rm -rf /'", ConnectionBridge.quote("it's; rm -rf /"))
     }
+
+    @Test
+    fun aPasswordAnswerIsReadWithItsTabsAndAFailureWithItsReason() {
+        assertEquals(WifiSecret("WPA", false, "a\tb c"), ConnectionBridge.parseSecret("WPA\t0\ta\tb c"))
+        assertEquals(WifiSecret("nopass", true, ""), ConnectionBridge.parseSecret("nopass\t1\t"))
+        assertEquals(WifiSecret(failure = "SecurityException: no"), ConnectionBridge.parseSecret("!SecurityException: no"))
+    }
+
+    @Test
+    fun theJoinCodeEscapesWhatTheFormatReserves() {
+        assertEquals(
+            "WIFI:T:WPA;S:白い熊\\;1;P:a\\:b\\\\c\\\"d\\,e;;",
+            ConnectionBridge.wifiQrText("白い熊;1", WifiSecret("WPA", false, "a:b\\c\"d,e")),
+        )
+        assertEquals("WIFI:T:SAE;S:x;P:12345678;H:true;;", ConnectionBridge.wifiQrText("x", WifiSecret("SAE", true, "12345678")))
+        assertEquals("WIFI:T:nopass;S:Hilton Honors;;", ConnectionBridge.wifiQrText("Hilton Honors", WifiSecret("nopass")))
+        assertNull(ConnectionBridge.wifiQrText("x", WifiSecret("EAP")))
+        assertNull(ConnectionBridge.wifiQrText("x", WifiSecret(failure = "no")))
+    }
 }

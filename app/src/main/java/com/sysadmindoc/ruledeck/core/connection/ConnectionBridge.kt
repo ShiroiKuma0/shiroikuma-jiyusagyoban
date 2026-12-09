@@ -22,6 +22,15 @@ data class SavedNetwork(val id: Int, val ssid: String)
 /** The Wi-Fi network the phone is connected to right now; [frequency] in MHz, 0 when unknown. */
 data class WifiNow(val ssid: String, val networkId: Int, val frequency: Int = 0)
 
+/**
+ * The password of a saved network: [kind] is WPA, SAE or WEP, `nopass` for an open network and `EAP`
+ * for one without a password of its own. [failure] says why it could not be read.
+ */
+data class WifiSecret(val kind: String = "", val hidden: Boolean = false, val password: String = "", val failure: String? = null) {
+    // A password must not reach a log through a stray string template.
+    override fun toString(): String = "WifiSecret($kind)"
+}
+
 /** How a network is secured, and the word `cmd wifi connect-network` wants for it (null = it cannot join it). */
 enum class WifiSecurity(val shellWord: String?, val needsPassword: Boolean) {
     OPEN("open", false),
@@ -217,6 +226,17 @@ object ConnectionBridge {
         }
     }
 
+    /** The password of a saved network, or why it could not be read. Never written to a record. */
+    suspend fun wifiPassword(context: Context, networkId: Int): WifiSecret {
+        val bridge = bind(context) ?: return WifiSecret(failure = NEEDS_SHIZUKU)
+        return try {
+            parseSecret(bridge.wifiPassword(networkId))
+        } catch (t: Throwable) {
+            service = null
+            WifiSecret(failure = t.message ?: t.toString())
+        }
+    }
+
     /** Forget a saved network, its password with it. True when it is no longer among the saved ones. */
     fun wifiForget(networkId: Int): Boolean {
         if (!ShizukuShell.available()) return false
@@ -353,6 +373,29 @@ object ConnectionBridge {
             byId.getOrPut(id) { SavedNetwork(id, match.groupValues[2].trim()) }
         }
         return byId.values.toList()
+    }
+
+    /** The bridge's answer to wifiPassword: `<kind>\t<1 hidden | 0 not>\t<password>`, or `!` and a reason. */
+    internal fun parseSecret(answer: String): WifiSecret {
+        if (answer.startsWith("!")) return WifiSecret(failure = answer.drop(1))
+        val parts = answer.split('\t', limit = 3)
+        if (parts.size < 3) return WifiSecret(failure = "unreadable answer")
+        return WifiSecret(kind = parts[0], hidden = parts[1] == "1", password = parts[2])
+    }
+
+    /**
+     * What a camera reads to join the network: `WIFI:T:WPA;S:<name>;P:<password>;;`, with `\`, `;`,
+     * `,`, `:` and `"` escaped. Null for a network that cannot be joined this way.
+     */
+    internal fun wifiQrText(ssid: String, secret: WifiSecret): String? {
+        fun escaped(text: String) = text.replace(Regex("""([\\;,:"])"""), """\\$1""")
+        val hidden = if (secret.hidden) "H:true;" else ""
+        return when {
+            secret.failure != null || secret.kind == "EAP" -> null
+            secret.kind == "nopass" -> "WIFI:T:nopass;S:${escaped(ssid)};$hidden;"
+            secret.password.isEmpty() -> null
+            else -> "WIFI:T:${secret.kind};S:${escaped(ssid)};P:${escaped(secret.password)};$hidden;"
+        }
     }
 
     /** `cmd wifi status`: `Wifi is connected to "<SSID>"`, and `Net ID: <id>` on the WifiInfo line. */

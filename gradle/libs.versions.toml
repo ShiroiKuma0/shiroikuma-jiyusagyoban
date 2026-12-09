@@ -34,6 +34,7 @@ healthConnect = "1.1.0"
 guava = "33.7.2-android"
 bouncycastle = "1.86"
 jsch = "2.27.2"
+zxing = "3.5.4"
 jazzer = "0.30.0"
 screenshot = "0.0.1-alpha16"
 
@@ -89,6 +90,7 @@ guava = { module = "com.google.guava:guava", version.ref = "guava" }
 bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 jazzer = { module = "com.code-intelligence:jazzer", version.ref = "jazzer" }
 screenshot-validation-api = { module = "com.android.tools.screenshot:screenshot-validation-api", version.ref = "screenshot" }
 
