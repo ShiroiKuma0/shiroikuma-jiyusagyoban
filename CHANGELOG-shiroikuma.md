@@ -4,7 +4,10 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
-## Unreleased
+## 1.0.0+2026-11-26.20-07.g734d4dbe+065 — 2026-12-09
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+063`. The database stays at version 41. Version
+code 1000065. Build `+064` held the password page only and was not released.
 
 ### 白い熊 自由作業盤
 
@@ -20,6 +23,10 @@ OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote
   network's own page, are as tall as what they hold — up to nine tenths of the screen — instead of
   stopping at a fixed height with room to spare; the panel is also wider where the screen is (up
   to 520 dp, from 400).
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27, and the base stays at `734d4dbe`.
 
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+063 — 2026-12-08
 
