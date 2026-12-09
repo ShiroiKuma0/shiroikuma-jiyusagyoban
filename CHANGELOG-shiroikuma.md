@@ -4,7 +4,7 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
-## 1.0.0+2026-11-26.20-07.g734d4dbe+067 — 2026-12-10
+## 1.0.0+2026-11-26.20-07.g734d4dbe+067 — 2026-12-09
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+065`. The database stays at version 41. Version
 code 1000067. Build `+066` was the first attempt at the same fix and was not released.
