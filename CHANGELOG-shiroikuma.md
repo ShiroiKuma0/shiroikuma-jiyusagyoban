@@ -4,6 +4,27 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+067 — 2026-12-10
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+065`. The database stays at version 41. Version
+code 1000067. Build `+066` was the first attempt at the same fix and was not released.
+
+### 白い熊 自由作業盤
+
+- **The transfer dialog's pills fit a narrow screen.** On the folded screen “Continue in the
+  background” took the whole row and “Cancel” was left with little more than its own padding: its
+  label wrapped to a letter per line and the pill showed as a tall, empty oval. The two pills now
+  stay in one row where both fit at their natural width, and stack at full width where they do
+  not — “Continue in the background” on top, “Cancel” below, flush with it on both sides. The
+  choice is made at every layout, so it follows an unfolded or turned screen and the change of
+  label to “Cancelling…”.
+- **A pill in the transfer dialog is always one line high.** A label too long for its pill ends in
+  an ellipsis inside the pill; the pill itself is never wrapped and never cut off.
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27, and the base stays at `734d4dbe`.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+065 — 2026-12-09
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+063`. The database stays at version 41. Version
