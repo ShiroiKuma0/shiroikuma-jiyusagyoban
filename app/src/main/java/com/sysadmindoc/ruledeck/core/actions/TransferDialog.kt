@@ -310,6 +310,9 @@ internal object TransferDialog {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = if (main) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             gravity = Gravity.CENTER
+            // One line, always: a pill short of width must never wrap into a tall oval.
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
             setPadding(dp(22), dp(11), dp(22), dp(11))
             background = GradientDrawable().apply {
                 setColor(Color.TRANSPARENT)
@@ -354,21 +357,49 @@ internal object TransferDialog {
                 // in flight is kept in view.
                 addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(12) })
             }
+            // Going on is what one wants of a running transfer, so this is the main action.
+            val goOn = pill(tr("Continue in the background"), main = true) { toBackground(app, key) }
+            val cancel = if (onCancel == null) null else pill(tr("Cancel"), main = false) { button ->
+                button.isEnabled = false
+                button.alpha = 0.5f
+                button.text = tr("Cancelling…")
+                onCancel()
+            }
             addView(
-                LinearLayout(context).apply {
+                // One row where both pills fit at their natural width; where they do not (the folded
+                // screen), they stack at full width, the main one on top. Decided on every measure, so
+                // it follows an unfolded or turned screen and the change of label to "Cancelling…".
+                object : LinearLayout(context) {
+                    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+                        if (cancel != null && MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED) {
+                            val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+                            goOn.measure(free, free)
+                            cancel.measure(free, free)
+                            val room = MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight
+                            val row = goOn.measuredWidth + dp(12) + cancel.measuredWidth <= room
+                            val across = if (row) LayoutParams.WRAP_CONTENT else LayoutParams.MATCH_PARENT
+                            // The params are changed in place: super.onMeasure reads them right below.
+                            (goOn.layoutParams as LayoutParams).width = across
+                            val below = cancel.layoutParams as LayoutParams
+                            below.width = across
+                            // leftMargin, never marginStart: a start margin is resolved into the left
+                            // one only on a layout request, so one changed here in place stays behind
+                            // (the stacked pill then stood 12 dp in and was cut off on the right).
+                            below.leftMargin = if (row) dp(12) else 0
+                            below.topMargin = if (row) 0 else dp(10)
+                            val wanted = if (row) HORIZONTAL else VERTICAL
+                            if (orientation != wanted) orientation = wanted
+                        }
+                        super.onMeasure(widthSpec, heightSpec)
+                    }
+                }.apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER
-                    // Going on is what one wants of a running transfer, so this is the main action.
-                    addView(pill(tr("Continue in the background"), main = true) { toBackground(app, key) })
-                    if (onCancel != null) {
+                    addView(goOn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+                    if (cancel != null) {
                         addView(
-                            pill(tr("Cancel"), main = false) { button ->
-                                button.isEnabled = false
-                                button.alpha = 0.5f
-                                button.text = tr("Cancelling…")
-                                onCancel()
-                            },
-                            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(12) },
+                            cancel,
+                            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(12) },
                         )
                     }
                 },
