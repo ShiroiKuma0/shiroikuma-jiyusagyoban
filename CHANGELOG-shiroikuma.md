@@ -4,6 +4,27 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+068 — 2026-12-10
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+067`. The database stays at version 41. Version
+code 1000068.
+
+### 白い熊 自由作業盤
+
+- **“Get Locale” and “Set Locale” read the phone's language, not the app's own.** Both actions
+  took the current language from the app's own view of the system, and since the app has a
+  language setting of its own (“App language”), that view puts the app's language first. With the
+  app set to English, “Get Locale” answered `en` whatever language the phone was in: the task
+  `言語切替` took its “to Japanese” branch every time and reported a switch to Japanese even when
+  the phone was already in Japanese, and could not switch back to English. Both actions now ask
+  the system's global configuration — the one “Set Locale” writes — so the toggle alternates, and
+  “Set Locale”'s check for “already in that language” compares with the phone's real language.
+  The tasks themselves are unchanged; nothing has to be imported again.
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27, and the base stays at `734d4dbe`.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+067 — 2026-12-09
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+065`. The database stays at version 41. Version
