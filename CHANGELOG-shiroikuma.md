@@ -4,6 +4,53 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+071 — 2026-12-10
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+068`. The database stays at version 41. Version
+code 1000071. Builds `+069` and `+070` were the steps towards this one and were not released.
+
+### 白い熊 自由作業盤
+
+- **Every project can carry a guide, and its task sits on top.** A task whose name ends in
+  “`-- [000]`” — by convention “`<project> -- [000]`” — is listed above every group of its
+  project's task list, wherever its position would otherwise put it. It is meant for one full-size
+  “Text dialog” in formatted text that says what to run in which situation, which settings exist,
+  what runs by itself and what to do when something goes wrong.
+- **A formatted text remembers which sections were left open.** `{fold}` alone on a line already
+  made the `##` sections of a formatted text fold. Written `{fold:name}`, the dialog also
+  remembers under that name which sections were open when it closed, and opens them again the
+  next time.
+- **A task named in a formatted text runs on a tap.** “Text dialog” has a new field, “Run tasks
+  from the text”, which takes a project's name. Every task of that project written as
+  「task name」 in the body — and every task whose name is unique in the whole workspace — is then
+  drawn as a link. A tap asks “Run this task?”; on “Run” the task runs, and whatever it shows
+  opens above the dialog, which stays where it was: same place, same sections open. Names of
+  profiles and scenes, headings and text in `code` are never links.
+- **A rename is followed by everything that names the task.** Renaming a task — in the list or in
+  the editor — used to change the task's own name and nothing else: every step that ran it by
+  name, every notification that named it as its tap task and every scene gesture kept the old
+  name and stopped working. Now they follow: action fields that hold a task's name (`task` and
+  every field ending in `_task`), scene gestures, and 「name」 in every dialog that has “Run tasks
+  from the text” set. After a rename from the list the message says how many places now use the
+  new name. A reference is left alone where another task still carries the old name, because it
+  may mean that one. Task names inside free text — a flash, a variable's value — are not touched.
+- **A project rename carries its guide along.** The task “`<project> -- [000]`”, the title and the
+  “Run tasks from the text” field of its dialog, and the name its open sections are remembered
+  under all take the project's new name.
+- **New action “Find Huawei watches”.** It searches for about twelve seconds and lists the Huawei
+  watches and bands near the phone, each with the Bluetooth address “Pair Huawei watch” needs —
+  one line per device: address, name, and whether it is already paired with this phone. Only a
+  watch on its pairing screen is found (a new one, or one released through its own Settings →
+  Disconnect); watches paired with this phone are added from the system's list. A device the
+  search reports as Bluetooth LE only is left out, because a Watch D3 refuses the pairing on that
+  address. It changes nothing on the phone or on a watch. Until now a watch's address had to be
+  known beforehand, which made a second watch impossible to set up.
+- Every new text is translated into Japanese.
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27, and the base stays at `734d4dbe`.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+068 — 2026-12-10
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+067`. The database stays at version 41. Version
