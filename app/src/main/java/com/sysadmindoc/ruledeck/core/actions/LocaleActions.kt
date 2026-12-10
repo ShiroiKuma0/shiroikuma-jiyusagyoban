@@ -16,7 +16,18 @@ import java.util.Locale
 // are driven by a task that backs contacts up first — these actions are its read/write halves.
 // ---------------------------------------------------------------------------------------------
 
-private fun currentSystemLocale(): Locale = Resources.getSystem().configuration.locales[0]
+/**
+ * The system's own first language, read from the system's GLOBAL configuration — the one
+ * [SetLocaleAction] writes. `Resources.getSystem()` is this process's view of it, and a process
+ * with a language of its own (the app-language setting, `i18n/AppLanguage.kt`) is handed that
+ * language first: with the app set to English the toggle read "en" whatever the phone spoke, and
+ * "switched to Japanese" every time (白い熊, 2026-12-10). The process view is only the fallback.
+ */
+private fun currentSystemLocale(): Locale = runCatching {
+    val am = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null)!!
+    val config = am.javaClass.getMethod("getConfiguration").invoke(am) as Configuration
+    config.locales[0]
+}.getOrNull() ?: Resources.getSystem().configuration.locales[0]
 
 /**
  * `Get Locale` — store the current system locale into variables.
