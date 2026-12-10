@@ -287,6 +287,7 @@ class TextDialogAction : Action {
                 DialogActivity.EXTRA_MARKUP,
                 args["markup"]?.trim()?.lowercase() in setOf("true", "1", "yes", "on"),
             )
+            putExtra(DialogActivity.EXTRA_LINKS, args["links"]?.trim().orEmpty())
             putExtra(DialogActivity.EXTRA_SIZE, args["size"].orEmpty())
             // Unset or unreadable (an unexpanded "%Sheet_Scale" before its settings task has ever
             // run) means the theme's own sizes — never a broken dialog.

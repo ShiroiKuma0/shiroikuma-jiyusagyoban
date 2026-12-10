@@ -221,6 +221,8 @@
 : Hume Bandに保存されている健康の履歴をBluetoothで読み取ります。「付近のデバイス」（Bluetooth）の権限が必要です。
 = Reads the HUAWEI Band 11 Pro's stored health history over Bluetooth Classic RFCOMM — the band must be paired first, and it needs the Nearby devices (Bluetooth) permission.
 : HUAWEI Band 11 Proに保存されている健康の履歴を、Bluetooth ClassicのRFCOMMで読み取ります。先にバンドをペアリングしておく必要があり、「付近のデバイス」（Bluetooth）の権限も必要です。
+= Lists the HUAWEI watches and bands near this phone with their Bluetooth addresses, for setting up a new watch — needs the Nearby devices (Bluetooth) permission. It searches and reads the system's list of paired devices; it changes nothing.
+: この端末の近くにあるHUAWEIのウォッチとバンドを、Bluetoothアドレス付きで一覧にします。新しいウォッチを使い始めるときのためのものです。「付近のデバイス」（Bluetooth）の権限が必要です。検索して、システムのペアリング済みデバイスの一覧を読むだけで、何も変更しません。
 = Forgets the HUAWEI band on this phone — clears our bind and the Bluetooth pairing. Needs the Nearby devices (Bluetooth) permission. Release the band on the band FIRST, or it deadlocks and only a factory reset recovers it.
 : この端末からHUAWEIのバンドの登録を消します。このアプリとの結び付けとBluetoothのペアリングを解除します。「付近のデバイス」（Bluetooth）の権限が必要です。必ず先にバンド側で解除してください。そうしないとバンドが行き詰まり、初期化しないかぎり元に戻りません。
 = Sets the language and unit system shown on the paired HUAWEI band — needs the Nearby devices (Bluetooth) permission. It changes only what the band displays; no health data is read or written.

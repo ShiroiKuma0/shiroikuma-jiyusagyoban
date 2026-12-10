@@ -302,6 +302,8 @@ object AutomationSensitivityRegistry {
         "huawei.sync",
         // Same radio, asking the band about itself rather than for its data.
         "huawei.probe",
+        // Same radio again: a search for watches nearby, for the address a new one is paired by.
+        "huawei.find",
         // Reads the band's stored sleep and RR-interval files — health data, not device control.
         "huawei.files",
         // WRITES to the band — the only Huawei action that changes what is stored on it.

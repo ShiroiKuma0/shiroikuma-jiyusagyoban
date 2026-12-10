@@ -32,6 +32,18 @@
 : 編集する記事
 = with "Open the 記事編集 window" on: the .html to load. Blank opens it empty, to be filled from its own menu
 : 「記事編集ウィンドウを開く」がオンのとき：読み込む .html。空欄の場合は空の状態で開き、メニューから中身を入れます。
+= Find Huawei watches
+: Huaweiウォッチを探す
+= List the Huawei watches and bands near this phone with their Bluetooth addresses — for setting up a new watch. Only a watch on its pairing screen is found (a new one, or one released through its own Settings → Disconnect); watches already paired with this phone are listed too. Changes nothing.
+: この端末の近くにあるHuaweiのウォッチとバンドを、Bluetoothアドレス付きで一覧にします。新しいウォッチを使い始めるときのためのものです。見つかるのはペア設定の画面を出しているウォッチだけです（新品、またはウォッチ自身の 設定 → 接続解除 で離したもの）。この端末と既にペアリング済みのウォッチも一覧に入ります。何も変更しません。
+= Store the list in
+: 一覧の保存先
+= default HUAWEI_Found — one line per device: address, name, paired (1/0), tab-separated; the number of lines goes to <name>_count
+: 既定は HUAWEI_Found。1台につき1行：アドレス、名前、ペアリング済み（1/0）をタブ区切りで。行数は <名前>_count に入ります
+= Search for (seconds)
+: 探す時間（秒）
+= default 12, which is how long the system's own search runs; 4–30
+: 既定は12。システム自身の検索と同じ長さです。4〜30
 = Unpair Huawei watch
 : Huaweiウォッチのペアリングを解除
 = Forget the watch on this phone — clears the HiChain bind and the Bluetooth pairing, so the next pairing is a clean first bind. RELEASE IT ON THE WATCH FIRST (its Settings → Disconnect): on the Band 11 Pro, doing this while it still thought this phone was its companion deadlocked it, and the only way out was a factory reset, which wipes the device's own stored history. The watch's address is kept — it is public

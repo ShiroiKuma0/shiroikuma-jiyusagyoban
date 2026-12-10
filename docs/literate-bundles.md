@@ -104,3 +104,41 @@ install, or a cross-cutting change that really touches everything.
 
 See the memories [[literate-bundles-rule]], [[minimal-reimport-set]], [[reference-by-name-not-id]] and
 [[clear-import-instructions]]; the bundle format itself is `docs/bundle-schema.md`.
+
+## Every project has a guide task, and it is kept current (hard rule)
+
+Each project carries one task named `<project> -- [000]` (白い熊, 2026-12-10: with tens of tasks per
+project, looking something up had become hard). It shows one full-size dialog — a scrolling guide in
+markup, English only, with a row of chips, foldable sections whose open state is remembered
+(`{fold:info-<project>}`), and one button, **Close**. The app pins a task whose name ends in
+`-- [000]` above every group of its project's task list, so it needs no group.
+
+**Whenever a project gains or changes a function, its guide is updated in the same change** — a new
+task to run, a new setting, something that now runs by itself, a new failure and its remedy. A bundle
+that adds a function without touching the guide is not finished.
+
+- The text of each guide is `.scratch/info/<project>.md`; how to write one is
+  `docs/project-guides-format.md`. Write what to do, by situation (“In a new place: run …, it does
+  …”), not how it works. No secrets: no token, account ID, address or phone number.
+- **The phone is the source of the guide texts** (白い熊, 2026-12-10). A rename in the app rewrites
+  the names in the guides there (app +071), and 白い熊 may edit a guide by hand. So the order is
+  always: fresh export → `python3 .scratch/build-info-tasks-bundle.py pull <export>` → edit
+  `.scratch/info/<project>.md` → `… build <export> <out.json> [project …]` → import. `build` refuses
+  a guide that changed on the phone since the last pull, and it runs `check`: every 「name」 must be
+  a task, profile or scene of the export, or be passed with `--new "name"` (shipped in the same
+  cycle). The generator writes every `%` of the text as `%%`, so no variable is expanded in a guide.
+- **Renames follow by themselves — never fix a name by hand in two places.** Renaming a task in the
+  app rewrites every step that names it (`task`, `*_task`), scene gestures, and 「name」 in every
+  dialog that carries `links`; renaming a project renames its guide task, the `links` field, the
+  title and the fold name. A reference is left alone where another task still carries the old name.
+  Code: `core/references/NameFollowers.kt`. A new action field that holds a task's name must be
+  called `task` or end in `_task`, or it will not follow.
+- **Every task the reader may run is written 「exact task name」, and it is a link** (白い熊,
+  2026-12-10; app +070). The dialog's `links` field names the project; a tap on a task of that project
+  — or of exactly one project anywhere — asks “Run this task?” and runs it, with the guide still open
+  underneath. So: quote the exact name, quote it wherever a step says to run it, and never put a
+  profile's or a scene's name where the reader should tap. The generator sets `links` by itself.
+  Any other markup dialog that tells the reader to run tasks (a long set-up sheet) sets `links` too.
+- A set-up procedure that is very long stays in its own task (as `携帯の設定情報 -- [71][016]` does);
+  the guide then has a short section that says to run that task.
+- A new project gets its guide with its first bundle.

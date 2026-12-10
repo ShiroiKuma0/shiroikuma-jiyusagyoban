@@ -47,6 +47,8 @@
 : タスクを作成しました
 = Renamed
 : 名前を変更しました
+= Renamed. %1$s places now use the new name.
+: 名前を変更しました。%1$s か所が新しい名前を使うようになりました。
 = Duplicated %1$s
 : %1$sを複製しました
 = %1$s (copy)

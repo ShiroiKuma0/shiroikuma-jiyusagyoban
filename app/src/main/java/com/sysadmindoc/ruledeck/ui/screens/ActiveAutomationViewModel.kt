@@ -256,7 +256,12 @@ class ActiveAutomationViewModel(
     }
 
     fun updateProject(project: Project) = launchWithMessage(tr("Project updated")) {
+        val before = db.projectDao().getAll().firstOrNull { it.id == project.id }?.name
         db.projectDao().update(project.toEntity())
+        // A renamed project takes its guide task (“<project> -- [000]”) and that guide's links along.
+        if (before != null && before != project.name && project.name.isNotBlank()) {
+            com.sysadmindoc.ruledeck.core.references.NameFollowerStore.projectRenamed(appContext, db, project.id, before, project.name)
+        }
     }
 
     fun deleteProject(project: Project, deleteItems: Boolean) = launchWithMessage(
@@ -649,9 +654,21 @@ class ActiveAutomationViewModel(
         edited(EditHistoryDao.TYPE_TASK, db.taskDao().insert(Task(name = name.trim(), priority = priority.coerceIn(0, 10), projectId = projectId, iconPath = iconPath, freezeBubble = freezeBubble).toEntity()))
     }
 
-    fun renameTask(task: Task, name: String) = launchWithMessage(tr("Renamed")) {
-        val n = name.trim()
-        if (n.isNotEmpty() && n != task.name) db.taskDao().update(task.copy(name = n).toEntity())
+    /**
+     * Rename a task, and let everything that names it follow: the steps that run it, notification
+     * taps, scene gestures and the guides' links ([com.sysadmindoc.ruledeck.core.references.NameFollowers]).
+     */
+    fun renameTask(task: Task, name: String) {
+        viewModelScope.launch {
+            runCatching {
+                val n = name.trim()
+                if (n.isEmpty() || n == task.name) return@runCatching 0
+                db.taskDao().update(task.copy(name = n).toEntity())
+                com.sysadmindoc.ruledeck.core.references.NameFollowerStore.taskRenamed(db, task.id, task.projectId, task.name, n)
+            }.onSuccess { places ->
+                events.send(UiMessage(if (places > 0) tr("Renamed. %1\$s places now use the new name.", places.toString()) else tr("Renamed")))
+            }.onFailure { events.send(UiMessage(tr("Error: %1\$s", it.message ?: tr("Operation failed")))) }
+        }
     }
 
     /** A name not already taken by another task — "<base>", then "<base> (2)", "<base> (3)"… */
@@ -733,6 +750,10 @@ class ActiveAutomationViewModel(
                 db.editHistoryDao().pruneOld(EditHistoryDao.TYPE_TASK, task.id)
             }
             db.taskDao().update(task.toEntity())
+        }
+        // A name changed in the editor is a rename like any other: what names the task follows.
+        if (previous != null && previous.name != task.name && task.name.isNotBlank()) {
+            com.sysadmindoc.ruledeck.core.references.NameFollowerStore.taskRenamed(db, task.id, task.projectId, previous.name, task.name)
         }
         // A replaced or cleared icon leaves its old PNG behind — remove it once the change is persisted.
         if (previous != null && previous.iconPath != task.iconPath) {

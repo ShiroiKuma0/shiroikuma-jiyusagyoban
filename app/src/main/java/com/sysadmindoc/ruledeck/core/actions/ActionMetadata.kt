@@ -1099,7 +1099,8 @@ fun registerActionMetadata() {
                 ActionField("ok", "OK label", hint = "default: OK"),
                 ActionField("cancel", "Cancel label", hint = "default: Cancel"),
                 ActionField("size", "Size", hint = "normal (default) / large / full — full nearly fills the screen and the body scrolls"),
-                ActionField("markup", "Formatted text", FieldType.CHECKBOX, hint = "read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*; ## {icon:name|colour} gives a section an icon,, {index} alone on a line a row of chips that jump to the sections, and {fold} alone on a line makes the sections fold"),
+                ActionField("markup", "Formatted text", FieldType.CHECKBOX, hint = "read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*; ## {icon:name|colour} gives a section an icon,, {index} alone on a line a row of chips that jump to the sections, and {fold} alone on a line makes the sections fold ({fold:name} also remembers which sections were left open, under that name)"),
+                ActionField("links", "Run tasks from the text", hint = "with formatted text: a project's name. Every task of that project written as 「task name」 in the body becomes a link that asks, then runs the task; the dialog stays open underneath. Blank = no links"),
                 ActionField("text_scale", "Font scale", hint = "1 = the theme's own size (default), 1.5 = half again as big. Clamped 0.5–3"),
                 ActionField("icon", "Icon", hint = "a large icon above the title: power / reboot / screen / warning / delete / lock / question / info / tunnel / key / root / phone / signal / sessions / state. Blank = none"),
                 ActionField("icon_in_title", "Icon beside the title", FieldType.CHECKBOX, hint = "the icon stands before the title, on its line, instead of large above it"),
@@ -1407,6 +1408,19 @@ fun registerActionMetadata() {
                 ActionField("html", "Article to edit", FieldType.TEXT, hint = "with \"Open the 記事編集 window\" on: the .html to load. Blank opens it empty, to be filled from its own menu"),
             )
         )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "huawei.find",
+            name = "Find Huawei watches",
+            description = "List the Huawei watches and bands near this phone with their Bluetooth addresses — for setting up a new watch. Only a watch on its pairing screen is found (a new one, or one released through its own Settings → Disconnect); watches already paired with this phone are listed too. Changes nothing.",
+            category = "Health",
+            fields = listOf(
+                ActionField("store", "Store the list in", FieldType.TEXT, hint = "default HUAWEI_Found — one line per device: address, name, paired (1/0), tab-separated; the number of lines goes to <name>_count"),
+                ActionField("seconds", "Search for (seconds)", FieldType.NUMBER, hint = "default 12, which is how long the system's own search runs; 4–30"),
+            ),
+        ),
     )
 
     ActionMetadataRegistry.register(

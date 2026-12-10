@@ -239,4 +239,10 @@ settings (the API key above all) over from a fresh export — a settings re-impo
   on start. Upstream never hits this because it declares column additions as generated
   `AutoMigration`s; the fork registers every migration by hand, so any column whose entity carries
   `@ColumnInfo(defaultValue = …)` must spell the `DEFAULT` out in its own `ALTER TABLE`.
+- **Every project has a guide task, `<project> -- [000]`, and new functionality updates it in the
+  same change.** A full-size markup dialog in English: what to run in which situation, the settings,
+  what runs by itself, what to do when it goes wrong. Texts in `.scratch/info/<project>.md`,
+  generator `.scratch/build-info-tasks-bundle.py`; the rule and the format are in
+  `docs/literate-bundles.md` (“Every project has a guide task”) and `docs/project-guides-format.md`.
+  (白い熊, 2026-12-10.)
 - `keystore.properties` and `*.jks` are gitignored — never commit them.

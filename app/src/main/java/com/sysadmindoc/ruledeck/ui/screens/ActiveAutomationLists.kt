@@ -137,6 +137,7 @@ import com.sysadmindoc.ruledeck.ui.components.SelectionBar
 import com.sysadmindoc.ruledeck.ui.components.SelectionCheck
 import com.sysadmindoc.ruledeck.ui.components.ThemedDropdownMenu
 import com.sysadmindoc.ruledeck.ui.components.groupedItems
+import com.sysadmindoc.ruledeck.ui.components.isProjectGuideName
 import com.sysadmindoc.ruledeck.ui.components.groupDragViewport
 import com.sysadmindoc.ruledeck.ui.components.rememberGroupDragListState
 import com.sysadmindoc.ruledeck.ui.components.rememberGroupDragState
@@ -1022,7 +1023,8 @@ internal fun TasksScreen(
                     val sorted = sortLibrary(filteredTasks, sort.order, { it.name }) { lastEdited[lastEditedKey(EditHistoryDao.TYPE_TASK, it.id)] }
                     items(sorted, key = { it.id }) { task -> taskCard(task) }
                 } else if (groupOps.groups.isEmpty()) {
-                    items(filteredTasks, key = { it.id }) { task -> taskCard(task) }
+                    // A project's guide stands first here too (the sort is stable: the rest keep their order).
+                    items(filteredTasks.sortedByDescending { isProjectGuideName(it.name) }, key = { it.id }) { task -> taskCard(task) }
                 } else {
                     groupedItems(
                         filteredTasks, { it.id.toString() }, groupOps, dragState,
@@ -1033,6 +1035,7 @@ internal fun TasksScreen(
                         onToggleSelectGroup = { g -> selectedGroupIds = if (g.id in selectedGroupIds) selectedGroupIds - g.id else selectedGroupIds + g.id },
                         onReorder = { movedKey, gid, ordered -> groupOps.reorder(movedKey, gid, ordered) },
                         onReorderGroups = { ordered -> groupOps.reorderGroups(ordered) },
+                        pinnedTop = { isProjectGuideName(it.name) },
                     ) { task -> taskCard(task) }
                 }
             }

@@ -102,9 +102,17 @@ fun descendantGroupIds(groupId: Long, groups: List<ItemGroupEntity>): Set<Long> 
 }
 
 /**
+ * Whether [name] is a project's guide: the task `<project> -- [000]`, which explains how the project is
+ * used and therefore stands first in its list, above every group (白い熊, 2026-12-10). The rule is the
+ * NAME, not a stored position: a drag, an import or a re-sort cannot move the guide out of its place.
+ */
+fun isProjectGuideName(name: String): Boolean = name.trimEnd().endsWith("-- [000]")
+
+/**
  * Order [items] + [groups] into a depth-aware row list: each group (by position) as a header followed by
  * its sub-groups (recursively) and its member items, then any ungrouped/orphaned items at the bottom.
- * [groupIdOf] maps an item's key to its stored groupId (null = top level).
+ * [groupIdOf] maps an item's key to its stored groupId (null = top level). An ungrouped item for which
+ * [pinnedTop] holds stands before the first group instead of after the last.
  */
 fun <T> buildGroupRows(
     items: List<T>,
@@ -112,6 +120,7 @@ fun <T> buildGroupRows(
     groups: List<ItemGroupEntity>,
     groupIdOf: (String) -> Long?,
     dragActive: Boolean = false,
+    pinnedTop: (T) -> Boolean = { false },
 ): List<GroupRow<T>> {
     val liveIds = groups.mapTo(mutableSetOf()) { it.id }
     val itemsByGroup = items.groupBy { groupIdOf(keyOf(it)).takeIf { id -> id in liveIds } }
@@ -128,8 +137,9 @@ fun <T> buildGroupRows(
             members.forEach { rows += GroupRow.Member(it, depth + 1) }
         }
     }
+    val (pinned, ungrouped) = itemsByGroup[null].orEmpty().partition(pinnedTop)
+    pinned.forEach { rows += GroupRow.Member(it, 0) }
     childrenByParent[null].orEmpty().sortedBy { it.position }.forEach { emit(it, 0) }
-    val ungrouped = itemsByGroup[null].orEmpty()
     // A drop-to-ungroup zone: shown when groups exist and there are loose items, or while dragging.
     if (groups.isNotEmpty() && (ungrouped.isNotEmpty() || dragActive)) {
         rows += GroupRow.UngroupedHeader(ungrouped.size)
@@ -179,9 +189,11 @@ fun <T> LazyListScope.groupedItems(
     // Group drag-to-reorder commit: the dragged group's siblings in their new order. Defaulted so tabs
     // that don't wire it still compile.
     onReorderGroups: (orderedGroupIds: List<Long>) -> Unit = { },
+    // An ungrouped item that stands above the groups — a project's guide task.
+    pinnedTop: (T) -> Boolean = { false },
     itemContent: @Composable (T) -> Unit,
 ) {
-    val rows = buildGroupRows(items, keyOf, ops.groups, ops.groupIdOf, dragActive = drag.draggingKey != null)
+    val rows = buildGroupRows(items, keyOf, ops.groups, ops.groupIdOf, dragActive = drag.draggingKey != null, pinnedTop = pinnedTop)
     // The visual Member order (all members, top to bottom) — the basis for the persisted reorder.
     val orderedMemberKeys = rows.mapNotNull { (it as? GroupRow.Member<T>)?.let { m -> keyOf(m.item) } }
     val moved = drag.draggingKey

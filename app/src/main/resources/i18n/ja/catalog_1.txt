@@ -774,8 +774,16 @@
 : normal（既定） / large / full — full は画面のほぼ全体を占め、本文がスクロールします。
 = Formatted text
 : 書式付きテキスト
-= read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*; ## {icon:name|colour} gives a section an icon,, {index} alone on a line a row of chips that jump to the sections, and {fold} alone on a line makes the sections fold
-: 本文をマークアップとして読み取ります：# タイトル、## セクション（下線付き）、### / #### 小見出し、- 箇条書き、--- 罫線、::: タイトル … ::: 囲み、**太字**、__下線__、*斜体*。## {icon:名前|色} で節の見出しにアイコンを付け、{index} だけの行は各節へ飛ぶチップの列になり、{fold} だけの行があると各節が折りたためます
+= Run tasks from the text
+: 本文からタスクを実行
+= with formatted text: a project's name. Every task of that project written as 「task name」 in the body becomes a link that asks, then runs the task; the dialog stays open underneath. Blank = no links
+: 書式付きテキストのとき：プロジェクトの名前。本文に「タスク名」と書かれたそのプロジェクトのタスクがリンクになり、確認のうえ実行します。ダイアログは下に開いたまま残ります。空欄＝リンクなし
+= Run this task?
+: このタスクを実行しますか？
+= Run
+: 実行
+= read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*; ## {icon:name|colour} gives a section an icon,, {index} alone on a line a row of chips that jump to the sections, and {fold} alone on a line makes the sections fold ({fold:name} also remembers which sections were left open, under that name)
+: 本文をマークアップとして読み取ります：# タイトル、## セクション（下線付き）、### / #### 小見出し、- 箇条書き、--- 罫線、::: タイトル … ::: 囲み、**太字**、__下線__、*斜体*。## {icon:名前|色} で節の見出しにアイコンを付け、{index} だけの行は各節へ飛ぶチップの列になり、{fold} だけの行があると各節が折りたためます（{fold:名前} と書くと、開いたままにした節もその名前で覚えます）
 = Font scale
 : フォントの倍率
 = 1 = the theme's own size (default), 1.5 = half again as big. Clamped 0.5–3

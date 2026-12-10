@@ -1,5 +1,7 @@
 package com.opentasker.core.dialog
 
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 import com.sysadmindoc.ruledeck.core.dialog.*
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.Button
@@ -249,6 +251,7 @@ class DialogActivity : ComponentActivity() {
                         iconInTitle = intent.getBooleanExtra(EXTRA_ICON_IN_TITLE, false),
                         cancelIsDefault = intent.getBooleanExtra(EXTRA_CANCEL_IS_DEFAULT, false),
                         markup = intent.getBooleanExtra(EXTRA_MARKUP, false),
+                        linksProject = intent.getStringExtra(EXTRA_LINKS).orEmpty(),
                         size = dialogSizeOf(intent.getStringExtra(EXTRA_SIZE).orEmpty()),
                         textScale = intent.getFloatExtra(EXTRA_TEXT_SCALE, 1f).coerceIn(0.5f, 3f),
                         onOpenSettings = { req -> openSettingsFor(req) },
@@ -404,6 +407,7 @@ class DialogActivity : ComponentActivity() {
         const val EXTRA_SETTINGS_REQS = "settings_reqs"     // CapabilityRequirement names → deep-link pills
         const val EXTRA_SETTINGS_LABELS = "settings_labels" // parallel labels for the pills
         const val EXTRA_MARKUP = "markup" // TEXT: read the body as the lightweight markup below
+        const val EXTRA_LINKS = "links"   // TEXT with markup: the project whose task names, written 「name」, run on a tap
         const val EXTRA_SIZE = "size"     // TEXT: "normal" (default) / "large" / "full"
         const val EXTRA_TEXT_SCALE = "text_scale" // TEXT: font multiplier, 1 = the theme's own sizes
         const val EXTRA_ICON = "icon"             // TEXT: name of a large icon above the title (dialogIconOf)
@@ -638,6 +642,8 @@ internal fun TextDialog(
      * dialog that only informs wants its room for the text.
      */
     iconInTitle: Boolean = false,
+    /** With markup: the project whose task names, written 「name」, run on a tap. Blank = no links. */
+    linksProject: String = "",
     onOpenSettings: (String) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
@@ -726,7 +732,19 @@ internal fun TextDialog(
                     .verticalScroll(scroll),
             ) {
                 if (text.isNotBlank()) {
-                    if (markup) MarkupBody(text, bodyScale, scroll)
+                    if (markup && linksProject.isNotBlank()) {
+                        val context = LocalContext.current
+                        val names by androidx.compose.runtime.produceState(emptySet<String>(), linksProject) {
+                            value = com.sysadmindoc.ruledeck.core.dialog.MarkupTaskLinks.names(linksProject)
+                        }
+                        val color = MaterialTheme.colorScheme.primary
+                        val links = remember(names, color) {
+                            MarkupLinks(names, color) { com.sysadmindoc.ruledeck.core.dialog.MarkupTaskLinks.ask(context, linksProject, it) }
+                        }
+                        androidx.compose.runtime.CompositionLocalProvider(LocalMarkupLinks provides links) {
+                            MarkupBody(text, bodyScale, scroll)
+                        }
+                    } else if (markup) MarkupBody(text, bodyScale, scroll)
                     else Text(text, style = MaterialTheme.typography.bodyMedium.scaledBy(bodyScale))
                 }
                 // One tap-through pill per missing permission → opens its System settings page.
@@ -875,6 +893,10 @@ private fun DialogSize.surfaceModifier(): Modifier = when (this) {
  *   `{fold}`   alone on a line, anywhere: every `##` section folds — closed at first, a tap on its
  *              heading opens or closes it (› closed, ⌄ open), a tap on its chip opens it and scrolls
  *              to it. What stands before the first `##` is always shown.
+ *   `{fold:NAME}` the same, and which sections stand open is REMEMBERED under NAME: the dialog opens
+ *              the next time as it was left (白い熊, 2026-12-10 — a project's guide, read in parts
+ *              over many visits). A section is known by its heading's text, so a guide that gains or
+ *              loses a section keeps the others as they were.
  *
  * The literal span is what makes a command writable at all: `**21*number#` in running text lost two
  * of its three asterisks to the italic rule, and `/ussd *#21#` its pair (携帯's guide, 2026-11-17).
@@ -893,8 +915,8 @@ private sealed interface MarkupBlock {
     data class Heading(val level: Int, val text: String, val icon: String = "", val iconColor: String = "") : MarkupBlock
     /** The chapter index: one chip per `##` heading of the document. */
     data object Index : MarkupBlock
-    /** Marks the whole text as folding; draws nothing itself. */
-    data object Fold : MarkupBlock
+    /** Marks the whole text as folding; draws nothing itself. [key] not blank: the folds are remembered under it. */
+    data class Fold(val key: String = "") : MarkupBlock
     data class Bullet(val text: String, val extraIndent: Int) : MarkupBlock
     data class Body(val text: String, val extraIndent: Int) : MarkupBlock
     data object Rule : MarkupBlock
@@ -947,7 +969,9 @@ private fun parseMarkupLine(raw: String): MarkupBlock {
         trimmed.isEmpty() -> MarkupBlock.Blank
         trimmed.length >= 3 && trimmed.all { it == '-' } -> MarkupBlock.Rule
         trimmed == "{index}" -> MarkupBlock.Index
-        trimmed == "{fold}" -> MarkupBlock.Fold
+        trimmed == "{fold}" -> MarkupBlock.Fold()
+        trimmed.startsWith("{fold:") && trimmed.endsWith("}") ->
+            MarkupBlock.Fold(trimmed.removePrefix("{fold:").removeSuffix("}").trim())
         trimmed.startsWith("#### ") -> markupHeading(4, trimmed.removePrefix("#### "))
         trimmed.startsWith("### ") -> markupHeading(3, trimmed.removePrefix("### "))
         trimmed.startsWith("## ") -> markupHeading(2, trimmed.removePrefix("## "))
@@ -987,10 +1011,15 @@ private fun AnnotatedString.Builder.appendItalic(text: String) {
 
 // Ordered alternation: the literal span first, so nothing inside it is read as markup; then `**`
 // before `*`, so bold never decays into two italics.
-private val INLINE_MARKUP_RE = Regex("""`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|\*(.+?)\*""")
+private val INLINE_MARKUP_RE = Regex("""`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|\*(.+?)\*|「([^」]+)」""")
 
-private fun inlineSpans(text: String): AnnotatedString {
-    if ('*' !in text && '_' !in text && '`' !in text) return AnnotatedString(text)
+/** The task names of a text that run on a tap, and what a tap does; see [com.sysadmindoc.ruledeck.core.dialog.MarkupTaskLinks]. */
+internal class MarkupLinks(val names: Set<String>, val color: androidx.compose.ui.graphics.Color, val onTap: (String) -> Unit)
+
+internal val LocalMarkupLinks = androidx.compose.runtime.staticCompositionLocalOf<MarkupLinks?> { null }
+
+private fun inlineSpans(text: String, links: MarkupLinks? = null): AnnotatedString {
+    if ('*' !in text && '_' !in text && '`' !in text && (links == null || '「' !in text)) return AnnotatedString(text)
     return buildAnnotatedString {
         var last = 0
         for (m in INLINE_MARKUP_RE.findAll(text)) {
@@ -998,7 +1027,21 @@ private fun inlineSpans(text: String): AnnotatedString {
             val literal = m.groupValues[1]
             val bold = m.groupValues[2]
             val underline = m.groupValues[3]
+            val quoted = m.groupValues[5]
             when {
+                // A task's name: a link when it is one of the names that run, plain text otherwise.
+                quoted.isNotEmpty() ->
+                    if (links != null && quoted in links.names) {
+                        val link = androidx.compose.ui.text.LinkAnnotation.Clickable(
+                            tag = quoted,
+                            styles = androidx.compose.ui.text.TextLinkStyles(
+                                SpanStyle(color = links.color, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline),
+                            ),
+                        ) { links.onTap(quoted) }
+                        append('「')
+                        pushLink(link); append(quoted); pop()
+                        append('」')
+                    } else append(m.value)
                 literal.isNotEmpty() ->
                     withStyle(SpanStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)) { append(literal) }
                 bold.isNotEmpty() -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(bold) }
@@ -1029,14 +1072,34 @@ private fun TextStyle.scaledBy(scale: Float): TextStyle =
  */
 private fun indentStep(scale: Float) = 13.dp * scale
 
+/** The settings file that remembers, per `{fold:NAME}`, the headings of the sections left open. */
+private const val MARKUP_FOLDS = "markup_folds"
+
 @Composable
 internal fun MarkupBody(text: String, scale: Float, scroll: ScrollState? = null) {
     val blocks = remember(text) { parseMarkup(text) }
     // Where each `##` section stands inside this column, for the chips of the index to scroll to.
     val sectionTop = remember(text) { mutableStateMapOf<Int, Float>() }
-    val folding = remember(text) { blocks.any { it == MarkupBlock.Fold } }
-    // Which sections are open, by the place of their heading. Kept while the dialog stands.
-    val opened = remember(text) { mutableStateMapOf<Int, Boolean>() }
+    val folding = remember(text) { blocks.any { it is MarkupBlock.Fold } }
+    // Where the open sections are remembered between visits; blank = only while the dialog stands.
+    val foldKey = remember(text) { blocks.firstNotNullOfOrNull { (it as? MarkupBlock.Fold)?.key?.ifBlank { null } } }
+    val foldStore = LocalContext.current.applicationContext.getSharedPreferences(MARKUP_FOLDS, Context.MODE_PRIVATE)
+    // Which sections are open, by the place of their heading.
+    val opened = remember(text) {
+        mutableStateMapOf<Int, Boolean>().apply {
+            val kept = foldKey?.let { foldStore.getStringSet(it, null) }.orEmpty()
+            if (kept.isNotEmpty()) blocks.forEachIndexed { at, b ->
+                if (b is MarkupBlock.Heading && b.level == 2 && b.text in kept) put(at, true)
+            }
+        }
+    }
+    fun keepFolds() {
+        val key = foldKey ?: return
+        val open = blocks.withIndex()
+            .filter { (at, b) -> b is MarkupBlock.Heading && b.level == 2 && opened[at] == true }
+            .map { (_, b) -> (b as MarkupBlock.Heading).text }.toSet()
+        foldStore.edit().putStringSet(key, open).apply()
+    }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth()) {
         // The `##` section the walk is inside, and whether its content is shown.
@@ -1052,7 +1115,7 @@ internal fun MarkupBody(text: String, scale: Float, scroll: ScrollState? = null)
                     val sections = blocks.withIndex().filter { (_, b) -> b is MarkupBlock.Heading && b.level == 2 }
                         .map { (i, b) -> i to (b as MarkupBlock.Heading) }
                     MarkupIndex(sections, scale) { at ->
-                        if (folding) opened[at] = true
+                        if (folding) { opened[at] = true; keepFolds() }
                         scope.launch {
                             // Let the opened section take its room first, or the scroll stops short.
                             if (folding) { withFrameNanos { }; withFrameNanos { } }
@@ -1062,7 +1125,7 @@ internal fun MarkupBody(text: String, scale: Float, scroll: ScrollState? = null)
                     }
                     index++
                 }
-                MarkupBlock.Fold -> index++
+                is MarkupBlock.Fold -> index++
                 is MarkupBlock.Heading -> {
                     if (block.level == 2) {
                         val at = index
@@ -1071,7 +1134,7 @@ internal fun MarkupBody(text: String, scale: Float, scroll: ScrollState? = null)
                             MarkupHeading(
                                 block, scale, hairlineAbove = seenSection,
                                 fold = if (folding) opened[at] == true else null,
-                                onFold = { opened[at] = opened[at] != true },
+                                onFold = { opened[at] = opened[at] != true; keepFolds() },
                             )
                         }
                     } else if (!hidden()) MarkupHeading(block, scale, hairlineAbove = false)
@@ -1109,7 +1172,7 @@ internal fun MarkupBody(text: String, scale: Float, scroll: ScrollState? = null)
                     while (index < blocks.size &&
                         blocks[index] !is MarkupBlock.Heading &&
                         blocks[index] != MarkupBlock.Index &&
-                        blocks[index] != MarkupBlock.Fold &&
+                        blocks[index] !is MarkupBlock.Fold &&
                         blocks[index] !is MarkupBlock.Boxed &&
                         blocks[index] != MarkupBlock.Rule
                     ) {
@@ -1334,8 +1397,9 @@ private val BADGE_MARKUP_RE = Regex("""\{badge:([^|\}]*)\|([^|\}]*)(?:\|([^|\}]*
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun MarkupText(text: String, style: TextStyle, scale: Float, modifier: Modifier) {
+    val links = LocalMarkupLinks.current
     if ("{badge:" !in text) {
-        Text(inlineSpans(text), style = style, modifier = modifier)
+        Text(inlineSpans(text, links), style = style, modifier = modifier)
         return
     }
     androidx.compose.foundation.layout.FlowRow(
@@ -1345,7 +1409,7 @@ private fun MarkupText(text: String, style: TextStyle, scale: Float, modifier: M
     ) {
         var last = 0
         for (m in BADGE_MARKUP_RE.findAll(text)) {
-            if (m.range.first > last) Text(inlineSpans(text.substring(last, m.range.first)), style = style)
+            if (m.range.first > last) Text(inlineSpans(text.substring(last, m.range.first), links), style = style)
             // A badge that names no fill of its own: the opaque mid-tone of a list's second line.
             val fill = parseFormColor(m.groupValues[2]) ?: role(UiRole.BADGE_GROUND)
             Badge(
@@ -1359,7 +1423,7 @@ private fun MarkupText(text: String, style: TextStyle, scale: Float, modifier: M
             )
             last = m.range.last + 1
         }
-        if (last < text.length) Text(inlineSpans(text.substring(last)), style = style)
+        if (last < text.length) Text(inlineSpans(text.substring(last), links), style = style)
     }
 }
 

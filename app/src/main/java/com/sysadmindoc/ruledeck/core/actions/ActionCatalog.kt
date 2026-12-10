@@ -308,6 +308,8 @@ object ActionCatalog {
         define("huawei.board", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::HuaweiBoardAction),
         // A read-only census of what the band supports. IDEMPOTENT: it counts and reads, never writes.
         define("huawei.probe", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::HuaweiProbeAction),
+        // IDEMPOTENT: a search for devices nearby; it changes nothing on the phone or on a watch.
+        define("huawei.find", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::HuaweiFindAction),
         // NEVER retry-safe: it drops a credential and a Bluetooth bond.
         define("huawei.unpair", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::HuaweiUnpairAction),
         // IDEMPOTENT: setting the same locale twice is the same one frame with the same answer.
