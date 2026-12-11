@@ -4,6 +4,56 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+078 — 2026-12-11
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+071`. The database stays at version 41. Version
+code 1000078. Builds `+072` to `+077` were the steps towards this one and were not released.
+
+### 白い熊 自由作業盤
+
+- **The whole app in Czech.** Czech joins Japanese as a full translation: upstream's string
+  resources, the fork's own text tables, the whole action catalogue, and every text of the 「健康」
+  windows. Czech is in the app's language picker, with its flag. The test that guards the
+  Japanese translation now runs once per language, so a string missing either one fails the
+  build. A directory is „adresář“.
+- **“Text dialog” can hold a Czech text beside the main one.** Two new fields, “Text in Czech” and
+  “OK label in Czech”, are shown instead of the text and the button label when the app's language
+  is Czech; left blank, the dialog behaves as before. A project's guide task can so carry both
+  languages in one dialog. A task named as 「name」 runs on a tap in either text, and a rename of a
+  task or a project is followed in both.
+- **The 「健康」 windows follow the app's language for Czech.** While the app is in Czech every
+  health window opens in Czech. In any other language they keep their own setting, English or
+  Japanese, as before.
+- **In Japanese, 「健康」 is Japanese throughout.** Texts that stayed English whatever the setting
+  now follow it: the watch-face window's messages, the 白い熊 地図 messages on the walks page, the
+  headings of a metric's information card, durations (「1時間5分」 instead of “1 h 5 min”), and the
+  sync's progress lines, final summary and failure reasons. The weekdays in the walks list and
+  the workout calendar and the date on the sleep card follow the language as well; they used to
+  be Japanese in every language. What a task can read — `%HUAWEI_Summary`, action results — and
+  the logs stay English.
+- **The Hume band is retired.** It is no longer used. Removed: the actions “Sync Band”
+  (`band.sync`), “Find Band” (`band.scan`), “Show Band Charts” (`band.charts`) with the report
+  window and its language pill, and “Compare the two bands” (`band.compare`), together with the
+  Bluetooth engine behind them. **The recorded Hume data is kept** — its tables and settings stay in the app and
+  in the backup, and the old nights still appear, marked as the Hume band's. Everything the
+  Huawei windows share stays: day notes, the recovery and rehab logs, and “Mark Training
+  Session”, which loses only its `pick` mode (it opened the Hume chart).
+- **A backup from before the retirement still restores.** A bundle that contains an action this
+  build does not know is refused whole. The four retired actions are excepted: such a bundle
+  imports with a warning, and the step fails with “unknown action” if it is ever run.
+- **The information texts of the Huawei metrics no longer compare with the Hume band.** Steps,
+  heart rate, resting heart rate and the raw units say what holds for the watch alone.
+- **The action editor stays above the keyboard.** The editor fills the page, and the keyboard
+  used to slide over its lower half, so a text box down there could not be seen while typing.
+  The editor now shrinks to the space above the keyboard and keeps the cursor in view.
+- Four Huawei pages — 運動と回復, the night-score weights, 機能訓練 and the workout calendar — no
+  longer show a 「日本語／英語」 pill in their header. It did nothing there.
+- Every new text is translated into Japanese and Czech.
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27, and the base stays at `734d4dbe`.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+071 — 2026-12-10
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+068`. The database stays at version 41. Version
