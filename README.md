@@ -7,7 +7,7 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.0.0+2026-11-26.20-07.g734d4dbe+078`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.0.0+2026-11-26.20-07.g734d4dbe+082`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
 [![version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -41,10 +41,12 @@ Switching to a **live wallpaper** is guarded by a `signature|privileged` permiss
 ### 🇯🇵 日本語 — the whole app, not just upstream's half
 The app speaks Japanese on a Japanese phone, completely: upstream's 3,082 string resources, and — the larger half — everything this fork wrote itself. That second half is the unusual part. The fork's screens and its **entire action catalogue** (every action's name, description, field labels and hints) carry their English in the code, and the fork is rebased onto every upstream commit, so turning thousands of literals into resource ids would fight every sync. Instead the fork's own text is translated **by its English**: the literal is the key, a table maps it to its Japanese, and it is translated where it is *shown* — never where it is stored or compared, so nothing saved in a task, a variable or an export ever holds a translation. English shows exactly what it always showed. The action picker's search matches both languages, so `通知` finds the action as readily as `notify`.
 
+**Your own tasks speak the app's language too.** Any text of any action — a flash, a dialog, a notification, the value of a variable that is shown later — and any label of a scene element can carry a variant beside it: `text_ja` beside `text`, `title_cs` beside `title`. When the app is in that language the variant is shown; otherwise the main text, exactly as before. Both editors show the variants under their fields. A whole workspace written in English, or bilingual by hand, so becomes Japanese on a Japanese phone without a second copy of any task — and a project's guide task holds all its languages in one dialog.
+
 A build cannot ship a gap: a test compares the key sets on every run — every resource key, every wrapped literal, the whole catalogue and every colour role must have its Japanese, with the same placeholders. A directory is ディレクトリ, never the other word.
 
 ### 🇨🇿 Čeština — the whole app as well
-Since 2026-12-10 the app is translated into Czech in full, by the same means: upstream's string resources, the fork's own tables keyed by their English, and a third language in every text of the 「健康」 windows. The same test runs once per language, so a string that lacks its Czech fails the build exactly as one that lacks its Japanese. A “Text dialog” can carry a second text and button label for Czech, shown when the app's language is Czech — which is how a project's guide task holds both languages in one dialog. The 「健康」 windows follow suit: Czech while the app is in Czech, otherwise their own English-or-Japanese setting.
+Since 2026-12-10 the app is translated into Czech in full, by the same means: upstream's string resources, the fork's own tables keyed by their English, and a third language in every text of the 「健康」 windows. The same test runs once per language, so a string that lacks its Czech fails the build exactly as one that lacks its Japanese. The 「健康」 windows follow suit: Czech while the app is in Czech, otherwise their own English-or-Japanese setting.
 
 ---
 

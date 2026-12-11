@@ -4,6 +4,53 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+082 — 2026-12-11
+
+Built on upstream `734d4dbe` — **1.0.0**, as `+071`. The database stays at version 41. Version
+code 1000082. Builds `+079` to `+081` were the steps towards this one and were not released.
+
+### 白い熊 自由作業盤
+
+- **A text of a task can have a Japanese and a Czech variant.** Any argument of any action may be
+  given again under its name with `_ja` or `_cs` appended — `text_ja` beside `text`, `title_ja`
+  beside `title`, `value_ja` beside the value of “Set variable”. When the app's language is that
+  one, the variant is used in place of the main text; in every other language nothing changes.
+  The choice is made before variables are filled in, so a variant may use `%variables` like the
+  main text. The action editor shows a stored variant under its field (“Text — 日本語”), and a
+  pill, “Texts in other languages”, reveals the empty ones; a variant left blank is not saved.
+  A rename of a task is followed into the variants. The two fields “Text in Czech” and “OK label
+  in Czech” of “Text dialog” are replaced by this: a dialog that used them keeps working.
+- **Scene elements take the same variants.** The text of a Text element, the label of a Button
+  or a Slider and the page of a Web element may have a `_ja` or `_cs` twin, chosen by the app's
+  language. The element editor shows and edits them for texts and labels.
+- **The fork's own screens are Japanese and Czech throughout.** About 520 places that were
+  English in every language now follow the app's language: the 言語島 screens, the
+  text-recognition window, the article reader, the backup panel, notifications, the rows of the
+  run log, and the lint messages.
+- **English shows English only.** 97 texts, most of them in 言語島, were written with a Japanese
+  and an English half in one string (“取り込む / Import”), so the English app showed both. Each
+  is plain English now, with its Japanese and Czech in the tables.
+- **The satellite reminder speaks one language.** The notification about the watch's forecast
+  running out — its titles, its texts, “Close”, “Stop searching”, the time left — was bilingual
+  by hand. It now follows the language of the 「健康」 windows, Czech included, and so do
+  `%HUAWEI_GnssBandLeft` and `%HUAWEI_GnssBandClaims`.
+- **What the app writes into the satellite panels follows the app's language.** Phases, details,
+  durations and the almanac line are Japanese when the app is Japanese and English otherwise.
+  The alert, the failure reason and the result line, which tasks and the page compare, keep
+  their English text and gain a display copy beside it: `%HUAWEI_PgnssAlertShown`,
+  `%HUAWEI_PgnssFailedShown`, `%HUAWEI_PgnssResultShown`, `%HUAWEI_GnssSummaryShown`. Logs stay
+  English.
+- **Titles in 「健康」 that mixed languages are clean.** Four sleep titles and several notes had a
+  Japanese word in their English and Czech text (“実睡眠 — Time asleep”); each language now
+  reads in itself. A test keeps Japanese out of the English and Czech texts of the health
+  windows, proper names apart.
+- **New action “WiFi bands supported”** (`wifi.bands`). It asks Android which Wi-Fi bands and
+  standards this firmware uses and writes true, false or unknown into `%wifi_24`, `%wifi_5`,
+  `%wifi_6`, `%wifi_60`, `%wifi_ax` and `%wifi_be`. False means that the firmware never uses that
+  band, whatever the chip can do. It needs no permission and changes nothing.
+- **“Info” in a form dialog is translated.** The description of the information icon was a bare
+  English word for screen readers.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+078 — 2026-12-11
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+071`. The database stays at version 41. Version
