@@ -74,30 +74,13 @@ object BandText {
         "余裕 %.0f 時間（%s がいちばん浅い）",
         "Rezerva %.0f h (nejmenší má %s)",
     )
-    val lostWarning = Loc(
-        "⚠ %.1f h of %s was overwritten before it could be read",
-        "⚠ %s の %.1f 時間が読む前に上書きされました",
-        "⚠ %.1f h dat „%s“ bylo přepsáno dříve, než je šlo přečíst",
-    )
     val noData = Loc(
         "No data yet — run a sync.",
         "まだデータがありません。同期してください。",
         "Zatím žádná data — spusťte synchronizaci.",
     )
-    // --- the band's own charge, in the sync header ------------------------------------------------
-    val bandBattery = Loc("Band", "バンド", "Náramek")
-    val bandBatteryUnknown = Loc(
-        "Band charge unknown — sync to read it",
-        "バンドの残量は未取得 — 同期すると読めます",
-        "Nabití náramku neznámé — zjistíte ho synchronizací",
-    )
-    /** The charge always travels with its age; a bare percentage could be hours old. */
-    val bandBatteryFresh = Loc("just now", "たった今", "právě teď")
-    val bandBatteryAgeHours = Loc("%.0f h ago", "%.0f 時間前", "před %.0f h")
-    val bandBatteryAgeDays = Loc("%.0f d ago", "%.0f 日前", "před %.0f d")
     val noReadings = Loc("No readings", "測定なし", "Žádná měření")
     val guide = Loc("Guide", "目安", "Orientačně")
-    val andAbove = Loc("%d and above", "%d 以上", "%d a více")
     val upTo = Loc("up to %d", "〜 %d", "do %d")
 
     // sync phases
@@ -107,14 +90,7 @@ object BandText {
     val phaseReading = Loc("Reading", "読み取り中", "Čtení")
     val phaseDone = Loc("Done", "完了", "Hotovo")
     val seconds = Loc("%ds", "%d秒", "%d s")
-    val recordsOf = Loc("%d of %d records", "%d / %d 件", "%d z %d záznamů")
 
-    // spans
-    val span1h = Loc("1 h", "1時間", "1 h")
-    val span6h = Loc("6 h", "6時間", "6 h")
-    val span24h = Loc("24 h", "24時間", "24 h")
-    val span3d = Loc("3 d", "3日", "3 d")
-    val spanAll = Loc("All", "全部", "Vše")
 
     // info sheet headings
     val infoWhat = Loc("What this is", "これは何か", "Co to je")
@@ -848,30 +824,6 @@ object BandText {
         "Srovnání nocí po cvičení s nocemi bez cvičení se zobrazí, jakmile bude od každých %d.",
     )
 
-    // ---- あとから運動を記録 ----------------------------------------------------------------------
-    val markSessionTitle = Loc("Mark a past session", "あとから運動を記録", "Označit minulé cvičení")
-    val markSessionHint = Loc(
-        "Long-press and drag across the chart to mark when you trained. Nothing is recorded until you press the button — adjust the ends first.",
-        "グラフを長押ししてなぞり、運動していた時間帯を囲む。ボタンを押すまで何も記録されない。先に端を調整すること。",
-        "Podržte graf a přetáhněte přes něj, abyste označili, kdy jste cvičili. Dokud nestisknete "
-            + "tlačítko, nic se nezaznamená — nejdřív upravte okraje.",
-    )
-    val markSessionSpan = Loc("%s → %s · %d min", "%s → %s ・ %d 分", "%s → %s · %d min")
-    val markSessionNothing = Loc("Nothing marked yet", "まだ選んでいない", "Zatím nic neoznačeno")
-    val markSessionStart = Loc("Start", "開始", "Začátek")
-    val markSessionEnd = Loc("End", "終了", "Konec")
-    val markSessionSubmit = Loc("Record session", "この区間を記録", "Zaznamenat cvičení")
-    val markSessionClear = Loc("Clear", "取消", "Vymazat")
-    val markSessionDone = Loc(
-        "Recorded. It is in 回復 after the next sync.",
-        "記録した。次の同期のあと 回復 に出る。",
-        "Zaznamenáno. V 回復 se objeví po příští synchronizaci.",
-    )
-    val markSessionRejected = Loc(
-        "Not recorded — a session must be 5 to 240 minutes.",
-        "記録しなかった — 運動は 5〜240 分でなければならない。",
-        "Nezaznamenáno — cvičení musí trvat 5 až 240 minut.",
-    )
 
     val sleepScoreTitle = Loc("Sleep score", "睡眠スコア", "Skóre spánku")
     val sleepScoreParts = Loc(
@@ -940,32 +892,22 @@ object BandText {
             + "asi o 18 % níž, protože tepová frekvence mezi sériemi klesá. Spodní hranice, ne součet.",
     )
 
-    // scatter legend — which dot is the periodic series and which came with an SpO₂ reading
-    val markPeriodic = Loc("periodic", "定期測定", "pravidelné")
-    val markCoincident = Loc("with blood oxygen", "血中酸素と同時", "s okysličením krve")
 
     val samples = Loc("%d samples", "%d 件", "Vzorků: %d")
     val rejected = Loc("%d rejected", "%d 件除外", "Vyřazeno: %d")
     val gaps = Loc("%d gaps", "%d 箇所の欠測", "Mezer: %d")
-    val noReadingCount = Loc("%d no-reading", "%d 件未測定", "Bez hodnoty: %d")
 
     // health index
     val indexTitle = Loc("Health Index", "健康指数", "Index zdraví")
     val indexPartial = Loc("Partial", "一部のみ", "Částečný")
     val indexOutOf = Loc("/ 100 · %s", "/ 100 · %s", "/ 100 · %s")
-    val indexWeight = Loc("weight %d%%", "重み %d%%", "váha %d %%")
-    val indexMissing = Loc("Not measured — %s", "測定なし — %s", "Neměřeno — %s")
-    val indexContribution = Loc(
-        "measured %.1f %s → %d points → contributes %.1f",
-        "実測 %.1f %s → %d 点 → 寄与 %.1f",
-        "naměřeno %.1f %s → %d bodů → příspěvek %.1f",
-    )
-    val indexContributionText = Loc(
-        "measured %s → %d points → contributes %.1f",
-        "実測 %s → %d 点 → 寄与 %.1f",
-        "naměřeno %s → %d bodů → příspěvek %.1f",
-    )
-    val indexTargets = Loc("What to aim for", "何を目指すか", "K čemu směřovat")
+    /**
+     * A component's unit as the window's language writes it. Only minutes differ — 「分」 in
+     * Japanese, as every duration on these pages is written; bpm, mmHg, ms and % are the same
+     * everywhere.
+     */
+    fun unit(unit: String, lang: BandLanguage): String =
+        if (unit == "min") Loc("min", "分", "min")[lang] else unit
     val indexHowRead = Loc("How to read it", "この数字の読み方", "Jak to číst")
     val indexPartialNote = Loc(
         "The components with no data (%s) are not counted as zero; the index is computed from the " +
@@ -983,56 +925,10 @@ object BandText {
 
     // sleep
     val sleep = Loc("Sleep", "睡眠", "Spánek")
-    val sleepDuration = Loc("%dh %02dm", "%d時間%d分", "%d h %02d min")
-    val sleepStageHeader = Loc("Stage", "段階", "Fáze")
-    val sleepMinutesHeader = Loc("Minutes", "分", "Minuty")
-    val sleepShareHeader = Loc("Share", "割合", "Podíl")
-    val sleepTotalRow = Loc("Total", "合計", "Celkem")
-    val sleepBreakdown = Loc(
-        "Deep %dm · Light %dm · REM %dm · Awake %dm",
-        "深い %d分 ／ 浅い %d分 ／ REM %d分 ／ 覚醒 %d分",
-        "Hluboký %d min · Lehký %d min · REM %d min · Bdění %d min",
-    )
-    val noSleepRecord = Loc("No record", "記録なし", "Žádný záznam")
-    val awakeAtCrosshair = Loc("not asleep then", "その時は寝ていない", "v tu dobu bez spánku")
-    val crosshairHint = Loc(
-        "Tap the chart to read a moment; tap it again to clear.",
-        "グラフをタップするとその時点の値。もう一度タップで解除。",
-        "Klepnutím na graf zobrazíte hodnotu v daném okamžiku; dalším klepnutím ji skryjete.",
-    )
-    val nothingHere = Loc("no reading there", "その時点の測定なし", "zde žádné měření")
-    // --- a long-press-dragged stretch of time, and what it adds up to -----------------------------
-    val spanHint = Loc(
-        "Long-press and drag across the chart to total a stretch.",
-        "長押しして横になぞると、その区間を合計します。",
-        "Podržte graf a přetáhněte přes něj, chcete-li sečíst úsek.",
-    )
-    val spanTotal = Loc("total", "合計", "součet")
-    val spanMean = Loc("mean", "平均", "průměr")
-    val spanEmpty = Loc("nothing measured in that stretch", "その区間の測定なし", "v tomto úseku nic nenaměřeno")
-    val spanSamples = Loc("%d samples", "%d 件", "Vzorků: %d")
     // --- the day-by-day history under each full-screen chart ------------------------------------
     val history = Loc("Day by day", "日ごとの記録", "Den po dni")
-    val historyNote = Loc(
-        "Every calendar day the archive holds, newest first. The sample count is part of the reading: a median built from four readings is not the same claim as one built from four hundred.",
-        "書庫にある日をすべて、新しい順に。測定数も読みの一部です — 四回の中央値と四百回の中央値は同じ主張ではありません。",
-        "Všechny kalendářní dny v archivu, nejnovější první. Počet vzorků je součástí údaje: medián "
-            + "ze čtyř měření netvrdí totéž co medián ze čtyř set.",
-    )
-    val nightsNote = Loc(
-        "Every night the band recorded, newest first, with when it began and ended as well as how long it lasted.",
-        "バンドが記録した夜をすべて、新しい順に。長さだけでなく、いつ始まりいつ終わったかも。",
-        "Všechny noci, které náramek zaznamenal, nejnovější první — kdy začaly a skončily i jak "
-            + "dlouho trvaly.",
-    )
-    val colDate = Loc("Date", "日付", "Datum")
-    val colRange = Loc("Low–high", "最小〜最大", "Min.–max.")
-    val colMedian = Loc("Median", "中央値", "Medián")
-    val colTotal = Loc("Total", "合計", "Celkem")
-    val colSamples = Loc("n", "測定数", "n")
     val colWhen = Loc("From → to", "就寝〜起床", "Od → do")
     val colDuration = Loc("Slept", "睡眠", "Spánek")
-    val noHistory = Loc("Nothing recorded yet.", "まだ記録がありません。", "Zatím nic nezaznamenáno.")
 
     // daily summary table
     val byDay = Loc("Day by day", "日ごと", "Den po dni")
@@ -1051,9 +947,6 @@ object BandText {
     val colSteps = Loc("Steps", "歩数", "Kroky")
     val colSpo2 = Loc("SpO₂", "血中酸素", "SpO₂")
     val deepRemShort = Loc("deep %d · REM %d", "深 %d ／ REM %d", "hluboký %d · REM %d")
-
-    /** Shown on a card whose numbers do not behave like measurements. Tap for the evidence. */
-    val notAMeasurement = Loc("not a measurement", "測定値ではない", "nejde o měření")
 
     /**
      * BLE stream keys, in words.

@@ -1,5 +1,12 @@
 # Hume Band V2 — protocol, records, and the chart pipeline
 
+> **Retired on 2026-12-11 — a historical record.** The Hume functionality described here (the BLE
+> sync engine in `core/band/`, the actions `band.sync`, `band.scan`, `band.charts` and `band.compare`,
+> the `BandChartsActivity` window and its language pill) was removed from the app. The recorded data
+> was kept untouched: the Room tables `band_samples`, `band_daily`, `band_sleep` and `band_syncs`, the
+> `band_settings` preferences and the JSONL archive, and the backup still carries the tables and the
+> preferences. The chart pipeline that the Huawei windows share lives on in `ui/charts/`.
+
 The authoritative reference for the 「健康」 feature: how the band is spoken to, what its records mean,
 and why the charts filter the way they do. Written from a reverse-engineering session (2026-08-02) and
 from measurements against 白い熊's own device (2026-08-03).

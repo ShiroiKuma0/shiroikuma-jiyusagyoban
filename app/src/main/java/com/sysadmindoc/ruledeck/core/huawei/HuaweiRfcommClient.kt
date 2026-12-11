@@ -7,7 +7,7 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
 import android.content.Context
-import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -141,20 +141,20 @@ class HuaweiRfcommClient(private val context: Context) : HuaweiTransport {
     suspend fun ensureBonded(
         address: String,
         timeoutMs: Long = 120_000,
-        onState: (String) -> Unit = {},
-    ): String? = withContext(Dispatchers.IO) {
-        val a = adapter ?: return@withContext "no Bluetooth adapter"
-        if (!a.isEnabled) return@withContext "Bluetooth is off"
+        onState: (Loc) -> Unit = {},
+    ): Loc? = withContext(Dispatchers.IO) {
+        val a = adapter ?: return@withContext HuaweiSay.noAdapter
+        if (!a.isEnabled) return@withContext HuaweiSay.bluetoothOff
         val device: BluetoothDevice = runCatching { a.getRemoteDevice(address) }.getOrNull()
-            ?: return@withContext "bad address $address"
+            ?: return@withContext HuaweiSay.badAddress.of(address)
         if (device.bondState == BluetoothDevice.BOND_BONDED) {
-            onState(tr("already paired"))
+            onState(HuaweiSay.bondAlready)
             return@withContext null
         }
 
         a.cancelDiscovery()
-        onState(tr("requesting"))
-        if (!device.createBond()) return@withContext "the phone would not start pairing"
+        onState(HuaweiSay.bondRequesting)
+        if (!device.createBond()) return@withContext HuaweiSay.wouldNotPair
 
         // POLLED, deliberately, rather than waiting on ACTION_BOND_STATE_CHANGED.
         //
@@ -171,21 +171,21 @@ class HuaweiRfcommClient(private val context: Context) : HuaweiTransport {
         while (System.currentTimeMillis() < deadline) {
             when (device.bondState) {
                 BluetoothDevice.BOND_BONDED -> {
-                    onState(tr("paired"))
+                    onState(HuaweiSay.bondPaired)
                     return@withContext null
                 }
                 BluetoothDevice.BOND_BONDING -> if (!announced) {
                     announced = true
-                    onState(tr("pairing"))
+                    onState(HuaweiSay.bondPairing)
                 }
                 // BOND_NONE after we asked, and after it had begun, means it was refused.
                 BluetoothDevice.BOND_NONE -> if (announced) {
-                    return@withContext "pairing was refused"
+                    return@withContext HuaweiSay.pairingRefused
                 }
             }
             delay(250)
         }
-        "no answer — accept the request on the watch, then on the phone"
+        HuaweiSay.pairingNoAnswer
     }
 
     /**
@@ -195,13 +195,13 @@ class HuaweiRfcommClient(private val context: Context) : HuaweiTransport {
      *   band is not bonded, or is asleep — it stops serving the channel when it sleeps.
      */
     @SuppressLint("MissingPermission")
-    suspend fun open(address: String): String? = withContext(Dispatchers.IO) {
-        val a = adapter ?: return@withContext "no Bluetooth adapter"
-        if (!a.isEnabled) return@withContext "Bluetooth is off"
+    suspend fun open(address: String): Loc? = withContext(Dispatchers.IO) {
+        val a = adapter ?: return@withContext HuaweiSay.noAdapter
+        if (!a.isEnabled) return@withContext HuaweiSay.bluetoothOff
         val device: BluetoothDevice = runCatching { a.getRemoteDevice(address) }.getOrNull()
-            ?: return@withContext "bad address $address"
+            ?: return@withContext HuaweiSay.badAddress.of(address)
         if (device.bondState != BluetoothDevice.BOND_BONDED) {
-            return@withContext "watch is not paired — pair it first, accepting the request on the watch"
+            return@withContext HuaweiSay.notPaired
         }
         // Drop anything this client is still holding before asking for a second link. The band
         // serves ONE connection, so a socket stranded by an earlier run does not merely leak — it
@@ -297,19 +297,38 @@ class HuaweiRfcommClient(private val context: Context) : HuaweiTransport {
         adapter: android.bluetooth.BluetoothAdapter,
         device: BluetoothDevice,
         failures: String,
-    ): String {
+    ): Loc {
         val detail = "RFCOMM refused: $failures"
         if (!adapter.isEnabled) {
-            return "$detail\n\nBluetooth is off on this phone — switch it on and try again."
+            return Loc(
+                "$detail\n\nBluetooth is off on this phone — switch it on and try again.",
+                "$detail\n\nこの電話の Bluetooth が切になっています — 入にしてやり直してください。",
+                "$detail\n\nBluetooth je v tomto telefonu vypnutý — zapněte jej a zkuste to znovu.",
+            )
         }
         if (device.bondState != BluetoothDevice.BOND_BONDED) {
-            return "$detail\n\nThe watch is not paired with this phone. Run 時計接続（D3）first."
+            return Loc(
+                "$detail\n\nThe watch is not paired with this phone. Run 時計接続（D3）first.",
+                "$detail\n\n時計がこの電話とペアリングされていません。先に 時計接続（D3）を実行してください。",
+                "$detail\n\nHodinky nejsou s tímto telefonem spárované. Nejprve spusťte 時計接続（D3）.",
+            )
         }
-        return detail + "\n\nBluetooth is on and the watch is still paired, so the connection was " +
-            "refused rather than misaddressed. On the Band 11 Pro the usual cause was a stale session " +
-            "on the device itself — it served one host at a time and went on holding the slot after " +
-            "that host had gone. **Restart the watch** and try again; unpairing is not needed and " +
-            "tells you less. If a restart does not help, the watch may simply be out of range or asleep."
+        return Loc(
+            detail + "\n\nBluetooth is on and the watch is still paired, so the connection was " +
+                "refused rather than misaddressed. On the Band 11 Pro the usual cause was a stale session " +
+                "on the device itself — it served one host at a time and went on holding the slot after " +
+                "that host had gone. **Restart the watch** and try again; unpairing is not needed and " +
+                "tells you less. If a restart does not help, the watch may simply be out of range or asleep.",
+            detail + "\n\nBluetooth は入で時計のペアリングも残っているため、宛先の誤りではなく接続が拒否されています。" +
+                "Band 11 Pro では、機器側に古い接続が残っていることが主な原因でした — 一度に一台しか相手にせず、" +
+                "相手が去った後も枠を握り続けます。**時計を再起動**してやり直してください。ペアリングの解除は不要で、" +
+                "解除しても手がかりは増えません。再起動で直らなければ、時計が圏外か休止中の可能性があります。",
+            detail + "\n\nBluetooth je zapnutý a hodinky jsou stále spárované, takže spojení bylo odmítnuto, " +
+                "nikoli špatně adresováno. U náramku Band 11 Pro bývala obvyklou příčinou zastaralá relace " +
+                "v samotném zařízení — obsluhovalo vždy jen jednoho hostitele a místo drželo i poté, co " +
+                "hostitel odešel. **Restartujte hodinky** a zkuste to znovu; rušit spárování není třeba a " +
+                "dozvíte se tím méně. Pokud restart nepomůže, hodinky mohou být prostě mimo dosah nebo spí.",
+        )
     }
 
     /** False once the link is gone, so a pump loop can tell a quiet band from a dead one. */
@@ -330,7 +349,7 @@ class HuaweiRfcommClient(private val context: Context) : HuaweiTransport {
      */
     override suspend fun write(data: ByteArray) = withContext(Dispatchers.IO) {
         val s = socket
-        val out = output ?: throw IllegalStateException("not connected")
+        val out = output ?: throw HuaweiSaidException(HuaweiSay.notConnected)
         val watchdog = watchdogs.launch {
             delay(WRITE_TIMEOUT_MS)
             runCatching { s?.close() }

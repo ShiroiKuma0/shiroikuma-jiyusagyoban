@@ -21,6 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiFaceLibrary
+import com.sysadmindoc.ruledeck.core.huawei.HuaweiSaidException
+import com.sysadmindoc.ruledeck.core.huawei.of
+import com.sysadmindoc.ruledeck.core.huawei.plain
+import com.sysadmindoc.ruledeck.core.huawei.plus
+import com.sysadmindoc.ruledeck.core.huawei.saidOrNull
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
@@ -62,7 +67,7 @@ class HuaweiFacesActivity : ComponentActivity() {
 
     private fun renderFrom(intent: Intent?) {
         val dir = intent?.getStringExtra(EXTRA_DIR)?.takeIf { it.isNotBlank() } ?: DEFAULT_DIR
-        val lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)
+        val lang = CzechDisplay.shown(HuaweiSettings.language(applicationContext))
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             val chartStyle = remember(themePrefs) { ChartStyle.from(themePrefs) }
@@ -94,7 +99,7 @@ class HuaweiFacesActivity : ComponentActivity() {
                                 val work = File(cacheDir, "watchface")
                                 val bin = HuaweiFaceLibrary.unpack(face, work)
                                 val result = if (bin == null) {
-                                    Result.failure(IllegalStateException("could not open ${face.zip.name}"))
+                                    Result.failure(HuaweiSaidException(HuaweiText.facesCouldNotOpen.of(face.zip.name)))
                                 } else {
                                     HuaweiSyncRunner.uploadWatchFace(
                                         applicationContext,
@@ -106,8 +111,8 @@ class HuaweiFacesActivity : ComponentActivity() {
                                 HuaweiFaceLibrary.clean(face, work)
                                 val outcome = result.getOrNull()
                                 val text = result.fold(
-                                    onSuccess = { "${face.name} — ${it.message}" },
-                                    onFailure = { "${face.name} — ${it.message ?: "failed"}" },
+                                    onSuccess = { plain("${face.name} — ") + it.message },
+                                    onFailure = { plain("${face.name} — ") + (it.saidOrNull() ?: HuaweiText.failed) },
                                 )
                                 scope.launch {
                                     state = state.copy(
@@ -153,7 +158,7 @@ class HuaweiFacesActivity : ComponentActivity() {
                                         state = state.copy(
                                             reading = false,
                                             band = r.getOrNull(),
-                                            message = r.exceptionOrNull()?.message,
+                                            message = r.exceptionOrNull()?.saidOrNull(),
                                         )
                                     }
                                 }
@@ -189,7 +194,7 @@ class HuaweiFacesActivity : ComponentActivity() {
                                         state = state.copy(
                                             identify = state.identify?.copy(
                                                 running = false,
-                                                message = r.exceptionOrNull()?.message,
+                                                message = r.exceptionOrNull()?.saidOrNull(),
                                             ),
                                         )
                                     }
@@ -225,8 +230,8 @@ class HuaweiFacesActivity : ComponentActivity() {
                                             deleting = null,
                                             band = fresh ?: state.band,
                                             message = when {
-                                                r.getOrNull() == true -> "$label — removed"
-                                                else -> "$label — ${r.exceptionOrNull()?.message ?: "still on the watch"}"
+                                                r.getOrNull() == true -> plain("$label — ") + HuaweiText.facesRemoved
+                                                else -> plain("$label — ") + (r.exceptionOrNull()?.saidOrNull() ?: HuaweiText.facesStillOnWatch)
                                             },
                                         )
                                     }
@@ -260,8 +265,8 @@ class HuaweiFacesActivity : ComponentActivity() {
                                             deleting = null,
                                             band = fresh ?: state.band,
                                             message = when {
-                                                r.getOrNull() == true -> "${face.name} — removed"
-                                                else -> "${face.name} — ${r.exceptionOrNull()?.message ?: "still on the watch"}"
+                                                r.getOrNull() == true -> plain("${face.name} — ") + HuaweiText.facesRemoved
+                                                else -> plain("${face.name} — ") + (r.exceptionOrNull()?.saidOrNull() ?: HuaweiText.facesStillOnWatch)
                                             },
                                         )
                                     }
@@ -290,12 +295,12 @@ class HuaweiFacesActivity : ComponentActivity() {
                                             activating = null,
                                             band = fresh ?: state.band,
                                             message = when {
-                                                r.getOrNull() == true -> "${face.name} — showing"
+                                                r.getOrNull() == true -> plain("${face.name} — ") + HuaweiText.facesNowShowing
                                                 // Said plainly rather than dressed up: the protocol
                                                 // has no select command and this is the install
                                                 // command standing in for one, so it can decline.
-                                                r.isSuccess -> "${face.name} — the watch kept the face it had; install it again to change the screen"
-                                                else -> "${face.name} — ${r.exceptionOrNull()?.message ?: "failed"}"
+                                                r.isSuccess -> plain("${face.name} — ") + HuaweiText.facesKeptOld
+                                                else -> plain("${face.name} — ") + (r.exceptionOrNull()?.saidOrNull() ?: HuaweiText.failed)
                                             },
                                         )
                                     }

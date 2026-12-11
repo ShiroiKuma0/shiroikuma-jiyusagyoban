@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiStatus
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncProgress
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.BodyText
 import com.sysadmindoc.ruledeck.ui.charts.ChartPalette
 import com.sysadmindoc.ruledeck.ui.charts.ChartViewport
@@ -549,9 +550,9 @@ private fun CoverageCard(rows: List<HuaweiCoverage>) {
                 NoteText(
                     buildString {
                         append("${c.samples} ${HuaweiText.covSamples[lang]}")
-                        append("   ${HuaweiText.covCadence[lang]} ${secs(c.observedCadenceSec!!)}")
-                        c.p90GapSec?.let { append("   ${HuaweiText.covP90[lang]} ${secs(it)}") }
-                        c.longestGapSec?.let { append("   ${HuaweiText.covLongest[lang]} ${secs(it)}") }
+                        append("   ${HuaweiText.covCadence[lang]} ${secs(c.observedCadenceSec!!, lang)}")
+                        c.p90GapSec?.let { append("   ${HuaweiText.covP90[lang]} ${secs(it, lang)}") }
+                        c.longestGapSec?.let { append("   ${HuaweiText.covLongest[lang]} ${secs(it, lang)}") }
                         c.density?.let {
                             append("   ${HuaweiText.covDensity[lang]} ${(it * 100).toInt()}%")
                         }
@@ -617,10 +618,10 @@ internal fun phaseLabel(phase: String) = when (phase) {
     else -> HuaweiText.phaseStarting
 }
 
-private fun secs(v: Int): String = when {
-    v < 90 -> "${v}s"
-    v < 5_400 -> "${v / 60}m"
-    else -> "%.1fh".format(v / 3_600.0)
+private fun secs(v: Int, lang: BandLanguage): String = when {
+    v < 90 -> HuaweiText.compactSeconds[lang].format(v)
+    v < 5_400 -> HuaweiText.compactMinutes[lang].format(v / 60)
+    else -> HuaweiText.compactHoursDecimal[lang].format(v / 3_600.0)
 }
 
 // Getters, not values: the zone is the phone's zone now, not the one the process started in.

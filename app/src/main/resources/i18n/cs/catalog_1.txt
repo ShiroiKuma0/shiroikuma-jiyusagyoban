@@ -870,90 +870,18 @@
 : uspět, i když je návratový kód nenulový
 = Health
 : Zdraví
-= Sync Band
-: Synchronizovat náramek
-= Pull the Hume Band's stored history — heart rate, HRV, SpO2, temperature, sleep, steps — into the workspace. Connects, drains every stream and disconnects; the link is never held open
-: Stáhne do pracovního prostoru uloženou historii náramku Hume Band — tepovou frekvenci, HRV, SpO2, teplotu, spánek, kroky. Připojí se, vyčerpá všechny proudy dat a odpojí se; spojení nikdy nezůstává otevřené
 = Read from
 : Číst od
-= auto (default) = last successful sync minus the overlap, or 3 days back if there has never been one. A number = that many days. Or an exact yyyy-MM-dd HH:mm:ss
-: auto (výchozí) = poslední úspěšná synchronizace mínus překryv, nebo 3 dny zpět, pokud ještě žádná nebyla. Číslo = tolik dní. Nebo přesně yyyy-MM-dd HH:mm:ss
-= Streams
-: Proudy dat
-= blank = all. Comma list of: hr, hrv, spo2, temp, sleep, daily, detail
-: prázdné = všechny. Seznam oddělený čárkou z: hr, hrv, spo2, temp, sleep, daily, detail
-= Band address
-: Adresa náramku
-= blank = the configured one. A MAC, e.g. D5:A7:06:DC:A1:3A
-: prázdné = nastavená adresa. MAC, např. D5:A7:06:DC:A1:3A
-= default BAND_ — writes <prefix>Phase, Pct, Records, Inserted, Stream, Summary while it runs
-: výchozí BAND_ — za běhu zapisuje <prefix>Phase, Pct, Records, Inserted, Stream, Summary
-= Whole-session timeout (s)
-: Časový limit celé relace (s)
-= default 180, coerced 15..600. A stream that times out is recorded and the sync moves on
-: výchozí 180, omezeno na 15..600. Proud, kterému vyprší čas, se zaznamená a synchronizace pokračuje
-= Write the JSONL archive
-: Zapisovat archiv JSONL
-= default on — one line per NEW record, appended, never rewritten
-: výchozí zapnuto — jeden řádek na každý NOVÝ záznam, připojuje se, nikdy nepřepisuje
-= Store summary in
-: Uložit shrnutí do
 = variable to receive the one-line result
 : proměnná, která dostane jednořádkový výsledek
-= Find Band
-: Najít náramek
-= Listen for nearby Bluetooth devices and work out which one is a Hume band, with the evidence for saying so. Use it after a new or factory-reset band changes its address; hands the address back in a variable and changes no setting by itself
-: Naslouchá okolním zařízením Bluetooth a zjistí, které z nich je náramek Hume, i s důkazy, proč. Použijte, když nový nebo do továrního nastavení vrácený náramek změní adresu; adresu vrátí v proměnné a sama žádné nastavení nemění
-= Listen for (s)
-: Naslouchat (s)
-= default 8, coerced 1..60. A band advertises every second or two, so a short window is usually enough
-: výchozí 8, omezeno na 1..60. Náramek se ohlašuje každou sekundu nebo dvě, takže krátké okno obvykle stačí
-= Confirm by connecting
-: Ověřit připojením
-= default on — connects to the best candidates and checks for fff0/fff6/fff7, the same gate a sync passes. The only conclusive test
-: výchozí zapnuto — připojí se k nejlepším kandidátům a zkontroluje fff0/fff6/fff7, tutéž bránu, kterou prochází synchronizace. Jediná průkazná zkouška
-= Confirm at most
-: Ověřit nejvýše
-= default 3, coerced 0..5. Stops at the first device that answers
-: výchozí 3, omezeno na 0..5. Skončí u prvního zařízení, které odpoví
-= List every device
-: Vypsat všechna zařízení
-= default on — also lists the devices that look nothing like a band, so nothing is hidden
-: výchozí zapnuto — vypíše i zařízení, která se náramku vůbec nepodobají, aby nic nezůstalo skryté
-= Known address
-: Známá adresa
-= blank = the configured one. Marked in the report as the address currently in use
-: prázdné = nastavená adresa. V hlášení se označí jako právě používaná adresa
-= blank = the 健康 setting. en-US or ja-JP; while the app is in Czech the windows show Czech
-: prázdné = nastavení 健康. en-US nebo ja-JP; když je aplikace v češtině, okna se zobrazí česky
-= default BANDSCAN_ — writes <prefix>Spin, Phase, Pct, Note and List about four times a second, so a Scene bound to them turns and fills up live. When it finishes, List becomes the full report and Note the verdict, so the same window shows the answer
-: výchozí BANDSCAN_ — zapisuje <prefix>Spin, Phase, Pct, Note a List zhruba čtyřikrát za sekundu, takže scéna na ně navázaná se živě točí a plní. Po skončení se z List stane úplné hlášení a z Note verdikt, takže totéž okno ukáže odpověď
 = Cancel variable
 : Proměnná zrušení
-= a scene button sets this to 1 to stop the scan within a quarter of a second; blank = only a progress panel's 中止 can stop it
-: tlačítko scény ji nastaví na 1 a hledání se do čtvrt sekundy zastaví; prázdné = zastavit ho může jen 中止 v panelu průběhu
-= Store report in
-: Uložit hlášení do
-= default Band_ScanReport — the full descriptive text, ready for a dialog
-: výchozí Band_ScanReport — úplný popisný text, připravený pro dialog
-= Store address in
-: Uložit adresu do
-= default Band_ScanAddress — the best MAC found, or blank if nothing was conclusive
-: výchozí Band_ScanAddress — nejlepší nalezená MAC, nebo prázdné, pokud nic nebylo průkazné
-= Store device count in
-: Uložit počet zařízení do
-= default Band_ScanCount
-: výchozí Band_ScanCount
-= Store verdict in
-: Uložit verdikt do
-= default Band_ScanVerdict — confirmed / likely / possible / none
-: výchozí Band_ScanVerdict — confirmed / likely / possible / none
 = Mark Training Session
 : Označit trénink
 = Bookend a workout the band cannot see — strength work leaves almost no trace in a wrist sensor. Bind it to a shortcut or widget and tap at the start and end; 回復 then counts the session's real heart-rate load instead of missing it
 : Ohraničí cvičení, které náramek nevidí — silový trénink nechává v zápěstním senzoru téměř žádnou stopu. Přiřaďte ho zástupci nebo widgetu a klepněte na začátku a na konci; 回復 pak započítá skutečnou zátěž tepové frekvence při tréninku, místo aby ji vynechal
-= toggle (default) starts or ends whichever applies — the one to put on a button. pick opens the chart to draw a past session on. Or start / end / log
-: toggle (výchozí) zahájí nebo ukončí, co je zrovna na řadě — ta pravá volba pro tlačítko. pick otevře graf, do kterého lze zakreslit minulý trénink. Nebo start / end / log
+= toggle (default) starts or ends whichever applies — the one to put on a button. Or start / end / log
+: toggle (výchozí) zahájí nebo ukončí, co je zrovna na řadě — ta pravá volba pro tlačítko. Nebo start / end / log
 = Minutes (log only)
 : Minuty (jen log)
 = for mode=log: a session of this many minutes that ended just now, 5..240

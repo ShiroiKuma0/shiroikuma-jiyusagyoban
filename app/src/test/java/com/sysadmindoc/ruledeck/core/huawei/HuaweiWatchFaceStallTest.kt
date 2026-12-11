@@ -164,8 +164,8 @@ class HuaweiWatchFaceStallTest {
         )
         assertTrue(
             "the report must say the band went quiet, not merely that time ran out: " +
-                outcome.message,
-            outcome.message.contains("stopped answering"),
+                outcome.message.en,
+            outcome.message.en.contains("stopped answering"),
         )
         assertTrue(
             "the band did ask for the file, so the offer must have gone out: ${band.sawFromClient}",
@@ -243,7 +243,7 @@ class HuaweiWatchFaceStallTest {
         assertFalse(outcome!!.ok)
         assertTrue(
             "a band that declined must be reported as declining: ${outcome.message}",
-            outcome.message.contains("never asked"),
+            outcome.message.en.contains("never asked"),
         )
         assertFalse(
             "the file must never be offered to a band that did not ask: ${band.sawFromClient}",
@@ -274,7 +274,7 @@ class HuaweiWatchFaceStallTest {
         )
         assertTrue(
             "the report must name the closed link: ${outcome.message}",
-            outcome.message.contains("link to the watch closed"),
+            outcome.message.en.contains("link to the watch closed"),
         )
     }
 }

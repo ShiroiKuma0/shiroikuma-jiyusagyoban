@@ -24,6 +24,14 @@ object HuaweiText {
     // --- window chrome -------------------------------------------------------------------------
     val title = Loc("Health (Huawei)", "健康（Huawei）", "Zdraví (Huawei)")
     val back = Loc("Back", "戻る", "Zpět")
+    /** For the ⓘ beside a button, read out by a screen reader. */
+    val info = Loc("info", "情報", "informace")
+
+    // --- the headings of a metric's info sheet --------------------------------------------------
+    val infoWhat = Loc("What it is", "これは何か", "Co to je")
+    val infoHow = Loc("How it is measured", "どう測っているか", "Jak se měří")
+    val infoRead = Loc("How to read it", "どう読むか", "Jak to číst")
+    val infoCaveat = Loc("What we do not know", "分かっていないこと", "Co nevíme")
 
     // --- 機能訓練 ------------------------------------------------------------------------------
     val rehabTitle = Loc("Rehab", "機能訓練", "Rehabilitace")
@@ -118,6 +126,16 @@ object HuaweiText {
     val facesCancel = Loc("Cancel", "やめる", "Zrušit")
     val facesUnknownFace = Loc("not in this library", "控えなし", "není v této knihovně")
     val facesShowing = Loc("showing now", "表示中", "právě zobrazen")
+    // The one-line results of the faces window, each after the face's name and a dash.
+    val facesCouldNotOpen = Loc("could not open %s", "%s を開けなかった", "%s se nepodařilo otevřít")
+    val facesRemoved = Loc("removed", "外した", "odebrán")
+    val facesStillOnWatch = Loc("still on the watch", "まだ時計に残っている", "stále v hodinkách")
+    val facesNowShowing = Loc("showing", "表示中", "zobrazen")
+    val facesKeptOld = Loc(
+        "the watch kept the face it had; install it again to change the screen",
+        "時計は元の文字盤のまま。画面を替えるには入れ直すこと",
+        "hodinky si ponechaly dosavadní ciferník; chcete-li obrazovku změnit, nainstalujte ho znovu",
+    )
     val facesUnknownOnBand = Loc("not in this library", "この庫に無い", "není v této knihovně")
     val facesCountUnit = Loc("faces", "文字盤", "ciferníků")
     val facesCountMine = Loc("in this library", "この庫の分", "v této knihovně")
@@ -560,6 +578,70 @@ object HuaweiText {
         "白い熊 地図 ještě nebyl sestaven pro nové předávání. Nic nebylo odesláno a nic se " +
             "neztratilo — otevření procházky, která už v 地図 je, stále funguje.",
     )
+    // The short outcome lines of a hand-over to 白い熊 地図 (HuaweiChizu), shown on the walk's card.
+    val chizuNoTrack = Loc(
+        "no track to send for this workout",
+        "この運動には送る軌跡が無い",
+        "toto cvičení nemá žádnou trasu k odeslání",
+    )
+    val chizuNoToken = Loc(
+        "no 地図 token — set %Huawei_ChizuToken",
+        "地図 のトークンが無い — %Huawei_ChizuToken を設定すること",
+        "chybí token pro 地図 — nastavte %Huawei_ChizuToken",
+    )
+    val chizuStageTrackFailed = Loc(
+        "could not stage the track for 地図",
+        "地図 に渡す軌跡を用意できなかった",
+        "trasu se nepodařilo připravit pro 地図",
+    )
+    val chizuStageMapFailed = Loc(
+        "could not stage the map for 地図",
+        "地図 に渡す地図の置き場を用意できなかった",
+        "mapu se nepodařilo připravit pro 地図",
+    )
+    val chizuNoAnswer = Loc("地図 did not answer", "地図 から返事が無かった", "地図 neodpověděl")
+    val chizuSent = Loc("sent to 地図", "地図 に送った", "odesláno do 地図")
+    val chizuNoMapWritten = Loc(
+        "地図 answered but wrote no map",
+        "地図 は答えたが地図を書き出さなかった",
+        "地図 odpověděl, ale žádnou mapu nezapsal",
+    )
+    val chizuMapCached = Loc(
+        "map cached for this area",
+        "この辺りの地図を保存した",
+        "mapa této oblasti uložena",
+    )
+    val chizuNotSentYet = Loc("not sent to 地図 yet", "まだ 地図 に送っていない", "zatím neodesláno do 地図")
+    val chizuOpened = Loc("opened 地図", "地図 を開いた", "地図 otevřen")
+    val chizuOpenFailed = Loc("could not open 地図", "地図 を開けなかった", "地図 se nepodařilo otevřít")
+    val chizuNotInstalled = Loc(
+        "白い熊 地図 is not installed",
+        "白い熊 地図 が入っていない",
+        "白い熊 地図 není nainstalován",
+    )
+    /** Says different words from [chizuOpened] on purpose: which path ran is visible on the card. */
+    val chizuOpenedOldPath = Loc(
+        "opened 地図 — old path, install 地図 5.4.0+024",
+        "地図 を開いた — 古い経路。地図 5.4.0+024 を入れること",
+        "地図 otevřen — starou cestou, nainstalujte 地図 5.4.0+024",
+    )
+    val walksNoUsablePoints = Loc(
+        "this walk has no usable points",
+        "この散歩には使える地点が無い",
+        "tato procházka nemá žádné použitelné body",
+    )
+    // Compact durations — `0h 29m`, `19m 5s`, `45s`, `1.5h` — on the walk, sleep and coverage lines.
+    val compactHoursMinutes = Loc("%dh %dm", "%d時間%d分", "%d h %d min")
+    val compactMinutesSeconds = Loc("%dm %ds", "%d分%d秒", "%d min %d s")
+    val compactMinutes = Loc("%dm", "%d分", "%d min")
+    val compactSeconds = Loc("%ds", "%d秒", "%d s")
+    val compactHoursDecimal = Loc("%.1fh", "%.1f時間", "%.1f h")
+    // Durations on a workout's page, as the watch prints them.
+    val minutes = Loc("%d min", "%d分", "%d min")
+    val hours = Loc("%d h", "%d時間", "%d h")
+    val hoursMinutes = Loc("%d h %d min", "%d時間%d分", "%d h %d min")
+    /** The fallback when a failure carries no message of its own. */
+    val failed = Loc("failed", "失敗", "selhalo")
     val walksExportFailed = Loc("could not write the file", "書き出せなかった", "soubor se nepodařilo zapsat")
     /** Said plainly: this one is OURS, averaged from the synced samples, not the band's own number. */
     val walksHeartFromSamples = Loc(
@@ -631,8 +713,8 @@ object HuaweiText {
     val aboutTitle = Loc("About this report", "この画面について", "O této zprávě")
     val aboutBody = Loc(
         "This is the Huawei record — the HUAWEI Band 11 Pro until 2026-10-17, the HUAWEI WATCH D3 "
-            + "since — kept alongside the Hume band so the two can be compared. Their data is kept "
-            + "in separate tables and is never averaged together.\n\n"
+            + "since. The Hume band it once ran beside was retired on 2026-12-11; its recorded "
+            + "nights are kept, in separate tables, and are never averaged together with these.\n\n"
             + "There is no health index and no recovery here yet. Both need sleep, which Huawei "
             + "does not deliver to us yet, and both are scored against baselines built from the "
             + "Hume band's nights — a number computed that way would look comparable and would not "
@@ -640,15 +722,15 @@ object HuaweiText {
             + "The gate values on every chart below are placeholders, not measurements. The "
             + "coverage card is what replaces them.",
         "Huawei の画面 — 2026-10-17 までは HUAWEI Band 11 Pro、それ以降は HUAWEI WATCH D3。"
-            + "Hume バンドと並べて動かし、両者を比べるためにある。"
-            + "記録はそれぞれ別の表に入り、平均して混ぜることはしない。\n\n"
+            + "以前並べて使っていた Hume バンドは 2026-12-11 に退役した。"
+            + "その記録は別の表に残してあり、こちらと平均して混ぜることはしない。\n\n"
             + "健康指数と回復はまだ無い。どちらも睡眠が要るが Huawei からはまだ取れておらず、"
             + "しかも基準値は Hume の夜から作られている — その基準で出した数字は、"
             + "比べられるように見えて比べられない。\n\n"
             + "下のグラフの判定値はどれも仮のもので、実測ではない。カバー率の card がそれを置き換える。",
         "Toto je záznam Huawei — do 2026-10-17 náramek HUAWEI Band 11 Pro, od té doby HUAWEI "
-            + "WATCH D3 — vedený souběžně s náramkem Hume, aby bylo možné obojí porovnat. Jejich data "
-            + "se ukládají do oddělených tabulek a nikdy se spolu nezprůměrují.\n\n"
+            + "WATCH D3. Náramek Hume, který se dříve používal souběžně, byl 2026-12-11 vyřazen; "
+            + "jeho záznamy zůstávají uložené v oddělených tabulkách a s těmito se nikdy neprůměrují.\n\n"
             + "Index zdraví ani zotavení tu zatím nejsou. Obojí potřebuje spánek, který nám Huawei "
             + "zatím nedodává, a obojí se hodnotí vůči výchozím úrovním sestaveným z nocí náramku "
             + "Hume — číslo spočítané takto by vypadalo srovnatelně, a přitom by srovnatelné "

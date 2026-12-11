@@ -73,52 +73,6 @@ class HeartRateScatterTest {
     }
 
     /**
-     * The split itself: the curve is fitted through the SPOT readings alone.
-     *
-     * That way round on purpose — the curve carries the series that follows the heart during
-     * activity, and the periodic series, which does not, is relegated to dots. Pooling them into one
-     * line would draw a sawtooth that is an artefact of the interleaving, not a thing the heart did.
-     */
-    @Test
-    fun `the curve carries the spot readings only, and the dots carry the periodic series`() {
-        val (points, coincident) = pooledDay()
-        val chunk = chunkOf(points)
-        val curve = ChartQualify.curveSeries(chunk, coincident, spec)
-        val onCurve = curve.segments.flatMap { it.points }
-
-        assertEquals(60, onCurve.size)
-        assertTrue("every point on the curve is a spot reading", onCurve.all { it.tMs in coincident })
-        assertEquals(
-            "and every reading is still accounted for between the two marks",
-            points.size,
-            onCurve.size + chunk.segments.flatMap { it.points }.count { it.tMs !in coincident },
-        )
-    }
-
-    /**
-     * The curve breaks where the SPOT series stops, not where the pooled series does.
-     *
-     * The pooled series is denser, so its threshold is tighter than the spot cadence deserves; using
-     * it would let the curve run straight through an hour in which only periodic samples exist,
-     * drawing a line across a stretch the spot series never measured.
-     */
-    @Test
-    fun `the curve breaks over a hole that only periodic readings span`() {
-        val (points, coincident) = pooledDay()
-        val start = points.first().tMs
-        // Drop the spot readings of an hour in the middle; keep its periodic samples.
-        val holeFrom = start + 3 * 3_600_000L
-        val holeTo = holeFrom + 3_600_000L
-        val holed = points.filter { it.tMs !in holeFrom..holeTo || it.tMs !in coincident }
-
-        val chunk = chunkOf(holed)
-        val curve = ChartQualify.curveSeries(chunk, coincident, spec)
-
-        assertEquals("the pooled series has no gap — the periodic samples cover it", 0, chunk.gaps.size)
-        assertTrue("but the curve must not be drawn across it", curve.segments.size > 1)
-    }
-
-    /**
      * Why Hampel is off. It assumes ONE population and the chunk is pooled, so pointed at this
      * series it reads the interleaving as a sawtooth of outliers and spends its whole budget on
      * readings that are perfectly real — 102 of them on 白い熊's own data, against 2 with it off.

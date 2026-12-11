@@ -43,6 +43,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiWorkoutStore
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.weekdayShort
 import com.sysadmindoc.ruledeck.ui.charts.BodyText
 import com.sysadmindoc.ruledeck.ui.charts.ChartPalette
 import androidx.compose.material.icons.Icons
@@ -329,7 +331,7 @@ private fun WalkCell(
         }
 
         Text(
-            walkWhen(walk),
+            walkWhen(walk, lang),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
             // Two lines, because the full date does not fit one in a grid cell and truncating the
@@ -443,16 +445,24 @@ private fun WalkCell(
 /**
  * `2026-08-23 (日) 18:28` — 白い熊's format, everywhere a walk is dated.
  *
- * The weekday is deliberately fixed to Japanese rather than following the window's language pill:
- * 白い熊 asked for this shape "always", and a date that changes its own alphabet when the labels
- * around it do is a different date to scan for. Java's short `E` in this locale is the single
- * character — 日, 土 — which is what makes the full form fit at all.
+ * ON SCREEN the weekday follows the window's language — 日, Sun, ne (白い熊, 2026-12-11) — through
+ * [walkWhen] with a language. The form without one keeps the Japanese weekday: it is the NAME a
+ * walk is stored and handed over to 白い熊 地図 under, and a name must not change with a pill.
  */
-// A getter, not a value: a formatter keeps the time zone it was made in for the life of the process.
+// Getters, not values: a formatter keeps the time zone it was made in for the life of the process.
 private val WHEN_FORMAT get() = SimpleDateFormat("yyyy-MM-dd (E) HH:mm", Locale.JAPANESE)
+private val WHEN_DAY get() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+private val WHEN_CLOCK get() = SimpleDateFormat("HH:mm", Locale.US)
 
+/** The stable name of a walk — not for display; see above. */
 internal fun walkWhen(walk: HuaweiWorkoutStore.Workout): String =
     WHEN_FORMAT.format(Date(walk.startSeconds * 1000L))
+
+/** When a walk began, as the window shows it: the weekday in the window's language. */
+internal fun walkWhen(walk: HuaweiWorkoutStore.Workout, lang: BandLanguage): String {
+    val at = Date(walk.startSeconds * 1000L)
+    return "${WHEN_DAY.format(at)} (${weekdayShort(at.time, lang)}) ${WHEN_CLOCK.format(at)}"
+}
 
 /**
  * Distance and duration as the band reported them — never recomputed from the drawn line.
@@ -471,7 +481,7 @@ internal fun walkStats(walk: HuaweiWorkoutStore.Workout, lang: com.sysadmindoc.r
     // lifting session states two measurements that were never taken.
     val km = walk.distanceMetres?.takeIf { it > 0 || walk.hasTrack }
         ?.let { "%.2f km".format(Locale.US, it / 1000.0) }
-    val mins = walk.durationSeconds?.let { "${HuaweiText.walksActive[lang]} ${hhmm(it)}" }
+    val mins = walk.durationSeconds?.let { "${HuaweiText.walksActive[lang]} ${hhmm(it, lang)}" }
     val fixes = "${walk.trackPoints} ${HuaweiText.walksFixes[lang]}".takeIf { walk.hasTrack }
     return listOfNotNull(km, mins, fixes).joinToString(" · ")
 }
@@ -505,8 +515,9 @@ internal fun walkBandFigures(
         ?.let { "${HuaweiText.walksClimb[lang]} %.0f m".format(Locale.US, it / 10.0) },
 ).joinToString(" · ")
 
-/** Seconds as `0h 29m`. */
-internal fun hhmm(seconds: Long): String = (seconds / 60).let { "${it / 60}h ${it % 60}m" }
+/** Seconds as `0h 29m` — 「0時間29分」 in Japanese, `0 h 29 min` in Czech. */
+internal fun hhmm(seconds: Long, lang: BandLanguage): String =
+    (seconds / 60).let { HuaweiText.compactHoursMinutes[lang].format(it / 60, it % 60) }
 
 /**
  * Seconds as `19m 5s`, or `1h 02m` once it is long enough for the seconds to stop mattering.
@@ -515,10 +526,10 @@ internal fun hhmm(seconds: Long): String = (seconds / 60).let { "${it / 60}h ${i
  * measured: the difference between a 20 s fix and a 90 s one is the entire question about the
  * satellite data, and both round to `0h 01m`.
  */
-internal fun shortDuration(seconds: Long): String = when {
-    seconds < 60 -> "${seconds}s"
-    seconds < 3600 -> "${seconds / 60}m ${seconds % 60}s"
-    else -> hhmm(seconds)
+internal fun shortDuration(seconds: Long, lang: BandLanguage): String = when {
+    seconds < 60 -> HuaweiText.compactSeconds[lang].format(seconds)
+    seconds < 3600 -> HuaweiText.compactMinutesSeconds[lang].format(seconds / 60, seconds % 60)
+    else -> hhmm(seconds, lang)
 }
 
 /** Metres as `1.25 km`, or `840 m` while kilometres would be all zeroes. */

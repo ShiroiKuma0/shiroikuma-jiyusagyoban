@@ -162,7 +162,13 @@ object HuaweiGnssServer {
     }
 
     /** One answered ask: what it wanted, and what the watch took. */
-    data class Round(val want: Want, val source: String?, val offered: List<String>, val served: List<String>, val bytes: Int, val note: String)
+    data class Round(
+        val want: Want, val source: String?, val offered: List<String>, val served: List<String>, val bytes: Int,
+        /** English, for the served log. */
+        val note: String,
+        /** [note] for the sync summary a 健康 window shows. */
+        val said: com.sysadmindoc.ruledeck.ui.charts.Loc = plain(note),
+    )
 
     /**
      * Answer every ask the watch raises while this listens, one round at a time, as Health does.
@@ -197,15 +203,15 @@ object HuaweiGnssServer {
             }
             ready(session, serve = true)
             val transfer = Transfer(files, token)
-            var note = ""
+            var note = NO_LOC
             // The watch drives the transfer; a quiet line for 12 s means it has stopped.
             while (!transfer.served.containsAll(files.keys) && System.currentTimeMillis() - start < maxMs) {
                 val f = session.awaitService(HuaweiCommands.SVC_GNSS_FILES, 12_000)
-                if (f == null) { note = "the watch went quiet"; break }
+                if (f == null) { note = HuaweiSay.gnssWentQuiet; break }
                 val step = transfer.handle(session, f)
-                if (step == Transfer.Step.UNKNOWN_FILE) { note = "asked for ${transfer.current}, not offered"; break }
+                if (step == Transfer.Step.UNKNOWN_FILE) { note = HuaweiSay.gnssNotOffered.of(transfer.current); break }
             }
-            rounds += Round(want, source, files.keys.toList(), transfer.served.toList(), transfer.bytes, note)
+            rounds += Round(want, source, files.keys.toList(), transfer.served.toList(), transfer.bytes, note.en, note)
         }
         return rounds
     }

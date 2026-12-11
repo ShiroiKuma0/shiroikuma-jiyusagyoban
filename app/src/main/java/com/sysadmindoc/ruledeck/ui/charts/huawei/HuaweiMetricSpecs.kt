@@ -110,30 +110,24 @@ object HuaweiMetricSpecs {
                 "Zařízení zapisuje do minutové mřížky. Minuta, kterou nezměřilo, nemá vůbec žádný řádek.",
 ),
             howToRead = Loc(
-                "A minute with no bar means NOT MEASURED, not that you did not walk. "
-                    + "This is the opposite of the Hume band.",
+                "A minute with no bar means NOT MEASURED, not that you did not walk.",
 
-                "棒の無い分は「測っていない」であって「歩いていない」ではない。ここが Hume と逆。",
+                "棒の無い分は「測っていない」であって「歩いていない」ではない。",
 
-                "Minuta bez sloupce znamená NEZMĚŘENO, ne že jste nechodili. To je opak náramku Hume.",
+                "Minuta bez sloupce znamená NEZMĚŘENO, ne že jste nechodili.",
 ),
             caveat = Loc(
-                "**Absent rows mean the OPPOSITE of the Hume band's.** Hume drops zeros at parse "
-                    + "time, so a minute with no bar means you did not walk. Huawei keeps a "
-                    + "recorded zero, so an absent minute means it did not measure. A daily total "
-                    + "comes out the same either way; a count of active minutes does not. The two "
-                    + "devices are compared at ten-minute buckets only, never per minute.",
+                "**An absent row means NOT MEASURED.** The watch keeps a recorded zero, so a "
+                    + "minute with no row is one it did not measure — not one in which you stood "
+                    + "still. A daily total is unaffected; a count of active minutes is not.",
 
-                "**Hume の歩数とは、行が無いことの意味が正反対。** Hume は解析時に 0 を捨てるので、"
-                    + "棒の無い分は「歩いていない」。こちらは記録された 0 を残すので、行が無い分は"
-                    + "「測っていない」。一日の合計はどちらでも同じになるが、"
-                    + "「動いていた分数」を数えると食い違う。二台を並べるときは 10 分単位でのみ比較すること。",
+                "**行が無い分は「測っていない」。** 時計は記録された 0 を残すので、行が無い分は"
+                    + "測らなかった分であって、動かなかった分ではない。一日の合計には響かないが、"
+                    + "「動いていた分数」を数えるときには響く。",
 
-                "**Chybějící řádky znamenají OPAK než u náramku Hume.** Hume zahazuje nuly už při načítání, "
-                    + "takže minuta bez sloupce znamená, že jste nechodili. Huawei zaznamenanou nulu "
-                    + "ponechává, takže chybějící minuta znamená, že neměřil. Denní součet vyjde stejně tak "
-                    + "i tak; počet aktivních minut ne. Obě zařízení se porovnávají jen po desetiminutových "
-                    + "úsecích, nikdy po minutách.",
+                "**Chybějící řádek znamená NEZMĚŘENO.** Hodinky zaznamenanou nulu ponechávají, takže "
+                    + "minuta bez řádku je minuta, kterou nezměřily — ne minuta, kdy jste stáli. Denního "
+                    + "součtu se to netýká; počtu aktivních minut ano.",
 ),
         ),
     )
@@ -183,19 +177,17 @@ object HuaweiMetricSpecs {
                 "Žebříček pásem se nekreslí: vlastní rozložení hodnot tohoto zařízení ještě nebylo změřeno.",
 ),
             caveat = Loc(
-                "**Same unit as the Hume band's heart rate; not the same thing.** Hume's series "
-                    + "carries two populations, one of which loses the pulse under wrist motion. "
-                    + "Whether Huawei's is one population or two has not been established. "
-                    + "The two devices' readings are never averaged together.\n\n",
+                "**One kind of reading or two?** A wrist sensor may mix spot readings with "
+                    + "periodic ones, and the periodic kind can lose the pulse under wrist motion. "
+                    + "Whether this series is one kind or two has not been established.\n\n",
 
-                "**Hume の心拍と同じ単位だが、同じものではない。** Hume の系列は二種類が混ざっており、"
-                    + "そのうち定期測定は手首が動くと脈を見失う。こちらが一種類なのか二種類なのかも"
-                    + "まだ分かっていない。二台の値を平均してはいけない。\n\n",
+                "**測定は一種類か、二種類か。** 手首の測定器はスポット測定と定期測定を混ぜることがあり、"
+                    + "定期測定は手首が動くと脈を見失うことがある。この系列が一種類なのか二種類なのかは"
+                    + "まだ分かっていない。\n\n",
 
-                "**Stejná jednotka jako tepová frekvence náramku Hume; ne totéž.** Série Hume obsahuje dvě "
-                    + "populace, z nichž jedna při pohybu zápěstí ztrácí pulz. Zda je ta od Huawei jedna "
-                    + "populace, nebo dvě, zatím nebylo zjištěno. Měření obou zařízení se nikdy neprůměrují "
-                    + "dohromady.\n\n",
+                "**Jeden druh měření, nebo dva?** Snímač na zápěstí může míchat jednorázová měření s "
+                    + "pravidelnými a ta pravidelná mohou při pohybu zápěstí ztrácet pulz. Zda tato série "
+                    + "obsahuje jeden druh, nebo dva, zatím nebylo zjištěno.\n\n",
 ).then(NOT_TUNED),
         ),
     )
@@ -275,12 +267,11 @@ object HuaweiMetricSpecs {
         provisional = true,
         info = MetricInfo(
             whatItIs = Loc(
-                "Resting heart rate as the device reports it — a metric the Hume band never had.",
+                "Resting heart rate as the device reports it.",
 
-                "機器が出す安静時心拍。Hume には無かった指標。",
+                "機器が出す安静時心拍。",
 
-                "Klidová tepová frekvence, jak ji hlásí zařízení — veličina, kterou náramek Hume nikdy "
-                    + "neměl.",
+                "Klidová tepová frekvence, jak ji hlásí zařízení.",
 ),
             howMeasured = Loc(
                 "Computed inside the device by a method it does not disclose.",
@@ -492,18 +483,18 @@ object HuaweiMetricSpecs {
             caveat = Loc(
                 "**Not kilocalories and not metres.** The conversion factor is unknown, so these are "
                     + "deliberately not presented as calories or distance. Walking a known distance "
-                    + "and regressing against the Hume band's figures should yield a factor; if one "
+                    + "and comparing against it should yield a factor; if one "
                     + "falls out it gets written here and the row is promoted. If it does not, these "
                     + "stay raw permanently, which is an acceptable outcome.",
 
                 "**キロカロリーでもメートルでもない。** 換算の係数がまだ分かっていないので、"
-                    + "「カロリー」「距離」として出すことはしない。既知の距離を歩いて Hume の値と"
+                    + "「カロリー」「距離」として出すことはしない。既知の距離を歩いて"
                     + "突き合わせれば係数が出るはずで、出たらここに書いて表側に昇格させる。"
                     + "出なければ、生のまま置いておく。",
 
                 "**Nejsou to kilokalorie ani metry.** Převodní koeficient není znám, proto se záměrně "
-                    + "neuvádějí jako kalorie ani vzdálenost. Projitím známé vzdálenosti a regresí proti "
-                    + "hodnotám náramku Hume by se koeficient měl dát zjistit; pokud vyjde, zapíše se sem a "
+                    + "neuvádějí jako kalorie ani vzdálenost. Projitím známé vzdálenosti a porovnáním s "
+                    + "ní by se koeficient měl dát zjistit; pokud vyjde, zapíše se sem a "
                     + "řádek se povýší. Pokud ne, zůstanou tyto hodnoty natrvalo surové, což je přijatelný "
                     + "výsledek.",
 ),

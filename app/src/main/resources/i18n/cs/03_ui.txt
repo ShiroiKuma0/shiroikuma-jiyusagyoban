@@ -4,12 +4,6 @@
 = 健康 sync
 : Synchronizace 健康
 
-# HuaweiWalksActivity.kt
-= this walk has no usable points
-: tato procházka nemá žádné použitelné body
-= failed
-: selhalo
-
 # ColorPicker.kt
 = Color
 : Barva

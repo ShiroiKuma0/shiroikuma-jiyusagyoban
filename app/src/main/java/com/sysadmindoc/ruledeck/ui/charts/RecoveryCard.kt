@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -652,12 +650,6 @@ private fun RegisterButton(nights: Int, rated: Int, onClick: () -> Unit) {
 fun nightDateLabel(key: Long): String =
     "%04d-%02d-%02d".format(key / 10_000L, (key / 100L) % 100L, key % 100L)
 
-/**
- * The 1–5 rating as one colour, so a run of good nights and a run of bad ones are different shapes
- * on the page rather than different digits to read. See [ChartPalette.SCALE] for the scale itself.
- */
-fun feltColor(rating: Int): Color = ChartPalette.scale(rating)
-
 /** How one graded value is painted: the fill behind it, its outline, and the ink on top. */
 data class ScaleSkin(val fill: Color, val edge: Color?, val ink: Color)
 
@@ -823,151 +815,6 @@ private fun markerLabelWidth(labels: List<String>): Dp {
     return remember(labels, style, density, measurer) {
         val widest = labels.maxOfOrNull { measurer.measure(it, style, softWrap = false).size.width } ?: 0
         with(density) { widest.toDp() }
-    }
-}
-
-/**
- * The full working, on the detail screen — the same principle as [HealthIndexDetail].
- *
- * A card that says "two markers are outside your usual range" earns the right to say it only if the
- * reader can find out what the markers are, where the thresholds came from and what the whole thing
- * cannot see. All three are printed here, including the parts that are unflattering.
- */
-@Composable
-fun RecoveryDetail(recovery: RecoveryResult?, load: RecoveryBuild.LoadReading?, sri: Double? = null) {
-    val lang = LocalBandLanguage.current
-    val style = LocalChartStyle.current
-    Column(
-        Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        InfoHeading(BandText.infoWhat[lang])
-        InfoBody(
-            when (lang) {
-                BandLanguage.EN ->
-                    "Three markers from last night, each against your own normal rather than anyone " +
-                        "else's: nocturnal heart rate, how long you slept, and how you said you felt. " +
-                        "The headline counts how many are outside your usual range \u2014 nothing more."
-                BandLanguage.JA ->
-                    "昨夜の三つの指標を、他人ではなく自分自身の平常と比べている。夜間心拍、睡眠時間、" +
-                        "そして自己申告の体感。見出しはそのうち何個が平常の範囲外かを数えているだけ。"
-                BandLanguage.CS ->
-                    "Tři ukazatele z minulé noci, každý porovnaný s vaším vlastním normálem, ne s někým jiným: noční " +
-                        "tepová frekvence, jak dlouho jste spali a jak jste se podle vlastního hodnocení cítili. Nadpis " +
-                        "počítá, kolik z nich je mimo vaše obvyklé rozmezí \u2014 nic víc."
-            },
-        )
-
-        InfoHeading(Loc("Why it counts instead of scoring", "なぜ点数ではなく個数か", "Proč počítat, a ne bodovat")[lang])
-        InfoBody(
-            when (lang) {
-                BandLanguage.EN ->
-                    "No commercial readiness score has ever been validated against an outcome \u2014 not " +
-                        "Garmin Body Battery, not Polar Nightly Recharge, not Fitbit Daily Readiness, " +
-                        "and the one positive study of WHOOP Recovery was written by six WHOOP " +
-                        "employees. The only composite shape with published support is a count: \u22652 " +
-                        "of 3 criteria elevated reached 92 % positive predictive value for detecting " +
-                        "overreaching, against \u226585 % for each criterion alone. A weighted score " +
-                        "would need coefficients no study has ever produced, and would hide which " +
-                        "marker fired."
-                BandLanguage.JA ->
-                    "市販の「回復スコア」で、結果に対して検証されたものは一つもない。Garmin の Body " +
-                        "Battery も、Polar の Nightly Recharge も、Fitbit の Daily Readiness も。" +
-                        "WHOOP Recovery の唯一の肯定的な研究は、著者六人全員が WHOOP 社員だった。" +
-                        "根拠のある合成の形は「数える」ことだけ — 三つのうち二つ以上が上振れ、で" +
-                        "オーバーリーチング検出の陽性的中率 92 %、単独指標はそれぞれ 85 % 以上。" +
-                        "重み付けの点数にするには、どの研究も出したことのない係数が要るうえ、" +
-                        "どの指標が鳴ったのかが見えなくなる。"
-                BandLanguage.CS ->
-                    "Žádné komerční skóre připravenosti dosud nebylo ověřeno vůči skutečnému výsledku \u2014 ani " +
-                        "Garmin Body Battery, ani Polar Nightly Recharge, ani Fitbit Daily Readiness, a jedinou kladnou " +
-                        "studii o WHOOP Recovery napsalo šest zaměstnanců firmy WHOOP. Jediná složená podoba s " +
-                        "publikovanou oporou je počet: zvýšení alespoň 2 ze 3 kritérií dosáhlo pozitivní prediktivní " +
-                        "hodnoty 92 % při odhalování přetížení (overreaching), proti \u226585 % u každého kritéria " +
-                        "zvlášť. Vážené skóre by potřebovalo koeficienty, které žádná studie nikdy nestanovila, a " +
-                        "skrylo by, který ukazatel se ozval."
-            },
-        )
-
-        InfoHeading(Loc("The thresholds", "しきい値", "Prahové hodnoty")[lang])
-        InfoBody(
-            when (lang) {
-                BandLanguage.EN ->
-                    "A marker fires only when the change is BOTH unusual for you (beyond 1.5 robust " +
-                        "standard deviations of your last 28 nights) AND big enough that the " +
-                        "literature calls it meaningful \u2014 5 bpm for heart rate, 30 minutes for " +
-                        "sleep, one step on the 1\u20135 scale. Either test alone misbehaves: a " +
-                        "z-score goes off in a quiet fortnight when the spread collapses, and a fixed " +
-                        "threshold ignores that one person's 3 bpm is another's 8."
-                BandLanguage.JA ->
-                    "指標が鳴るのは、変化が「自分にとって異常」（直近28夜のロバスト標準偏差の1.5倍超）" +
-                        "かつ「文献が意味ありとする大きさ」（心拍 5 bpm、睡眠 30 分、体感 1 段階）の" +
-                        "両方を満たしたときだけ。片方だけでは壊れる。z 値だけでは静かな二週間で" +
-                        "ばらつきが潰れて誤報が出るし、固定値だけでは人による幅の違いを無視する。"
-                BandLanguage.CS ->
-                    "Ukazatel se ozve jen tehdy, když je změna ZÁROVEŇ neobvyklá pro vás (víc než 1,5 robustní " +
-                        "směrodatné odchylky vašich posledních 28 nocí) A dost velká, aby ji literatura považovala za " +
-                        "významnou \u2014 5 tepů/min u tepové frekvence, 30 minut u spánku, jeden stupeň na škále " +
-                        "1\u20135. Každý test sám o sobě selhává: z-skóre se spouští v klidných dvou týdnech, kdy se " +
-                        "rozptyl zhroutí, a pevný práh přehlíží, že 3 tepy/min jednoho člověka jsou 8 u jiného."
-            },
-        )
-
-        InfoHeading(BandText.infoCaveat[lang])
-        InfoBody(
-            when (lang) {
-                BandLanguage.EN ->
-                    "There is no HRV here \u2014 the band's field of that name is a firmware state " +
-                        "index, not heart-rate variability \u2014 and HRV is what most of this " +
-                        "literature leans on. Deep and REM percentages are deliberately not scored: " +
-                        "consumer staging agrees with sleep-lab scoring at \u03ba 0.20\u20130.53, and " +
-                        "no study links stage proportions to next-day readiness. Blood oxygen is not " +
-                        "scored either: its measurement error is about twice the whole day\u2013night " +
-                        "swing. Skin temperature is shown but never counted, and only ever upward, " +
-                        "because a wrist sensor at night is measuring your bedroom nearly as much as " +
-                        "you. And alcohol, a hard late session and an illness all raise nocturnal " +
-                        "heart rate by the same 3\u20139 bpm \u2014 so this can tell you something " +
-                        "cost you, and how much, but not what."
-                BandLanguage.JA ->
-                    "ここに HRV はない。バンドの同名フィールドはファームウェアの状態指数であって" +
-                        "心拍変動ではなく、そしてこの分野の文献の多くは HRV に依っている。" +
-                        "深睡眠・REM の割合は意図的に採点していない。市販機器のステージ判定は" +
-                        "睡眠検査と \u03ba 0.20〜0.53 でしか一致せず、割合が翌日の調子を予測すると" +
-                        "いう研究もない。血中酸素も採点しない。測定誤差が昼夜の変動幅の約二倍ある。" +
-                        "皮膚温は表示するが数には入れず、しかも上振れ側だけ。夜間の手首センサーは" +
-                        "自分と同じくらい寝室を測っているから。さらに、飲酒・遅い時間の運動・体調不良は" +
-                        "どれも夜間心拍を同じ 3〜9 bpm 上げる。だから「何かが響いた、どれくらい」までは" +
-                        "言えても、「何が」までは言えない。"
-                BandLanguage.CS ->
-                    "Není zde žádná HRV \u2014 pole náramku s tímto názvem je stavový index firmwaru, ne " +
-                        "variabilita srdeční frekvence \u2014 a právě o HRV se většina této literatury opírá. Podíly " +
-                        "hlubokého a REM spánku se záměrně nehodnotí: spotřebitelské určování fází se shoduje se " +
-                        "spánkovou laboratoří jen s \u03ba 0,20\u20130,53 a žádná studie nespojuje podíly fází s " +
-                        "připraveností na další den. Ani okysličení krve se nehodnotí: jeho chyba měření je zhruba " +
-                        "dvojnásobkem celého denního a nočního výkyvu. Teplota kůže se zobrazuje, ale nikdy se " +
-                        "nezapočítává, a to jen směrem nahoru, protože senzor na zápěstí v noci měří vaši ložnici " +
-                        "skoro stejně jako vás. A alkohol, náročný pozdní trénink i nemoc zvednou noční tepovou " +
-                        "frekvenci o stejných 3\u20139 tepů/min \u2014 takže tohle vám řekne, že vás něco stálo a " +
-                        "kolik, ale ne co."
-            },
-        )
-
-        recovery?.takeIf { it.hasHeadline }?.let { r ->
-            InfoHeading(Loc("Last night", "昨夜", "Minulá noc")[lang])
-            r.markers.forEach { m ->
-                Text(
-                    markerLabel(m.marker)[lang] + "  " +
-                        (m.value?.let { markerValue(m.marker, it, lang) } ?: "\u2014") +
-                        (m.z?.let { String.format("   z = %+.2f", it) } ?: ""),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = style.axisText,
-                )
-            }
-        }
-        load?.let {
-            InfoHeading(BandText.loadTitle[lang])
-            InfoBody(BandText.loadFloorNote[lang])
-        }
     }
 }
 

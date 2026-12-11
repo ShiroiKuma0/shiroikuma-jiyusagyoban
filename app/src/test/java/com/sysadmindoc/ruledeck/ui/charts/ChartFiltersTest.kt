@@ -158,25 +158,4 @@ class ChartQualifyTest {
         assertEquals(0, out.noReading)
         assertFalse("steps must never be Hampel-filtered", out.rejected.any { it })
     }
-
-    /**
-     * The interleaved heart-rate split, against the rule measured on 白い熊's own data: an `hr`
-     * sample belongs to the SpO₂-coincident population exactly when an SpO₂ sample shares its
-     * timestamp. The seconds-field heuristic the hand-off proposed would misclassify a quarter of
-     * them.
-     */
-    @Test
-    fun `interleaved heart rate splits on the SpO2 timestamp, not on the seconds field`() {
-        val heartRate = listOf(
-            ChartPoint(1_000_030_000L, 65.0),
-            ChartPoint(1_000_090_014L, 73.0),
-            ChartPoint(1_000_150_030L, 64.0),
-            // Seconds :22 — the hand-off's :14/:34 heuristic would call this periodic. It is not.
-            ChartPoint(1_000_210_022L, 74.0),
-        )
-        val spo2 = setOf(1_000_090_014L, 1_000_210_022L)
-        val (periodic, coincident) = ChartQualify.splitHeartRate(heartRate, spo2)
-        assertEquals(listOf(65.0, 64.0), periodic.map { it.value })
-        assertEquals(listOf(73.0, 74.0), coincident.map { it.value })
-    }
 }

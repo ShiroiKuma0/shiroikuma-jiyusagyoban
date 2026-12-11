@@ -86,9 +86,6 @@ object AppLanguage {
     fun set(context: Context, tag: String) {
         val app = context.applicationContext
         app.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE).edit().putString(KEY, tag).commit()
-        // The health windows show Czech while the app is Czech; a language picked on their pill in
-        // that state lasts until the app's language changes (ui/charts/CzechDisplay).
-        com.sysadmindoc.ruledeck.ui.charts.CzechDisplay.reset(app)
         val systemRecreates = assert(app)
         if (!systemRecreates) {
             synchronized(activities) { activities.mapNotNull { it.get() } }.forEach { it.recreate() }

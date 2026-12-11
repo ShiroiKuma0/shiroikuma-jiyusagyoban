@@ -586,14 +586,6 @@
 : ウォーキング1回につき1つのディレクトリ。GPXの経路、ウォッチから取り出した生のバイト列、地図が描く地図を収めます。生のファイルを残すのは、形式の理解がわずかに誤っていた場合、読み直すことでしか直せないからです。実際に一度そうなりました。
 = default HUAWEI_ — writes <prefix>Workouts, <prefix>Tracks, <prefix>Lifts, <prefix>Gpx (the newest track's path) and <prefix>Summary
 : 既定は HUAWEI_。<prefix>Workouts、<prefix>Tracks、<prefix>Lifts、<prefix>Gpx（最新の軌跡のパス）、<prefix>Summary を書き込みます。
-= Compare the two bands
-: 2つのバンドを比較
-= Put the HUAWEI Band 11 Pro and the Hume band side by side — one metric per card, both on one shared time axis and one shared scale. The two are never averaged together: the only figure derived from both is a signed difference, and a minute only one band recorded is counted as such rather than hidden
-: HUAWEI Band 11 ProとHumeバンドを並べて表示します。1枚のカードに1つの指標を、共通の時間軸と共通の目盛りで示します。2つを平均することは決してありません。両方から導く数値は符号付きの差だけで、片方のバンドしか記録していない1分は、隠さずにそのとおり数えます。
-= Window (minutes)
-: 期間（分）
-= default 1440, a day. The window every card shares — one axis for all of them
-: 既定は1440（1日）。すべてのカードが共有する期間で、全カード共通の1本の軸になります。
 = Probe Huawei watch
 : Huaweiウォッチを調査
 = Ask the watch what it actually supports and write the answer to a file — its service census, its command census, and which fitness count commands respond. Diagnostic: it reads and counts, and changes nothing on the watch. Run it again after a firmware update
@@ -636,14 +628,14 @@
 : 空欄＝ダッシュボード。次のいずれか：steps、hr、spo2、resting_hr
 = Display language
 : 表示言語
-= en-US or ja-JP (while the app is in Czech the windows show Czech). Held separately from the Hume window's setting, so switching one does not switch the other. Blank keeps whatever was set last
-: en-US または ja-JP（アプリがチェコ語のときはチェコ語で表示）。Humeのウィンドウの設定とは別に保持されるので、片方を切り替えてももう片方は変わりません。空欄の場合は前回の設定のままです。
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last
+: en-US または ja-JP（アプリがチェコ語のときはチェコ語で表示）。空欄の場合は前回の設定のままです。
 = Huawei watch board
 : Huaweiウォッチのボード
 = Open 健康 -- [727], the one page the whole watch is driven from: sixteen cards — sync, the report, walks, satellites, weather, watch faces, the settings and the diagnostics — each a picture over a button, in the order the watch is actually used. Tapping a card runs its task and closes the board, so it never covers the window it just opened; sync alone opens a dialog here, with the full backfill and the sync state beside it
 : 健康 -- [727] を開きます。ウォッチのすべてを操作する1枚のページで、16枚のカード（同期、レポート、ウォーキング、衛星、天気、文字盤、設定、診断）が並びます。どれもボタンの上に絵があり、ウォッチを実際に使う順に並んでいます。カードをタップするとそのタスクを実行してボードを閉じるので、開いたばかりのウィンドウを覆うことはありません。同期だけはここでダイアログを開き、完全な埋め戻しと同期の状態を並べて表示します。
-= en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）, and the board's own language pill rewrites it in 健康の設定 rather than behind its back. Blank keeps whatever was set last
-: en-US または ja-JP（アプリがチェコ語のときはチェコ語で表示）。健康（Huawei）と設定を共有し、ボード自身の言語ピルは、陰でこっそり変えるのではなく「健康の設定」の値を書き換えます。空欄の場合は前回の設定のままです。
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）. Blank keeps whatever was set last
+: en-US または ja-JP（アプリがチェコ語のときはチェコ語で表示）。健康（Huawei）と設定を共有します。空欄の場合は前回の設定のままです。
 = Pair Huawei watch
 : Huaweiウォッチをペアリング
 = Claim the Huawei watch for this phone — the Bluetooth pairing, the HiChain bind and the full configuration set in one run, because the Band 11 Pro gave a new companion only seconds before abandoning its flow. No Huawei account and no Huawei software. Two confirmations are needed: one on the watch (on the Band 11 Pro a plain yes/no, never a six-digit code), then Android's own dialog on the phone
@@ -676,8 +668,8 @@
 : 成功でも失敗でも、1行の結果を受け取る変数名
 = Sync Huawei watch
 : Huaweiウォッチを同期
-= Pull the Huawei watch's stored history into its own tables, over Bluetooth Classic. Kept entirely separate from the Hume band's data — the two are compared side by side, never pooled. The watch must be paired first; the first sync also binds it, which needs no Huawei account
-: Huaweiウォッチに保存された履歴を、Bluetooth Classic経由で専用のテーブルに取り込みます。Humeバンドのデータとは完全に分けて保持し、2つは並べて比較するだけで、混ぜることは決してありません。先にウォッチをペアリングしておく必要があります。最初の同期ではバインドも行いますが、Huaweiアカウントは不要です。
+= Pull the Huawei watch's stored history into its own tables, over Bluetooth Classic. Kept entirely separate from the Hume band's stored data — the two are never pooled. The watch must be paired first; the first sync also binds it, which needs no Huawei account
+: Huaweiウォッチに保存された履歴を、Bluetooth Classic経由で専用のテーブルに取り込みます。保存済みのHumeバンドのデータとは完全に分けて保持し、2つを混ぜることは決してありません。先にウォッチをペアリングしておく必要があります。最初の同期ではバインドも行いますが、Huaweiアカウントは不要です。
 = blank or auto = continue from the last successful sync with the configured overlap. all = walk back as far as the cap allows, which is also how the watch's buffer depth gets measured. Or an epoch-seconds instant
 : 空欄または auto＝最後に成功した同期から、設定した重なりを付けて続行します。all＝上限の許す限りさかのぼります。ウォッチのバッファの深さを測るのにもこれを使います。エポック秒の時刻も指定できます。
 = blank = the address from 健康の設定. A PUBLIC address, so unlike the Hume band there is nothing to scan for
@@ -694,18 +686,6 @@
 : 必ずさかのぼる時間（時間）
 = default 26 — the floor every sync covers regardless of when the last one finished. Without it a record the watch closes late falls outside every later window and the gap never heals
 : 既定は26。前回の同期がいつ終わったかにかかわらず、毎回の同期が必ず含める最低限の範囲です。これがないと、ウォッチが遅れて確定したレコードがその後のどの期間からも外れ、欠落が埋まらなくなります。
-= Show Band Charts
-: バンドのグラフを表示
-= Open 健康 in its own fullscreen window — the band's heart rate, HRV, SpO2, temperature and stress as smooth charts. Put a launcher shortcut on the task that runs this and the icon opens straight onto the data
-: 健康を専用の全画面ウィンドウで開きます。バンドの心拍数、HRV（心拍変動）、SpO2、体温、ストレスをなめらかなグラフで表示します。これを実行するタスクにランチャーのショートカットを置けば、アイコンからデータを直接開けます。
-= blank = the dashboard. One of: hr, hrv, spo2, temp, stress, steps_min, bp, sleep, index
-: 空欄＝ダッシュボード。次のいずれか：hr、hrv、spo2、temp、stress、steps_min、bp、sleep、index
-= Initial span (minutes)
-: 最初の表示範囲（分）
-= blank = 24 hours. e.g. 360 for six hours, 60 for one
-: 空欄＝24時間。例：6時間なら360、1時間なら60
-= en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last; the default is en-US
-: en-US または ja-JP（アプリがチェコ語のときはチェコ語で表示）。空欄の場合は前回の設定のままです。既定は en-US です。
 = A setting that isn't there is stored as empty, as in Tasker.
 : 存在しない設定は、Taskerと同じく空として保存されます。
 = Put the device's current position into variables. Uses Android's own LocationManager (no Play Services); accepts a recent cached fix rather than waking GPS for a phone that has not moved

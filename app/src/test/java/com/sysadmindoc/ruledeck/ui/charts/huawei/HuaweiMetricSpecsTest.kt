@@ -105,12 +105,14 @@ class HuaweiMetricSpecsTest {
     }
 
     @Test
-    fun `the steps caveat states the zero-convention inversion in both languages`() {
-        // The single most dangerous like-for-like trap between the two bands, and the card is the
-        // only place a reader will meet it.
+    fun `the steps caveat says an absent minute was not measured, in every language`() {
+        // The trap in this series: a missing row is not a zero. The card is the only place a reader
+        // will meet it. (Until the Hume band was retired on 2026-12-11 the caveat set this against
+        // that band's opposite convention.)
         val c = HuaweiMetricSpecs.STEPS.info.caveat
-        assertTrue("English caveat must say absent is not zero", c.en.contains("OPPOSITE"))
-        assertTrue("Japanese caveat must say the same", c.ja.contains("正反対"))
+        assertTrue("English caveat must say absent is not measured", c.en.contains("NOT MEASURED"))
+        assertTrue("Japanese caveat must say the same", c.ja.contains("測っていない"))
+        assertTrue("Czech caveat must say the same", c.cs.contains("NEZMĚŘENO"))
     }
 
     @Test

@@ -222,17 +222,11 @@ object AutomationSensitivityRegistry {
     )
 
     private val dataAccessActionIds = setOf(
-        // Reads personal health history off the band — heart rate, sleep, blood pressure.
-        "band.sync",
-        // The same, from the second band. A separate declaration because it is a separate body of
-        // personal history in separate tables, not a variant of the entry above.
+        // Reads personal health history off the watch — heart rate, sleep, blood pressure.
         "huawei.sync",
         // Puts that history on screen. It transmits nothing and displays a body's worth of it.
         "huawei.charts",
         "huawei.board",
-        // Puts that same health history on screen. It transmits nothing, but it displays a body's
-        // worth of it, which is the thing worth declaring.
-        "band.charts",
         // Records that 白い熊 trained, and when. It reads nothing and transmits nothing, but a log of
         // when someone exercises is personal history and belongs in the same declaration.
         "band.session",
@@ -296,9 +290,7 @@ object AutomationSensitivityRegistry {
     )
 
     private val deviceControlActionIds = setOf(
-        // Drives the Bluetooth radio and connects to a paired-free peripheral.
-        "band.sync",
-        // Drives the same radio over Bluetooth Classic instead, to a band that IS paired.
+        // Drives the Bluetooth radio, over Bluetooth Classic, to a paired watch.
         "huawei.sync",
         // Same radio, asking the band about itself rather than for its data.
         "huawei.probe",
@@ -323,7 +315,6 @@ object AutomationSensitivityRegistry {
         "ui.click",
         "ui.type",
         "huawei.workouts",
-        "band.compare",
         // Drops a bond and a credential — device control in its most consequential form here.
         "huawei.unpair",
         // Bonds a new peripheral to the phone outright, which is the strongest form of this.
@@ -331,10 +322,6 @@ object AutomationSensitivityRegistry {
         // Changes what the band displays. Device control, though the mildest kind here: it reads
         // no data and the worst outcome is a wrist reading the wrong language.
         "huawei.language",
-        // Drives the same radio, listening rather than reading: it enumerates every BLE device in
-        // range and may connect to a few to identify them. Device control, not data access — it
-        // reads no health history, and the addresses it learns are broadcast to the whole room.
-        "band.scan",
         "backup.prune",
         "clipboard.set",
         "calendar.event.add",

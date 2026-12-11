@@ -1,9 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
-import com.sysadmindoc.ruledeck.core.time.atOwn
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * Day-by-day history, printed under every full-screen chart.
@@ -37,72 +34,3 @@ data class MetricDay(
     val total: Double,
     val samples: Int,
 )
-
-/** One night, as the band recorded it. */
-data class SleepNight(
-    val date: LocalDate,
-    val startMs: Long,
-    val endMs: Long,
-    val totalMinutes: Int,
-    val deep: Int,
-    val light: Int,
-    val rem: Int,
-    val awake: Int,
-) {
-    fun pctOf(minutes: Int): Int = if (totalMinutes > 0) minutes * 100 / totalMinutes else 0
-}
-
-object MetricHistory {
-
-    /**
-     * Bucket a series into calendar days in the device's own zone, newest first.
-     *
-     * Calendar days rather than rolling windows for the same reason the day table uses them:
-     * comparing days requires days.
-     */
-    fun days(points: List<ChartPoint>, zone: ZoneId, limit: Int = 90): List<MetricDay> {
-        if (points.isEmpty()) return emptyList()
-        return points
-            .groupBy { Instant.ofEpochMilli(it.tMs).atOwn(zone).toLocalDate() }
-            .entries
-            .sortedByDescending { it.key }
-            .take(limit)
-            .map { (date, dayPoints) ->
-                val values = dayPoints.map { it.value }.sorted()
-                MetricDay(
-                    date = date,
-                    lo = values.first(),
-                    hi = values.last(),
-                    median = values[values.size / 2],
-                    total = values.sum(),
-                    samples = values.size,
-                )
-            }
-    }
-
-    /**
-     * One row per night, newest first.
-     *
-     * A night is filed under the day it **started**, matching [DailySummary] and the band's own
-     * noon-to-noon chunking — see that file for why. Two sessions starting on the same day (a nap and
-     * a night) both get a row here rather than the longest winning: this is a history, not a summary,
-     * and dropping a real recorded session because another one was longer would be the chart
-     * pretending it did not happen.
-     */
-    fun nights(sessions: List<SleepSession>, zone: ZoneId, limit: Int = 90): List<SleepNight> =
-        sessions
-            .sortedByDescending { it.startMs }
-            .take(limit)
-            .map { s ->
-                SleepNight(
-                    date = Instant.ofEpochMilli(s.startMs).atOwn(zone).toLocalDate(),
-                    startMs = s.startMs,
-                    endMs = s.endMs,
-                    totalMinutes = s.totalMinutes,
-                    deep = s.deep,
-                    light = s.light,
-                    rem = s.rem,
-                    awake = s.awake,
-                )
-            }
-}

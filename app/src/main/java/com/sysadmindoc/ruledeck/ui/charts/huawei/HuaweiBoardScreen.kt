@@ -65,10 +65,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.BodyText
 import com.sysadmindoc.ruledeck.ui.charts.ChartPalette
+import com.sysadmindoc.ruledeck.core.huawei.NO_LOC
+import com.sysadmindoc.ruledeck.core.huawei.isBlank
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import com.sysadmindoc.ruledeck.ui.charts.NoteText
 import com.sysadmindoc.ruledeck.ui.charts.SectionCard
@@ -117,7 +118,7 @@ enum class SyncJob { NORMAL, WORKOUTS, FULL, STATE }
  * One step of a run as it happened: [atSec] after the press, a phase key and its detail. An [alarm]
  * line is the link being cut mid-sync, written in red where the run is being watched.
  */
-data class SyncLine(val atSec: Int, val phase: String, val message: String = "", val alarm: Boolean = false)
+data class SyncLine(val atSec: Int, val phase: String, val message: Loc = NO_LOC, val alarm: Boolean = false)
 
 /**
  * What the sync dialog is showing.
@@ -133,14 +134,15 @@ data class BoardSync(
     /** The job whose result [summary] is. */
     val last: SyncJob? = null,
     val phase: String = "",
-    val message: String = "",
+    val message: Loc = NO_LOC,
     /** A real fraction of the work, 0–100, or null while the step has no count to measure. */
     val percent: Int? = null,
     /** "12 / 48 records · 300 samples" — the counter behind [percent]. */
-    val count: String = "",
+    val count: Loc = NO_LOC,
     val lines: List<SyncLine> = emptyList(),
     val startedAtMs: Long = 0L,
-    val summary: String = "",
+    /** How the run ended, in every language — the dialog picks when it draws. */
+    val summary: Loc = NO_LOC,
     /** Which button's explanation is open under the buttons. */
     val info: SyncJob? = null,
     /** How many times this run's link was cut and the sync restarted — the red banner. */
@@ -722,7 +724,7 @@ private fun SyncDialog(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (sync.lines.isEmpty() && sync.running == null && sync.summary.isBlank()) {
+                if (sync.lines.isEmpty() && sync.running == null && sync.summary.isBlank) {
                     Text(SYNC_IDLE[lang], style = MaterialTheme.typography.bodyMedium, color = ink)
                 }
                 // Loud, and above everything else, for as long as the dialog is open.
@@ -747,7 +749,7 @@ private fun SyncDialog(
                             for (line in sync.lines) {
                                 Text(
                                     "+" + SYNC_SECONDS[lang].format(line.atSec) + "  " +
-                                        listOf(if (line.alarm) "" else phaseLabel(line.phase)[lang], line.message)
+                                        listOf(if (line.alarm) "" else phaseLabel(line.phase)[lang], line.message[lang])
                                             .filter { it.isNotBlank() }.joinToString(" — "),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (line.alarm) SYNC_ALARM_INK else ink,
@@ -778,8 +780,8 @@ private fun SyncDialog(
                             val bar = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
                             if (pct != null) LinearProgressIndicator(progress = { pct / 100f }, modifier = bar)
                             else LinearProgressIndicator(modifier = bar)
-                            if (sync.count.isNotBlank()) {
-                                Text(sync.count, style = MaterialTheme.typography.bodySmall, color = ink)
+                            if (!sync.count.isBlank) {
+                                Text(sync.count[lang], style = MaterialTheme.typography.bodySmall, color = ink)
                             }
                             // The whole run, in steps.
                             if (whole != null) {
@@ -800,8 +802,8 @@ private fun SyncDialog(
                         }
                     }
                 }
-                if (sync.summary.isNotBlank()) {
-                    Text(sync.summary, style = MaterialTheme.typography.bodyMedium, color = ink)
+                if (!sync.summary.isBlank) {
+                    Text(sync.summary[lang], style = MaterialTheme.typography.bodyMedium, color = ink)
                 }
                 for (job in SyncJob.entries) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -827,7 +829,7 @@ private fun SyncDialog(
                         }
                         Icon(
                             Icons.Outlined.Info,
-                            contentDescription = tr("info"),
+                            contentDescription = HuaweiText.info[lang],
                             tint = ink,
                             modifier = Modifier
                                 .clip(CircleShape)

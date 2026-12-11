@@ -87,6 +87,21 @@ class RuleDeckBundleCodecTest {
         assertTrue(plan.warnings.any { it.contains("unknown unclassified actions") })
     }
 
+    /** A backup taken before the Hume band was retired must still restore. */
+    @Test
+    fun validateLetsRetiredActionsThroughWithAWarning() {
+        val plan = RuleDeckBundleCodec.validate(
+            RuleDeckBundle(
+                appVersion = "past",
+                exportedAtEpochMs = 123L,
+                tasks = listOf(Task(id = 1, name = "Old", actions = listOf(ActionSpec(type = "band.compare")))),
+            ),
+        )
+
+        assertTrue(plan.canImport)
+        assertTrue(plan.warnings.any { it.contains("retired actions") && it.contains("band.compare") })
+    }
+
     @Test
     fun validateReportsLossyReferencesAndUnsupportedActions() {
         val bundle = RuleDeckBundle(

@@ -1,7 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -70,32 +69,6 @@ fun Modifier.crosshairInput(
 }
 
 /**
- * Tap to plant the crosshair, tap it again to take it away.
- *
- * Used on the full-screen detail, where the line is meant to stay put while you pinch and pan around
- * it. A second tap within [dismissSlopPx] of where it already is reads as "put it away" rather than
- * "move it a few pixels"; anywhere else moves it.
- *
- * Drag and pinch are untouched — `detectTapGestures` only claims a pointer that went down and up
- * without travelling, so the pan/zoom modifier beneath still sees everything else.
- */
-fun Modifier.crosshairTapInput(
-    state: CrosshairState,
-    viewport: ChartViewport,
-    dismissSlopPx: Float = 28f,
-): Modifier = pointerInput(state, viewport) {
-    detectTapGestures { offset ->
-        val t = viewport.tOf(offset.x)
-        val current = state.tMs
-        if (current != null && abs(viewport.xOf(current) - offset.x) < dismissSlopPx) {
-            state.clear()
-        } else {
-            state.moveTo(t)
-        }
-    }
-}
-
-/**
  * The sample nearest a timestamp, or null when nothing is close enough to be worth showing.
  *
  * [toleranceMs] stops a readout being invented across a gap: with the crosshair parked in the middle
@@ -117,7 +90,3 @@ fun nearestSample(points: List<ChartPoint>, tMs: Long, toleranceMs: Long): Chart
     )
     return candidates.minByOrNull { abs(it.tMs - tMs) }?.takeIf { abs(it.tMs - tMs) <= toleranceMs }
 }
-
-/** The sleep stage in force at a timestamp, or null outside any session. */
-fun stageAt(runs: List<SleepRun>, tMs: Long): SleepRun? =
-    runs.firstOrNull { tMs >= it.startMs && tMs < it.endMs }

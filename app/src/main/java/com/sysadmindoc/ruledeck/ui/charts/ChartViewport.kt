@@ -43,9 +43,6 @@ class ChartViewport(
 
     val startMs: Long get() = endMs - spanMs
 
-    fun xOf(tMs: Long): Float =
-        if (plotWidthPx <= 0f) 0f else (tMs - startMs).toFloat() / spanMs * plotWidthPx
-
     fun tOf(x: Float): Long =
         if (plotWidthPx <= 0f) startMs else startMs + (x / plotWidthPx * spanMs).toLong()
 
@@ -69,12 +66,6 @@ class ChartViewport(
         if (plotWidthPx <= 0f) return
         val deltaMs = (dxPx / plotWidthPx * spanMs).toLong()
         endMs = clampEnd(endMs - deltaMs, bounds)
-    }
-
-    /** Jump to a named span, keeping the right edge — what the 24h / 6h / 1h chips do. */
-    fun setSpan(newSpanMs: Long, bounds: LongRange) {
-        spanMs = newSpanMs.coerceIn(MIN_SPAN_MS, maxSpanFor(bounds))
-        endMs = clampEnd(endMs, bounds)
     }
 
     /** Snap the right edge to now. */

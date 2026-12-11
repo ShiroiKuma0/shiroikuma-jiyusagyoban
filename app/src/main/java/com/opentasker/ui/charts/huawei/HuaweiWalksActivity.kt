@@ -1,7 +1,6 @@
 package com.opentasker.ui.charts.huawei
 
 import com.sysadmindoc.ruledeck.ui.charts.huawei.*
-import com.sysadmindoc.ruledeck.i18n.tr
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -23,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.sysadmindoc.ruledeck.core.huawei.shown
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncEngine
@@ -96,7 +96,7 @@ class HuaweiWalksActivity : ComponentActivity() {
         val kind = intent?.getStringExtra(EXTRA_KIND)
             ?.let { name -> HuaweiWorkoutStore.Kind.entries.firstOrNull { it.label == name } }
             ?: HuaweiWorkoutStore.Kind.WALK
-        val lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)
+        val lang = CzechDisplay.shown(HuaweiSettings.language(applicationContext))
 
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
@@ -398,7 +398,7 @@ class HuaweiWalksActivity : ComponentActivity() {
                                 },
                                 onOpenInChizu = {
                                     state = state.copy(sharing = opened.id, message = null)
-                                    run(opened) { HuaweiChizu.show(applicationContext, it) }
+                                    run(opened) { HuaweiChizu.show(applicationContext, it, lang) }
                                 },
                                 onBack = { open = null },
                                 // On the runner's scope, like every other write here: the file is
@@ -454,7 +454,7 @@ class HuaweiWalksActivity : ComponentActivity() {
                                         val outcome = withContext(Dispatchers.IO) {
                                             val box = state.plots[opened.id]?.box
                                             if (box == null) {
-                                                HuaweiChizu.Outcome(false, tr("this walk has no usable points"))
+                                                HuaweiChizu.Outcome(false, HuaweiText.walksNoUsablePoints[lang])
                                             } else {
                                                 val want = com.sysadmindoc.ruledeck.core.huawei.maps.MapCutouts
                                                     .needed(
@@ -613,7 +613,7 @@ class HuaweiWalksActivity : ComponentActivity() {
                                                     "${walks.size}: ${when_.joinToString(" · ")}$alsoTail"
                                                 }
                                             },
-                                            onFailure = { it.message ?: tr("failed") },
+                                            onFailure = { it.shown(lang) ?: HuaweiText.failed[lang] },
                                         )
                                         scope.launch {
                                             state = state.copy(downloading = false, message = note)
@@ -634,7 +634,7 @@ class HuaweiWalksActivity : ComponentActivity() {
                                 onOpenInChizu = { walk ->
                                     if (state.busy) return@HuaweiWalksScreen
                                     state = state.copy(sharing = walk.id, message = null)
-                                    run(walk) { HuaweiChizu.show(applicationContext, it) }
+                                    run(walk) { HuaweiChizu.show(applicationContext, it, lang) }
                                 },
                                 onOpen = { open = it.id },
                                 onOpenCalendar = { calendar = true },

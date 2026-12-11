@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.core.huawei
 
+import com.sysadmindoc.ruledeck.ui.charts.Loc
+
 /**
  * A byte pipe to the band. Implemented for real by the RFCOMM client; implemented by a fake in
  * tests, which is the whole point — it keeps the handshake logic out of the untestable Android layer.
@@ -26,11 +28,16 @@ interface HuaweiTransport {
 
 /** The band answered, but not with success. */
 class HuaweiResultException(val service: Int, val command: Int, val result: Int) :
-    Exception("service ${"%#04x".format(service)} command ${"%#04x".format(command)} -> $result")
+    Exception("service ${"%#04x".format(service)} command ${"%#04x".format(command)} -> $result"), HuaweiLocalized {
+    override val loc: Loc
+        get() = HuaweiSay.resultRefused.of("%#04x".format(service), "%#04x".format(command), result)
+}
 
 /** The band said nothing in time. For a fire-and-forget command this is expected, not a fault. */
 class HuaweiTimeoutException(val service: Int, val command: Int) :
-    Exception("no reply to ${"%#04x".format(service)}/${"%#04x".format(command)}")
+    Exception("no reply to ${"%#04x".format(service)}/${"%#04x".format(command)}"), HuaweiLocalized {
+    override val loc: Loc get() = HuaweiSay.noReply.of("%#04x".format(service), "%#04x".format(command))
+}
 
 /**
  * A framed, optionally encrypted request/response session over [HuaweiTransport].

@@ -97,17 +97,17 @@ fun HuaweiMetricDetailScreen(
         item("info") {
             SectionCard(accent = spec.color) {
                 SectionTitle(spec.label[lang], spec.color)
-                InfoHeading(if (lang.tag.startsWith("ja")) "これは何か" else "What it is")
+                InfoHeading(HuaweiText.infoWhat[lang])
                 InfoBody(spec.info.whatItIs[lang])
-                InfoHeading(if (lang.tag.startsWith("ja")) "どう測っているか" else "How it is measured")
+                InfoHeading(HuaweiText.infoHow[lang])
                 InfoBody(spec.info.howMeasured[lang])
-                InfoHeading(if (lang.tag.startsWith("ja")) "どう読むか" else "How to read it")
+                InfoHeading(HuaweiText.infoRead[lang])
                 InfoBody(spec.info.howToRead[lang])
                 if (spec.info.caveat[lang].isNotBlank()) {
                     // Last and unmissable. On this band the caveat is usually the most load-bearing
                     // thing on the screen — the steps one carries a trap that silently inverts a
                     // comparison against the other band.
-                    InfoHeading(if (lang.tag.startsWith("ja")) "分かっていないこと" else "What we do not know")
+                    InfoHeading(HuaweiText.infoCaveat[lang])
                     InfoBody(spec.info.caveat[lang])
                 }
             }

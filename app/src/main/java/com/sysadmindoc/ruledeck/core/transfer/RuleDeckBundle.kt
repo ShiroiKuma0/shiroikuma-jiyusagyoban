@@ -382,8 +382,21 @@ object RuleDeckBundleCodec {
         val unknownActions = bundle.tasks
             .flatMap { task -> task.actions.map { it.type } }
             .filterNot(AutomationSensitivityRegistry::isKnown)
+            .filterNot { it in RETIRED_ACTIONS }
             .distinct()
             .sorted()
+        // An action this build once had and retired is a different case: it comes from the workspace's
+        // own past (an older export, a backup ZIP), and refusing the whole bundle for it would make
+        // every backup taken before the retirement unrestorable. It imports, with a warning, and the
+        // step fails with “unknown action” if the task is ever run.
+        val retiredActions = bundle.tasks
+            .flatMap { task -> task.actions.map { it.type } }
+            .filter { it in RETIRED_ACTIONS }
+            .distinct()
+            .sorted()
+        if (retiredActions.isNotEmpty()) {
+            warnings += "Bundle contains retired actions, which no longer run: ${retiredActions.joinToString()}."
+        }
         if (unknownActions.isNotEmpty()) {
             warnings += "Bundle contains unknown unclassified actions: ${unknownActions.joinToString()}."
         }
@@ -444,6 +457,9 @@ object RuleDeckBundleCodec {
             lossyWarnings = lossyWarnings,
         )
     }
+
+    /** Action ids this build used to have. The Hume band's four were retired on 2026-12-11. */
+    internal val RETIRED_ACTIONS = setOf("band.sync", "band.scan", "band.charts", "band.compare")
 
     private fun String.isBlockingImportWarning(): Boolean =
         startsWith("Unsupported schema version") ||

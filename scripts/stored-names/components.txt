@@ -3,9 +3,7 @@
 # notification listener, the device admin and share targets by these names, and other apps address
 # some of them — so the classes stay in their old packages. kind<TAB>fully qualified name.
 activity	com.opentasker.progress.ProgressPanelActivity
-activity	com.opentasker.ui.charts.BandChartsActivity
 activity	com.opentasker.ui.charts.huawei.HuaweiChartsActivity
-activity	com.opentasker.ui.charts.compare.BandCompareActivity
 activity	com.opentasker.ui.gengoshima.GengoshimaEntryActivity
 activity	com.opentasker.ui.gengoshima.GengoshimaImportActivity
 activity	com.opentasker.ui.gengoshima.GengoshimaInboxActivity

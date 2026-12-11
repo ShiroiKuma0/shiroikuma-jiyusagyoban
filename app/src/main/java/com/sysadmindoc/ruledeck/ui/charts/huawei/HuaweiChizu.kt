@@ -153,15 +153,15 @@ object HuaweiChizu {
         dao: com.sysadmindoc.ruledeck.core.storage.HuaweiWorkoutDao,
         lang: BandLanguage = BandLanguage.EN,
     ): Outcome {
-        if (gpx.isBlank()) return Outcome(false, "no track to send for this workout")
+        if (gpx.isBlank()) return Outcome(false, HuaweiText.chizuNoTrack[lang])
         val token = HuaweiSettings.chizuToken(context)
-        if (token.isNullOrBlank()) return Outcome(false, "no 地図 token — set %Huawei_ChizuToken")
+        if (token.isNullOrBlank()) return Outcome(false, HuaweiText.chizuNoToken[lang])
 
         // The GPX exists for one round trip and nowhere else. It is regenerated from the band's own
         // track file each time, so there is no copy to go stale and none to back up.
         val handover = Handover.stage(
             context, "walk-${walk.number}-${walk.startSeconds}.gpx", gpx.toByteArray(),
-        ) ?: return Outcome(false, "could not stage the track for 地図")
+        ) ?: return Outcome(false, HuaweiText.chizuStageTrackFailed[lang])
         try {
             val uri = Handover.uriFor(context, handover)
             Handover.grant(context, uri, write = false)
@@ -185,7 +185,7 @@ object HuaweiChizu {
                 putExtra("night", "day")
             }
 
-            val reply = roundTrip(context, intent) ?: return Outcome(false, "地図 did not answer")
+            val reply = roundTrip(context, intent) ?: return Outcome(false, HuaweiText.chizuNoAnswer[lang])
             if (!reply.result.startsWith("OK:")) return Outcome(false, refusal(reply.result, lang))
 
             // The packed summary's field order, which is 地図's to define and has changed once
@@ -226,7 +226,7 @@ object HuaweiChizu {
                 ),
                 cutoutKey = null,
             )
-            return Outcome(true, "sent to 地図")
+            return Outcome(true, HuaweiText.chizuSent[lang])
         } finally {
             // Held until the reply lands. 地図 waits up to three minutes for its own initialization
             // before it opens the stream, so a grant revoked on a short timer is the one thing that
@@ -267,7 +267,7 @@ object HuaweiChizu {
         budgetPx: Int = MapCutouts.MAX_CUTOUT_PX,
     ): Outcome {
         val token = HuaweiSettings.chizuToken(context)
-        if (token.isNullOrBlank()) return Outcome(false, "no 地図 token — set %Huawei_ChizuToken")
+        if (token.isNullOrBlank()) return Outcome(false, HuaweiText.chizuNoToken[lang])
         // How many pixels this much ground is drawn on. A big block is rendered coarser so the
         // picture stays the size it has always been — see MapCutouts.tilePxFor.
         val tilePx = MapCutouts.tilePxFor(cutout.tilesW, cutout.tilesH, budgetPx)
@@ -277,7 +277,7 @@ object HuaweiChizu {
         // the database in one move, after the answer, or not at all. A half-written PNG here would
         // not merely blank the area — it would be exported and restored months later.
         val handover = Handover.stage(context, "cutout-${cutout.id}.png", ByteArray(0))
-            ?: return Outcome(false, "could not stage the map for 地図")
+            ?: return Outcome(false, HuaweiText.chizuStageMapFailed[lang])
         try {
             val uri = Handover.uriFor(context, handover)
             Handover.grant(context, uri, write = true)
@@ -295,7 +295,7 @@ object HuaweiChizu {
                 putExtra("night", "day")
             }
             val reply = roundTrip(context, intent)
-                ?: return Outcome(false, "地図 did not answer")
+                ?: return Outcome(false, HuaweiText.chizuNoAnswer[lang])
             if (!reply.result.startsWith("OK:")) return Outcome(false, refusal(reply.result, lang))
 
             // `map_detail` is the ONLY thing that says whether there is a map in the picture.
@@ -328,14 +328,14 @@ object HuaweiChizu {
                 )
             }
             val png = runCatching { handover.readBytes() }.getOrNull()
-            if (png == null || png.size < 1024) return Outcome(false, "地図 answered but wrote no map")
+            if (png == null || png.size < 1024) return Outcome(false, HuaweiText.chizuNoMapWritten[lang])
             HuaweiWorkoutStore.putCutout(
                 dao = dao, key = cutout.id, zoom = cutout.zoom,
                 tileX = cutout.tileX, tileY = cutout.tileY,
                 tilesW = cutout.tilesW, tilesH = cutout.tilesH,
                 tilePx = tilePx, png = png,
             )
-            return Outcome(true, "map cached for this area")
+            return Outcome(true, HuaweiText.chizuMapCached[lang])
         } finally {
             Handover.release(context, handover)
         }
@@ -363,8 +363,12 @@ object HuaweiChizu {
      * [showViaBroadcast] remains for a 地図 older than that, and only for the window between this
      * build being installed and that one.
      */
-    suspend fun show(context: Context, walk: HuaweiWorkoutStore.Workout): Outcome {
-        val trackId = walk.trackId ?: return Outcome(false, "not sent to 地図 yet")
+    suspend fun show(
+        context: Context,
+        walk: HuaweiWorkoutStore.Workout,
+        lang: BandLanguage = BandLanguage.EN,
+    ): Outcome {
+        val trackId = walk.trackId ?: return Outcome(false, HuaweiText.chizuNotSentYet[lang])
 
         // The good path: one intent, from our own foreground. Nothing in it can be refused, nothing
         // is ordered against anything else, and the Activity holds the foreground we hand it while
@@ -383,13 +387,13 @@ object HuaweiChizu {
         if (context.packageManager.resolveActivity(open, 0) != null) {
             return try {
                 context.startActivity(open)
-                Outcome(true, "opened 地図")
+                Outcome(true, HuaweiText.chizuOpened[lang])
             } catch (e: Throwable) {
-                Outcome(false, e.message ?: "could not open 地図")
+                Outcome(false, e.message ?: HuaweiText.chizuOpenFailed[lang])
             }
         }
 
-        return showViaBroadcast(context, trackId)
+        return showViaBroadcast(context, trackId, lang)
     }
 
     /**
@@ -402,21 +406,21 @@ object HuaweiChizu {
      * broadcast also records a pending map target, so the map lands on the walk whichever of us
      * raises it; before that it selects the track without centring on it.
      */
-    private suspend fun showViaBroadcast(context: Context, trackId: String): Outcome {
+    private suspend fun showViaBroadcast(context: Context, trackId: String, lang: BandLanguage): Outcome {
         val token = HuaweiSettings.chizuToken(context)
-        if (token.isNullOrBlank()) return Outcome(false, "no 地図 token — set %Huawei_ChizuToken")
+        if (token.isNullOrBlank()) return Outcome(false, HuaweiText.chizuNoToken[lang])
 
         val intent = request(ACTION_SHOW_TRACK, token).putExtra("track_id", trackId)
         val reply = roundTrip(context, intent, SHOW_TIMEOUT_MS)
         if (reply != null && !reply.result.startsWith("OK:")) return Outcome(false, reply.result)
 
         val launch = context.packageManager.getLaunchIntentForPackage(PACKAGE)
-            ?: return Outcome(false, "白い熊 地図 is not installed")
+            ?: return Outcome(false, HuaweiText.chizuNotInstalled[lang])
         return try {
             context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            Outcome(true, "opened 地図 — old path, install 地図 5.4.0+024")
+            Outcome(true, HuaweiText.chizuOpenedOldPath[lang])
         } catch (e: Throwable) {
-            Outcome(false, e.message ?: "could not open 地図")
+            Outcome(false, e.message ?: HuaweiText.chizuOpenFailed[lang])
         }
     }
 

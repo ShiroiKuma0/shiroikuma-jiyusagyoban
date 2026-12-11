@@ -26,6 +26,7 @@ import com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt
 import com.sysadmindoc.ruledeck.core.engine.executeAndLogTask
 import com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiFaceLibrary
+import com.sysadmindoc.ruledeck.core.huawei.saidOrNull
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncState
@@ -66,7 +67,7 @@ class HuaweiBoardActivity : ComponentActivity() {
             val chartStyle = remember(themePrefs) { ChartStyle.from(themePrefs) }
             var state by remember {
                 mutableStateOf(
-                    HuaweiBoardState(lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)),
+                    HuaweiBoardState(lang = CzechDisplay.shown(HuaweiSettings.language(applicationContext))),
                 )
             }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -210,11 +211,11 @@ class HuaweiBoardActivity : ComponentActivity() {
                 failed = if (ok) {
                     null
                 } else {
-                    val why = pushed.exceptionOrNull()?.message
+                    val why = pushed.exceptionOrNull()?.saidOrNull()
                     Loc(
-                        "The watch did not take that language${why?.let { " — $it" }.orEmpty()}",
-                        "時計はその言語を受け付けませんでした${why?.let { "— $it" }.orEmpty()}",
-                        "Hodinky tento jazyk nepřijaly${why?.let { " — $it" }.orEmpty()}",
+                        "The watch did not take that language${why?.let { " — ${it.en}" }.orEmpty()}",
+                        "時計はその言語を受け付けませんでした${why?.let { "— ${it.ja}" }.orEmpty()}",
+                        "Hodinky tento jazyk nepřijaly${why?.let { " — ${it.cs}" }.orEmpty()}",
                     )
                 },
             )

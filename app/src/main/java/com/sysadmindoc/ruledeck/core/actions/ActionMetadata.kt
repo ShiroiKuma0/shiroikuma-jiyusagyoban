@@ -1302,48 +1302,6 @@ fun registerActionMetadata() {
         )
     )
 
-    // --- 健康: the Hume Band's stored health history ----------------------------------------------
-    ActionMetadataRegistry.register(
-        ActionMetadata(
-            id = "band.sync",
-            name = "Sync Band",
-            description = "Pull the Hume Band's stored history — heart rate, HRV, SpO2, temperature, sleep, steps — into the workspace. Connects, drains every stream and disconnects; the link is never held open",
-            category = "Health",
-            fields = listOf(
-                ActionField("from", "Read from", FieldType.TEXT, hint = "auto (default) = last successful sync minus the overlap, or 3 days back if there has never been one. A number = that many days. Or an exact yyyy-MM-dd HH:mm:ss"),
-                ActionField("streams", "Streams", FieldType.TEXT, hint = "blank = all. Comma list of: hr, hrv, spo2, temp, sleep, daily, detail"),
-                ActionField("address", "Band address", FieldType.TEXT, hint = "blank = the configured one. A MAC, e.g. D5:A7:06:DC:A1:3A"),
-                ActionField("prefix", "Variable prefix", FieldType.TEXT, hint = "default BAND_ — writes <prefix>Phase, Pct, Records, Inserted, Stream, Summary while it runs"),
-                ActionField("timeout_sec", "Whole-session timeout (s)", FieldType.NUMBER, hint = "default 180, coerced 15..600. A stream that times out is recorded and the sync moves on"),
-                ActionField("backup", "Write the JSONL archive", FieldType.CHECKBOX, hint = "default on — one line per NEW record, appended, never rewritten"),
-                ActionField("store", "Store summary in", FieldType.TEXT, hint = "variable to receive the one-line result"),
-            )
-        )
-    )
-
-    ActionMetadataRegistry.register(
-        ActionMetadata(
-            id = "band.scan",
-            name = "Find Band",
-            description = "Listen for nearby Bluetooth devices and work out which one is a Hume band, with the evidence for saying so. Use it after a new or factory-reset band changes its address; hands the address back in a variable and changes no setting by itself",
-            category = "Health",
-            fields = listOf(
-                ActionField("seconds", "Listen for (s)", FieldType.NUMBER, hint = "default 8, coerced 1..60. A band advertises every second or two, so a short window is usually enough"),
-                ActionField("verify", "Confirm by connecting", FieldType.CHECKBOX, hint = "default on — connects to the best candidates and checks for fff0/fff6/fff7, the same gate a sync passes. The only conclusive test"),
-                ActionField("max_verify", "Confirm at most", FieldType.NUMBER, hint = "default 3, coerced 0..5. Stops at the first device that answers"),
-                ActionField("show_all", "List every device", FieldType.CHECKBOX, hint = "default on — also lists the devices that look nothing like a band, so nothing is hidden"),
-                ActionField("known_address", "Known address", FieldType.TEXT, hint = "blank = the configured one. Marked in the report as the address currently in use"),
-                ActionField("lang", "Language", FieldType.TEXT, hint = "blank = the 健康 setting. en-US or ja-JP; while the app is in Czech the windows show Czech"),
-                ActionField("prefix", "Variable prefix", FieldType.TEXT, hint = "default BANDSCAN_ — writes <prefix>Spin, Phase, Pct, Note and List about four times a second, so a Scene bound to them turns and fills up live. When it finishes, List becomes the full report and Note the verdict, so the same window shows the answer"),
-                ActionField("cancel_var", "Cancel variable", FieldType.TEXT, hint = "a scene button sets this to 1 to stop the scan within a quarter of a second; blank = only a progress panel's 中止 can stop it"),
-                ActionField("store", "Store report in", FieldType.TEXT, hint = "default Band_ScanReport — the full descriptive text, ready for a dialog"),
-                ActionField("store_address", "Store address in", FieldType.TEXT, hint = "default Band_ScanAddress — the best MAC found, or blank if nothing was conclusive"),
-                ActionField("store_count", "Store device count in", FieldType.TEXT, hint = "default Band_ScanCount"),
-                ActionField("store_verdict", "Store verdict in", FieldType.TEXT, hint = "default Band_ScanVerdict — confirmed / likely / possible / none"),
-            )
-        )
-    )
-
     ActionMetadataRegistry.register(
         ActionMetadata(
             id = "band.session",
@@ -1351,7 +1309,7 @@ fun registerActionMetadata() {
             description = "Bookend a workout the band cannot see \u2014 strength work leaves almost no trace in a wrist sensor. Bind it to a shortcut or widget and tap at the start and end; 回復 then counts the session's real heart-rate load instead of missing it",
             category = "Health",
             fields = listOf(
-                ActionField("mode", "Mode", FieldType.DROPDOWN, hint = "toggle (default) starts or ends whichever applies \u2014 the one to put on a button. pick opens the chart to draw a past session on. Or start / end / log", options = listOf("toggle", "start", "end", "log", "pick", "clear")),
+                ActionField("mode", "Mode", FieldType.DROPDOWN, hint = "toggle (default) starts or ends whichever applies \u2014 the one to put on a button. Or start / end / log", options = listOf("toggle", "start", "end", "log", "clear")),
                 ActionField("minutes", "Minutes (log only)", FieldType.NUMBER, hint = "for mode=log: a session of this many minutes that ended just now, 5..240"),
                 ActionField("label", "Label", FieldType.TEXT, hint = "optional, e.g. lifting \u2014 shown beside the session"),
                 ActionField("store", "Store result in", FieldType.TEXT, hint = "variable to receive the one-line result"),
@@ -1861,19 +1819,6 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
-            id = "band.compare",
-            name = "Compare the two bands",
-            description = "Put the HUAWEI Band 11 Pro and the Hume band side by side — one metric per card, both on one shared time axis and one shared scale. The two are never averaged together: the only figure derived from both is a signed difference, and a minute only one band recorded is counted as such rather than hidden",
-            category = "Health",
-            fields = listOf(
-                ActionField("span_minutes", "Window (minutes)", FieldType.NUMBER, hint = "default 1440, a day. The window every card shares — one axis for all of them"),
-                ActionField("store", "Store the result in", FieldType.TEXT, hint = "a variable name to receive the one-line result"),
-            ),
-        ),
-    )
-
-    ActionMetadataRegistry.register(
-        ActionMetadata(
             id = "huawei.probe",
             name = "Probe Huawei watch",
             description = "Ask the watch what it actually supports and write the answer to a file — its service census, its command census, and which fitness count commands respond. Diagnostic: it reads and counts, and changes nothing on the watch. Run it again after a firmware update",
@@ -1899,7 +1844,7 @@ fun registerActionMetadata() {
             category = "Health",
             fields = listOf(
                 ActionField("metric", "Only this metric", FieldType.TEXT, hint = "blank = the dashboard. One of: steps, hr, spo2, resting_hr"),
-                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Held separately from the Hume window's setting, so switching one does not switch the other. Blank keeps whatever was set last"),
+                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last"),
             ),
         ),
     )
@@ -1911,7 +1856,7 @@ fun registerActionMetadata() {
             description = "Open 健康 -- [727], the one page the whole watch is driven from: sixteen cards — sync, the report, walks, satellites, weather, watch faces, the settings and the diagnostics — each a picture over a button, in the order the watch is actually used. Tapping a card runs its task and closes the board, so it never covers the window it just opened; sync alone opens a dialog here, with the full backfill and the sync state beside it",
             category = "Health",
             fields = listOf(
-                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）, and the board's own language pill rewrites it in 健康の設定 rather than behind its back. Blank keeps whatever was set last"),
+                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）. Blank keeps whatever was set last"),
             ),
         ),
     )
@@ -1939,7 +1884,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "huawei.sync",
             name = "Sync Huawei watch",
-            description = "Pull the Huawei watch's stored history into its own tables, over Bluetooth Classic. Kept entirely separate from the Hume band's data — the two are compared side by side, never pooled. The watch must be paired first; the first sync also binds it, which needs no Huawei account",
+            description = "Pull the Huawei watch's stored history into its own tables, over Bluetooth Classic. Kept entirely separate from the Hume band's stored data — the two are never pooled. The watch must be paired first; the first sync also binds it, which needs no Huawei account",
             category = "Health",
             fields = listOf(
                 ActionField("from", "Read from", FieldType.TEXT, hint = "blank or auto = continue from the last successful sync with the configured overlap. all = walk back as far as the cap allows, which is also how the watch's buffer depth gets measured. Or an epoch-seconds instant"),
@@ -1952,20 +1897,6 @@ fun registerActionMetadata() {
                 ActionField("store", "Store the summary in", FieldType.TEXT, hint = "a variable name to receive the one-line result, success or failure"),
             ),
         ),
-    )
-
-    ActionMetadataRegistry.register(
-        ActionMetadata(
-            id = "band.charts",
-            name = "Show Band Charts",
-            description = "Open 健康 in its own fullscreen window — the band's heart rate, HRV, SpO2, temperature and stress as smooth charts. Put a launcher shortcut on the task that runs this and the icon opens straight onto the data",
-            category = "Health",
-            fields = listOf(
-                ActionField("metric", "Only this metric", FieldType.TEXT, hint = "blank = the dashboard. One of: hr, hrv, spo2, temp, stress, steps_min, bp, sleep, index"),
-                ActionField("span_minutes", "Initial span (minutes)", FieldType.NUMBER, hint = "blank = 24 hours. e.g. 360 for six hours, 60 for one"),
-                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last; the default is en-US"),
-            )
-        )
     )
 
     // --- Upstream's new actions of the cb3b4c60 sync (2026-11-22), in the fork's inline-text form ---

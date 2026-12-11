@@ -301,23 +301,9 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
-        <!--
-            健康 — the band charts, in their own window rather than a tab (白い熊, 2026-08-03).
-            Its own taskAffinity so it is a separate entry in recents from the automation editor:
-            opening the charts from a launcher shortcut must not drag 自由作業盤's back stack along.
-        -->
-        <activity
-            android:name="com.opentasker.ui.charts.BandChartsActivity"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:taskAffinity=".band"
-            android:label="健康"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
-            android:theme="@style/Theme.RuleDeck" />
-
-        <!-- The second band's report, in its OWN window with its own taskAffinity: a launcher
-             shortcut to one band never resumes the other's, and retiring one later is a deletion
-             rather than surgery on a live window. -->
+        <!-- The watch's report, in its own window with its own taskAffinity, so it is a separate
+             entry in recents from the automation editor. (The Hume band's window, which stood
+             beside it, was retired on 2026-12-11.) -->
         <activity
             android:name="com.opentasker.ui.charts.huawei.HuaweiChartsActivity"
             android:exported="false"
@@ -330,18 +316,6 @@
         <!-- The watch-face library as its own window: its Install buttons run for tens of
              seconds over Bluetooth and the picker has to still be there afterwards, which a
              dialog's launch-settle-finish contract cannot offer. -->
-        <!-- 「バンド比較」 belongs to NEITHER band, which is why it has its own window and its own
-             task affinity rather than being a tab of one of the two reports it judges. When the Hume
-             side is eventually retired, this one is untouched. -->
-        <activity
-            android:name="com.opentasker.ui.charts.compare.BandCompareActivity"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:taskAffinity=".bandcompare"
-            android:label="機器比較"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
-            android:theme="@style/Theme.RuleDeck" />
-
         <!-- 「運動（Huawei）」 — the walks grid. Its own window and task affinity for the same reason
              the watch-face picker has one: asking the band runs for tens of seconds over Bluetooth
              and the grid has to still be there afterwards. -->

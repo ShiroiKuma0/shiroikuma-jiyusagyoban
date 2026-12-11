@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts
 
+import com.sysadmindoc.ruledeck.core.huawei.plain
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -72,10 +73,10 @@ fun HuaweiBoardSyncingPreview() {
                 lang = BandLanguage.JA,
                 sync = BoardSync(
                     running = SyncJob.NORMAL, phase = "reading", percent = 62,
-                    count = "記録 31 / 49 · 標本 712",
+                    count = plain("記録 31 / 49 · 標本 712"),
                     lines = listOf(
                         SyncLine(0, "starting"), SyncLine(1, "connecting"), SyncLine(3, "handshake"),
-                        SyncLine(6, "device"), SyncLine(7, "device", "Health's reconnect"),
+                        SyncLine(6, "device"), SyncLine(7, "device", plain("Health's reconnect")),
                         SyncLine(19, "satellite"), SyncLine(24, "counting"), SyncLine(25, "reading"),
                     ),
                     startedAtMs = System.currentTimeMillis() - 31_000,
@@ -95,7 +96,7 @@ fun HuaweiBoardSyncedPreview() {
             HuaweiBoardState(
                 lang = BandLanguage.EN,
                 sync = BoardSync(
-                    summary = "1137 samples from 49/49 records · 104 sleep segments · 328 RR windows",
+                    summary = plain("1137 samples from 49/49 records · 104 sleep segments · 328 RR windows"),
                     last = SyncJob.NORMAL,
                     info = SyncJob.FULL,
                 ),

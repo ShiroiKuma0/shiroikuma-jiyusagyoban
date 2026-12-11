@@ -273,13 +273,8 @@ object ActionCapabilityRegistry {
         "provider.call" to ActionCapability(CapabilityLevel.Supported, "Calls another app's content provider; that app decides whether to answer us."),
         "file.from_uri" to ActionCapability(CapabilityLevel.Supported, "Copies a content URI another app has lent us into a local file."),
         // Reads a fix through the framework LocationManager; the permission is the whole requirement.
-        // Connects to the band over BLE. No pairing, no bonding and no scan — it is addressed by
-        // MAC — so BLUETOOTH_CONNECT is the entire requirement.
-        "band.charts" to ActionCapability(CapabilityLevel.Supported, "Opens the 健康 window on data already stored on this device. Needs no permission.", blocking = false),
-        "band.sync" to ActionCapability(CapabilityLevel.RequiresSetup, "Reads the Hume Band's stored health history over Bluetooth — needs the Nearby devices (Bluetooth) permission.", CapabilityRequirement.Bluetooth, blocking = true),
-        // Deliberately NOT worded like band.sync above. That entry says "no pairing, no bonding
-        // and no scan — it is addressed by MAC", which is exactly false here: this band refuses
-        // the RFCOMM channel outright until it is bonded.
+        // This band refuses the RFCOMM channel outright until it is bonded, so the wording names
+        // the pairing.
         "huawei.sync" to ActionCapability(CapabilityLevel.RequiresSetup, "Reads the HUAWEI Band 11 Pro's stored health history over Bluetooth Classic RFCOMM — the band must be paired first, and it needs the Nearby devices (Bluetooth) permission.", CapabilityRequirement.Bluetooth, blocking = true),
         "huawei.find" to ActionCapability(CapabilityLevel.RequiresSetup, "Lists the HUAWEI watches and bands near this phone with their Bluetooth addresses, for setting up a new watch — needs the Nearby devices (Bluetooth) permission. It searches and reads the system's list of paired devices; it changes nothing.", CapabilityRequirement.Bluetooth, blocking = true),
         "huawei.unpair" to ActionCapability(CapabilityLevel.RequiresSetup, "Forgets the HUAWEI band on this phone — clears our bind and the Bluetooth pairing. Needs the Nearby devices (Bluetooth) permission. Release the band on the band FIRST, or it deadlocks and only a factory reset recovers it.", CapabilityRequirement.Bluetooth, blocking = true),
@@ -309,12 +304,10 @@ object ActionCapabilityRegistry {
         "ui.click" to ActionCapability(CapabilityLevel.RequiresSetup, "Presses a control in another app by the words written on it, using the accessibility service. It reads the on-screen labels of whatever app is in front — which is what makes it work over the lock screen, where a screenshot comes back blank.", CapabilityRequirement.Accessibility, blocking = true),
         "ui.type" to ActionCapability(CapabilityLevel.RequiresSetup, "Puts text into a text field of the app in front — a search box — using the accessibility service. Types Japanese too, which the shell's key input cannot.", CapabilityRequirement.Accessibility, blocking = true),
         "huawei.workouts" to ActionCapability(CapabilityLevel.RequiresSetup, "Reads the walks the band recorded and downloads their GPS tracks, writing a .gpx and the raw file to a directory — needs the Nearby devices (Bluetooth) permission. It reads from the band only; nothing is sent anywhere.", CapabilityRequirement.Bluetooth, blocking = true),
-        "band.compare" to ActionCapability(CapabilityLevel.Supported, "Opens a window putting the two bands side by side. It reads what has already been synced and touches no device.", CapabilityRequirement.None),
         "huawei.probe" to ActionCapability(CapabilityLevel.RequiresSetup, "Asks the paired HUAWEI band which services and commands it supports, and writes the answer to a file. The census and the known count queries only read; the optional unknown-command sweep may set something on the band and is off by default. Needs the Nearby devices (Bluetooth) permission.", CapabilityRequirement.Bluetooth, blocking = true),
         "huawei.charts" to ActionCapability(CapabilityLevel.Supported, "Opens the 健康（Huawei） window on data already stored on this device. Needs no permission.", blocking = false),
         "huawei.board" to ActionCapability(CapabilityLevel.Supported, "Opens 健康 -- [727], the board every other band window is reached from. Needs no permission.", blocking = false),
         "huawei.pair" to ActionCapability(CapabilityLevel.RequiresSetup, "Pairs the HUAWEI Band 11 Pro with this phone and provisions it — needs the Nearby devices (Bluetooth) permission, and two confirmations that cannot be automated: one on the band, one on the phone.", CapabilityRequirement.Bluetooth, blocking = true),
-        "band.scan" to ActionCapability(CapabilityLevel.RequiresSetup, "Listens for nearby Bluetooth devices to find the band's address — needs the Nearby devices (Bluetooth) permission.", CapabilityRequirement.Bluetooth, blocking = true),
         "location.get" to ActionCapability(CapabilityLevel.RequiresSetup, "Reads the device's position into variables — needs the Location permission.", CapabilityRequirement.Location, blocking = true),
         // Upstream 0.2.88. Android returns the last cached scan whether or not a fresh one was
         // accepted, so the permission is the whole gate the user can act on.

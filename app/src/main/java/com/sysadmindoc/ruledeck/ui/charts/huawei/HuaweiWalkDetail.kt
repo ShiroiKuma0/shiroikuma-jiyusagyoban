@@ -145,7 +145,7 @@ fun HuaweiWalkDetailScreen(
 
         item {
             SectionCard(accent = ChartPalette.STEPS) {
-                SectionTitle(walkWhen(walk), ChartPalette.STEPS)
+                SectionTitle(walkWhen(walk, lang), ChartPalette.STEPS)
                 BodyText(walkClock(walk))
                 BodyText(walkStats(walk, lang))
                 // Steps, calories and climb, as the band counted them. Decoded since the first day
@@ -255,7 +255,7 @@ fun HuaweiWalkDetailScreen(
                             metresShort(c.bandMetres),
                         ) + "  " +
                             HuaweiText.walksFirstFixLate[lang].format(
-                                shortDuration(c.firstFixDelaySeconds),
+                                shortDuration(c.firstFixDelaySeconds, lang),
                             ),
                     )
                 }
@@ -352,8 +352,8 @@ fun HuaweiWalkDetailScreen(
                     // Labelled `span`: 地図 measures first fix to last, stops included. That is a
                     // different quantity from the band's running time above, not a disagreement
                     // with it — and unlabelled, the two look like a contradiction on one screen.
-                    val span = c.durationSeconds?.let { "${HuaweiText.walksSpan[lang]} ${hhmm(it)}" }
-                    val moving = c.movingSeconds?.let { "${HuaweiText.walksMoving[lang]} ${hhmm(it)}" }
+                    val span = c.durationSeconds?.let { "${HuaweiText.walksSpan[lang]} ${hhmm(it, lang)}" }
+                    val moving = c.movingSeconds?.let { "${HuaweiText.walksMoving[lang]} ${hhmm(it, lang)}" }
                     val climb = c.climbMetres?.let { up ->
                         val down = c.descentMetres ?: 0.0
                         "↑%.0f m ↓%.0f m".format(Locale.US, up, down)
@@ -373,7 +373,7 @@ fun HuaweiWalkDetailScreen(
                         }.orEmpty()
                         NoteText(
                             "${HuaweiText.walksAgainstBand[lang]}: " +
-                                "${HuaweiText.walksActive[lang]} ${hhmm(active)}$gap",
+                                "${HuaweiText.walksActive[lang]} ${hhmm(active, lang)}$gap",
                         )
                     }
                 }
@@ -435,7 +435,7 @@ fun HuaweiWalkDetailScreen(
 
     if (editingNote) {
         NoteDialog(
-            title = walkWhen(walk),
+            title = walkWhen(walk, lang),
             note = walk.note,
             onSave = { text ->
                 onAnnotate(text, walk.stops)

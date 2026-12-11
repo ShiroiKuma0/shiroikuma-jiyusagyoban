@@ -291,14 +291,8 @@ object ActionCatalog {
         define("file.from_uri", ActionCategory.FILE, ActionRetrySafety.IDEMPOTENT, ::CopyFromUriAction),
         define("location.get", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::GetLocationAction),
         define("location.mode", ActionCategory.SETTINGS, ActionRetrySafety.IDEMPOTENT, ::LocationModeAction),
-        define("band.sync", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::BandSyncAction),
-        // IDEMPOTENT: a scan reads the air and writes only variables, so a retry costs a few seconds
-        // and changes nothing — unlike band.sync, which moves records into the archive.
-        define("band.scan", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::BandScanAction),
         define("band.session", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::BandSessionAction),
-        define("band.charts", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::BandChartsAction),
-        // The HUAWEI Band 11 Pro, running in parallel with the Hume band. NEVER retry-safe
-        // for the same reason band.sync is not: it moves records off a device that will
+        // The Huawei watch. NEVER retry-safe: it moves records off a device that will
         // overwrite them, and a retry can re-drive a radio that is mid-handshake.
         define("huawei.sync", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::HuaweiSyncAction),
         // Pairing plus the HiChain bind plus the configuration set, as ONE run — the band
@@ -346,7 +340,6 @@ object ActionCatalog {
         define("ui.click", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::UiClickAction),
         define("ui.type", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::UiTypeAction),
         define("huawei.workouts", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::HuaweiWorkoutsAction),
-        define("band.compare", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::BandCompareAction),
         define("ocr.recognize", ActionCategory.VARIABLE, ActionRetrySafety.NEVER, ::OcrRecognizeAction),
         define("ocr.models", ActionCategory.SETTINGS, ActionRetrySafety.IDEMPOTENT, ::OcrModelsAction),
         define("ocr.article", ActionCategory.FILE, ActionRetrySafety.NEVER, ::ArticleToHtmlAction),

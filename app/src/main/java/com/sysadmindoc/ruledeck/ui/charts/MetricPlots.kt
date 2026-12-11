@@ -6,12 +6,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -31,17 +29,14 @@ import com.sysadmindoc.ruledeck.ui.charts.render.drawAxisBreak
 import com.sysadmindoc.ruledeck.ui.charts.render.drawBars
 import com.sysadmindoc.ruledeck.ui.charts.render.drawCapsules
 import com.sysadmindoc.ruledeck.ui.charts.render.drawCrosshair
-import com.sysadmindoc.ruledeck.ui.charts.render.drawDumbbells
 import com.sysadmindoc.ruledeck.ui.charts.render.drawGaps
 import com.sysadmindoc.ruledeck.ui.charts.render.drawGrid
-import com.sysadmindoc.ruledeck.ui.charts.render.drawHypnogram
 import com.sysadmindoc.ruledeck.ui.charts.render.drawLineSeries
 import com.sysadmindoc.ruledeck.ui.charts.render.drawPoints
 import com.sysadmindoc.ruledeck.ui.charts.render.drawRejected
 import com.sysadmindoc.ruledeck.ui.charts.render.drawSpanBand
 import com.sysadmindoc.ruledeck.ui.charts.render.drawTimeLabels
 import com.sysadmindoc.ruledeck.ui.charts.render.drawValueLabels
-import java.time.ZoneId
 
 /**
  * The plots: data in, pixels out.
@@ -158,98 +153,6 @@ fun MetricPlot(
 }
 
 @Composable
-fun BloodPressurePlot(
-    chart: BloodPressureChart,
-    viewport: ChartViewport,
-    modifier: Modifier = Modifier,
-    showAxes: Boolean = true,
-    crosshair: CrosshairState? = null,
-) {
-    val measurer = rememberTextMeasurer()
-    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
-    val style = LocalChartStyle.current
-    val accent = MaterialTheme.colorScheme.primary
-
-    Canvas(modifier.fillMaxWidth()) {
-        val rect = Rect(0f, 4f, size.width - if (showAxes) AXIS_RIGHT else 0f, size.height - if (showAxes) AXIS_BOTTOM else 0f)
-        if (rect.width <= 0f || rect.height <= 0f) return@Canvas
-        viewport.plotWidthPx = rect.width
-
-        val lo = chart.dumbbells.mapNotNull { d -> d.lower?.lo ?: d.upper?.lo }.minOrNull() ?: 50.0
-        val hi = chart.dumbbells.mapNotNull { d -> d.upper?.hi ?: d.lower?.hi }.maxOrNull() ?: 160.0
-        // ONE axis for both series — they share a unit, so they share a scale. Two y-scales would let
-        // any two series be made to look correlated by choosing them.
-        val frame = PlotFrame(rect, viewport, minOf(50.0, lo - 5), maxOf(160.0, hi + 5), style)
-
-        val ticks = ChartTicks.labelled(ChartTicks.forSpan(viewport.startMs, viewport.endMs, zone))
-        drawGrid(frame, ticks)
-        drawDumbbells(frame, chart.dumbbells, style.systolic, style.diastolic)
-        if (showAxes) {
-            drawTimeLabels(frame, ticks, measurer)
-            drawValueLabels(frame, measurer, format = { v -> v.toInt().toString() })
-        }
-        crosshair?.tMs?.let { drawCrosshair(frame, it, accent) }
-    }
-}
-
-@Composable
-fun SleepPlot(
-    chart: SleepChart,
-    viewport: ChartViewport,
-    modifier: Modifier = Modifier,
-    showAxes: Boolean = true,
-    crosshair: CrosshairState? = null,
-) {
-    val measurer = rememberTextMeasurer()
-    val zone = remember { com.sysadmindoc.ruledeck.core.time.OwnZone.id() }
-    val runs = remember(chart) { chart.sessions.flatMap { it.runs } }
-    val style = LocalChartStyle.current
-    val accent = MaterialTheme.colorScheme.primary
-
-    Canvas(modifier.fillMaxWidth()) {
-        val rect = Rect(0f, 4f, size.width - if (showAxes) AXIS_RIGHT else 0f, size.height - if (showAxes) AXIS_BOTTOM else 0f)
-        if (rect.width <= 0f || rect.height <= 0f) return@Canvas
-        viewport.plotWidthPx = rect.width
-        val frame = PlotFrame(rect, viewport, 0.0, 1.0, style)
-
-        val ticks = ChartTicks.labelled(ChartTicks.forSpan(viewport.startMs, viewport.endMs, zone))
-        drawGrid(frame, ticks, horizontalLines = SleepShape.ROWS.size)
-        drawHypnogram(
-            frame = frame,
-            runs = runs,
-            rowOf = SleepShape::rowOf,
-            rows = SleepShape.ROWS.size,
-            colorOf = style::sleepStage,
-        )
-        if (showAxes) drawTimeLabels(frame, ticks, measurer)
-        crosshair?.tMs?.let { drawCrosshair(frame, it, accent) }
-    }
-}
-
-/** Stage identity carried by a label beside its colour, never by the colour alone. */
-@Composable
-fun SleepLegend(modifier: Modifier = Modifier) {
-    val style = LocalChartStyle.current
-    FlowRow(
-        modifier,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        SleepShape.ROWS.forEach { code ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(style.sleepStage(code)))
-                Spacer(Modifier.width(5.dp))
-                Text(
-                    SleepShape.labelOf(code)[LocalBandLanguage.current],
-                    style = MaterialTheme.typography.labelSmall,
-                    color = style.axisText,
-                )
-            }
-        }
-    }
-}
-
-@Composable
 fun LegendEntry(color: Color, label: String, shape: LegendMark = LegendMark.DOT) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         // The swatch is the mark, not a colour chip: a legend that shows a dot for a line teaches
@@ -266,25 +169,6 @@ fun LegendEntry(color: Color, label: String, shape: LegendMark = LegendMark.DOT)
 
 /** The three marks a legend has to be able to stand for. */
 enum class LegendMark { DOT, RING, LINE }
-
-/**
- * Which mark is which, for a metric drawn as two populations.
- *
- * Heart rate's curve is one series and its hollow dots are another — and they do not measure the
- * same thing, so mistaking one for the other is not cosmetic. The curve is listed first because it
- * is the one to believe. The `i` sheet explains it at length; this is the one line that means you do
- * not have to open it.
- */
-@Composable
-fun SecondPopulationLegend(color: Color) {
-    val lang = LocalBandLanguage.current
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        LegendEntry(color, BandText.markCoincident[lang], LegendMark.LINE)
-        LegendEntry(color, BandText.markPeriodic[lang], LegendMark.RING)
-    }
-}
-
-// --- preview cards ---------------------------------------------------------------------------
 
 @Composable
 fun MetricPreviewCard(
@@ -324,79 +208,6 @@ fun MetricPreviewCard(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun BloodPressurePreviewCard(
-    chart: BloodPressureChart,
-    viewport: ChartViewport,
-    crosshair: CrosshairState,
-    onClick: () -> Unit,
-) {
-    val lang = LocalBandLanguage.current
-    val style = LocalChartStyle.current
-    ChartCard(
-        title = BandText.bloodPressure[lang],
-        headline = chart.headline,
-        unit = "mmHg",
-        band = BandRung(BandText.notAMeasurement, Double.MAX_VALUE, ChartPalette.BAND_WARN),
-        subtitle = BandText.bpRanges[lang].format(chart.systolicRange, chart.diastolicRange),
-        accent = ChartPalette.BLOOD_PRESSURE,
-        onClick = onClick,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            BloodPressurePlot(
-                chart, viewport,
-                Modifier.height(style.previewHeight).crosshairInput(crosshair, viewport),
-                showAxes = false, crosshair = crosshair,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                LegendEntry(style.systolic, BandText.systolic[lang])
-                LegendEntry(style.diastolic, BandText.diastolic[lang])
-            }
-        }
-    }
-}
-
-@Composable
-fun SleepPreviewCard(
-    chart: SleepChart,
-    viewport: ChartViewport,
-    crosshair: CrosshairState,
-    onClick: () -> Unit,
-) {
-    val lang = LocalBandLanguage.current
-    val style = LocalChartStyle.current
-    val latest = chart.latest
-    val runs = remember(chart) { chart.sessions.flatMap { it.runs } }
-    // Sleep shares the dashboard's clock rather than spanning its own night. It costs the hypnogram
-    // some width, and it buys the question the crosshair exists for: "heart rate spiked at 03:12 —
-    // was I in REM?" cannot be answered by two charts on different axes.
-    val stage = crosshair.tMs?.let { stageAt(runs, it) }
-    ChartCard(
-        title = BandText.sleep[lang],
-        headline = stage?.let { SleepShape.labelOf(it.code)[lang] } ?: chart.headline[lang],
-        unit = "",
-        band = null,
-        subtitle = when {
-            crosshair.active && stage != null -> crosshairTimeLabel(crosshair.tMs!!)
-            crosshair.active -> BandText.awakeAtCrosshair[lang]
-            latest != null -> BandText.sleepBreakdown[lang]
-                .format(latest.deep, latest.light, latest.rem, latest.awake)
-            else -> BandText.noSleepRecord[lang]
-        },
-        accent = stage?.let { style.sleepStage(it.code) } ?: style.sleepDeep,
-        onClick = onClick,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            SleepPlot(
-                chart, viewport,
-                Modifier.height(style.previewHeight).crosshairInput(crosshair, viewport),
-                showAxes = false, crosshair = crosshair,
-            )
-            SleepLegend()
         }
     }
 }

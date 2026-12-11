@@ -110,7 +110,7 @@ class HuaweiClient(
         )
         val tlvs = frame.tlvs
         val five = tlvs.firstOrNull { it.tag == 5 }?.value
-            ?: throw IllegalStateException("LinkParams carried no nonce")
+            ?: throw HuaweiSaidException(HuaweiSay.noNonce)
         // authVersion is byte 1 of tag 5; the 16-byte server nonce follows it.
         val authVersion = five[1].toInt() and 0xFF
         val serverNonce = five.copyOfRange(2, minOf(18, five.size))
@@ -154,8 +154,8 @@ class HuaweiClient(
             encrypted = false,
             timeoutMs = 15_000,
         )
-        val ciphertext = frame.tag(1) ?: throw IllegalStateException("no PIN payload")
-        val iv = frame.tag(2) ?: throw IllegalStateException("no PIN IV")
+        val ciphertext = frame.tag(1) ?: throw HuaweiSaidException(HuaweiSay.noPinPayload)
+        val iv = frame.tag(2) ?: throw HuaweiSaidException(HuaweiSay.noPinIv)
         return HuaweiCrypto.decryptPin(authVersion, ciphertext, iv)
     }
 
@@ -171,7 +171,7 @@ class HuaweiClient(
         )
         bindPass.run()
         val token = bindPass.authToken
-            ?: throw IllegalStateException("HiChain bind produced no auth token")
+            ?: throw HuaweiSaidException(HuaweiSay.noAuthToken)
         authenticate(deviceId, token, requestId)
         return token
     }
@@ -184,7 +184,7 @@ class HuaweiClient(
         )
         pass.run()
         session.sessionKey = pass.finalKey
-            ?: throw IllegalStateException("HiChain auth produced no session key")
+            ?: throw HuaweiSaidException(HuaweiSay.noSessionKey)
     }
 
     suspend fun identity(): Identity {

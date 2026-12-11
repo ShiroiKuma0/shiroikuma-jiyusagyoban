@@ -296,7 +296,6 @@ fun NightScoreWeightsPage(
     /** Null for a cell with no history page; the pill is not drawn then. */
     onOpenMarker: ((RecoveryMarker) -> Unit)?,
     onBack: () -> Unit,
-    onSwitchLanguage: suspend () -> Loc? = { null },
 ) {
     BackHandler(onBack = onBack)
     val lang = LocalBandLanguage.current
@@ -321,7 +320,6 @@ fun NightScoreWeightsPage(
             hasInfo = false,
             onBack = onBack,
             onInfo = {},
-            onSwitchLanguage = onSwitchLanguage,
         )
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(BandText.scoreWeightsIntro[lang], style = MaterialTheme.typography.bodyMedium, color = sectionNote)

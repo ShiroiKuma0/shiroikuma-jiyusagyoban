@@ -200,7 +200,7 @@ class HuaweiWatchFaceRoomTest {
         assertTrue("it must announce the face: ${band.sawFromClient}", band.sawFromClient.contains("0x27/0x03"))
         assertTrue(
             "the report must say what the band was holding: ${outcome.message}",
-            outcome.message.contains("85 free"),
+            outcome.message.en.contains("85 free"),
         )
     }
 

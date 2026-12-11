@@ -12,28 +12,3 @@
 = Blood pressure
 : Krevní tlak
 
-# CompareStats.kt
-= %1$s/%2$s within ±%3$s
-: %1$s/%2$s v rozmezí ±%3$s
-= 対 Pairs·%1$s both ·%2$s Huawei only ·%3$s Hume only
-: 対 Páry·%1$s obojí ·%2$s jen Huawei ·%3$s jen Hume
-=  ·%1$s not counted
-:  ·%1$s nezapočteno
-=  ·Δ median %1$s %2$s
-:  ·Δ medián %1$s %2$s
-=  (IQR %1$s–%2$s)
-:  (mezikvartilové rozpětí %1$s–%2$s)
-= Huawei ·%1$s samples
-: Huawei ·%1$s vzorků
-=  ·%1$s impossible timestamps
-:  ·%1$s nemožných časů
-= Hume ·%1$s samples
-: Hume ·%1$s vzorků
-= 同一目盛り same scale %1$s ·offset %2$s s (measured, not applied)
-: 同一目盛り stejné měřítko %1$s ·posun %2$s s (změřeno, nepoužito)
-= 同一目盛り same scale %1$s ·offset 0 s (未測定)
-: 同一目盛り stejné měřítko %1$s ·posun 0 s (未測定)
-
-# HuaweiBoardScreen.kt
-= info
-: info

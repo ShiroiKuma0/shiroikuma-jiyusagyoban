@@ -145,9 +145,6 @@ data class MetricSpec(
         else -> String.format("%.${decimals}f", value)
     }
 
-    /** The rung [value] falls in, for the headline chip. */
-    fun bandFor(value: Double): BandRung? = bands.firstOrNull { value < it.upTo } ?: bands.lastOrNull()
-
     /** Both sides of the info sheet's caveat are blank when there is nothing to disclaim. */
     val hasCaveat: Boolean get() = info.caveat.en.isNotBlank() || info.caveat.ja.isNotBlank() ||
         info.caveat.cs.isNotBlank()
@@ -694,117 +691,6 @@ object MetricSpecs {
 
     // --- the two composite screens, which are not single sample series ------------------------
 
-    const val KEY_BLOOD_PRESSURE = "bp"
-    const val KEY_SLEEP = "sleep"
-    const val KEY_INDEX = "index"
-    const val KEY_RECOVERY = "recovery"
-    const val KEY_MARK_SESSION = "mark_session"
     const val KEY_REGISTER = "register"
 
-    val BLOOD_PRESSURE_INFO = MetricInfo(
-        whatItIs = Loc(
-            "Systolic (upper) and diastolic (lower) pressure. Each hour is one bar spanning the " +
-                "range actually measured in it.",
-            "収縮期（上）と拡張期（下）の血圧。ひとつの時間につき、その時間に実際に" +
-                "測れた範囲を一本の棒で描く。",
-                "Systolický (horní) a diastolický (dolní) tlak. Každá hodina je jeden sloupec pokrývající " +
-                    "rozsah v ní skutečně naměřený.",
-        ),
-        howMeasured = Loc(
-            "Estimated from the shape of the pulse wave, not measured with a cuff. Offsets [13] and " +
-                "[14] of the HRV record.",
-            "脈波の形から推定したもので、カフで測ったものではない。" +
-                "HRV レコードのオフセット [13][14]。",
-                "Odhadnuto z tvaru pulzní vlny, neměřeno manžetou. Offsety [13] a [14] záznamu HRV.",
-        ),
-        howToRead = Loc(
-            "Both sit on one vertical axis, because they share a unit — that is the correct way to " +
-                "draw them. With two axes, any two series can be made to look correlated by " +
-                "choosing the scales.",
-            "上下とも同じ一本の縦軸に載せてある。単位が同じだから、そうするのが正しい。" +
-                "軸を二本にすると、目盛りの取り方しだいでどんな二つの系列も相関して見えてしまう。",
-                "Obě hodnoty leží na jedné svislé ose, protože mají stejnou jednotku — tak je správné je " +
-                    "kreslit. Se dvěma osami lze volbou měřítek docílit, aby jakékoli dvě řady vypadaly " +
-                    "korelovaně.",
-        ),
-        caveat = Loc(
-            "These numbers are generated, not measured, and the evidence is now conclusive.\n\n" +
-                "Across 1 644 records systolic occupies EVERY integer from 110 to 129 and never once " +
-                "leaves it; diastolic every integer from 60 to 79 and never once leaves it. Those " +
-                "are 120 ± 10 and 70 ± 10 — the ±10 mmHg window this class of SDK clamps its output " +
-                "to around a calibration figure. Over six days of ordinary life, real systolic " +
-                "pressure does not stay inside a twenty-point box.\n\n" +
-                "They also carry no memory: lag-1 autocorrelation −0.015 and −0.020, with mean|Δ|/σ " +
-                "of 1.14 and 1.16 against 1.13 for independent random draws. Real blood pressure two " +
-                "minutes apart is strongly correlated. On the SAME records heart rate holds +0.59, " +
-                "so the analysis is not simply insensitive.\n\n" +
-                "The chart is kept deliberately, but there is no trend in it to read.\n\n" +
-                "Separately, the FDA issued a safety communication in September 2025 telling " +
-                "consumers not to use unauthorised smartwatch or smart-ring apps to measure blood " +
-                "pressure. This band has never been calibrated against a cuff.",
-            "**この数字は測定ではなく生成されたものです。証拠は決定的です。**\n\n" +
-                "1 644 件を通して、収縮期は 110〜129 の整数を**すべて**取り、そこから一度も出ません。" +
-                "拡張期も 60〜79 の整数をすべて取り、一度も出ません。これは 120±10 と 70±10 — " +
-                "この種の SDK が較正値のまわりに出力を押し込める ±10 mmHg の窓そのものです。" +
-                "六日間ふつうに生活して、本物の収縮期血圧が二十の幅の箱から一度も出ないことは" +
-                "ありません。\n\n" +
-                "記憶もありません：一次の自己相関は −0.015 と −0.020、平均|差|/標準偏差は 1.14 と " +
-                "1.16 — 独立に無作為抽出した場合の 1.13 とほぼ同じ。本物の血圧は二分後の値と" +
-                "強く相関します。**同じレコード**の心拍は +0.59 を保つので、解析の感度不足では" +
-                "ありません。\n\n" +
-                "グラフは意図して残していますが、読み取るべき傾向はありません。\n\n" +
-                "なお FDA は 2025 年 9 月、認可されていないスマートウォッチ／スマートリングの" +
-                "アプリで血圧を測らないよう注意喚起を出しています。このバンドはカフで" +
-                "較正されたことが一度もありません。",
-                "Tato čísla jsou generovaná, ne naměřená, a důkazy jsou nyní přesvědčivé.\n\n" +
-                    "Ve 1 644 záznamech zabírá systolický tlak KAŽDÉ celé číslo od 110 do 129 a ani jednou " +
-                    "z tohoto rozsahu nevybočí; diastolický každé celé číslo od 60 do 79 a ani jednou " +
-                    "nevybočí. To je 120 ± 10 a 70 ± 10 — okno ±10 mmHg, do kterého tento druh SDK svírá " +
-                    "svůj výstup kolem kalibrační hodnoty. Za šest dní běžného života skutečný systolický " +
-                    "tlak nezůstane uvnitř dvacetibodového rámečku.\n\n" +
-                    "Nenesou ani žádnou paměť: autokorelace se zpožděním 1 je −0,015 a −0,020, s mean|Δ|/σ " +
-                    "1,14 a 1,16 oproti 1,13 u nezávislých náhodných tahů. Skutečný krevní tlak měřený s " +
-                    "odstupem dvou minut silně koreluje. U TĚCHŽE záznamů si tepová frekvence drží +0,59, " +
-                    "takže analýza není prostě necitlivá.\n\n" +
-                    "Graf je ponechán záměrně, ale není v něm žádný trend ke čtení.\n\n" +
-                    "Nezávisle na tom vydal úřad FDA v září 2025 bezpečnostní upozornění, aby spotřebitelé " +
-                    "k měření krevního tlaku nepoužívali neschválené aplikace chytrých hodinek ani " +
-                    "chytrých prstenů. Tento náramek nebyl nikdy kalibrován proti manžetě.",
-        ),
-    )
-
-    val SLEEP_INFO = MetricInfo(
-        whatItIs = Loc(
-            "How sleep stage moved through the night: deep, light, REM and awake.",
-            "睡眠段階の推移。深い・浅い・REM・覚醒の四つ。",
-            "Jak se spánková fáze během noci měnila: hluboký, lehký, REM a bdění.",
-        ),
-        howMeasured = Loc(
-            "One stage code per minute. The band returns a night as several segments of at most 120 " +
-                "minutes each, so contiguous segments are stitched back into one session.",
-            "一分ごとに一つの段階コード。バンドは一晩を複数の区間に分けて返す" +
-                "（一区間は最大 120 分）ので、続いた区間をつなぎ直して一晩にしている。",
-                "Jeden kód fáze za minutu. Náramek vrací noc jako několik úseků po nejvýše 120 minutách, " +
-                    "takže navazující úseky se znovu sešijí do jedné relace.",
-        ),
-        howToRead = Loc(
-            "Stages are categorical — there is no value between deep and light — so nothing is " +
-                "interpolated between points. Stepping is the correct way to draw it.",
-            "段階は「categorical」— 深いと浅いの中間という値は存在しないので、" +
-                "点と点の間を補間しない。階段状に描くのが正しい。",
-                "Fáze jsou kategorické — mezi hlubokým a lehkým žádná hodnota není —, takže se mezi body " +
-                    "nic neinterpoluje. Schodovitý průběh je správný způsob, jak je kreslit.",
-        ),
-        caveat = Loc(
-            "Code 4 has never appeared in 2 970 stage-minutes across six nights. We read 1/2/3/5 as " +
-                "deep/light/REM/awake — these are the band's RAW codes, which differ from the " +
-                "numbering the vendor's own plugin uses (it swaps REM and awake).",
-            "コード 4 は 2 970 分（六夜）で一度も出ていない。1/2/3/5 = 深い/浅い/REM/覚醒 として" +
-                "扱っているが、これはバンドの生コードで、メーカーのプラグインが使う番号とは違う" +
-                "（あちらは REM と覚醒が入れ替わる）。",
-                "Kód 4 se ve 2 970 minutách fází za šest nocí nikdy neobjevil. Kódy 1/2/3/5 čteme jako " +
-                    "hluboký/lehký/REM/bdění — jsou to SUROVÉ kódy náramku, které se liší od číslování, " +
-                    "jež používá vlastní plugin výrobce (ten prohazuje REM a bdění).",
-        ),
-    )
 }

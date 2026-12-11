@@ -5,7 +5,9 @@ import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
+import com.sysadmindoc.ruledeck.core.huawei.HuaweiSay
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSessionMarker
+import com.sysadmindoc.ruledeck.core.huawei.of
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncArgs
@@ -157,8 +159,8 @@ class HuaweiSyncAction : Action {
         if (unclean == null) {
             text
         } else {
-            "$text\n\nThe previous watch session (opened $unclean) never closed — this app was " +
-                "killed while holding the link, which is what leaves the watch refusing every later " +
-                "connection. If it refuses now, restart the watch."
+            // English, as every task variable is; the sync dialog words the same note in its own
+            // language from %HUAWEI_LastSessionUnclean.
+            text + HuaweiSay.uncleanSession.of(unclean).en
         }
 }

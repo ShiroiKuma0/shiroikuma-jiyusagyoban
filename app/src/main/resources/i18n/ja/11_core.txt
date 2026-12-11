@@ -211,14 +211,10 @@
 : 他のアプリのコンテンツプロバイダーを呼び出します。応答するかどうかは、そのアプリが決めます。
 = Copies a content URI another app has lent us into a local file.
 : 他のアプリから貸し出されたコンテンツURIを、ローカルのファイルにコピーします。
-= Opens the 健康 window on data already stored on this device. Needs no permission.
-: この端末に保存済みのデータで「健康」のウィンドウを開きます。権限は要りません。
 = Opens the 健康（Huawei） window on data already stored on this device. Needs no permission.
 : この端末に保存済みのデータで「健康（Huawei）」のウィンドウを開きます。権限は要りません。
 = Opens 健康 -- [727], the board every other band window is reached from. Needs no permission.
 : 「健康 -- [727]」を開きます。バンドのほかのウィンドウはすべて、このボードから開けます。権限は要りません。
-= Reads the Hume Band's stored health history over Bluetooth — needs the Nearby devices (Bluetooth) permission.
-: Hume Bandに保存されている健康の履歴をBluetoothで読み取ります。「付近のデバイス」（Bluetooth）の権限が必要です。
 = Reads the HUAWEI Band 11 Pro's stored health history over Bluetooth Classic RFCOMM — the band must be paired first, and it needs the Nearby devices (Bluetooth) permission.
 : HUAWEI Band 11 Proに保存されている健康の履歴を、Bluetooth ClassicのRFCOMMで読み取ります。先にバンドをペアリングしておく必要があり、「付近のデバイス」（Bluetooth）の権限も必要です。
 = Lists the HUAWEI watches and bands near this phone with their Bluetooth addresses, for setting up a new watch — needs the Nearby devices (Bluetooth) permission. It searches and reads the system's list of paired devices; it changes nothing.
@@ -277,14 +273,10 @@
 : ユーザー補助サービスを使い、前面にあるアプリの入力欄（検索ボックスなど）に文字を入れます。シェルのキー入力ではできない日本語も入力できます。
 = Reads the walks the band recorded and downloads their GPS tracks, writing a .gpx and the raw file to a directory — needs the Nearby devices (Bluetooth) permission. It reads from the band only; nothing is sent anywhere.
 : バンドが記録した散歩を読み取り、そのGPSの軌跡をダウンロードして、.gpxと元のファイルをディレクトリに書き出します。「付近のデバイス」（Bluetooth）の権限が必要です。バンドから読むだけで、どこにも何も送りません。
-= Opens a window putting the two bands side by side. It reads what has already been synced and touches no device.
-: 2つのバンドを並べて見比べるウィンドウを開きます。同期済みのデータを読むだけで、どの機器にも触れません。
 = Asks the paired HUAWEI band which services and commands it supports, and writes the answer to a file. The census and the known count queries only read; the optional unknown-command sweep may set something on the band and is off by default. Needs the Nearby devices (Bluetooth) permission.
 : ペアリング済みのHUAWEIのバンドに、対応しているサービスとコマンドを問い合わせ、答えをファイルに書き出します。一覧の取得と既知の件数の問い合わせは読むだけです。任意の未知コマンドの総当たりはバンドの何かを設定してしまうことがあり、既定では無効です。「付近のデバイス」（Bluetooth）の権限が必要です。
 = Pairs the HUAWEI Band 11 Pro with this phone and provisions it — needs the Nearby devices (Bluetooth) permission, and two confirmations that cannot be automated: one on the band, one on the phone.
 : HUAWEI Band 11 Proをこの端末とペアリングし、初期設定を行います。「付近のデバイス」（Bluetooth）の権限と、自動化できない2つの確認（バンド側で1つ、端末側で1つ）が必要です。
-= Listens for nearby Bluetooth devices to find the band's address — needs the Nearby devices (Bluetooth) permission.
-: 付近のBluetoothデバイスを探して、バンドのアドレスを見つけます。「付近のデバイス」（Bluetooth）の権限が必要です。
 = Reads the device's position into variables — needs the Location permission.
 : 端末の位置を変数に読み取ります。位置情報の権限が必要です。
 = Aborts a running speed test immediately.

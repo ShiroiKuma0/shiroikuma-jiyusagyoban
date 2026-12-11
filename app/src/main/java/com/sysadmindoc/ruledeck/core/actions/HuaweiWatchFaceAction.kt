@@ -108,7 +108,7 @@ class HuaweiWatchFaceAction : Action {
                 val shelf = if (!r.needsRoom) "" else r.store?.faces.orEmpty()
                     .joinToString(", ") { it.assetId + if (it.showing) " (showing)" else "" }
                     .let { if (it.isEmpty()) "" else " · on the watch: $it" }
-                val text = "${r.message} · ${r.bytesSent} B in ${r.blocks} blocks$shelf"
+                val text = "${r.message.en} · ${r.bytesSent} B in ${r.blocks} blocks$shelf"
                 ctx.variables.set("${prefix}Summary", text)
                 store?.let { ctx.variables.set(it, text) }
                 ctx.logger("Huawei watch face: $text")

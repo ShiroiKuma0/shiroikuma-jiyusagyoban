@@ -303,4 +303,9 @@ class HuaweiFileIncompleteException(
     Exception(
         "$name: $missing of $size bytes never arrived after $rounds round(s)" +
             (negotiated?.let { " (watch offered chunk ${it.chunkSize}, max ${it.maxSize}, mode ${it.mode})" } ?: ""),
-    )
+    ),
+    HuaweiLocalized {
+    override val loc: com.sysadmindoc.ruledeck.ui.charts.Loc =
+        HuaweiSay.fileIncomplete.of(name, missing, size, rounds) +
+            (negotiated?.let { HuaweiSay.fileOffered.of(it.chunkSize, it.maxSize, it.mode) } ?: NO_LOC)
+}

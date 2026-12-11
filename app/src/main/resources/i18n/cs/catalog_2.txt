@@ -586,14 +586,6 @@
 : jeden adresář na procházku, obsahuje trasu jako GPX, surové bajty z hodinek a mapu, kterou vykreslí 地図. Surový soubor se uchovává, protože mírně chybně pochopený formát lze opravit jen jeho opětovným přečtením — což se už jednou stalo
 = default HUAWEI_ — writes <prefix>Workouts, <prefix>Tracks, <prefix>Lifts, <prefix>Gpx (the newest track's path) and <prefix>Summary
 : výchozí HUAWEI_ — zapisuje <prefix>Workouts, <prefix>Tracks, <prefix>Lifts, <prefix>Gpx (cesta k nejnovější trase) a <prefix>Summary
-= Compare the two bands
-: Porovnat oba náramky
-= Put the HUAWEI Band 11 Pro and the Hume band side by side — one metric per card, both on one shared time axis and one shared scale. The two are never averaged together: the only figure derived from both is a signed difference, and a minute only one band recorded is counted as such rather than hidden
-: Postaví HUAWEI Band 11 Pro a náramek Hume vedle sebe — jedna metrika na kartu, obě na společné časové ose a společném měřítku. Obě se nikdy neprůměrují: jediný údaj odvozený z obou je rozdíl se znaménkem a minuta, kterou zaznamenal jen jeden náramek, se jako taková započítá, ne skryje
-= Window (minutes)
-: Období (min)
-= default 1440, a day. The window every card shares — one axis for all of them
-: výchozí 1440, jeden den. Období společné všem kartám — jedna osa pro všechny
 = Probe Huawei watch
 : Prozkoumat hodinky Huawei
 = Ask the watch what it actually supports and write the answer to a file — its service census, its command census, and which fitness count commands respond. Diagnostic: it reads and counts, and changes nothing on the watch. Run it again after a firmware update
@@ -636,14 +628,14 @@
 : prázdné = přehled. Jedna z: steps, hr, spo2, resting_hr
 = Display language
 : Jazyk zobrazení
-= en-US or ja-JP (while the app is in Czech the windows show Czech). Held separately from the Hume window's setting, so switching one does not switch the other. Blank keeps whatever was set last
-: en-US nebo ja-JP (když je aplikace v češtině, okna se zobrazí česky). Ukládá se odděleně od nastavení okna Hume, takže přepnutí jednoho nepřepne druhé. Prázdné ponechá naposledy nastavený
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last
+: en-US nebo ja-JP (když je aplikace v češtině, okna se zobrazí česky). Prázdné ponechá naposledy nastavený
 = Huawei watch board
 : Přehled hodinek Huawei
 = Open 健康 -- [727], the one page the whole watch is driven from: sixteen cards — sync, the report, walks, satellites, weather, watch faces, the settings and the diagnostics — each a picture over a button, in the order the watch is actually used. Tapping a card runs its task and closes the board, so it never covers the window it just opened; sync alone opens a dialog here, with the full backfill and the sync state beside it
 : Otevře 健康 -- [727], jedinou stránku, ze které se ovládají celé hodinky: šestnáct karet — synchronizace, zpráva, procházky, satelity, počasí, ciferníky, nastavení a diagnostika — každá s obrázkem nad tlačítkem, v pořadí, v jakém se hodinky skutečně používají. Klepnutí na kartu spustí její úlohu a zavře přehled, takže nikdy nezakryje okno, které právě otevřela; jen synchronizace zde otevře dialog s úplným doplněním historie a stavem synchronizace vedle
-= en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）, and the board's own language pill rewrites it in 健康の設定 rather than behind its back. Blank keeps whatever was set last
-: en-US nebo ja-JP (když je aplikace v češtině, okna se zobrazí česky). Sdílí nastavení s 健康（Huawei） a vlastní tlačítko jazyka v přehledu ho přepisuje v 健康の設定, ne potají. Prázdné ponechá naposledy nastavený
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）. Blank keeps whatever was set last
+: en-US nebo ja-JP (když je aplikace v češtině, okna se zobrazí česky). Sdílí nastavení s 健康（Huawei）. Prázdné ponechá naposledy nastavený
 = Pair Huawei watch
 : Spárovat hodinky Huawei
 = Claim the Huawei watch for this phone — the Bluetooth pairing, the HiChain bind and the full configuration set in one run, because the Band 11 Pro gave a new companion only seconds before abandoning its flow. No Huawei account and no Huawei software. Two confirmations are needed: one on the watch (on the Band 11 Pro a plain yes/no, never a six-digit code), then Android's own dialog on the phone
@@ -676,8 +668,8 @@
 : název proměnné, do které se uloží jednořádkový výsledek, úspěch i selhání
 = Sync Huawei watch
 : Synchronizovat hodinky Huawei
-= Pull the Huawei watch's stored history into its own tables, over Bluetooth Classic. Kept entirely separate from the Hume band's data — the two are compared side by side, never pooled. The watch must be paired first; the first sync also binds it, which needs no Huawei account
-: Stáhne historii uloženou v hodinkách Huawei do jejich vlastních tabulek přes Bluetooth Classic. Drží se zcela odděleně od dat náramku Hume — obojí se porovnává vedle sebe, nikdy se nespojuje. Hodinky musí být nejdřív spárované; první synchronizace je také naváže, k čemuž není potřeba účet Huawei
+= Pull the Huawei watch's stored history into its own tables, over Bluetooth Classic. Kept entirely separate from the Hume band's stored data — the two are never pooled. The watch must be paired first; the first sync also binds it, which needs no Huawei account
+: Stáhne historii uloženou v hodinkách Huawei do jejich vlastních tabulek přes Bluetooth Classic. Drží se zcela odděleně od uložených dat náramku Hume — obojí se nikdy nespojuje. Hodinky musí být nejdřív spárované; první synchronizace je také naváže, k čemuž není potřeba účet Huawei
 = blank or auto = continue from the last successful sync with the configured overlap. all = walk back as far as the cap allows, which is also how the watch's buffer depth gets measured. Or an epoch-seconds instant
 : prázdné nebo auto = pokračovat od poslední úspěšné synchronizace s nastaveným překryvem. all = jít zpět tak daleko, jak strop dovolí, čímž se také měří hloubka vyrovnávací paměti hodinek. Nebo okamžik v sekundách epochy
 = blank = the address from 健康の設定. A PUBLIC address, so unlike the Hume band there is nothing to scan for
@@ -694,18 +686,6 @@
 : Vždy jít zpět (h)
 = default 26 — the floor every sync covers regardless of when the last one finished. Without it a record the watch closes late falls outside every later window and the gap never heals
 : výchozí 26 — minimum, které každá synchronizace pokryje bez ohledu na to, kdy skončila ta předchozí. Bez něj záznam, který hodinky uzavřou pozdě, vypadne ze všech pozdějších období a mezera se nikdy nezacelí
-= Show Band Charts
-: Zobrazit grafy náramku
-= Open 健康 in its own fullscreen window — the band's heart rate, HRV, SpO2, temperature and stress as smooth charts. Put a launcher shortcut on the task that runs this and the icon opens straight onto the data
-: Otevře 健康 ve vlastním okně přes celou obrazovku — tepovou frekvenci, HRV, SpO2, teplotu a stres z náramku jako plynulé grafy. Dejte na úlohu, která toto spouští, zástupce na plochu, a ikona otevře rovnou data
-= blank = the dashboard. One of: hr, hrv, spo2, temp, stress, steps_min, bp, sleep, index
-: prázdné = přehled. Jedna z: hr, hrv, spo2, temp, stress, steps_min, bp, sleep, index
-= Initial span (minutes)
-: Počáteční rozsah (min)
-= blank = 24 hours. e.g. 360 for six hours, 60 for one
-: prázdné = 24 hodin. Např. 360 pro šest hodin, 60 pro jednu
-= en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last; the default is en-US
-: en-US nebo ja-JP (když je aplikace v češtině, okna se zobrazí česky). Prázdné ponechá naposledy nastavený; výchozí je en-US
 = A setting that isn't there is stored as empty, as in Tasker.
 : Nastavení, které neexistuje, se uloží jako prázdné, stejně jako v Taskeru.
 = Put the device's current position into variables. Uses Android's own LocationManager (no Play Services); accepts a recent cached fix rather than waking GPS for a phone that has not moved

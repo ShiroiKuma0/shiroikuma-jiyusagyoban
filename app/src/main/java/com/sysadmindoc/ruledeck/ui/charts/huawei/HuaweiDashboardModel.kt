@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiFrom
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiRriKeys
+import com.sysadmindoc.ruledeck.core.huawei.saidOrNull
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSleep
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiStatus
@@ -18,6 +19,7 @@ import com.sysadmindoc.ruledeck.core.storage.AppDatabase
 import com.sysadmindoc.ruledeck.ui.charts.ChartPipeline
 import com.sysadmindoc.ruledeck.ui.charts.ChartPoint
 import com.sysadmindoc.ruledeck.ui.charts.HealthIndexSource
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import com.sysadmindoc.ruledeck.ui.charts.MetricChart
 import com.sysadmindoc.ruledeck.ui.charts.MetricSpec
@@ -938,7 +940,7 @@ class HuaweiDashboardModel(
                 )
             }.onFailure {
                 // The one path where arming without reaching the runner would leave it spinning.
-                HuaweiSyncState.finish(it.message ?: "failed", ok = false)
+                HuaweiSyncState.finish(it.saidOrNull() ?: HuaweiText.failed, ok = false)
             }
             refresh()
         }

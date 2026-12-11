@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.huawei
 
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import java.security.MessageDigest
 
 /**
@@ -49,7 +50,8 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
         val ok: Boolean,
         val bytesSent: Int,
         val blocks: Int,
-        val message: String,
+        /** In the three languages of the faces window; `.en` is what a task is told. */
+        val message: Loc,
         val needsRoom: Boolean = false,
         val store: FaceStore? = null,
     )
@@ -141,7 +143,7 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
      * question. Hence the `bytesSent <= 0` guard.
      */
     private suspend fun noTransfer(
-        why: String,
+        why: Loc,
         store: FaceStore?,
         bytesSent: Int,
         blocks: Int,
@@ -158,18 +160,18 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
         // version of this did exactly that, and the stall tests caught it by the clock.
         @Suppress("NAME_SHADOWING")
         val store = store ?: if (askAgain && session.isOpen) listWatchFaces(PREFLIGHT_TIMEOUT_MS) else null
-        val shelf = store?.let { " · ${it.faces.size} faces, ${it.freeUnits} free" } ?: ""
+        val shelf = store?.let { HuaweiSay.faceShelf.of(it.faces.size, it.freeUnits) } ?: NO_LOC
         val nothingMoved = bytesSent <= 0
         val hint = if (nothingMoved && store != null) {
-            " — it takes no more faces until one is removed"
+            HuaweiSay.faceNoMore
         } else {
-            ""
+            NO_LOC
         }
         return Outcome(
             ok = false,
             bytesSent = bytesSent,
             blocks = blocks,
-            message = "$why$hint$shelf · $heard",
+            message = why + hint + shelf + " · $heard",
             needsRoom = nothingMoved && store != null,
             store = store,
         )
@@ -235,7 +237,7 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
     ): Outcome {
         val cfg = HuaweiCommands
         val name = "${assetId}_$version"
-        var shelf = ""
+        var shelf = NO_LOC
 
         // Ask what the band is holding BEFORE announcing anything. Two things are settled here for
         // the price of one round trip inside the session we already have:
@@ -253,16 +255,15 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
         if (before != null) {
             val already = before.faces.firstOrNull { it.assetId == assetId }
             if (already != null) {
-                val shown = if (already.showing) "already on the wrist" else "already on the watch"
                 return if (already.showing) {
-                    Outcome(true, 0, 0, "$name $shown", store = before)
+                    Outcome(true, 0, 0, HuaweiSay.faceOnWrist.of(name), store = before)
                 } else {
                     // On the band but not on screen: that is the activate job, not the install job,
                     // and it costs one command instead of a minute of transfer.
                     val ok = activate(assetId, version)
                     Outcome(
                         ok, 0, 0,
-                        if (ok) "$name was $shown — now showing" else "$name is $shown, but it would not come to the front",
+                        if (ok) HuaweiSay.faceNowShowing.of(name) else HuaweiSay.faceWouldNotShow.of(name),
                         store = listWatchFaces() ?: before,
                     )
                 }
@@ -272,7 +273,7 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
             // difference is a number it already told us — measured 2026-08-28, when an install
             // stalled after `wf/3 r=0 s=1` and nothing in the report said whether the shelf was
             // the reason.
-            shelf = " · ${before.faces.size} faces, ${before.freeUnits} free"
+            shelf = HuaweiSay.faceShelf.of(before.faces.size, before.freeUnits)
             // Only believed when it says zero, and never relied on: tag 9 is not a slot count.
             // 白い熊's band reports 85 free while holding eighteen faces and refusing the next one,
             // so this catches a band honest enough to admit it and the stall budget catches the
@@ -280,7 +281,7 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
             if (before.freeUnits == 0) {
                 return Outcome(
                     false, 0, 0,
-                    "the watch has no room for $name — ${before.faces.size} faces and no free slot",
+                    HuaweiSay.faceNoRoom.of(name, before.faces.size),
                     needsRoom = true,
                     store = before,
                 )
@@ -357,7 +358,7 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
                             state == 1 -> asked = true
                             result != null && result != 0 ->
                                 return noTransfer(
-                                    "the watch refused $name (error $result)", before, sent, blocks, heard,
+                                    HuaweiSay.faceRefused.of(name, result), before, sent, blocks, heard,
                                 )
                             else -> installed = true
                         }
@@ -392,7 +393,7 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
             // instantly — for the rest of its budget, burning a core to report a timeout that was
             // really a hang-up.
             if (!session.isOpen) {
-                return Outcome(false, maxOf(sent, 0), blocks, "the link to the watch closed$shelf · $heard")
+                return Outcome(false, maxOf(sent, 0), blocks, HuaweiSay.faceLinkClosed + shelf + " · $heard")
             }
 
             // Only offer the file once the band has asked for it.
@@ -416,14 +417,14 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
             // the question it needed to ask was already answerable, eight seconds in.
             if (sent == -1 && offeredAt > 0 && System.currentTimeMillis() - offeredAt > roomMs) {
                 return noTransfer(
-                    "the watch asked for $name and then took nothing", before, 0, 0, heard,
+                    HuaweiSay.faceTookNothing.of(name), before, 0, 0, heard,
                     askAgain = true,
                 )
             }
 
             if (sent == 0 && !asked && System.currentTimeMillis() > engageBy) {
                 return noTransfer(
-                    "the watch never asked for $name", before, 0, 0, heard,
+                    HuaweiSay.faceNeverAsked.of(name), before, 0, 0, heard,
                 )
             }
 
@@ -431,7 +432,7 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
                 // Nothing more is sent. The install IS the activation — the band puts the face on
                 // screen itself — and the command that used to follow this line (tag 3 = 02) deletes
                 // a face rather than selecting one, so it threw away the file we had just sent.
-                return Outcome(true, maxOf(sent, 0), blocks, "$name installed$shelf · $heard")
+                return Outcome(true, maxOf(sent, 0), blocks, HuaweiSay.faceInstalled.of(name) + shelf + " · $heard")
             }
 
             // The band asking for a block and then saying nothing is the case the engage timeout
@@ -440,12 +441,12 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
             val silent = System.currentTimeMillis() - lastHeard
             if (silent > silenceMs) {
                 return noTransfer(
-                    "the watch stopped answering ${silent / 1000}s ago, part way through $name",
+                    HuaweiSay.faceStoppedAnswering.of(silent / 1000, name),
                     before, maxOf(sent, 0), blocks, heard,
                 )
             }
         }
-        return Outcome(false, maxOf(sent, 0), blocks, "timed out$shelf · $heard")
+        return Outcome(false, maxOf(sent, 0), blocks, HuaweiSay.faceTimedOut + shelf + " · $heard")
     }
 
     /**
@@ -480,7 +481,7 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
      *
      * @return a one-line account for the sync summary.
      */
-    suspend fun uploadFile(name: String, bytes: ByteArray, fileId: Int, timeoutMs: Long = 15_000): String {
+    suspend fun uploadFile(name: String, bytes: ByteArray, fileId: Int, timeoutMs: Long = 15_000): Loc {
         val cfg = HuaweiCommands
         session.send(cfg.SVC_FILE_UPLOAD, cfg.UPLOAD_REQUEST, cfg.uploadRequest(name, bytes.size, fileId, null, null))
         var sent = 0
@@ -492,7 +493,7 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
                 fun t(n: Int) = tl.firstOrNull { it.tag == n }?.value
                 when (f.commandId) {
                     cfg.UPLOAD_REQUEST -> t(HuaweiProtocol.TAG_RESULT)?.let { HuaweiProtocol.bytesToInt(it) }
-                        ?.takeIf { it != HuaweiProtocol.RESULT_SUCCESS }?.let { return "$name refused ($it)" }
+                        ?.takeIf { it != HuaweiProtocol.RESULT_SUCCESS }?.let { return HuaweiSay.fileRefused.of(name, it) }
                     cfg.UPLOAD_HASH -> session.send(cfg.SVC_FILE_UPLOAD, cfg.UPLOAD_HASH, cfg.uploadHash(fileId, sha256(bytes)))
                     cfg.UPLOAD_PARAMS -> {
                         t(5)?.let { chunk = HuaweiProtocol.bytesToInt(it).coerceIn(64, 4096) }
@@ -505,13 +506,13 @@ class HuaweiUploadClient(private val session: HuaweiSession) {
                     }
                     cfg.UPLOAD_DONE -> {
                         session.send(cfg.SVC_FILE_UPLOAD, cfg.UPLOAD_DONE, cfg.uploadAck(fileId))
-                        return "$name taken ($sent B)"
+                        return HuaweiSay.fileTaken.of(name, sent)
                     }
                 }
             }
-            if (!session.isOpen) return "$name: the link closed"
+            if (!session.isOpen) return HuaweiSay.fileLinkClosed.of(name)
         }
-        return if (sent == 0) "$name: the watch never asked for it" else "$name: $sent B sent, never confirmed"
+        return if (sent == 0) HuaweiSay.fileNeverAsked.of(name) else HuaweiSay.fileUnconfirmed.of(name, sent)
     }
 
     /** Answer one `[offset, length]` request, in as many frames as the chunk size requires. */

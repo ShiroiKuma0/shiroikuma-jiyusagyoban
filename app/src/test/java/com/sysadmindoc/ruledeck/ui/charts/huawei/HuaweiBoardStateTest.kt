@@ -44,7 +44,7 @@ class HuaweiBoardStateTest {
      */
     @Test
     fun `a finished sync still on screen does not hold the board`() {
-        val state = HuaweiBoardState(sync = BoardSync(summary = "1137 samples", last = SyncJob.NORMAL))
+        val state = HuaweiBoardState(sync = BoardSync(summary = com.sysadmindoc.ruledeck.core.huawei.plain("1137 samples"), last = SyncJob.NORMAL))
         assertFalse(state.anyBusy)
     }
 

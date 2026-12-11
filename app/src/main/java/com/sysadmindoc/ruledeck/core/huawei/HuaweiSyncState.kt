@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.huawei
 
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +30,11 @@ data class HuaweiSyncProgress(
     val samples: Int = 0,
     val inserted: Int = 0,
     val percent: Int = 0,
-    val message: String = "",
+    /**
+     * The step's own remark, and at the end the summary — in all three languages, so the window that
+     * shows it picks its language when it draws. `message.en` is what the sync row and the task see.
+     */
+    val message: Loc = NO_LOC,
     /** When this sync was announced, for the elapsed-seconds counter. 0 while idle. */
     val startedAtMillis: Long = 0L,
 ) {
@@ -51,7 +56,7 @@ data class HuaweiSyncTrouble(
     val atMillis: Long,
     /** The whole sync failed; false when it finished but lost [lost] on the way. */
     val failed: Boolean,
-    val message: String,
+    val message: Loc,
     /** The parts a cut link cost a finished sync — sleep · dictionary · ecg — in sync order. */
     val lost: List<String>,
 ) {
@@ -59,8 +64,14 @@ data class HuaweiSyncTrouble(
         private const val CUT = "Broken pipe"
 
         /** Null when there is nothing to tell: the sync went through and no part of it was cut. */
-        fun of(ok: Boolean, message: String, atMillis: Long): HuaweiSyncTrouble? {
-            val lost = message.split(" · ").mapNotNull { part ->
+        fun of(ok: Boolean, message: String, atMillis: Long): HuaweiSyncTrouble? = of(ok, plain(message), atMillis)
+
+        /**
+         * Read from the ENGLISH of [message]: the part names before the colon — `sleep`, `dictionary`,
+         * `ecg` — are the phase keys the dialog words itself, and the cut is Android's own sentence.
+         */
+        fun of(ok: Boolean, message: Loc, atMillis: Long): HuaweiSyncTrouble? {
+            val lost = message.en.split(" · ").mapNotNull { part ->
                 val colon = part.indexOf(": ")
                 if (colon > 0 && part.contains(CUT, ignoreCase = true)) part.substring(0, colon).trim() else null
             }
@@ -136,7 +147,7 @@ object HuaweiSyncState {
         )
     }
 
-    fun phase(phase: String, message: String = "") {
+    fun phase(phase: String, message: Loc = NO_LOC) {
         val current = _progress.value
         // The record counts describe the reading and nothing after it. Left in place, the last
         // window's "4/5" stood beside sleep, dictionary and ECG as if those were stuck at it.
@@ -175,7 +186,7 @@ object HuaweiSyncState {
         _progress.value = _progress.value.copy(samples = samples, inserted = inserted)
     }
 
-    fun finish(message: String, ok: Boolean) {
+    fun finish(message: Loc, ok: Boolean) {
         _progress.value = _progress.value.copy(
             running = false,
             phase = "done",

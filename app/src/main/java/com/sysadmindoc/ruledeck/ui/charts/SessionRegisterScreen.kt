@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,7 +38,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -134,7 +131,6 @@ fun SessionRegisterScreen(
     pageScroll: ScrollState = rememberScrollState(),
     tableScroll: ScrollState = rememberScrollState(),
     onBack: () -> Unit,
-    onSwitchLanguage: suspend () -> Loc? = { null },
 ) {
     if (scoreWeightsOpen && onScoreWeights != null && register != null) {
         NightScoreWeightsPage(
@@ -144,7 +140,6 @@ fun SessionRegisterScreen(
             onChange = onScoreWeights,
             onOpenMarker = onOpenMarker,
             onBack = { onScoreWeightsOpen(false) },
-            onSwitchLanguage = onSwitchLanguage,
         )
         return
     }
@@ -190,7 +185,6 @@ fun SessionRegisterScreen(
             hasInfo = false,
             onBack = onBack,
             onInfo = {},
-            onSwitchLanguage = onSwitchLanguage,
         )
 
         Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

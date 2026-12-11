@@ -9,6 +9,7 @@ import com.sysadmindoc.ruledeck.core.storage.HuaweiSampleEntity
 import com.sysadmindoc.ruledeck.core.storage.HuaweiSleepEntity
 import com.sysadmindoc.ruledeck.core.storage.HuaweiSyncEntity
 import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -111,17 +112,17 @@ object HuaweiSyncRunner {
             // band that is switched off or already speaking to somebody else parked the session
             // before any watchdog covering the session had been armed.
             onPhase("connecting")
-            client.open(address)?.let { throw IllegalStateException(it) }
+            client.open(address)?.let { throw HuaweiSaidException(it) }
             val session = HuaweiSession(client)
             val api = HuaweiClient(session, HuaweiSettings.accountId(context))
             onPhase("handshake")
             val link = api.linkParams()
             api.deviceStatus()
             val authId = HuaweiSettings.authIdSelf(context, address)
-                ?: throw IllegalStateException("not bound — pair the watch first")
+                ?: throw HuaweiSaidException(HuaweiSay.notBound)
             api.securityNegotiation(link.deviceSupportType, authId, android.os.Build.MODEL)
             val token = HuaweiSettings.authToken(context, address)
-                ?: throw IllegalStateException("no stored token — pair the watch first")
+                ?: throw HuaweiSaidException(HuaweiSay.noToken)
             api.authenticate(authId, token, Random.nextLong(1L, Long.MAX_VALUE))
             // The six Huawei Health sends on EVERY reconnect, without which the band never speaks.
             //
@@ -434,7 +435,7 @@ object HuaweiSyncRunner {
         syncId: Long,
         address: String,
         nowSeconds: Long,
-    ): String {
+    ): Loc {
         // From where the last fetch got to; the first time, as far back as sleep looks.
         val since = HuaweiSettings.dictionarySince(context, address)
             .takeIf { it > 0 } ?: ((nowSeconds - SLEEP_LOOKBACK_SEC) * 1000)
@@ -463,11 +464,11 @@ object HuaweiSyncRunner {
         records.maxOfOrNull { it.epochMs }?.let { HuaweiSettings.markDictionary(context, it + 1000, address) }
         // The trace is for the day it fails again; a dictionary that answers needs no transcript.
         val heard = when {
-            fetch.answered > 0 -> ""
-            fetch.heard.isEmpty() -> "; the watch sent nothing on 0x34"
-            else -> "; heard " + fetch.heard.joinToString(" ")
+            fetch.answered > 0 -> NO_LOC
+            fetch.heard.isEmpty() -> HuaweiSay.dictionarySilent
+            else -> HuaweiSay.dictionaryHeard.of(fetch.heard.joinToString(" "))
         }
-        return "${rows.size} dictionary values (${records.size} records; ${fetch.answered}/${fetch.asked} classes answered$heard)"
+        return HuaweiSay.dictionary.of(rows.size, records.size, fetch.answered, fetch.asked, heard)
     }
 
     /**
@@ -517,9 +518,9 @@ object HuaweiSyncRunner {
      *
      * @return a line for the sync summary, empty when the watch asked for nothing.
      */
-    private suspend fun answerGnss(context: Context, session: HuaweiSession, address: String, waitMs: Long): String {
+    private suspend fun answerGnss(context: Context, session: HuaweiSession, address: String, waitMs: Long): Loc {
         var predictedUntil = 0L
-        val notes = ArrayList<String>()
+        val notes = ArrayList<Loc>()
         val rounds = runCatching {
             HuaweiGnssServer.answer(session, address, waitMs, maxMs = GNSS_MAX_MS, supply = { want ->
                 withContext(Dispatchers.IO) {
@@ -529,28 +530,32 @@ object HuaweiSyncRunner {
                         // again would restart its 24-hour count from now.
                         HuaweiGnssServer.Want.PREDICTED ->
                             if (!GnssRebuildSchedule.hasUnservedSet(context)) {
-                                notes += "forecast held for the next build"
+                                notes += HuaweiSay.gnssForecastHeld
                                 null
                             } else HuaweiGnssSupply.predicted(context)?.also { predictedUntil = it.untilMs }
                         HuaweiGnssServer.Want.OTHER -> null
                     }
-                }?.also { notes += it.note }?.files
+                }?.also { notes += it.said }?.files
             })
-        }.getOrElse { return " · satellite: ${it.message ?: it::class.java.simpleName}" }
-        if (rounds.isEmpty()) return ""
+        }.getOrElse { return plain(" · ") + HuaweiSay.satelliteFailed.of(it.said()) }
+        if (rounds.isEmpty()) return NO_LOC
         HuaweiGnssSupply.record(context, rounds, predictedUntil) {}
-        return " · satellite " + rounds.joinToString(", ") { r ->
+        val taken = rounds.map { r ->
             val kind = when (r.want) {
-                HuaweiGnssServer.Want.BROADCAST -> "broadcast"
-                HuaweiGnssServer.Want.PREDICTED -> "forecast"
-                HuaweiGnssServer.Want.OTHER -> r.source?.substringAfterLast('/')?.ifEmpty { null } ?: "other"
+                HuaweiGnssServer.Want.BROADCAST -> HuaweiSay.gnssBroadcast
+                HuaweiGnssServer.Want.PREDICTED -> HuaweiSay.gnssForecast
+                HuaweiGnssServer.Want.OTHER ->
+                    r.source?.substringAfterLast('/')?.ifEmpty { null }?.let(::plain) ?: HuaweiSay.gnssOther
             }
             when {
-                r.offered.isEmpty() -> "$kind declined"
-                r.served.isEmpty() -> "$kind not taken" + (if (r.note.isEmpty()) "" else " (${r.note})")
-                else -> "$kind taken (${r.bytes / 1024} KB)"
+                r.offered.isEmpty() -> HuaweiSay.gnssDeclined.of(kind)
+                r.served.isEmpty() -> HuaweiSay.gnssNotTaken.of(kind) +
+                    (if (r.note.isEmpty()) NO_LOC else plain(" (") + r.said + ")")
+                else -> HuaweiSay.gnssTaken.of(kind, r.bytes / 1024)
             }
-        } + (if (notes.isEmpty()) "" else " — " + notes.joinToString(", "))
+        }.joinLoc(", ")
+        return plain(" · ") + HuaweiSay.satellite.of(taken) +
+            (if (notes.isEmpty()) NO_LOC else plain(" — ") + notes.joinLoc(", "))
     }
 
     /** Whether [address] is a watch (the D3) rather than the Band — the dictionary and ECG exist only there. */
@@ -833,14 +838,14 @@ object HuaweiSyncRunner {
         val assetId = name.substringBefore('_')
         val version = name.substringAfter('_', "")
         if (version.isEmpty()) {
-            return Result.failure(IllegalArgumentException("$name is not <assetId>_<version>"))
+            return Result.failure(HuaweiSaidException(HuaweiSay.faceBadName.of(name)))
         }
         // The metadata sidecar is not optional for a store install: the band needs the face's
         // signed store record before it will take, or keep, the bytes.
         val meta = java.io.File(file.parentFile, "$name.json")
         if (record == "store" && !meta.isFile) {
             return Result.failure(
-                IllegalArgumentException("missing ${meta.name} beside the face — capture it with the file"),
+                HuaweiSaidException(HuaweiSay.faceNoRecord.of(meta.name)),
             )
         }
         val bytes = file.readBytes()
@@ -867,7 +872,7 @@ object HuaweiSyncRunner {
                 return Result.success(
                     HuaweiUploadClient.Outcome(
                         ok = false, bytesSent = 0, blocks = 0,
-                        message = "${evict.first} is still on the watch — nothing was installed",
+                        message = HuaweiSay.faceStillThere.of(evict.first),
                         store = null,
                     ),
                 )
@@ -1623,7 +1628,7 @@ object HuaweiSyncRunner {
         serveSec: Int = 0,
         onPhase: (String) -> Unit = {},
     ): Outcome {
-        fun phase(name: String, message: String = "") {
+        fun phase(name: String, message: Loc = NO_LOC) {
             HuaweiSyncState.phase(name, message)
             // Also into the caller's hands: HuaweiSyncState feeds the UI, but a Task needs the same
             // information in a variable or a failure is unlocatable after the fact.
@@ -1646,7 +1651,7 @@ object HuaweiSyncRunner {
         if (!running.tryLock()) {
             // Deliberately NOT touching HuaweiSyncState: the progress on screen belongs to the sync
             // that holds the lock, and resetting it here would blank a run that is still going.
-            return Outcome.Skipped("a Huawei sync is already running")
+            return Outcome.Skipped(HuaweiSay.huaweiBusy.en)
         }
         val startedAt = System.currentTimeMillis()
         val window = request.windows.firstOrNull()
@@ -1669,22 +1674,25 @@ object HuaweiSyncRunner {
         var written = 0
         var oldestReturned: Long? = null
         var missing = 0
-        var probe = ""
-        var sleepNote = ""
+        var probe = NO_LOC
+        var sleepNote = NO_LOC
 
-        suspend fun close(ok: Boolean, message: String): Outcome {
+        // The summary is built in all three languages for the window; the row, the outcome and with
+        // them every task variable get the English, which is the wording they have always had.
+        suspend fun close(ok: Boolean, said: Loc): Outcome {
+            val message = said.en
             db.huaweiSyncDao().finish(
                 id = syncId, finishedAt = System.currentTimeMillis(), ok = ok,
                 firmware = firmware, battery = battery, recordCount = recordCount,
                 recordsFetched = recordsFetched, oldestReturnedSeconds = oldestReturned,
                 samplesWritten = written, message = message,
             )
-            HuaweiSyncState.finish(message, ok)
+            // The warning rides with the summary on screen exactly as the sync action joins the two
+            // for `%HUAWEI_Summary`, so the dialog can show in its language what the task reads.
+            val warning = if (ok && missing > 0) HuaweiSay.refusedRecords.of(missing) else null
+            HuaweiSyncState.finish(if (warning == null) said else said + " — " + warning, ok)
             return if (ok) {
-                Outcome.Ok(
-                    syncId, message,
-                    if (missing > 0) "the watch refused $missing record(s)" else null,
-                )
+                Outcome.Ok(syncId, message, warning?.en)
             } else {
                 Outcome.Failed(message)
             }
@@ -1708,7 +1716,7 @@ object HuaweiSyncRunner {
                     if (!client.isBonded(request.address) && HuaweiSettings.isBound(context, request.address)) {
                         HuaweiSettings.clearBind(context, request.address)
                     }
-                    phase("pairing", tr("accept on the watch, then on the phone"))
+                    phase("pairing", HuaweiSay.acceptOnWatch)
                     client.ensureBonded(request.address, request.timeoutSec * 1000L) { state ->
                         HuaweiSyncState.phase("pairing", state)
                     }?.let { return@withTimeoutOrNull close(false, it) }
@@ -1749,11 +1757,10 @@ object HuaweiSyncRunner {
                         if (!bond) {
                             return@withTimeoutOrNull close(
                                 false,
-                                "the watch no longer recognises this pairing — it was reset or " +
-                                    "connected to something else. Run 時計接続（D3） to re-bind.",
+                                HuaweiSay.pairingForgotten,
                             )
                         }
-                        phase("handshake", tr("re-binding — the watch forgot this phone"))
+                        phase("handshake", HuaweiSay.rebinding)
                         HuaweiSettings.clearBind(context, request.address)
                         val fresh = api.bind(authId, api.fetchPin(link.authVersion), requestId)
                         HuaweiSettings.saveBind(
@@ -1775,20 +1782,20 @@ object HuaweiSyncRunner {
 
                 // The Watch D3 is given Health's whole reconnect before anything is asked of it: its
                 // dictionary acknowledged our queries and answered none while that was missing.
-                var reconnectNote = ""
+                var reconnectNote = NO_LOC
                 if (!configure && isWatch(context, request.address)) {
-                    phase("device", tr("Health's reconnect"))
+                    phase("device", HuaweiSay.healthReconnect)
                     reconnectNote = runCatching {
                         val r = HuaweiD3Reconnect.run(
                             context, session, api, HuaweiSettings.deviceName(context, request.address) ?: "HUAWEI WATCH D3",
                         )
-                        " · reconnect ${r.answered}/${r.sent} answered, ${r.feature}"
-                    }.getOrElse { " · reconnect: ${it.message ?: it::class.java.simpleName}" }
+                        plain(" · ") + HuaweiSay.reconnect.of(r.answered, r.sent, r.feature)
+                    }.getOrElse { plain(" · ") + HuaweiSay.reconnectFailed.of(it.said()) }
                 }
 
                 // The watch asks for satellite data within seconds of a companion connecting; Health
                 // answers at once, and so does this. Asked again at the end for one raised meanwhile.
-                var gnssNote = ""
+                var gnssNote = NO_LOC
                 if (!configure) {
                     phase("satellite")
                     gnssNote = answerGnss(context, session, request.address, GNSS_FIRST_WAIT_MS)
@@ -1836,7 +1843,7 @@ object HuaweiSyncRunner {
                     // but that is ordinary companion traffic, not setup, so waiting it out would
                     // hold the radio for no reason: the band is single-connection, and a standing
                     // Bluetooth session on this phone once cost 1322 mAh in a day.
-                    phase("serving", tr("the watch is still talking — staying on the line"))
+                    phase("serving", HuaweiSay.stillTalking)
                     var served = 0
                     val startedServing = System.currentTimeMillis()
                     val floor = startedServing + SERVE_MIN_MS
@@ -1851,7 +1858,7 @@ object HuaweiSyncRunner {
                         if (now >= floor && now - lastHeard >= SERVE_QUIET_MS) break
                     }
                     return@withTimeoutOrNull close(
-                        true, "paired and provisioned — answered $served requests",
+                        true, HuaweiSay.paired.of(served),
                     )
                 }
 
@@ -1867,9 +1874,10 @@ object HuaweiSyncRunner {
                     missing += fetch.missing.size
                     // Only when something was actually refused: silence is the expected case, and
                     // a diagnostic that prints on every success stops being read.
-                    if (probe.isEmpty() && fetch.missing.isNotEmpty()) {
-                        probe = "of ${fetch.recordCount}: refused [${fetch.missing.joinToString(",")}]" +
-                            " · returned [${fetch.returnedIndices.joinToString(",")}]"
+                    if (probe.isBlank && fetch.missing.isNotEmpty()) {
+                        probe = HuaweiSay.probe.of(
+                            fetch.recordCount, fetch.missing.joinToString(","), fetch.returnedIndices.joinToString(","),
+                        )
                     }
                     samples += fetch.samples
                     HuaweiSyncState.counted(samples.size, written)
@@ -1912,10 +1920,10 @@ object HuaweiSyncRunner {
                     // Sleep is one record per night, so asking for several days costs nothing.
                     val to = request.windows.first().last
                     storeSleep(db, session, syncId, to - SLEEP_LOOKBACK_SEC, to)
-                }.getOrElse { sleepNote = it.message ?: it::class.java.simpleName; 0 }
+                }.getOrElse { sleepNote = it.said(); 0 }
                 // An empty answer while nights this window covers are already stored is the watch
                 // holding its sleep file back over an open night — see HuaweiSleepHeld.
-                val sleepHeld = nights == 0 && sleepNote.isEmpty() && runCatching {
+                val sleepHeld = nights == 0 && sleepNote.isBlank && runCatching {
                     val to = request.windows.first().last
                     db.huaweiSleepDao().window(to - SLEEP_LOOKBACK_SEC, to).isNotEmpty()
                 }.getOrDefault(false)
@@ -1923,50 +1931,50 @@ object HuaweiSyncRunner {
                 // The Watch D3's own data: the dictionary (blood pressure, skin temperature, arterial
                 // stiffness, the daily summary) and the ECG file. Tolerant like sleep — none of it may
                 // cost what is already written — and only asked of a watch.
-                var dictNote = ""
-                var ecgNote = ""
+                var dictNote = NO_LOC
+                var ecgNote = NO_LOC
                 if (isWatch(context, request.address)) {
                     phase("dictionary")
-                    dictNote = " · " + runCatching {
+                    dictNote = plain(" · ") + runCatching {
                         storeDictionary(db = db, context = context, session = session, syncId = syncId,
                             address = request.address, nowSeconds = request.windows.first().last)
-                    }.getOrElse { "dictionary: ${it.message ?: it::class.java.simpleName}" }
+                    }.getOrElse { HuaweiSay.dictionaryFailed.of(it.said()) }
                     phase("ecg")
                     val ecg = runCatching {
                         storeEcg(db, session, syncId, request.windows.first().last)
-                    }.getOrElse { ecgNote = " · ecg: ${it.message ?: it::class.java.simpleName}"; 0 }
-                    if (ecg > 0) ecgNote = " · $ecg ECG recordings"
+                    }.getOrElse { ecgNote = plain(" · ") + HuaweiSay.ecgFailed.of(it.said()); 0 }
+                    if (ecg > 0) ecgNote = plain(" · ") + HuaweiSay.ecgRecordings.of(ecg)
                 }
 
-                gnssNote += answerGnss(context, session, request.address, 0)
+                gnssNote = gnssNote + answerGnss(context, session, request.address, 0)
 
                 close(
                     true,
-                    "$written samples from $recordsFetched/$recordCount records" +
+                    HuaweiSay.samples.of(written, recordsFetched, recordCount) + " · " +
                         // Always says something about sleep, including when there was none.
                         // Silence here is what hid the first attempt storing nothing at all: the
                         // sync reported success, the count was zero, and nothing said so.
                         (
-                            if (sleepNote.isNotEmpty()) " · sleep: $sleepNote"
-                            else if (nights > 0) " · $nights sleep segments"
-                            else if (sleepHeld) " · ${HuaweiSleepHeld.NOTE}"
-                            else " · no night in the last ${SLEEP_LOOKBACK_SEC / 86_400} days"
+                            if (!sleepNote.isBlank) HuaweiSay.sleepFailed.of(sleepNote)
+                            else if (nights > 0) HuaweiSay.sleepSegments.of(nights)
+                            else if (sleepHeld) HuaweiSay.sleepHeld
+                            else HuaweiSay.noNight.of(SLEEP_LOOKBACK_SEC / 86_400)
                             ) +
-                        (if (beats > 0) " · $beats RR windows" else "") +
-                        (if (beatRecords > 0) " · $beatRecords beat records" else "") +
+                        (if (beats > 0) plain(" · ") + HuaweiSay.rrWindows.of(beats) else NO_LOC) +
+                        (if (beatRecords > 0) plain(" · ") + HuaweiSay.beatRecords.of(beatRecords) else NO_LOC) +
                         reconnectNote + dictNote + ecgNote + gnssNote +
-                        if (probe.isEmpty()) "" else " | $probe",
+                        if (probe.isBlank) NO_LOC else plain(" | ") + probe,
                 )
             }
-            return outcome ?: close(false, "timed out after ${request.timeoutSec}s")
+            return outcome ?: close(false, HuaweiSay.timedOutAfter.of(request.timeoutSec))
         } catch (e: kotlinx.coroutines.CancellationException) {
             // Cancelled from the sync dialog. The row and the progress are still closed — an
             // ordinary suspending write here would be dropped, and the progress left "running"
             // would refuse every sync after it — and the cancellation goes on up.
-            withContext(NonCancellable) { close(false, "cancelled") }
+            withContext(NonCancellable) { close(false, HuaweiSay.cancelled) }
             throw e
         } catch (e: Throwable) {
-            return close(false, e.message ?: e::class.java.simpleName)
+            return close(false, e.said())
         } finally {
             // Always, on every path — including a cancelled one, which is what NonCancellable buys.
             // Holding the link costs battery and locks out everything else; see the note on

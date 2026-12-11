@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.huawei
 
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import com.opentasker.core.huawei.GnssForecastReminder
 import com.opentasker.core.huawei.GnssRebuildSchedule
 import android.content.Context
@@ -34,7 +35,14 @@ object HuaweiGnssSupply {
     fun storeDir(context: Context) = File(File(context.filesDir, "user_files"), "gnss")
 
     /** What [broadcast] or [predicted] found, with a line for the sync summary. */
-    data class Files(val files: Map<String, ByteArray>, val note: String, val untilMs: Long = 0L)
+    data class Files(
+        val files: Map<String, ByteArray>,
+        /** English, for the served log and the action's result. */
+        val note: String,
+        val untilMs: Long = 0L,
+        /** The same line for the sync summary a 健康 window shows, in its three languages. */
+        val said: Loc = plain(note),
+    )
 
     /**
      * The broadcast file, downloaded now — it is a few kilobytes and a second's work, and fresh is
@@ -54,15 +62,16 @@ object HuaweiGnssSupply {
             val bytes = gunzip(raw)
             if (looksLikeRtcm(bytes)) {
                 runCatching { dir.mkdirs(); kept.writeBytes(raw) }
-                return Files(mapOf(BROADCAST_NAME to bytes), "broadcast downloaded")
+                return Files(mapOf(BROADCAST_NAME to bytes), HuaweiSay.gnssBroadcastDownloaded.en, said = HuaweiSay.gnssBroadcastDownloaded)
             }
         }
-        val why = fresh.exceptionOrNull()?.message ?: "not RTCM"
+        val why = fresh.exceptionOrNull()?.saidOrNull() ?: HuaweiSay.gnssNotRtcm
         if (kept.isFile && System.currentTimeMillis() - kept.lastModified() < BROADCAST_FALLBACK_MS) {
             val bytes = gunzip(kept.readBytes())
             if (looksLikeRtcm(bytes)) {
                 val min = (System.currentTimeMillis() - kept.lastModified()) / 60_000
-                return Files(mapOf(BROADCAST_NAME to bytes), "broadcast kept, $min min old (download: $why)")
+                val said = HuaweiSay.gnssBroadcastKept.of(min, why)
+                return Files(mapOf(BROADCAST_NAME to bytes), said.en, said = said)
             }
         }
         return null
@@ -91,7 +100,8 @@ object HuaweiGnssSupply {
         }
         if (windowEnd == 0L || (windowEnd - nowGps) / 3600 < PREDICTED_MIN_HOURS) return null
         val untilMs = HuaweiGnssAction.unixOf(windowEnd)
-        return Files(files, "forecast to ${HuaweiGnssAction.stamp(untilMs)} UTC", untilMs)
+        val said = HuaweiSay.gnssForecastTo.of(HuaweiGnssAction.stamp(untilMs))
+        return Files(files, said.en, untilMs, said)
     }
 
     /**

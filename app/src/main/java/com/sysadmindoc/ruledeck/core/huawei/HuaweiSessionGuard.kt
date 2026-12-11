@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.huawei
 
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -50,12 +51,15 @@ object HuaweiSessionGuard {
     const val GRACE_MS = 5_000L
 
     /** The lock was already held. Deliberately not queued — see [HuaweiSyncRunner]. */
-    class Busy : IllegalStateException("a sync is already running")
+    class Busy : IllegalStateException(HuaweiSay.busy.en), HuaweiLocalized {
+        override val loc: Loc get() = HuaweiSay.busy
+    }
 
     /** The block outlasted its own ceiling even after the link was closed under it. */
-    class Stalled(val timeoutMs: Long) : IllegalStateException(
-        "the watch stopped answering — gave up after ${timeoutMs / 1000}s and hung up",
-    )
+    class Stalled(val timeoutMs: Long) :
+        IllegalStateException(HuaweiSay.stalled.of(timeoutMs / 1000).en), HuaweiLocalized {
+        override val loc: Loc get() = HuaweiSay.stalled.of(timeoutMs / 1000)
+    }
 
     /** So a block whose result is legitimately null is not mistaken for a timeout. */
     private class Held<T>(val value: T)

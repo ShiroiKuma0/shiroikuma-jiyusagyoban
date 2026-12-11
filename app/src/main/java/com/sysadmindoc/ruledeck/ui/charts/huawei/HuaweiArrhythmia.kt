@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.ChartPalette
 import com.sysadmindoc.ruledeck.ui.charts.InfoBody
 import com.sysadmindoc.ruledeck.ui.charts.InfoHeading
@@ -110,7 +111,15 @@ object HuaweiPwaText {
 val PWA_COLOR = ChartPalette.SLEEP_DEEP
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm")
-private val DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd EEE")
+/** The day with its weekday, named in the WINDOW's language rather than the phone's. */
+private fun dayFormat(lang: BandLanguage): DateTimeFormatter = DateTimeFormatter.ofPattern(
+    "yyyy-MM-dd EEE",
+    when (lang) {
+        BandLanguage.EN -> java.util.Locale.ENGLISH
+        BandLanguage.JA -> java.util.Locale.JAPANESE
+        BandLanguage.CS -> java.util.Locale.forLanguageTag("cs")
+    },
+)
 
 /** Checks per local day for the seven days ending today: (day, all, not normal). */
 internal fun pwaWeek(checks: List<HuaweiPwaCheck>, zone: ZoneId, today: LocalDate): List<Triple<LocalDate, Int, Int>> {
@@ -213,7 +222,7 @@ fun HuaweiArrhythmiaDetailScreen(
                 days.forEach { (day, list) ->
                     val bad = list.count { !it.normal }
                     Text(
-                        DAY.format(day) + " · " + HuaweiPwaText.dayLine[lang].format(list.size) +
+                        dayFormat(lang).format(day) + " · " + HuaweiPwaText.dayLine[lang].format(list.size) +
                             if (bad > 0) " · ${HuaweiPwaText.abnormal[lang]} $bad" else "",
                         style = MaterialTheme.typography.titleSmall, color = PWA_COLOR,
                     )
@@ -231,11 +240,11 @@ fun HuaweiArrhythmiaDetailScreen(
         item("info") {
             SectionCard(accent = PWA_COLOR) {
                 SectionTitle(HuaweiPwaText.title[lang], PWA_COLOR)
-                InfoHeading(Loc("What it is", "これは何か", "Co to je")[lang])
+                InfoHeading(HuaweiText.infoWhat[lang])
                 InfoBody(HuaweiPwaText.what[lang])
                 InfoHeading(Loc("How it is drawn", "どう描いているか", "Jak je to vykresleno")[lang])
                 InfoBody(HuaweiPwaText.how[lang])
-                InfoHeading(Loc("What we do not know", "分かっていないこと", "Co nevíme")[lang])
+                InfoHeading(HuaweiText.infoCaveat[lang])
                 InfoBody(HuaweiPwaText.caveat[lang])
             }
         }

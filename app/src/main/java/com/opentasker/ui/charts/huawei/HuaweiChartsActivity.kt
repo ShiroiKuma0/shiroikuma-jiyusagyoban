@@ -64,7 +64,7 @@ class HuaweiChartsActivity : ComponentActivity() {
         // Seeded per launch. The Huawei window keeps its OWN language setting rather than sharing
         // the Hume band's: they are two windows with two settings tasks, and one key would mean
         // switching the language in one silently switching the other.
-        val lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)
+        val lang = CzechDisplay.shown(HuaweiSettings.language(applicationContext))
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             val chartStyle = remember(themePrefs) { ChartStyle.from(themePrefs) }

@@ -86,21 +86,11 @@ class BandSessionAction : Action {
                     report("session started")
                 }
             }
-            "pick" -> {
-                // Opens the chart with a span picker. The Action cannot know when the session was —
-                // only 白い熊 can, by looking at the shape — so this hands over rather than guessing.
-                com.opentasker.ui.charts.BandChartsActivity.open(
-                    app,
-                    metric = com.sysadmindoc.ruledeck.ui.charts.MetricSpecs.KEY_MARK_SESSION,
-                    spanMinutes = null,
-                )
-                report("opened the session picker")
-            }
             "clear" -> {
                 TrainingSessions.clear(app)
                 report("all marked sessions cleared")
             }
-            else -> ActionResult.Failure("mode must be start, end, log, toggle, pick or clear")
+            else -> ActionResult.Failure("mode must be start, end, log, toggle or clear")
         }
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiWorkoutStore
 import com.sysadmindoc.ruledeck.ui.charts.BodyText
 import com.sysadmindoc.ruledeck.ui.charts.ChartPalette
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.NoteText
@@ -113,7 +114,7 @@ fun WalkMetricsCards(walk: HuaweiWorkoutStore.Workout, effort: HuaweiWorkoutStor
             val most = zones.max().coerceAtLeast(1)
             // Highest zone first, as the watch lists them.
             for (i in zones.indices.reversed()) {
-                ZoneRow(t.zoneNames[i][lang], zones[i], most)
+                ZoneRow(t.zoneNames[i][lang], zones[i], most, lang)
             }
             NoteText(t.zonesNote[lang])
         }
@@ -184,7 +185,7 @@ fun WalkMetricsCards(walk: HuaweiWorkoutStore.Workout, effort: HuaweiWorkoutStor
                 )
             }
             recovery?.let {
-                BodyText("${t.recoveryTime[lang]}: ${hoursMinutes(it)}")
+                BodyText("${t.recoveryTime[lang]}: ${hoursMinutes(it, lang)}")
                 NoteText(t.recoveryNote[lang])
             }
         }
@@ -192,12 +193,12 @@ fun WalkMetricsCards(walk: HuaweiWorkoutStore.Workout, effort: HuaweiWorkoutStor
 }
 
 @Composable
-private fun ZoneRow(name: String, seconds: Int, most: Int) {
+private fun ZoneRow(name: String, seconds: Int, most: Int, lang: BandLanguage) {
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(name, style = MaterialTheme.typography.bodyMedium)
             // Whole minutes, rounded down, as the watch prints them (1770 s → "29 min").
-            Text("${seconds / 60} min", style = MaterialTheme.typography.bodyMedium)
+            Text(HuaweiText.minutes[lang].format(seconds / 60), style = MaterialTheme.typography.bodyMedium)
         }
         Box(
             Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
@@ -276,4 +277,6 @@ private fun pace(secondsPerKm: Double): String {
 private fun metres(dm: Int) = "%.1f m".format(Locale.US, dm / 10.0)
 private fun metres(dm: Double) = "%.1f m".format(Locale.US, dm / 10.0)
 private fun hms(s: Long) = "%02d:%02d:%02d".format(Locale.US, s / 3600, s % 3600 / 60, s % 60)
-private fun hoursMinutes(min: Int) = if (min % 60 == 0) "${min / 60} h" else "${min / 60} h ${min % 60} min"
+private fun hoursMinutes(min: Int, lang: BandLanguage) =
+    if (min % 60 == 0) HuaweiText.hours[lang].format(min / 60)
+    else HuaweiText.hoursMinutes[lang].format(min / 60, min % 60)

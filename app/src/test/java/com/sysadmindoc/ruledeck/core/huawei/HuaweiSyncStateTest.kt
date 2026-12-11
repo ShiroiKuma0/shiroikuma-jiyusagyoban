@@ -79,12 +79,12 @@ class HuaweiSyncStateTest {
         HuaweiSyncState.arm()
         HuaweiSyncState.begin(1)
         HuaweiSyncState.counted(samples = 120, inserted = 118)
-        HuaweiSyncState.finish("120 samples", ok = true)
+        HuaweiSyncState.finish(plain("120 samples"), ok = true)
         val p = HuaweiSyncState.progress.value
         assertFalse(p.running)
         assertEquals("done", p.phase)
         assertEquals(100, p.percent)
-        assertEquals("120 samples", p.message)
+        assertEquals("120 samples", p.message.en)
         assertEquals(120, p.samples)
         assertEquals(118, p.inserted)
     }
@@ -92,7 +92,7 @@ class HuaweiSyncStateTest {
     @Test
     fun `arm is available again after finish`() {
         HuaweiSyncState.arm()
-        HuaweiSyncState.finish("done", ok = true)
+        HuaweiSyncState.finish(plain("done"), ok = true)
         assertTrue("a finished sync must not block the next one", HuaweiSyncState.arm())
     }
 

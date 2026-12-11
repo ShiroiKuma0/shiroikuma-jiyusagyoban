@@ -26,6 +26,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSleep
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.ChartCard
 import com.sysadmindoc.ruledeck.ui.charts.ChartPalette
 import com.sysadmindoc.ruledeck.ui.charts.ChartTicks
@@ -109,15 +110,19 @@ fun HuaweiSleepCard(
         val night = java.util.Calendar.getInstance().apply { timeInMillis = s.endSeconds * 1000L }
         ((today.timeInMillis / 86_400_000L) - (night.timeInMillis / 86_400_000L)).toInt()
     }
-    val dated = remember(s) {
-        java.text.SimpleDateFormat("M月d日", java.util.Locale.getDefault())
-            .format(java.util.Date(s.startSeconds * 1000L))
+    val dated = remember(s, lang) {
+        // The day as the window's language writes it: 12月3日, Dec 3, 3. 12.
+        when (lang) {
+            BandLanguage.JA -> java.text.SimpleDateFormat("M月d日", java.util.Locale.JAPAN)
+            BandLanguage.EN -> java.text.SimpleDateFormat("MMM d", java.util.Locale.ENGLISH)
+            BandLanguage.CS -> java.text.SimpleDateFormat("d. M.", java.util.Locale.US)
+        }.format(java.util.Date(s.startSeconds * 1000L))
     }
 
     ChartCard(
         title = if (nightsAgo <= 0) HuaweiText.sleepTitle[lang]
         else "${HuaweiText.sleepOlderNight[lang]} · $dated ($nightsAgo ${HuaweiText.sleepStale[lang]})",
-        headline = atCrosshair?.let { labelOf(it.stage)[lang] } ?: HuaweiSleepFormat.hm(s.asleepSeconds),
+        headline = atCrosshair?.let { labelOf(it.stage)[lang] } ?: HuaweiSleepFormat.hm(s.asleepSeconds, lang),
         unit = "",
         band = null,
         subtitle = atCrosshair?.let { crosshairTimeLabel(crosshair.tMs!!) }
@@ -266,7 +271,7 @@ private fun StageLegend(session: HuaweiSleep.Session) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(11.dp).clip(RoundedCornerShape(3.dp)).background(colorOf(stage)))
-                NoteText("${labelOf(stage)[lang]} ${HuaweiSleepFormat.hm(totals[stage] ?: 0)}")
+                NoteText("${labelOf(stage)[lang]} ${HuaweiSleepFormat.hm(totals[stage] ?: 0, lang)}")
             }
         }
     }
@@ -279,8 +284,9 @@ internal object HuaweiSleepFormat {
         CLOCK.format(java.time.Instant.ofEpochSecond(epochSeconds).atOwn(com.sysadmindoc.ruledeck.core.time.OwnZone.id()))
 
     /** Hours and minutes, never a bare minute count — nobody reads a night in minutes. */
-    fun hm(seconds: Int): String {
+    fun hm(seconds: Int, lang: BandLanguage): String {
         val m = seconds / 60
-        return if (m >= 60) "${m / 60}h ${m % 60}m" else "${m}m"
+        return if (m >= 60) HuaweiText.compactHoursMinutes[lang].format(m / 60, m % 60)
+        else HuaweiText.compactMinutes[lang].format(m)
     }
 }

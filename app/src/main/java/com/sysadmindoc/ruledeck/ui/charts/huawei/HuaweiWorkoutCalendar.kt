@@ -206,10 +206,8 @@ private fun WorkoutPickerDialog(
 ) {
     val lang = LocalBandLanguage.current
     val clock = remember { java.text.SimpleDateFormat("HH:mm", java.util.Locale.US) }
-    // The weekday stays Japanese whatever the window's language pill says — 白い熊 asked for that
-    // shape everywhere a walk is dated, and a date that changes its own alphabet is a different
-    // date to scan for.
-    val date = remember { java.text.SimpleDateFormat("yyyy-MM-dd (E)", java.util.Locale.JAPANESE) }
+    // The weekday in the window's language — 日, Sun, ne — as everywhere a walk is dated on screen.
+    val date = remember { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US) }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Column(
             Modifier
@@ -227,7 +225,12 @@ private fun WorkoutPickerDialog(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            SectionTitle(date.format(java.util.Date(sessions.first().startSeconds * 1000)), ANNOTATION_INK)
+            SectionTitle(
+                java.util.Date(sessions.first().startSeconds * 1000).let {
+                    "${date.format(it)} (${com.sysadmindoc.ruledeck.ui.charts.weekdayShort(it.time, lang)})"
+                },
+                ANNOTATION_INK,
+            )
             for (session in sessions) {
                 Column(
                     Modifier
@@ -249,7 +252,7 @@ private fun WorkoutPickerDialog(
                     NoteText(
                         if (session.hasTrack) walkStats(session, lang)
                         else listOfNotNull(
-                            session.durationSeconds?.let { hhmm(it) },
+                            session.durationSeconds?.let { hhmm(it, lang) },
                             session.calories?.let { "$it kcal" },
                         ).joinToString(" · "),
                     )

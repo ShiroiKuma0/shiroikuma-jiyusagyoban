@@ -211,14 +211,10 @@
 : Zavolá poskytovatele obsahu jiné aplikace; zda odpoví, rozhoduje ta aplikace.
 = Copies a content URI another app has lent us into a local file.
 : Zkopíruje URI obsahu, které nám zapůjčila jiná aplikace, do místního souboru.
-= Opens the 健康 window on data already stored on this device. Needs no permission.
-: Otevře okno 健康 s daty, která jsou v tomto zařízení již uložena. Nevyžaduje žádné oprávnění.
 = Opens the 健康（Huawei） window on data already stored on this device. Needs no permission.
 : Otevře okno 健康（Huawei） s daty, která jsou v tomto zařízení již uložena. Nevyžaduje žádné oprávnění.
 = Opens 健康 -- [727], the board every other band window is reached from. Needs no permission.
 : Otevře 健康 -- [727], přehled, ze kterého se dostanete do všech ostatních oken náramku. Nevyžaduje žádné oprávnění.
-= Reads the Hume Band's stored health history over Bluetooth — needs the Nearby devices (Bluetooth) permission.
-: Přečte historii zdravotních dat uloženou v náramku Hume Band přes Bluetooth — vyžaduje oprávnění Zařízení v okolí (Bluetooth).
 = Reads the HUAWEI Band 11 Pro's stored health history over Bluetooth Classic RFCOMM — the band must be paired first, and it needs the Nearby devices (Bluetooth) permission.
 : Přečte historii zdravotních dat uloženou v HUAWEI Band 11 Pro přes Bluetooth Classic RFCOMM — náramek musí být nejprve spárován a vyžaduje oprávnění Zařízení v okolí (Bluetooth).
 = Lists the HUAWEI watches and bands near this phone with their Bluetooth addresses, for setting up a new watch — needs the Nearby devices (Bluetooth) permission. It searches and reads the system's list of paired devices; it changes nothing.
@@ -277,14 +273,10 @@
 : Vloží text do textového pole aplikace v popředí — například do vyhledávání — pomocí služby přístupnosti. Napíše i japonštinu, což vstup kláves přes shell nedokáže.
 = Reads the walks the band recorded and downloads their GPS tracks, writing a .gpx and the raw file to a directory — needs the Nearby devices (Bluetooth) permission. It reads from the band only; nothing is sent anywhere.
 : Přečte procházky zaznamenané náramkem a stáhne jejich GPS trasy, přičemž do adresáře zapíše soubor .gpx a původní soubor — vyžaduje oprávnění Zařízení v okolí (Bluetooth). Z náramku jen čte; nikam se nic neodesílá.
-= Opens a window putting the two bands side by side. It reads what has already been synced and touches no device.
-: Otevře okno, ve kterém jsou oba náramky vedle sebe. Čte to, co už bylo synchronizováno, a nesahá na žádné zařízení.
 = Asks the paired HUAWEI band which services and commands it supports, and writes the answer to a file. The census and the known count queries only read; the optional unknown-command sweep may set something on the band and is off by default. Needs the Nearby devices (Bluetooth) permission.
 : Zeptá se spárovaného náramku HUAWEI, které služby a příkazy podporuje, a odpověď zapíše do souboru. Soupis a dotazy na známé počty jen čtou; volitelné procházení neznámých příkazů může v náramku něco nastavit a ve výchozím stavu je vypnuté. Vyžaduje oprávnění Zařízení v okolí (Bluetooth).
 = Pairs the HUAWEI Band 11 Pro with this phone and provisions it — needs the Nearby devices (Bluetooth) permission, and two confirmations that cannot be automated: one on the band, one on the phone.
 : Spáruje HUAWEI Band 11 Pro s tímto telefonem a připraví ho k provozu — vyžaduje oprávnění Zařízení v okolí (Bluetooth) a dvě potvrzení, která nelze automatizovat: jedno na náramku, jedno v telefonu.
-= Listens for nearby Bluetooth devices to find the band's address — needs the Nearby devices (Bluetooth) permission.
-: Naslouchá zařízením Bluetooth v okolí, aby našel adresu náramku — vyžaduje oprávnění Zařízení v okolí (Bluetooth).
 = Reads the device's position into variables — needs the Location permission.
 : Načte polohu zařízení do proměnných — vyžaduje oprávnění Poloha.
 = Aborts a running speed test immediately.

@@ -256,13 +256,13 @@ fun HuaweiBloodPressureDetailScreen(
         item("info") {
             SectionCard(accent = accent) {
                 SectionTitle(HuaweiD3Text.bloodPressure[lang], accent)
-                InfoHeading(Loc("What it is", "これは何か", "Co to je")[lang])
+                InfoHeading(HuaweiText.infoWhat[lang])
                 InfoBody(HuaweiD3Text.bpWhat[lang])
                 InfoHeading(Loc("How it is drawn", "どう描いているか", "Jak je to vykresleno")[lang])
                 InfoBody(HuaweiD3Text.bpHow[lang])
-                InfoHeading(Loc("How to read it", "どう読むか", "Jak to číst")[lang])
+                InfoHeading(HuaweiText.infoRead[lang])
                 InfoBody(HuaweiD3Text.bpRead[lang])
-                InfoHeading(Loc("What we do not know", "分かっていないこと", "Co nevíme")[lang])
+                InfoHeading(HuaweiText.infoCaveat[lang])
                 InfoBody(HuaweiD3Text.bpCaveat[lang])
             }
         }
@@ -392,9 +392,9 @@ fun HuaweiEcgDetailScreen(
         item("info") {
             SectionCard(accent = ECG_COLOR) {
                 SectionTitle(HuaweiD3Text.ecg[lang], ECG_COLOR)
-                InfoHeading(Loc("What it is", "これは何か", "Co to je")[lang])
+                InfoHeading(HuaweiText.infoWhat[lang])
                 InfoBody(HuaweiD3Text.ecgWhat[lang])
-                InfoHeading(Loc("What we do not know", "分かっていないこと", "Co nevíme")[lang])
+                InfoHeading(HuaweiText.infoCaveat[lang])
                 InfoBody(HuaweiD3Text.ecgCaveat[lang])
             }
         }

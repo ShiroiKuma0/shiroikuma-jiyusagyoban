@@ -20,7 +20,15 @@ import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncState
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiWorkoutStore
-import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.core.huawei.HuaweiSay
+import com.sysadmindoc.ruledeck.core.huawei.NO_LOC
+import com.sysadmindoc.ruledeck.core.huawei.isBlank
+import com.sysadmindoc.ruledeck.core.huawei.joinLoc
+import com.sysadmindoc.ruledeck.core.huawei.of
+import com.sysadmindoc.ruledeck.core.huawei.plain
+import com.sysadmindoc.ruledeck.core.huawei.plus
+import com.sysadmindoc.ruledeck.core.huawei.said
+import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -68,12 +76,12 @@ object HuaweiSyncSession {
                     SyncJob.NORMAL, SyncJob.FULL -> syncWithRestarts(app, job, startedAt)
                     SyncJob.STATE -> {
                         runTask(app, SYNC_STATE_TASK)
-                        syncStateReadout(app)
+                        syncStateReadout()
                     }
                     SyncJob.WORKOUTS -> workouts(app, startedAt)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
-                end(app, job, startedAt, CANCELLED[lang(app)])
+                end(app, job, startedAt, CANCELLED)
                 throw e
             }
             end(app, job, startedAt, summary)
@@ -88,14 +96,16 @@ object HuaweiSyncSession {
         run?.cancel()
     }
 
-    private fun lang(context: Context) = BandLanguage.parse(HuaweiSettings.language(context))
+    /** The language the Huawei windows show now — what the notification, which has no window, follows. */
+    private fun lang(context: Context) =
+        CzechDisplay.shown(HuaweiSettings.language(context))
 
     private fun at(startedAt: Long) = ((System.currentTimeMillis() - startedAt) / 1000).toInt()
 
-    private fun end(context: Context, job: SyncJob, startedAt: Long, summary: String) {
+    private fun end(context: Context, job: SyncJob, startedAt: Long, summary: Loc) {
         _state.update {
             it.copy(
-                running = null, last = job, phase = "done", percent = null, count = "",
+                running = null, last = job, phase = "done", percent = null, count = NO_LOC,
                 summary = summary, lines = it.lines + SyncLine(at(startedAt), "done"),
             )
         }
@@ -103,7 +113,7 @@ object HuaweiSyncSession {
     }
 
     /** A step as a new line — only when it is a new step; the runner re-announces with every record. */
-    private fun step(startedAt: Long, phase: String, message: String = "") = _state.update { s ->
+    private fun step(startedAt: Long, phase: String, message: Loc = NO_LOC) = _state.update { s ->
         val last = s.lines.lastOrNull()
         // A full sync walks many windows, each counting then reading: one line for each of the two,
         // with the window number in the counter, rather than two lines per window.
@@ -117,9 +127,8 @@ object HuaweiSyncSession {
      * 2026-11-10: “restart the sync, so we keep it running there and see what happens”). Cancel is
      * what stops it; [MAX_ATTEMPTS] is only the floor under a phone whose Bluetooth never returns.
      */
-    private suspend fun syncWithRestarts(context: Context, job: SyncJob, startedAt: Long): String {
+    private suspend fun syncWithRestarts(context: Context, job: SyncJob, startedAt: Long): Loc {
         val task = if (job == SyncJob.NORMAL) BOARD_TILES.first { it.key == "sync" }.task else SYNC_FULL_TASK
-        val lang = lang(context)
         var attempt = 1
         while (true) {
             val since = System.currentTimeMillis()
@@ -130,20 +139,20 @@ object HuaweiSyncSession {
             } finally {
                 watch.cancel()
             }
-            val summary = PersistentGlobalScope.snapshotAll()["HUAWEI_Summary"].orEmpty()
+            val summary = summaryOf(since)
             val trouble = HuaweiSyncState.trouble.value?.takeIf { it.atMillis >= since }
             HuaweiSyncState.dismissTrouble()
             val cut = trouble != null &&
-                (trouble.lost.isNotEmpty() || trouble.message.contains("Broken pipe", ignoreCase = true))
+                (trouble.lost.isNotEmpty() || trouble.message.en.contains("Broken pipe", ignoreCase = true))
             if (!cut || attempt >= MAX_ATTEMPTS) return summary
-            val lost = trouble!!.lost.joinToString(" · ") { phaseLabel(it)[lang] }
+            val lost = trouble!!.lost.map { phaseLabel(it) }.joinLoc(" · ")
             _state.update { s ->
                 s.copy(
-                    cuts = s.cuts + 1, phase = "starting", percent = null, count = "",
+                    cuts = s.cuts + 1, phase = "starting", percent = null, count = NO_LOC,
                     lines = s.lines + SyncLine(
                         at(startedAt), "cut",
-                        CUT_LINE[lang].format(
-                            if (lost.isEmpty()) CUT_ALL[lang] else CUT_LOST[lang].format(lost),
+                        CUT_LINE.of(
+                            if (lost.isBlank) CUT_ALL else CUT_LOST.of(lost),
                             RESTART_DELAY_MS / 1000, attempt + 1,
                         ),
                         alarm = true,
@@ -158,6 +167,34 @@ object HuaweiSyncSession {
     }
 
     /**
+     * How the sync that began after [since] ended, in the three languages.
+     *
+     * The task writes `%HUAWEI_Summary`, and that is English for every task that reads it. The same
+     * words are in the runner's finished state as a [Loc] — the summary and its warning — so the
+     * dialog takes them from there and adds the one note the action appends by itself. Only a sync
+     * that never reached the runner (the task missing, another sync holding the watch) has nothing
+     * but the variable.
+     */
+    private fun summaryOf(since: Long): Loc {
+        val g = PersistentGlobalScope.snapshotAll()
+        val text = g["HUAWEI_Summary"].orEmpty()
+        val p = HuaweiSyncState.progress.value
+        val finished = p.takeIf { !it.running && it.phase == "done" && it.startedAtMillis >= since - 1_000 }
+            ?.message?.takeIf { !it.isBlank && text.startsWith(it.en) }
+        if (finished == null) {
+            return if (text.startsWith(HuaweiSay.huaweiBusy.en)) {
+                HuaweiSay.huaweiBusy + text.removePrefix(HuaweiSay.huaweiBusy.en)
+            } else {
+                plain(text)
+            }
+        }
+        val tail = text.removePrefix(finished.en)
+        val unclean = g["HUAWEI_LastSessionUnclean"].orEmpty()
+        val note = HuaweiSay.uncleanSession.of(unclean)
+        return if (unclean.isNotEmpty() && tail == note.en) finished + note else finished + tail
+    }
+
+    /**
      * Follow the runner's own progress while the task runs. Only emissions from a sync that began
      * after [since] count: until the runner calls `begin`, the flow still holds the previous sync's
      * finished state, and showing that as this run's progress would be a lie.
@@ -167,22 +204,21 @@ object HuaweiSyncSession {
             if (!p.running || p.startedAtMillis < since - 1_000) return@collect
             step(startedAt, p.phase, p.message)
             val reading = p.phase == "reading" && p.recordCount > 0
-            val lang = lang(context)
             _state.update {
                 it.copy(
                     percent = if (reading) p.percent else null,
                     count = listOfNotNull(
                         p.windowCount.takeIf { n -> n > 1 && p.windowIndex > 0 }
-                            ?.let { n -> Loc("window %d / %d", "窓 %d / %d", "okno %d / %d")[lang].format(p.windowIndex, n) },
-                        if (reading) Loc("record %d / %d", "記録 %d / %d", "záznam %d / %d")[lang].format(p.recordIndex, p.recordCount) else null,
-                        p.samples.takeIf { n -> n > 0 }?.let { n -> Loc("%d samples", "標本 %d", "vzorky: %d")[lang].format(n) },
-                    ).joinToString(" · "),
+                            ?.let { n -> Loc("window %d / %d", "窓 %d / %d", "okno %d / %d").of(p.windowIndex, n) },
+                        if (reading) Loc("record %d / %d", "記録 %d / %d", "záznam %d / %d").of(p.recordIndex, p.recordCount) else null,
+                        p.samples.takeIf { n -> n > 0 }?.let { n -> Loc("%d samples", "標本 %d", "vzorky: %d").of(n) },
+                    ).joinLoc(" · "),
                 )
             }
         }
     }
 
-    private suspend fun workouts(context: Context, startedAt: Long): String {
+    private suspend fun workouts(context: Context, startedAt: Long): Loc {
         val now = System.currentTimeMillis() / 1000
         val result = HuaweiSyncRunner.fetchWorkouts(
             context,
@@ -194,18 +230,17 @@ object HuaweiSyncSession {
             onProgress = { done, total ->
                 if (done == 0) step(startedAt, "workouts")
                 _state.update {
-                    it.copy(percent = if (total > 0) done * 100 / total else 100, count = "$done / $total")
+                    it.copy(percent = if (total > 0) done * 100 / total else 100, count = plain("$done / $total"))
                 }
             },
         )
-        val lang = lang(context)
         return result.fold(
             onSuccess = { fetched ->
-                HuaweiWorkoutStore.Kind.entries.joinToString(" · ") { kind ->
-                    "${HuaweiText.titleFor(kind)[lang]} ${fetched.count { kind.matches(it.summary.type) }}"
-                }
+                HuaweiWorkoutStore.Kind.entries.map { kind ->
+                    HuaweiText.titleFor(kind) + " ${fetched.count { kind.matches(it.summary.type) }}"
+                }.joinLoc(" · ")
             },
-            onFailure = { it.message ?: it::class.java.simpleName },
+            onFailure = { it.said() },
         )
     }
 
@@ -237,21 +272,20 @@ object HuaweiSyncSession {
     }
 
     /** What 同期状態 decided, said in the dialog too — the task itself only raises or clears a notification. */
-    private fun syncStateReadout(context: Context): String {
+    private fun syncStateReadout(): Loc {
         val g = PersistentGlobalScope.snapshotAll()
-        val lang = lang(context)
         val last = g["HUAWEI_LastSuccess"].orEmpty()
         if (last.isBlank()) {
-            return Loc("No sync has ever succeeded.", "一度も同期に成功していません。", "Synchronizace se dosud nikdy nezdařila.")[lang]
+            return Loc("No sync has ever succeeded.", "一度も同期に成功していません。", "Synchronizace se dosud nikdy nezdařila.")
         }
         return listOfNotNull(
-            Loc("Last success %s", "最後の成功 %s", "Naposledy úspěšně %s")[lang].format(last),
-            g["HUAWEI_AgeHours"]?.takeIf { it.isNotBlank() }?.let { Loc("%s h ago", "%s 時間前", "před %s h")[lang].format(it) },
+            Loc("Last success %s", "最後の成功 %s", "Naposledy úspěšně %s").of(last),
+            g["HUAWEI_AgeHours"]?.takeIf { it.isNotBlank() }?.let { Loc("%s h ago", "%s 時間前", "před %s h").of(it) },
             g["Huawei_WarnAfterHours"]?.takeIf { it.isNotBlank() && !it.startsWith("%") }
-                ?.let { Loc("warns after %s h", "警告 %s 時間後", "varuje po %s h")[lang].format(it) },
-            g["HUAWEI_BatteryPct"]?.takeIf { it.isNotBlank() }?.let { Loc("battery %s %%", "電池 %s %%", "baterie %s %%")[lang].format(it) },
-            g["HUAWEI_SyncCount"]?.takeIf { it.isNotBlank() }?.let { Loc("%s syncs", "同期 %s 回", "synchronizace: %s")[lang].format(it) },
-        ).joinToString(" · ")
+                ?.let { Loc("warns after %s h", "警告 %s 時間後", "varuje po %s h").of(it) },
+            g["HUAWEI_BatteryPct"]?.takeIf { it.isNotBlank() }?.let { Loc("battery %s %%", "電池 %s %%", "baterie %s %%").of(it) },
+            g["HUAWEI_SyncCount"]?.takeIf { it.isNotBlank() }?.let { Loc("%s syncs", "同期 %s 回", "synchronizace: %s").of(it) },
+        ).joinLoc(" · ")
     }
 
     // --- the notification: how a hidden run is found again -------------------------------------
@@ -293,11 +327,11 @@ object HuaweiSyncSession {
         )
     }
 
-    private fun notifyDone(context: Context, summary: String) {
+    private fun notifyDone(context: Context, summary: Loc) {
         val nm = manager(context) ?: return
         val lang = lang(context)
         val cuts = _state.value.cuts
-        val text = listOfNotNull(NOTE_CUTS[lang].format(cuts).takeIf { cuts > 0 }, summary.takeIf { it.isNotBlank() })
+        val text = listOfNotNull(NOTE_CUTS[lang].format(cuts).takeIf { cuts > 0 }, summary[lang].takeIf { it.isNotBlank() })
             .joinToString("\n")
         nm.notify(
             NOTIFICATION_ID,

@@ -138,7 +138,7 @@ internal fun effortStats(
     effort: HuaweiWorkoutStore.Effort?,
     lang: BandLanguage,
 ): String {
-    val mins = walk.durationSeconds?.let { "${HuaweiText.walksActive[lang]} ${hhmm(it)}" }
+    val mins = walk.durationSeconds?.let { "${HuaweiText.walksActive[lang]} ${hhmm(it, lang)}" }
     val kcal = walk.calories?.let { "$it ${HuaweiText.walksCalories[lang]}" }
     val hr = effort?.meanHeart?.let { "%.0f bpm".format(Locale.US, it) }
     return listOfNotNull(mins, kcal, hr).joinToString(" · ")

@@ -131,15 +131,15 @@ fun HuaweiValueDetailScreen(
         item("info") {
             SectionCard(accent = accent) {
                 SectionTitle(spec.label[lang], accent)
-                InfoHeading(Loc("What it is", "これは何か", "Co to je")[lang])
+                InfoHeading(HuaweiText.infoWhat[lang])
                 InfoBody(spec.info.whatItIs[lang])
-                InfoHeading(Loc("How it is measured", "どう測っているか", "Jak se měří")[lang])
+                InfoHeading(HuaweiText.infoHow[lang])
                 InfoBody(spec.info.howMeasured[lang])
                 InfoHeading(Loc("How it is drawn", "どう描いているか", "Jak je to vykresleno")[lang])
                 InfoBody(HOW_DRAWN[lang])
-                InfoHeading(Loc("How to read it", "どう読むか", "Jak to číst")[lang])
+                InfoHeading(HuaweiText.infoRead[lang])
                 InfoBody(spec.info.howToRead[lang])
-                InfoHeading(Loc("What we do not know", "分かっていないこと", "Co nevíme")[lang])
+                InfoHeading(HuaweiText.infoCaveat[lang])
                 InfoBody(spec.info.caveat[lang])
             }
         }

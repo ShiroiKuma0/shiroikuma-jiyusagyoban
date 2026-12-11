@@ -69,7 +69,7 @@ object HuaweiD3Reconnect {
     const val FEATURE_ASSET = "huawei/feature_CZ_device.txt"
     const val FEATURE_FILE_ID = 0x0F
 
-    data class Result(val sent: Int, val answered: Int, val feature: String)
+    data class Result(val sent: Int, val answered: Int, val feature: com.sysadmindoc.ruledeck.ui.charts.Loc)
 
     suspend fun run(
         context: android.content.Context,
@@ -81,7 +81,7 @@ object HuaweiD3Reconnect {
         val cfg = HuaweiCommands
         var sent = 0
         var answered = 0
-        var feature = "not sent"
+        var feature = HuaweiSay.featureNotSent
         runCatching { api.readCapabilities() }
         val account = HuaweiSettings.accountId(context)
         account?.let {
@@ -98,7 +98,7 @@ object HuaweiD3Reconnect {
                 }
                 FEATURE -> {
                     val bytes = runCatching { context.assets.open(FEATURE_ASSET).use { it.readBytes() } }.getOrNull()
-                    feature = if (bytes == null) "asset missing" else
+                    feature = if (bytes == null) HuaweiSay.featureMissing else
                         HuaweiUploadClient(session).uploadFile(FEATURE_FILE, bytes, FEATURE_FILE_ID)
                 }
                 else -> {

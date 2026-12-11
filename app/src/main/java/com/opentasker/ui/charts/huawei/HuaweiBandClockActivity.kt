@@ -47,6 +47,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.sysadmindoc.ruledeck.core.huawei.plain
+import com.sysadmindoc.ruledeck.core.huawei.saidOrNull
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
@@ -94,7 +97,7 @@ class HuaweiBandClockActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)
+        val lang = CzechDisplay.shown(HuaweiSettings.language(applicationContext))
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs = themePrefs) {
@@ -176,7 +179,7 @@ private fun BandClockScreen(address: String, context: Context) {
     var dialGeneration by remember { mutableIntStateOf(0) }
     var showDate by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    var result by remember { mutableStateOf<String?>(null) }
+    var result by remember { mutableStateOf<Loc?>(null) }
     var failed by remember { mutableStateOf(false) }
 
     val timeState = key(dialGeneration) {
@@ -233,9 +236,9 @@ private fun BandClockScreen(address: String, context: Context) {
                 scope.launch {
                     val answer = HuaweiSyncRunner.setBandTime(context, address, epoch)
                     failed = answer.isFailure
-                    result = answer.getOrNull()
-                        ?: answer.exceptionOrNull()?.message
-                        ?: HuaweiText.clockFailed[lang]
+                    result = answer.getOrNull()?.let(::plain)
+                        ?: answer.exceptionOrNull()?.saidOrNull()
+                        ?: HuaweiText.clockFailed
                     busy = false
                 }
             },
@@ -249,7 +252,7 @@ private fun BandClockScreen(address: String, context: Context) {
             )
         }
 
-        result?.let { NoteText(it, warn = failed) }
+        result?.let { NoteText(it[lang], warn = failed) }
         NoteText(HuaweiText.clockMidnight[lang])
     }
 

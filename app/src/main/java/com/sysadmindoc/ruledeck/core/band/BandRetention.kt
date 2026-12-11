@@ -23,16 +23,6 @@ data class BandRetentionPolicy(
     }
 }
 
-data class BandRetentionOption(val label: String, val description: String, val policy: BandRetentionPolicy)
-
-object BandRetentionOptions {
-    val all = listOf(
-        BandRetentionOption("Short", "90 days", BandRetentionPolicy(maxAgeDays = 90)),
-        BandRetentionOption("Standard", "400 days", BandRetentionPolicy()),
-        BandRetentionOption("Everything", "5 years", BandRetentionPolicy(maxAgeDays = 1825)),
-    )
-}
-
 class BandRetentionSettings(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

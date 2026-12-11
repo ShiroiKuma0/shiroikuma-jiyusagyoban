@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiFaceLibrary
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiUploadClient
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import com.sysadmindoc.ruledeck.ui.charts.BodyText
 import com.sysadmindoc.ruledeck.ui.charts.ChartPalette
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
@@ -67,7 +68,7 @@ data class HuaweiFacesState(
     /** The face being installed, by id. Null when the band is free. */
     val installing: String? = null,
     val bytesSent: Int = 0,
-    val message: String? = null,
+    val message: Loc? = null,
     /** What the band answered when last asked, or null if it has not been asked. */
     val band: HuaweiUploadClient.FaceStore? = null,
     val reading: Boolean = false,
@@ -132,7 +133,7 @@ data class HuaweiFacesState(
 data class IdentifyState(
     val running: Boolean = false,
     val showing: HuaweiUploadClient.InstalledFace? = null,
-    val message: String? = null,
+    val message: Loc? = null,
 )
 
 /**
@@ -215,7 +216,7 @@ fun HuaweiFacesScreen(
             item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                 SectionCard(accent = ChartPalette.AXIS_TEXT) {
                     SectionTitle(HuaweiText.facesTitle[lang], ChartPalette.AXIS_TEXT)
-                    BodyText(state.message ?: HuaweiText.facesEmpty[lang])
+                    BodyText((state.message ?: HuaweiText.facesEmpty)[lang])
                     NoteText(state.dir)
                 }
             }
@@ -343,7 +344,7 @@ private fun IdentifyDialog(
                     identify.running -> BodyText(HuaweiText.facesIdentifyWaiting[lang])
                     else -> BodyText(HuaweiText.facesIdentifyNone[lang])
                 }
-                identify.message?.let { NoteText(it, warn = true) }
+                identify.message?.let { NoteText(it[lang], warn = true) }
             }
         },
         confirmButton = {

@@ -52,23 +52,4 @@ class ChartCrosshairTest {
         assertEquals(72.0, nearestSample(one, 10 * minute + 1000, minute)!!.value, 0.0)
         assertNull(nearestSample(one, 30 * minute, minute))
     }
-
-    @Test
-    fun `the sleep stage at an instant is the run containing it`() {
-        val runs = listOf(
-            SleepRun(0, 10 * minute, '1'),
-            SleepRun(10 * minute, 25 * minute, '2'),
-            SleepRun(25 * minute, 30 * minute, '3'),
-        )
-        assertEquals('1', stageAt(runs, 5 * minute)!!.code)
-        assertEquals('2', stageAt(runs, 10 * minute)!!.code)   // start is inclusive
-        assertEquals('3', stageAt(runs, 29 * minute)!!.code)
-        assertNull("a run's end is exclusive", stageAt(runs, 30 * minute))
-        assertNull("nothing before the night started", stageAt(runs, -minute))
-    }
-
-    @Test
-    fun `no stage outside any session`() {
-        assertNull(stageAt(emptyList(), 0L))
-    }
 }

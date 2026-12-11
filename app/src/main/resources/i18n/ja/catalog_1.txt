@@ -870,90 +870,18 @@
 : 終了コードが0以外でも成功とします。
 = Health
 : 健康
-= Sync Band
-: バンドを同期
-= Pull the Hume Band's stored history — heart rate, HRV, SpO2, temperature, sleep, steps — into the workspace. Connects, drains every stream and disconnects; the link is never held open
-: Hume Bandに保存されている履歴（心拍数、HRV（心拍変動）、SpO2、体温、睡眠、歩数）をワークスペースに取り込みます。接続し、すべてのストリームを読み出して切断します。接続を開いたままにすることはありません。
 = Read from
 : 読み取りの開始時点
-= auto (default) = last successful sync minus the overlap, or 3 days back if there has never been one. A number = that many days. Or an exact yyyy-MM-dd HH:mm:ss
-: auto（既定）= 最後に成功した同期の時点から重複分だけさかのぼった時点。一度も同期していない場合は3日前。数値を指定すると、その日数だけさかのぼります。yyyy-MM-dd HH:mm:ss の形式で正確な日時も指定できます。
-= Streams
-: ストリーム
-= blank = all. Comma list of: hr, hrv, spo2, temp, sleep, daily, detail
-: 空欄の場合はすべて。次のうちからカンマ区切りで指定：hr, hrv, spo2, temp, sleep, daily, detail
-= Band address
-: バンドのアドレス
-= blank = the configured one. A MAC, e.g. D5:A7:06:DC:A1:3A
-: 空欄の場合は設定済みのアドレス。MACアドレスで指定します。例：D5:A7:06:DC:A1:3A
-= default BAND_ — writes <prefix>Phase, Pct, Records, Inserted, Stream, Summary while it runs
-: 既定は BAND_ です。実行中、<prefix>Phase、Pct、Records、Inserted、Stream、Summary に書き込みます。
-= Whole-session timeout (s)
-: セッション全体のタイムアウト（秒）
-= default 180, coerced 15..600. A stream that times out is recorded and the sync moves on
-: 既定は180で、15..600 の範囲に収められます。タイムアウトしたストリームは記録され、同期は次へ進みます。
-= Write the JSONL archive
-: JSONLアーカイブを書き込む
-= default on — one line per NEW record, appended, never rewritten
-: 既定はオン — 新しいレコード1件につき1行を追記し、書き換えることはありません。
-= Store summary in
-: 概要の格納先
 = variable to receive the one-line result
 : 1行の結果を受け取る変数
-= Find Band
-: バンドを探す
-= Listen for nearby Bluetooth devices and work out which one is a Hume band, with the evidence for saying so. Use it after a new or factory-reset band changes its address; hands the address back in a variable and changes no setting by itself
-: 付近のBluetoothデバイスを受信して、どれがHumeのバンドかを、その根拠とともに割り出します。新しいバンドや初期化したバンドのアドレスが変わったときに使います。アドレスは変数で返され、このアクション自体が設定を変更することはありません。
-= Listen for (s)
-: 受信する時間（秒）
-= default 8, coerced 1..60. A band advertises every second or two, so a short window is usually enough
-: 既定は8で、1..60 の範囲に収められます。バンドは1～2秒ごとにアドバタイズするため、通常は短い時間で足ります。
-= Confirm by connecting
-: 接続して確認
-= default on — connects to the best candidates and checks for fff0/fff6/fff7, the same gate a sync passes. The only conclusive test
-: 既定はオン — 有力な候補に接続し、同期のときと同じ関門である fff0/fff6/fff7 の有無を調べます。決定的な確認方法はこれだけです。
-= Confirm at most
-: 確認する最大台数
-= default 3, coerced 0..5. Stops at the first device that answers
-: 既定は3で、0..5 の範囲に収められます。最初に応答したデバイスで止まります。
-= List every device
-: すべてのデバイスを一覧に載せる
-= default on — also lists the devices that look nothing like a band, so nothing is hidden
-: 既定はオン — バンドとは思えないデバイスも一覧に載せ、何も隠しません。
-= Known address
-: 既知のアドレス
-= blank = the configured one. Marked in the report as the address currently in use
-: 空欄の場合は設定済みのアドレス。レポートでは、現在使用中のアドレスとして印が付きます。
-= blank = the 健康 setting. en-US or ja-JP; while the app is in Czech the windows show Czech
-: 空欄の場合は「健康」の設定。en-US または ja-JP。アプリがチェコ語のときはチェコ語で表示
-= default BANDSCAN_ — writes <prefix>Spin, Phase, Pct, Note and List about four times a second, so a Scene bound to them turns and fills up live. When it finishes, List becomes the full report and Note the verdict, so the same window shows the answer
-: 既定は BANDSCAN_ です。<prefix>Spin、Phase、Pct、Note、List に毎秒4回ほど書き込むため、これらに結び付けたシーンがその場で回転し、埋まっていきます。完了すると、List は完全なレポートに、Note は判定になるので、同じウィンドウに答えが表示されます。
 = Cancel variable
 : 中止用の変数
-= a scene button sets this to 1 to stop the scan within a quarter of a second; blank = only a progress panel's 中止 can stop it
-: シーンのボタンがこの変数を1にすると、0.25秒以内にスキャンが止まります。空欄の場合は、進捗パネルの「中止」でしか止められません。
-= Store report in
-: レポートの格納先
-= default Band_ScanReport — the full descriptive text, ready for a dialog
-: 既定は Band_ScanReport — ダイアログにそのまま使える、説明付きの全文
-= Store address in
-: アドレスの格納先
-= default Band_ScanAddress — the best MAC found, or blank if nothing was conclusive
-: 既定は Band_ScanAddress — 見つかった最有力のMACアドレス。決定的なものがなければ空
-= Store device count in
-: デバイス数の格納先
-= default Band_ScanCount
-: 既定は Band_ScanCount
-= Store verdict in
-: 判定の格納先
-= default Band_ScanVerdict — confirmed / likely / possible / none
-: 既定は Band_ScanVerdict — confirmed / likely / possible / none
 = Mark Training Session
 : トレーニングセッションを記録
 = Bookend a workout the band cannot see — strength work leaves almost no trace in a wrist sensor. Bind it to a shortcut or widget and tap at the start and end; 回復 then counts the session's real heart-rate load instead of missing it
 : バンドが検知できないワークアウトの開始と終了を記録します。筋力トレーニングは、手首のセンサーにほとんど痕跡を残しません。ショートカットやウィジェットに割り当てて、開始時と終了時にタップしてください。そうすると「回復」は、そのセッションを見落とさず、実際の心拍負荷を計算に入れます。
-= toggle (default) starts or ends whichever applies — the one to put on a button. pick opens the chart to draw a past session on. Or start / end / log
-: toggle（既定）は、状況に応じて開始または終了します。ボタンに割り当てるならこれです。pick はグラフを開き、過去のセッションをその上に描き込めます。ほかに start / end / log
+= toggle (default) starts or ends whichever applies — the one to put on a button. Or start / end / log
+: toggle（既定）は、状況に応じて開始または終了します。ボタンに割り当てるならこれです。ほかに start / end / log
 = Minutes (log only)
 : 分数（log のみ）
 = for mode=log: a session of this many minutes that ended just now, 5..240

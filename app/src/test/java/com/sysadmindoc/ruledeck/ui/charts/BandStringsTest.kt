@@ -25,15 +25,6 @@ class BandStringsTest {
             add("${spec.key}.howToRead" to spec.info.howToRead)
             spec.bands.forEachIndexed { i, rung -> add("${spec.key}.band$i" to rung.label) }
         }
-        listOf(
-            "bp" to MetricSpecs.BLOOD_PRESSURE_INFO,
-            "sleep" to MetricSpecs.SLEEP_INFO,
-        ).forEach { (key, info) ->
-            add("$key.whatItIs" to info.whatItIs)
-            add("$key.howMeasured" to info.howMeasured)
-            add("$key.howToRead" to info.howToRead)
-            add("$key.caveat" to info.caveat)
-        }
         SleepShape.ROWS.forEach { add("stage.$it" to SleepShape.labelOf(it)) }
         add("stage.unknown" to SleepShape.labelOf('4'))
         // The annotation chrome is shared by both reports and by the walks window, so it is walked
