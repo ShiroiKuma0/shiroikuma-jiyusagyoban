@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
@@ -326,12 +329,26 @@ internal fun ActionConfigDialog(
         // everywhere"). The platform's default dialog width is switched off below — on the unfolded
         // Mate XT it kept the editor at two thirds of the screen whatever this modifier asked for.
         // The edge is the dialog frame role, drawn by the app's AlertDialog.
-        modifier = Modifier.fillMaxWidth(PAGE_DIALOG_WIDTH).fillMaxHeight(PAGE_DIALOG_HEIGHT),
+        //
+        // The keyboard: this dialog fills the page, so a keyboard that merely slides over the window
+        // covers its lower half, and a text box down there cannot be seen while typing (白い熊,
+        // 2026-12-11: “It makes editing bottom text impossible.”). The window therefore takes its
+        // insets itself (decorFitsSystemWindows = false below) and the dialog is laid out in what is
+        // left above the keyboard and inside the system bars — it shrinks when the keyboard opens,
+        // and the list scrolls the cursor into the part that remains.
+        modifier = Modifier
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .fillMaxWidth(PAGE_DIALOG_WIDTH)
+            .fillMaxHeight(PAGE_DIALOG_HEIGHT),
         onDismissRequest = onDismiss,
         // Back and Cancel still dismiss in one tap; only a stray tap on the scrim is refused.
         // These forms carry many fields, and discarding them has no undo because nothing was
         // saved yet.
-        properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false),
+        properties = DialogProperties(
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
         title = { Text(tr(state.metadata.name)) },
         text = {
             LazyColumn(
