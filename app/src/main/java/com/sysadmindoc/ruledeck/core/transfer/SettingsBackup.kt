@@ -1015,7 +1015,7 @@ object SettingsBackup {
                 }
             }
         }
-        if (lines.isEmpty()) error("No selected categories found in this archive.")
+        if (lines.isEmpty()) error(tr("No selected categories found in this archive."))
         return ImportResult(lines, restartNeeded)
     }
 
@@ -1125,7 +1125,7 @@ object SettingsBackup {
         val known = setOf("manifest.json") + Cat.entries.map { "${it.id}.json" }
         val fallback = entries.entries.firstOrNull { (name, _) ->
             name.endsWith(".json") && !name.contains('/') && name !in known
-        } ?: error("This ZIP carries no workspace export ($WORKSPACE_ENTRY).")
+        } ?: error(tr("This ZIP carries no workspace export (%1\$s).", WORKSPACE_ENTRY))
         return fallback.value.toString(Charsets.UTF_8)
     }
 

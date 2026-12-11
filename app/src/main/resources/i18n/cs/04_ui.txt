@@ -46,7 +46,7 @@
 # GengoshimaBoard.kt
 = 言語島 — Language islands
 : 言語島 — Jazykové ostrovy
-= 長押しで並べ替え / long-press and drag to reorder
+= Long-press and drag to reorder
 : Podržením a přetažením změníte pořadí
 
 # GengoshimaBoard.kt — the line under each tile's Japanese title (GS_TILES)
@@ -80,207 +80,185 @@
 : Převzít z 暗記
 
 # GengoshimaEntryActivity.kt
-= 書き終えたら下の「訳して音声を作る」/ when done, press Translate & voice below
+= When done, press “Translate & voice” below
 : Až budete hotovi, stiskněte dole „Přeložit a namluvit“
-= 未分類 (%1$s) — 島に入れる / file captured sentences
+= Unfiled (%1$s) — file captured sentences
 : Nezařazené (%1$s) — zařadit zachycené věty
-= 取り込む / Import
-: Importovat
-= まず島を作ってください — 話題ひとつにつき島ひとつ。\nMake an island first: one topic, one island.
+= Make an island first: one topic, one island.
 : Nejprve vytvořte ostrov: jedno téma, jeden ostrov.
-= チェコ語の文 — Enter で追加 / Czech sentence, Enter adds it
+= Czech sentence — Enter adds it
 : Česká věta — Enter ji přidá
-= 英文 — Enter で追加 / English sentence, Enter adds it
+= English sentence — Enter adds it
 : Anglická věta — Enter ji přidá
-= 追加 / Add
-: Přidat
-= 似た文がもうあります / already written:
+= Already written:
 : Podobná věta už existuje:
-= 訳して音声を作る / Translate & voice
+= Translate & voice
 : Přeložit a namluvit
-= 訳待ち / to translate
+= To translate
 : K přeložení
-= 新しい島 / New island
+= New island
 : Nový ostrov
-= 話題（英語） / Topic
+= Topic (in English)
 : Téma (anglicky)
-= 話し方 / Register
+= Register
 : Styl řeči
-= 例: 同僚に、丁寧に / to a colleague, polite
+= e.g. to a colleague, polite
 : např. kolegovi, zdvořile
-= 誰に・どんな場面で話すか。島の全文の丁寧さがこれで決まる。空なら丁寧（です／ます）。\nWho you're talking to, and how formally: it sets the politeness of every sentence in the island. Blank means polite (です／ます).
+= Who you're talking to, and how formally: it sets the politeness of every sentence in the island. Blank means polite (です／ます).
 : S kým mluvíte a jak formálně: určuje to zdvořilost každé věty na ostrově. Prázdné pole znamená zdvořile (です／ます).
-= 日本語の島名は訳と一緒に付きます。\nThe Japanese name comes with the translation.
+= The Japanese name comes with the translation.
 : Japonský název ostrova přijde spolu s překladem.
 
 # GengoshimaInboxActivity.kt
-= 島の提案ができませんでした / no proposal: %1$s
+= Could not propose islands: %1$s
 : Ostrovy se nepodařilo navrhnout: %1$s
-= Claude が島を考えています… / Claude is choosing islands…
+= Claude is choosing islands…
 : Claude vybírá ostrovy…
-= %1$s 文を選択中 / selected
+= %1$s sentences selected
 : Vybrané věty: %1$s
-= 島を押すと変更、長押しで複数選択 / tap an island to change it, long-press to select
+= Tap an island to change it, long-press to select
 : Klepnutím na ostrov jej změníte, podržením vyberete více vět
-= 島を変える / Move
-: Přesunout
-= %1$s 文を島に入れました / filed.
+= %1$s sentences filed.
 : Zařazené věty: %1$s.
-= 未分類の文はありません。kxkb で確認した文がここに届きます。\nNothing waiting — sentences reviewed in kxkb arrive here.
+= Nothing waiting — sentences reviewed in kxkb arrive here.
 : Nic nečeká — sem přicházejí věty zkontrolované v kxkb.
-= 確定できませんでした / could not file: %1$s
+= Could not file: %1$s
 : Nelze zařadit: %1$s
-= 島のない文が %1$s あります / %1$s without an island
-: Věty bez ostrova: %1$s (vyberte ostrov všem %1$s)
-= すべて確定 / File all
+= %1$s sentences without an island
+: Věty bez ostrova: %1$s
+= File all
 : Zařadit vše
-= 島を選ぶ / Choose an island
+= Choose an island
 : Vybrat ostrov
 
 # GengoshimaIslandsActivity.kt
-= 上へ / up
-: Nahoru
-= 下へ / down
-: Dolů
-= 辞書で学ぶ / Study in 辞書
-: Studovat v 辞書
-= 別の作業が走っています / another run is going
+= Another run is going
 : Probíhá jiný běh
-= 話し方 / Register: %1$s
+= Register: %1$s
 : Styl řeči: %1$s
-= （丁寧・既定 / polite, default）
+= (polite, default)
 : (zdvořile, výchozí)
-= 島を直す / edit island
+= Edit island
 : Upravit ostrov
-= 辞書で学ぶ / study in 辞書
-: Studovat v 辞書
-= 島を仕上げる / finish island
+= Finish island
 : Dokončit ostrov
-= 島を暗記で更新 / update island in 暗記
+= Update island in 暗記
 : Aktualizovat ostrov v 暗記
-= 島を消す / delete island
+= Delete island
 : Smazat ostrov
-= 作業中 / working — %1$s
+= Working — %1$s
 : Probíhá — %1$s
-= 分け直しますか？ / Re-split?
+= Re-split?
 : Rozdělit znovu?
-= 訳し直しますか？ / Translate again?
+= Translate again?
 : Přeložit znovu?
-= 手で分けた語は自動の分け方に戻ります。同じ語に付けた読みは残ります。\nYour split goes back to the automatic one. Readings you set stay on the same words.
+= Your split goes back to the automatic one. Readings you set stay on the same words.
 : Vaše rozdělení se vrátí na automatické. Čtení, která jste nastavili, zůstanou u stejných slov.
-= 手で書いた日本語と分け方は新しい訳に置き換わります。\nYour own Japanese and split are replaced by a new translation.
+= Your own Japanese and split are replaced by a new translation.
 : Vaši vlastní japonštinu i rozdělení nahradí nový překlad.
-= 進める / go ahead
+= Go ahead
 : Pokračovat
-= この文を消しますか？ / Delete this sentence?
+= Delete this sentence?
 : Smazat tuto větu?
-= 島ごと消しますか？ / Delete the whole island?
+= Delete the whole island?
 : Smazat celý ostrov?
-= %1$s — %2$s 文と音声がすべて消えます。\nIts %2$s sentences and their audio go with it.
-: %1$s — s ostrovem zmizí i jeho věty (%2$s) a zvuk všech %2$s vět.
-= 島を直す / Edit island
-: Upravit ostrov
-= 日本語の島名 / Japanese name
+= %1$s — its %2$s sentences and their audio go with it.
+: %1$s — s ostrovem zmizí i jeho věty (%2$s) a jejich zvuk.
+= Japanese name
 : Japonský název
-= 話し方を変えると、手で直した行を除き島全体を訳し直します。\nChanging the register re-translates the island, except lines you wrote in Japanese.
+= Changing the register re-translates the island, except lines you wrote in Japanese.
 : Změna stylu řeči znovu přeloží celý ostrov kromě řádků, které jste napsali japonsky.
-= どの島へ / Move to which island
+= Move to which island
 : Přesunout na který ostrov
-= 消す / delete
+=[islands] Delete
 : Smazat
-= この島の「%1$s」はまだありません — 「訳して音声を作る」を一度走らせてください。\nThis island's whole-island file does not exist yet — run 「訳して音声を作る」 once.
+= This island's whole-island file “%1$s” does not exist yet — run “Translate & voice” once.
 : Soubor celého ostrova „%1$s“ zatím neexistuje — jednou spusťte „Přeložit a namluvit“.
-= 白い熊の辞書 はまだこの受け口（STUDY_AUDIO）を持っていません。辞書側の更新を待ってください。\n白い熊の辞書 does not accept STUDY_AUDIO yet; it needs an update on its side.\n\n%1$s
+= 白い熊の辞書 does not accept STUDY_AUDIO yet; it needs an update on its side.\n\n%1$s
 : 白い熊の辞書 zatím nepřijímá STUDY_AUDIO; potřebuje aktualizaci na své straně.\n\n%1$s
-= 開けませんでした / could not open: %1$s
+= Could not open: %1$s
 : Nelze otevřít: %1$s
 
 # SentenceCard.kt — the state pills (CardState)
-= 訳し直し待ち / to translate
-: K přeložení
-= 分け直し待ち / to re-split
+= To translate again
+: K novému přeložení
+= To re-split
 : K rozdělení
-= 音声待ち / to voice
+= To voice
 : K namluvení
-= 失敗 / failed
-: Selhalo
 
 # SentenceCard.kt
-= 作業中… / working…
+= Working…
 : Pracuje se…
-= 暗記待ち / to 暗記
+= Waiting for 暗記
 : Čeká na 暗記
-= 手書きの日本語 / hand-written
-: Psáno ručně
-= 手で分けた / split by hand
+= Hand-written Japanese
+: Ručně psaná japonština
+= Split by hand
 : Rozděleno ručně
-= 声にする / voice it
+= Voice it
 : Namluvit
-= 仕上げる / finish
+= Finish
 : Dokončit
-= 暗記へ / to 暗記
-: Do 暗記
-= 別の島へ / move
-: Přesunout
-= その他 / more
+= Send to 暗記
+: Odeslat do 暗記
+= Move to another island
+: Přesunout na jiný ostrov
+= More
 : Další
-= 分けるだけ / split only — check before voicing
+= Split only — check before voicing
 : Jen rozdělit — zkontrolovat před namluvením
-= 訳し直す / translate again
+= Translate again
 : Přeložit znovu
-= 分け直す / re-split
+= Re-split
 : Rozdělit znovu
-= 声を作り直す / re-voice both
+= Re-voice both
 : Znovu namluvit obojí
-= 暗記を更新 / update in 暗記
+= Update in 暗記
 : Aktualizovat v 暗記
-= 直す / edit
+=[islands] Edit
 : Upravit
-= 原文を直す / Edit the source
+= Edit the source
 : Upravit originál
-= 原文の言語 / source language
+= Source language
 : Jazyk originálu
-= 原文（%1$s） / Source
+= Source (%1$s)
 : Originál (%1$s)
-= 直すと訳し直し待ちになります。「仕上げる」で訳して声にします。\nSaved, it waits to be translated again; 「仕上げる」 translates and voices it.
+= Saved, it waits to be translated again; “Finish” translates and voices it.
 : Po uložení čeká na nový překlad; „Dokončit“ ji přeloží a namluví.
-= 日本語を直す / Edit the Japanese
+= Edit the Japanese
 : Upravit japonštinu
-= 日本語 / Japanese
-: Japonština
-= その通りに残します。単語分けと振り仮名は作り直し、手で直した読みは同じ語に残ります。\nKept exactly. The words and furigana are made again; a reading you set stays on the same word.
+= Kept exactly. The words and furigana are made again; a reading you set stays on the same word.
 : Ponechá se přesně. Slova a furigana se vytvoří znovu; čtení, které jste nastavili, zůstane u stejného slova.
-= 語を直す / Edit the word — %1$s
+= Edit the word — %1$s
 : Upravit slovo — %1$s
-= 振り仮名 / furigana
+= Furigana
 : Furigana
-= 声もこの読みで作ります（例: 生 → なま）。\nThe voice reads it this way too (e.g. 生 → なま).
+= The voice reads it this way too (e.g. 生 → なま).
 : Hlas to přečte stejně (např. 生 → なま).
-= ここで切る / cut after:
+= Cut after:
 : Rozdělit za:
-= 切る / cut
+=[islands] Cut
 : Rozdělit
-= 戻る / back
-: Zpět
-= 次とつなぐ / join next
+= Join with the next
 : Spojit s další
 
 # VocabEdit.kt
-= 語 / term
+= Term
 : Výraz
-= 読み（ひらがな）/ reading
+= Reading (hiragana)
 : Čtení (hiragana)
-= 訳 — 複数は ; で / translation, senses split by ;
+= Translation — senses split by ;
 : Překlad — významy oddělte ;
-= 注 / note
+=[islands] Note
 : Poznámka
-= 島 / island
+= Island
 : Ostrov
-= 訳が要ります / a translation is required
+= A translation is required
 : Překlad je povinný
 = English
 : Angličtina
-= 島の最後に普通の文として入り、音声が付きます。\nIt joins the island as an ordinary sentence and is voiced.
+= It joins the island as an ordinary sentence and is voiced.
 : Přidá se na konec ostrova jako běžná věta a namluví se.
 
 # ActionEditorDialogs.kt
@@ -296,6 +274,10 @@
 : Odebrat parametr
 = Add parameter
 : Přidat parametr
+= shown instead when the app's language is %1$s; blank = %2$s
+: zobrazí se místo toho, když je jazyk aplikace %1$s; prázdné = %2$s
+= Texts in other languages
+: Texty v jiných jazycích
 = Default
 : Výchozí
 = Design layout (visual editor)
@@ -598,8 +580,6 @@
 # TaskRunActivity.kt
 = Invalid task
 : Neplatná úloha
-= 白い熊 自由作業盤 は停止中 — open the app to start it
-: 白い熊 自由作業盤 je zastaven — spustíte jej otevřením aplikace
 = Task not found
 : Úloha nenalezena
 = %1$s is corrupt; restore a database backup
@@ -696,3 +676,597 @@
 : Pozadí
 = Background corner (dp)
 : Zaoblení pozadí (dp)
+
+# f1 — 言語島 screens, part 1 (staging; to be merged into 04_ui.txt)
+
+# GengoshimaEntryActivity.kt
+= 言語島 — Write sentences
+: 言語島 — psaní vět
+= + New island
+: + Nový ostrov
+= %1$s sentences
+: Vět: %1$s
+
+# GengoshimaEntryActivity.kt, GengoshimaIslandsActivity.kt — the quick picks of the Register field (the text a chip writes into the field stays English: it goes to Claude)
+=[register] Polite
+: Zdvořile
+=[register] Casual
+: Neformálně
+=[register] Honorific
+: Uctivě (敬語)
+
+# GengoshimaProgressActivity.kt
+= 言語島 — Translate & voice
+: 言語島 — překlad a hlas
+= Nothing is running.
+: Nic právě neběží.
+= Elapsed: %1$s
+: Uplynulo: %1$s
+= Hide — it keeps running
+: Skrýt — běh pokračuje na pozadí
+= Cancel the run
+: Zrušit běh
+= Tap the notification to come back here.
+: Klepnutím na oznámení se sem vrátíte.
+= %1$s min %2$s s
+: %1$s min %2$s s
+= %1$s s
+: %1$s s
+
+# GengoshimaStatsActivity.kt
+= 言語島 — Statistics
+: 言語島 — statistiky
+= Totals
+: Celkem
+= Days in a row
+: Dní v řadě
+= %1$s days (longest: %2$s days)
+: %1$s d (nejvíce %2$s d)
+= %1$s days
+: %1$s d
+= Time listened
+: Doba poslechu
+= Listening sessions
+: Počet poslechů
+= %1$s of %2$s voiced
+: %1$s z %2$s s hlasem
+= Islands
+: Ostrovy
+= Yellow = a day listened to; the corner number is minutes.
+: Žlutě = den s poslechem; číslo v rohu udává minuty.
+= Time of day
+: Denní doba
+= Per island
+: Podle ostrovů
+= voiced %1$s/%2$s
+: s hlasem %1$s/%2$s
+= each sentence at least %1$s×
+: každá věta aspoň %1$s×
+= last review %1$s
+: naposledy %1$s
+= next review %1$s
+: příště %1$s
+= today
+: dnes
+= interval %1$s days
+: interval %1$s d
+= ● = due today. Hearing every sentence of an island in one session counts as one review.
+: ● = dnes na řadě. Poslech všech vět ostrova v jednom sezení se počítá jako jedno opakování.
+= Vocabulary
+: Slovní zásoba
+= Terms
+: Výrazy
+= Terms never heard
+: Dosud neslyšené výrazy
+= %1$s terms · heard %2$s× · never heard: %3$s
+: výrazů: %1$s · slyšeno %2$s× · neslyšeno: %3$s
+= Heard least first
+: Od nejméně slyšených
+= %1$s× · %2$s sentences
+: %1$s× · vět: %2$s
+= Show fewer
+: Zobrazit méně
+= Show all %1$s terms
+: Zobrazit všechny výrazy (%1$s)
+= × = plays of the sentences that say the term: its examples, and any other sentence whose word split holds it.
+: × = počet přehrání vět, v nichž výraz zazní: jeho příkladů a všech dalších vět, jejichž rozdělení na slova jej obsahuje.
+
+# GengoshimaStatsActivity.kt — an island's place in the rotation (statusLabel)
+=[island_status] New
+: Nový
+=[island_status] Shadowed
+: Po shadowingu
+=[island_status] Recalled
+: Vybaveno
+=[island_status] Rotating
+: Zažitý, v rotaci
+
+# GengoshimaStatsActivity.kt — the heading of the picked day: a DateTimeFormatter pattern, not a sentence
+= EEE, d MMM
+: EEE d. M.
+= Nothing listened to that day
+: Ten den jste neposlouchali
+
+# GengoshimaStatsActivity.kt — the mode of a session
+= Listen
+: Poslech
+= Shadow
+: Shadowing
+= Recall
+: Vybavování
+= %1$s:00
+: %1$s:00
+= Most listening at %1$s:00
+: Nejvíce posloucháte kolem %1$s:00
+
+# ListeningStats.kt — duration()
+= %1$s h %2$s min
+: %1$s h %2$s min
+= %1$s min
+: %1$s min
+
+# GengoshimaLanguage.kt — the name of a sentence's source language
+= Czech
+: Čeština
+
+# GengoshimaImportActivity.kt
+= 言語島 — Import
+: 言語島 — import
+= Paste vocabulary and sentences to import them
+: Vložte slovní zásobu a věty k importu
+= Open file
+: Otevřít soubor
+= Check the content
+: Zkontrolovat obsah
+= Islands +%1$s · terms +%2$s · sentences +%3$s
+: Ostrovy +%1$s · výrazy +%2$s · věty +%3$s
+= (already there: terms %1$s · sentences %2$s)
+: (už existují: výrazy %1$s · věty %2$s)
+= %1$s lines not understood — they are left out:
+: Nesrozumitelné řádky: %1$s — vynechají se:
+= Line %1$s: %2$s
+: Řádek %1$s: %2$s
+= Already entered, not added again: terms %1$s · sentences %2$s
+: Už zadáno, znovu se nepřidá: výrazy %1$s · věty %2$s
+= Show what is already there too
+: Zobrazit i to, co už existuje
+= Send everything to one island
+: Poslat vše do jednoho ostrova
+= No island yet
+: Ostrov zatím není určen
+= A new island will be created
+: Vytvoří se nový ostrov
+= Added to this existing island
+: Přidá se do tohoto existujícího ostrova
+= Terms +%1$s · sentences +%2$s
+: Výrazy +%1$s · věty +%2$s
+= already there: terms %1$s, sentences %2$s
+: už existují: výrazy %1$s, věty %2$s
+= Change island
+: Změnit ostrov
+= already there (%1$s)
+: už existuje (%1$s)
+= Note: %1$s
+: Poznámka: %1$s
+= Import & voice
+: Importovat a namluvit
+= Import only
+: Jen importovat
+= Edit text
+: Upravit text
+= Everything to one island
+: Vše do jednoho ostrova
+= %1$s (as written)
+: %1$s (podle textu)
+
+# VocabImport.kt — why a line was left out (Problem.text, shown through tr(text) in the import window)
+= Not understood
+: Nesrozumitelný řádek
+= The island has no name
+: Ostrov nemá název
+= No translation
+: Chybí překlad
+= An example with no term above it
+: Příklad, nad nímž není žádný výraz
+= A note with no term above it
+: Poznámka, nad níž není žádný výraz
+
+# GengoshimaInboxActivity.kt
+= 言語島 — Unfiled (%1$s)
+: 言語島 — nezařazené (%1$s)
+= Retry
+: Zkusit znovu
+= + %1$s (new)
+: + %1$s (nový)
+
+# GengoshimaIslandsActivity.kt
+= ← Islands
+: ← Ostrovy
+= 言語島 — Edit
+: 言語島 — úpravy
+
+# f2 — 言語島 player, vocabulary, cards, generation run; the 音声 warning
+
+# GengoshimaPlayerActivity.kt — the 言語島 player (ListenMode labels are drawn through tr(mode.label))
+= Opening where you left off…
+: Otevírá se místo, kde jste skončili…
+= 言語島 — Listen
+: 言語島 — Poslech
+= next %1$s
+: příště %1$s
+= never reviewed
+: dosud neopakováno
+= Due today (%1$s)
+: Dnes k opakování (%1$s)
+= Japanese only
+: Jen japonsky
+= Source after the Japanese
+: Originál po japonštině
+= Recall: the source (English or Czech), a pause, then the Japanese
+: Vybavování: originál (anglicky nebo česky), pauza a pak japonsky
+= Order
+: Pořadí
+= In the order entered
+: V pořadí zadání
+= Shuffle the islands
+: Zamíchat ostrovy
+= Play
+: Přehrát
+= repeat %1$s / %2$s
+: opakování %1$s / %2$s
+= Pause after each sentence
+: Zastavit po každé větě
+= Resume here next time
+: Příště pokračovat odtud
+= Say it in Japanese · %1$s
+: Řekněte to japonsky · %1$s
+= Your turn · %1$s
+: Teď vy · %1$s
+= Hide source
+: Skrýt originál
+= Show source
+: Zobrazit originál
+= Finished
+: Konec
+= Previous
+: Předchozí
+= Play again
+: Přehrát znovu
+= Next
+: Další
+= Pause
+: Pozastavit
+
+# GengoshimaVocabActivity.kt — the vocabulary window (VocabSort labels are drawn through tr(sort.label))
+= Kana order / A–Z
+: Podle kany / A–Z
+= By island
+: Podle ostrovů
+= Newest first
+: Od nejnovějších
+= Recent
+: Nedávné
+= 言語島 — Vocabulary
+: 言語島 — Slovní zásoba
+= List
+: Seznam
+= Menu
+: Nabídka
+= Study in 辞書
+: Učit se v 辞書
+= Search — term, kana, romaji, English
+: Hledat — výraz, kana, rómadži, anglicky
+= EN→JA
+: EN→JA
+= JA→EN
+: JA→EN
+= Detailed
+: Podrobně
+= Headwords
+: Hesla
+= Order: %1$s
+: Řazení: %1$s
+= ★ only
+: Jen ★
+= No vocabulary yet: Menu → Import.
+: Zatím žádná slovní zásoba: Nabídka → Importovat.
+= Nothing found for “%1$s”
+: Pro „%1$s“ se nic nenašlo
+= No starred terms
+: Žádné výrazy s hvězdičkou
+= No term opened yet
+: Zatím jste neotevřeli žádný výraz
+= No terms in this island
+: V tomto ostrově nejsou žádné výrazy
+=[islands] Import
+: Importovat
+= Export everything
+: Exportovat vše
+= Export this island
+: Exportovat tento ostrov
+= Unfold every heading
+: Rozbalit všechny nadpisy
+= Fold every heading
+: Sbalit všechny nadpisy
+= Ask 辞書 again
+: Zeptat se 辞書 znovu
+= Asking 辞書…
+: Dotazuje se 辞書…
+= 辞書: %1$s
+: 辞書: %1$s
+= Undo the last import (%1$s)
+: Vrátit poslední import (%1$s)
+= Undone: %1$s
+: Vráceno: %1$s
+= Nothing to undo
+: Není co vrátit
+= Edit the island
+: Upravit ostrov
+=[islands] Export
+: Exportovat
+= Edit “%1$s”
+: Upravit „%1$s“
+= “%1$s” is filed already; nothing was changed.
+: Výraz „%1$s“ už je zařazen; nic se nezměnilo.
+= That sentence was in an island already; it is now this term's example.
+: Ta věta už v některém ostrově byla; nyní je příkladem tohoto výrazu.
+= That sentence is another term's example already; nothing was changed.
+: Ta věta už je příkladem jiného výrazu; nic se nezměnilo.
+= Unfold
+: Rozbalit
+= Fold
+: Sbalit
+= Terms inside it
+: Výrazy uvnitř
+= Terms that contain it
+: Výrazy, které jej obsahují
+= Add an example
+: Přidat příklad
+= Open in 辞書
+: Otevřít v 辞書
+= Delete “%1$s”?
+: Smazat „%1$s“?
+= Only the term is deleted; its example sentences stay in the island.
+: Smaže se jen výraz; jeho příkladové věty v ostrově zůstanou.
+
+# VocabEdit.kt
+= Add an example for “%1$s”
+: Přidat příklad k „%1$s“
+= Japanese
+: Japonština
+= Add
+: Přidat
+= Add to the vocabulary
+: Přidat do slovní zásoby
+
+# VocabCard.kt — a term's card and what 辞書 knows about it
+= Unstar
+: Odebrat hvězdičku
+= Star
+: Označit hvězdičkou
+= Also in
+: Také ve větách
+= … and %1$s more sentences
+: … a další věty: %1$s
+= not asked yet
+: zatím nedotázáno
+= no entry found
+: heslo nenalezeno
+= (not voiced yet)
+: (zatím nenamluveno)
+= Kanji
+: Kandži
+= On %1$s
+: On %1$s
+= Kun %1$s
+: Kun %1$s
+= %1$s strokes
+: Tahů: %1$s
+= Grade %1$s
+: Ročník %1$s
+= Conjugation (%1$s)
+: Časování (%1$s)
+= Conjugation
+: Časování
+= 辞書's examples
+: Příklady z 辞書
+
+# SentenceCard.kt
+= Move up
+: Posunout nahoru
+= Move down
+: Posunout dolů
+= Furigana of %1$s
+: Furigana pro %1$s
+
+# VocabJisho.kt — the outcome of asking 辞書 (the vocabulary window's message, the run's 辞書 step)
+= asked %1$s · found %2$s
+: dotázáno %1$s · nalezeno %2$s
+= this 辞書 has no lookup door (it needs 1.6.0+033)
+: tato verze 辞書 vyhledávání nenabízí (je potřeba 1.6.0+033)
+
+# GenerationRunner.kt — the run's steps, their details, its log, its notification and its outcome
+= Take the notes from 暗記
+: Převzít poznámky z 暗記
+= Translate
+: Překlad
+= Voice
+: Namluvení
+= Source voice
+: Namluvení originálu
+= Tidy the directories
+: Úklid adresářů
+= Whole-island files for 辞書
+: Soubory celých ostrovů pro 辞書
+= Sync with 暗記
+: Synchronizace s 暗記
+= translated %1$s · voiced %2$s
+: přeloženo %1$s · namluveno %2$s
+= failed %1$s
+: selhalo %1$s
+= tidied: moved %1$s, deleted %2$s
+: úklid: přesunuto %1$s, smazáno %2$s
+= Nothing changed
+: Nic se nezměnilo
+= 言語島: syncing with 暗記
+: 言語島: synchronizace s 暗記
+= 言語島: generating
+: 言語島: vytváření
+= → Voicing %1$s corrected sentences again
+: → Znovu se namlouvají opravené věty: %1$s
+= Tidying the directories
+: Uklízejí se adresáře
+= Matching the directories to the list
+: Adresáře se porovnávají se seznamem
+= moved %1$s · deleted %2$s
+: přesunuto %1$s · smazáno %2$s
+= gone %1$s
+: chybělo %1$s
+= Joining
+: Spojuje se
+= Joining — %1$s
+: Spojuje se — %1$s
+= %1$s islands · %2$s rewritten
+: ostrovů: %1$s · přepsáno: %2$s
+= ✓ For 辞書: %1$s islands rewritten
+: ✓ Pro 辞書: přepsáno ostrovů: %1$s
+= ✕ For 辞書: %1$s
+: ✕ Pro 辞書: %1$s
+= Syncing with 暗記
+: Synchronizuje se s 暗記
+=[islands] Cancelled
+: Přerušeno
+= Cancelled — what was finished is kept
+: Přerušeno — co se stihlo, zůstává uloženo
+= Ask 辞書 about the terms
+: Dotaz na výrazy v 辞書
+= Asking 辞書 about %1$s terms
+: Dotaz do 辞書 na výrazy: %1$s
+= Waking 辞書
+: Probouzí se 辞書
+= Split into words
+: Rozdělení na slova
+= → Claude: splitting %1$s sentences into words
+: → Claude: dělí se na slova, vět: %1$s
+= Splitting into words %1$s / %2$s
+: Dělení na slova %1$s / %2$s
+= reading of %1$s: furigana %2$s · voice %3$s
+: čtení %1$s: furigana %2$s · hlas %3$s
+= cannot be fixed
+: nelze opravit
+= ✓ Words: %1$s / %2$s sentences
+: ✓ Slova: %1$s / %2$s vět
+= ✕ Words: %1$s
+: ✕ Slova: %1$s
+= %1$s failed: %2$s
+: selhalo %1$s: %2$s
+= Done — %1$s
+: Hotovo — %1$s
+= Some things did not finish — %1$s
+: Něco se nedokončilo — %1$s
+= Nothing to translate
+: Není co překládat
+= No API key — set %Gengoshima_ApiKey in 日本語の設定 and run it again
+: Chybí klíč API — nastavte %Gengoshima_ApiKey v 日本語の設定 a spusťte to znovu
+= Translating %1$s / %2$s — %3$s
+: Překládá se %1$s / %2$s — %3$s
+= → Claude: %1$s — %2$s sentences
+: → Claude: %1$s — vět: %2$s
+= %1$s — thinking… %2$s s
+: %1$s — přemýšlí… %2$s s
+= %1$s — writing %2$s / %3$s · %4$s s
+: %1$s — píše %2$s / %3$s · %4$s s
+= ✓ %1$s: %2$s sentences · %3$s s
+: ✓ %1$s: vět: %2$s · %3$s s
+= → Claude: splitting %1$s hand-edited sentences into words
+: → Claude: dělí se na slova ručně upravené věty: %1$s
+= Hand-edited %1$s / %2$s
+: Ručně upravené %1$s / %2$s
+= ✓ Hand-edited: %1$s / %2$s sentences
+: ✓ Ručně upravené: %1$s / %2$s vět
+= ✕ Hand-edited: %1$s
+: ✕ Ručně upravené: %1$s
+= Nothing to voice
+: Není co namlouvat
+= Voicing %1$s / %2$s
+: Namlouvá se %1$s / %2$s
+= Waking 白い熊 音声
+: Probouzí se 白い熊 音声
+= 音声: %1$s sentences…
+: 音声: vět: %1$s…
+= Loading the voice, making 1 / %1$s · %2$s s
+: Načítá se hlas, vytváří se 1 / %1$s · %2$s s
+= Making %1$s / %2$s · %3$s s
+: Vytváří se %1$s / %2$s · %3$s s
+= about %1$s s left
+: zbývá asi %1$s s
+= → 白い熊 音声: %1$s sentences
+: → 白い熊 音声: vět: %1$s
+= %1$s s of audio · made in %2$s s
+: %1$s s zvuku · vytvořeno za %2$s s
+= Asking 白い熊 音声 for its voices
+: Zjišťují se hlasy v 白い熊 音声
+= Source skipped — 白い熊 音声 did not answer
+: Originál přeskočen — 白い熊 音声 neodpověděla
+= Czech voice %1$s is not installed in 白い熊 音声 (main screen → Czech voices → ⤓) — %2$s sentences wait
+: Český hlas %1$s není v 白い熊 音声 nainstalován (hlavní obrazovka → české hlasy → ⤓) — čeká vět: %2$s
+= The English model is not installed in 白い熊 音声 (main screen → English voices → ⤓)
+: Anglický model není v 白い熊 音声 nainstalován (hlavní obrazovka → anglické hlasy → ⤓)
+= Source skipped — %1$s
+: Originál přeskočen — %1$s
+= → 白い熊 音声 (%1$s): %2$s sentences
+: → 白い熊 音声 (%1$s): vět: %2$s
+= Loading the %1$s voice, making the first sentence
+: Načítá se hlas (%1$s), vytváří se první věta
+= Source voice %1$s / %2$s
+: Namluvení originálu %1$s / %2$s
+= 白い熊 暗記 is not installed
+: 白い熊 暗記 není nainstalována
+= Packing %1$s sentences
+: Balí se věty: %1$s
+= → 白い熊 暗記 (%1$s): %2$s sentences
+: → 白い熊 暗記 (%1$s): vět: %2$s
+= deleted %1$s
+: smazáno %1$s
+= Handing %1$s sentences over to 白い熊 暗記
+: Předávají se věty do 白い熊 暗記: %1$s
+= %1$s / %2$s sentences
+: %1$s / %2$s vět
+= added %1$s · updated %2$s · moved %3$s · deleted %4$s
+: přidáno %1$s · aktualizováno %2$s · přesunuto %3$s · smazáno %4$s
+= not taken %1$s
+: nepřevzato %1$s
+= 暗記: %1$s sentences were not taken
+: 暗記: nepřevzato vět: %1$s
+= ✓ Fixed the escaped characters in %1$s imported sentences
+: ✓ Opraveny znaky v importovaných větách: %1$s
+= Asking 白い熊 暗記 for its notes
+: Dotaz do 白い熊 暗記 na její poznámky
+= Reading 暗記
+: Čte se 暗記
+= ← 暗記: %1$s sentences
+: ← 暗記: vět: %1$s
+= nid %1$s: an empty field — 「%2$s」
+: nid %1$s: prázdné pole — 「%2$s」
+= island %1$s
+: ostrov %1$s
+= islands +%1$s · sentences +%2$s
+: ostrovy +%1$s · věty +%2$s
+= already there %1$s
+: už existuje %1$s
+= ✓ Taken in: %1$s
+: ✓ Převzato: %1$s
+= %1$s notes could not be taken in
+: Nepodařilo se převzít poznámek: %1$s
+= 言語島: some things did not finish
+: 言語島: něco se nedokončilo
+= 言語島: done
+: 言語島: hotovo
+
+# OnseWarning.kt — the notification raised when 白い熊 音声 cannot be started
+= 白い熊 音声 could not be started from the background. Open it with the button below and exempt it from battery optimisation (Settings → Apps → 白い熊 音声 → Battery → don't optimise); in App launch, set it to manage manually with every switch on.
+: 白い熊 音声 se nepodařilo spustit na pozadí. Otevřete ji tlačítkem níže a vyjměte ji z optimalizace baterie (Nastavení → Aplikace → 白い熊 音声 → Baterie → neoptimalizovat); ve Spouštění aplikací ji nastavte na ruční správu se všemi přepínači zapnutými.
+= Exempt 白い熊 音声 from battery optimisation
+: Vyjměte 白い熊 音声 z optimalizace baterie
+= Open 白い熊 音声
+: Otevřít 白い熊 音声

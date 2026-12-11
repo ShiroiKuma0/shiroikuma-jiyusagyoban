@@ -1,6 +1,9 @@
 package com.sysadmindoc.ruledeck.core.references
 
 import com.sysadmindoc.ruledeck.core.model.ActionSpec
+import com.sysadmindoc.ruledeck.core.model.Scene
+import com.sysadmindoc.ruledeck.core.model.SceneElement
+import com.sysadmindoc.ruledeck.core.model.SceneElementType
 import com.sysadmindoc.ruledeck.core.model.Task
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -96,5 +99,71 @@ class NameFollowersTest {
         assertTrue("{fold:info-体-cs}" in by.getValue(1).actions[0].args.getValue("text_cs"))
         assertEquals("体 -- [000]", by.getValue(2).actions[0].args["task"])
         assertTrue(3L !in by)
+    }
+
+    @Test
+    fun aTextInAnotherLanguageFollowsLikeItsBaseKey() {
+        val tasks = listOf(
+            Task(id = 1, name = "新", projectId = 1),
+            Task(id = 2, name = "自動", projectId = 1, actions = listOf(
+                ActionSpec(type = "task.run", args = mapOf("task" to "他", "task_ja" to "旧")),
+                ActionSpec(type = "notify.show", args = mapOf("tap_task_cs" to "旧", "delay_ms" to "旧", "title_ja" to "旧")),
+                ActionSpec(type = "var.set", args = mapOf("name" to "sec", "value" to "x", "value_ja" to "実行 「旧」")),
+                ActionSpec(type = "dialog.text", args = mapOf("links_ja" to "健康", "text_ja" to "「旧」 を実行")),
+            )),
+        )
+        val out = NameFollowers.taskRenamed(1, 1, "旧", "新", tasks, projectNames = names)
+        val actions = out.tasks.single().actions
+        assertEquals("他", actions[0].args["task"])
+        assertEquals("新", actions[0].args["task_ja"])
+        assertEquals("新", actions[1].args["tap_task_cs"])
+        // Neither a key that only ends in two letters nor a title is a reference.
+        assertEquals("旧", actions[1].args["delay_ms"])
+        assertEquals("旧", actions[1].args["title_ja"])
+        assertEquals("実行 「新」", actions[2].args["value_ja"])
+        assertEquals("「新」 を実行", actions[3].args["text_ja"])
+        assertEquals(4, out.places)
+    }
+
+    @Test
+    fun aProjectRenameReachesTheLinksAndTitlesOfEveryLanguage() {
+        val tasks = listOf(
+            Task(id = 3, name = "案内", projectId = 1, actions = listOf(
+                ActionSpec(type = "dialog.text", args = mapOf(
+                    "title" to "Health", "title_ja" to "健康", "links_ja" to "健康",
+                    "text" to "{fold:info-健康}", "text_ja" to "{fold:info-健康-ja}",
+                )),
+            )),
+        )
+        val out = NameFollowers.projectRenamed(1, "健康", "体調", tasks, projectNames = mapOf(1L to "体調"))
+        val args = out.tasks.single().actions.single().args
+        assertEquals("体調", args["links_ja"])
+        assertEquals("体調", args["title_ja"])
+        assertEquals("Health", args["title"])
+        assertEquals("{fold:info-体調}", args["text"])
+        assertEquals("{fold:info-体調-ja}", args["text_ja"])
+    }
+
+    /** A gesture key in another language (`swipeUp_ja`, see SceneLanguage) names a task just the same. */
+    @Test
+    fun aSceneGestureInAnotherLanguageFollowsARename() {
+        val tasks = listOf(Task(id = 1, name = "音量 上げる", projectId = 1))
+        val scene = Scene(
+            id = 9, name = "右辺", widthDp = 40, heightDp = 400, projectId = 1,
+            elements = listOf(
+                SceneElement(
+                    1, SceneElementType.BUTTON, 0, 0, 40, 400,
+                    mutableMapOf("label" to "音量 上", "label_ja" to "音量 上", "swipeUp" to "Volume up", "swipeUp_ja" to "音量 上"),
+                ),
+            ),
+        )
+        val out = NameFollowers.taskRenamed(1, 1, "音量 上", "音量 上げる", tasks, listOf(scene))
+        val config = out.scenes.single().elements.single().config
+        assertEquals("音量 上げる", config["swipeUp_ja"])
+        assertEquals("Volume up", config["swipeUp"])
+        // A text is not a task reference: the label keeps its wording in every language.
+        assertEquals("音量 上", config["label"])
+        assertEquals("音量 上", config["label_ja"])
+        assertEquals(1, out.places)
     }
 }

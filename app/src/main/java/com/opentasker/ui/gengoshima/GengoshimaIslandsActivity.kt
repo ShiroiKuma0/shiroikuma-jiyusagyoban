@@ -1,5 +1,6 @@
 package com.opentasker.ui.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.trc
 import com.sysadmindoc.ruledeck.ui.gengoshima.*
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
@@ -152,13 +153,13 @@ private fun EditorRoot(onClose: () -> Unit, onGenerate: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (island != null) TextButton(onClick = { open = null }) { Text("← 島一覧", fontSize = 17.sp) }
+            if (island != null) TextButton(onClick = { open = null }) { Text(tr("← Islands"), fontSize = 17.sp) }
             Text(
-                if (island == null) "言語島 — 編集" else island.nameJa.ifBlank { island.nameEn },
+                if (island == null) tr("言語島 — Edit") else island.nameJa.ifBlank { island.nameEn },
                 fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f),
             )
-            HeaderPill("閉じる", onClose)
+            HeaderPill(tr("Close"), onClose)
         }
         Column(Modifier.weight(1f)) {
             if (island == null) {
@@ -172,7 +173,7 @@ private fun EditorRoot(onClose: () -> Unit, onGenerate: () -> Unit) {
             onClick = onGenerate,
             enabled = pending || status != null,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) { Text(tr("訳して音声を作る / Translate & voice"), fontSize = 18.sp) }
+        ) { Text(tr("Translate & voice"), fontSize = 18.sp) }
     }
 }
 
@@ -194,15 +195,15 @@ private fun IslandList(dao: GengoshimaDao, islands: List<GengoshimaIslandEntity>
                 Column(Modifier.weight(1f)) {
                     Text("${AudioTree.number(i.position, 3)} ${i.nameJa.ifBlank { i.nameEn }}", fontSize = 18.sp)
                     Text(
-                        "${i.nameEn} · ${totals[i.id] ?: 0} 文" + (if (i.register.isNotBlank()) " · ${i.register}" else ""),
+                        "${i.nameEn} · ${tr("%1\$s sentences", totals[i.id] ?: 0)}" + (if (i.register.isNotBlank()) " · ${i.register}" else ""),
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 IconButton(onClick = { scope.launch { swapIslands(dao, islands, i, -1) } }, enabled = i != islands.first()) {
-                    Icon(Icons.Filled.ArrowUpward, tr("上へ / up"))
+                    Icon(Icons.Filled.ArrowUpward, trc("move", "Up"))
                 }
                 IconButton(onClick = { scope.launch { swapIslands(dao, islands, i, +1) } }, enabled = i != islands.last()) {
-                    Icon(Icons.Filled.ArrowDownward, tr("下へ / down"))
+                    Icon(Icons.Filled.ArrowDownward, trc("move", "Down"))
                 }
             }
         }
@@ -246,9 +247,9 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
     studyMessage?.let { msg ->
         AlertDialog(
             onDismissRequest = { studyMessage = null },
-            title = { Text(tr("辞書で学ぶ / Study in 辞書")) },
+            title = { Text(tr("Study in 辞書")) },
             text = { Text(msg) },
-            confirmButton = { Button(onClick = { studyMessage = null }) { Text("閉じる") } },
+            confirmButton = { Button(onClick = { studyMessage = null }) { Text(tr("Close")) } },
         )
     }
     // 暗記 waits for a sentence whose note no longer says what the sentence says.
@@ -266,7 +267,7 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
             GenerationRunner.start(context, settings, only = ids, splitOnly = splitOnly)
         }
         if (!started) {
-            android.widget.Toast.makeText(context, tr("別の作業が走っています / another run is going"), android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(context, tr("Another run is going"), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -303,18 +304,18 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
         item {
             Column(Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)).padding(10.dp)) {
                 Text(island.nameEn, fontSize = 16.sp)
-                Text(tr("話し方 / Register: %1\$s", island.register.ifBlank { tr("（丁寧・既定 / polite, default）") }), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Register: %1\$s", island.register.ifBlank { tr("(polite, default)") }), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // The app's action pills (健康's language): glyph + what pressing does, all yellow.
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
-                    ActionPill(tr("島を直す / edit island"), Icons.Filled.Edit, onClick = { editIsland = true })
-                    ActionPill(tr("辞書で学ぶ / study in 辞書"), Icons.Filled.MenuBook, onClick = { studyMessage = studyInJisho(context, island) })
+                    ActionPill(tr("Edit island"), Icons.Filled.Edit, onClick = { editIsland = true })
+                    ActionPill(tr("Study in 辞書"), Icons.Filled.MenuBook, onClick = { studyMessage = studyInJisho(context, island) })
                     val waiting = sentences.filter { it.state != GengoshimaSentenceEntity.STATE_READY || ankiWaiting(it) }
                     ActionPill(
-                        tr("島を仕上げる / finish island") + if (waiting.isNotEmpty()) " (${waiting.size})" else "",
+                        tr("Finish island") + if (waiting.isNotEmpty()) " (${waiting.size})" else "",
                         Icons.Filled.DoneAll,
                         onClick = {
                             if (waiting.any { it.state != GengoshimaSentenceEntity.STATE_READY }) launch(waiting.map { it.id }.toSet())
@@ -323,7 +324,7 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
                         enabled = waiting.isNotEmpty() && !running,
                     )
                     ActionPill(
-                        tr("島を暗記で更新 / update island in 暗記"), Icons.Filled.Sync,
+                        tr("Update island in 暗記"), Icons.Filled.Sync,
                         onClick = {
                             scope.launch {
                                 val now = System.currentTimeMillis()
@@ -334,13 +335,13 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
                         },
                         enabled = settings.ankiSync && !running,
                     )
-                    ActionPill(tr("島を消す / delete island"), Icons.Filled.Delete, onClick = { deletingIsland = true })
+                    ActionPill(tr("Delete island"), Icons.Filled.Delete, onClick = { deletingIsland = true })
                 }
                 // The run going now, one line; tap it for the whole progress window.
                 progress?.takeIf { it.running }?.let { p ->
                     val now = p.steps.firstOrNull { it.state == GenerationRunner.StepState.RUN }
                     Text(
-                        tr("作業中 / working — %1\$s", now?.let { "${it.title}: ${it.detail.lineSequence().firstOrNull().orEmpty()}" } ?: "…"),
+                        tr("Working — %1\$s", now?.let { "${it.title}: ${it.detail.lineSequence().firstOrNull().orEmpty()}" } ?: "…"),
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(top = 6.dp).clickable { context.startActivity(GengoshimaProgressActivity.intent(context)) },
                     )
@@ -430,20 +431,20 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
     discarding?.let { (s, a) ->
         AlertDialog(
             onDismissRequest = { discarding = null },
-            title = { Text(if (a == SentenceAction.RESPLIT) tr("分け直しますか？ / Re-split?") else tr("訳し直しますか？ / Translate again?")) },
+            title = { Text(if (a == SentenceAction.RESPLIT) tr("Re-split?") else tr("Translate again?")) },
             text = {
                 Text(
                     if (a == SentenceAction.RESPLIT) {
                         tr(
-                            "手で分けた語は自動の分け方に戻ります。同じ語に付けた読みは残ります。\nYour split goes back to the automatic one. Readings you set stay on the same words.",
+                            "Your split goes back to the automatic one. Readings you set stay on the same words.",
                         )
                     } else {
-                        tr("手で書いた日本語と分け方は新しい訳に置き換わります。\nYour own Japanese and split are replaced by a new translation.")
+                        tr("Your own Japanese and split are replaced by a new translation.")
                     },
                 )
             },
-            confirmButton = { Button(onClick = { discarding = null; act(s, a) }) { Text(tr("進める / go ahead")) } },
-            dismissButton = { OutlinedButton(onClick = { discarding = null }) { Text("やめる") } },
+            confirmButton = { Button(onClick = { discarding = null; act(s, a) }) { Text(tr("Go ahead")) } },
+            dismissButton = { OutlinedButton(onClick = { discarding = null }) { Text(tr("Cancel")) } },
         )
     }
     moving?.let { s ->
@@ -456,7 +457,7 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
         }
     }
     deleting?.let { s ->
-        ConfirmDialog(tr("この文を消しますか？ / Delete this sentence?"), "${s.en}\n${s.ja}", onDismiss = { deleting = null }) {
+        ConfirmDialog(tr("Delete this sentence?"), "${s.en}\n${s.ja}", onDismiss = { deleting = null }) {
             deleting = null
             scope.launch {
                 dao.deleteSentence(s.id)
@@ -470,8 +471,8 @@ private fun IslandDetail(dao: GengoshimaDao, island: GengoshimaIslandEntity, isl
     }
     if (deletingIsland) {
         ConfirmDialog(
-            tr("島ごと消しますか？ / Delete the whole island?"),
-            tr("%1\$s — %2\$s 文と音声がすべて消えます。\nIts %2\$s sentences and their audio go with it.", island.nameJa.ifBlank { island.nameEn }, sentences.size),
+            tr("Delete the whole island?"),
+            tr("%1\$s — its %2\$s sentences and their audio go with it.", island.nameJa.ifBlank { island.nameEn }, sentences.size),
             onDismiss = { deletingIsland = false },
         ) {
             deletingIsland = false
@@ -537,38 +538,38 @@ private fun IslandEditDialog(island: GengoshimaIslandEntity, onDismiss: () -> Un
     var register by remember { mutableStateOf(island.register) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("島を直す / Edit island")) },
+        title = { Text(tr("Edit island")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(en, { en = it }, label = { Text(tr("話題（英語） / Topic")) }, singleLine = true)
-                OutlinedTextField(ja, { ja = it }, label = { Text(tr("日本語の島名 / Japanese name")) }, singleLine = true)
-                OutlinedTextField(register, { register = it }, label = { Text(tr("話し方 / Register")) })
+                OutlinedTextField(en, { en = it }, label = { Text(tr("Topic (in English)")) }, singleLine = true)
+                OutlinedTextField(ja, { ja = it }, label = { Text(tr("Japanese name")) }, singleLine = true)
+                OutlinedTextField(register, { register = it }, label = { Text(tr("Register")) })
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    REGISTERS.forEach { (label, value) -> SelectionChip(label = label, selected = register == value, onSelect = { register = value }) }
+                    REGISTERS.forEach { (label, value) -> SelectionChip(label = trc("register", label), selected = register == value, onSelect = { register = value }) }
                 }
                 Text(
-                    tr("話し方を変えると、手で直した行を除き島全体を訳し直します。\nChanging the register re-translates the island, except lines you wrote in Japanese."),
+                    tr("Changing the register re-translates the island, except lines you wrote in Japanese."),
                     fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        confirmButton = { Button(onClick = { onSave(en.trim(), ja.trim(), register.trim()) }, enabled = en.isNotBlank()) { Text("保存") } },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("やめる") } },
+        confirmButton = { Button(onClick = { onSave(en.trim(), ja.trim(), register.trim()) }, enabled = en.isNotBlank()) { Text(tr("Save")) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
 /** Same three quick picks as the new-island dialog. */
 private val REGISTERS = listOf(
-    "丁寧" to "polite (です／ます), everyday",
-    "くだけた" to "casual, plain form, to a friend",
-    "敬語" to "formal, with honorific and humble 敬語",
+    "Polite" to "polite (です／ます), everyday",
+    "Casual" to "casual, plain form, to a friend",
+    "Honorific" to "formal, with honorific and humble 敬語",
 )
 
 @Composable
 private fun MoveDialog(targets: List<GengoshimaIslandEntity>, onDismiss: () -> Unit, onPick: (GengoshimaIslandEntity) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("どの島へ / Move to which island")) },
+        title = { Text(tr("Move to which island")) },
         text = {
             LazyColumn {
                 items(targets, key = { it.id }) { i ->
@@ -590,7 +591,7 @@ private fun MoveDialog(targets: List<GengoshimaIslandEntity>, onDismiss: () -> U
             }
         },
         confirmButton = {},
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("やめる") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -600,8 +601,8 @@ private fun ConfirmDialog(title: String, body: String, onDismiss: () -> Unit, on
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(body) },
-        confirmButton = { Button(onClick = onConfirm, colors = destructiveButtonColors()) { Text(tr("消す / delete")) } },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("やめる") } },
+        confirmButton = { Button(onClick = onConfirm, colors = destructiveButtonColors()) { Text(trc("islands", "Delete")) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -615,7 +616,7 @@ internal fun studyInJisho(context: Context, island: GengoshimaIslandEntity): Str
     val ogg = com.sysadmindoc.ruledeck.core.gengoshima.IslandExport.oggFile(island, s)
     if (!ogg.isFile) {
         return tr(
-            "この島の「%1\$s」はまだありません — 「訳して音声を作る」を一度走らせてください。\nThis island's whole-island file does not exist yet — run 「訳して音声を作る」 once.",
+            "This island's whole-island file “%1\$s” does not exist yet — run “Translate & voice” once.",
             s.islandFileName,
         )
     }
@@ -626,11 +627,11 @@ internal fun studyInJisho(context: Context, island: GengoshimaIslandEntity): Str
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     if (context.packageManager.queryIntentActivities(intent, 0).isEmpty()) {
         return tr(
-            "白い熊の辞書 はまだこの受け口（STUDY_AUDIO）を持っていません。辞書側の更新を待ってください。\n白い熊の辞書 does not accept STUDY_AUDIO yet; it needs an update on its side.\n\n%1\$s",
+            "白い熊の辞書 does not accept STUDY_AUDIO yet; it needs an update on its side.\n\n%1\$s",
             ogg.absolutePath,
         )
     }
-    return runCatching { context.startActivity(intent); null }.getOrElse { tr("開けませんでした / could not open: %1\$s", it.message) }
+    return runCatching { context.startActivity(intent); null }.getOrElse { tr("Could not open: %1\$s", it.message) }
 }
 
 /** The intent 白い熊の辞書 answers with its study player (hand-off: hand-off-study-audio.md in its repo). */

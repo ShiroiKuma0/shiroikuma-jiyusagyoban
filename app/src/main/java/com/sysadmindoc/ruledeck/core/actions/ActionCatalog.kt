@@ -95,6 +95,7 @@ object ActionCatalog {
         // IDEMPOTENT: it only reads. Retrying re-reads the same cache and rewrites the same
         // variables, and the platform decides whether a fresh scan happens either way.
         define("wifi.scan", ActionCategory.SETTINGS, ActionRetrySafety.IDEMPOTENT, ::WifiScanAction),
+        define("wifi.bands", ActionCategory.SETTINGS, ActionRetrySafety.IDEMPOTENT, ::WifiBandsAction),
         define("bluetooth.toggle", ActionCategory.SETTINGS, ActionRetrySafety.NEVER, ::BluetoothToggleAction),
         define("bluetooth.audio", ActionCategory.SETTINGS, ActionRetrySafety.NEVER, ::BluetoothAudioAction),
         define("brightness.set", ActionCategory.SETTINGS, ActionRetrySafety.IDEMPOTENT, ::BrightnessAction),

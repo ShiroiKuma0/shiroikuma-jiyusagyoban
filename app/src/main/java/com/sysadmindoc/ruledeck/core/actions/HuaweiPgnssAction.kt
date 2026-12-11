@@ -11,6 +11,11 @@ import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
 import com.opentasker.core.huawei.AlmanacWatch
 import com.opentasker.core.huawei.GnssForecastReminder
+import com.sysadmindoc.ruledeck.core.huawei.PanelSay
+import com.sysadmindoc.ruledeck.core.huawei.NO_LOC
+import com.sysadmindoc.ruledeck.core.huawei.joinLoc
+import com.sysadmindoc.ruledeck.core.huawei.of
+import com.sysadmindoc.ruledeck.core.huawei.plain
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.AlmanacCheck
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssSources
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssBuildConfig
@@ -19,6 +24,7 @@ import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssCancelledException
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssProgress
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssStep
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PredictedSet
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -80,11 +86,7 @@ class HuaweiPgnssAction : Action {
             // not need a charger, and demanding one would make the refresh a chore that never gets
             // done.
             recordHistory(outDir, "NOT REBUILT · battery at $battery %", ctx.logger)
-            return panel.fail(
-                store, 1,
-                "the battery is at $battery % and this is several minutes of every core — " +
-                    "charge it, or tick “Run it anyway”",
-            )
+            return panel.fail(store, 1, PanelSay.whyBattery.of(battery))
         }
 
         val cancelVar = args["cancel_var"]?.trim()?.ifEmpty { null }
@@ -146,9 +148,10 @@ class HuaweiPgnssAction : Action {
             // that reports "Build done" and leaves a four-day-old set behind is the fault this
             // whole round exists to stop (白い熊, 2026-09-06), and the panel could not tell the
             // difference because nothing wrote down what had actually been produced.
-            ctx.variables.set("${prefix}PgnssResult", result.summary)
+            PanelSay.set(ctx.variables, "${prefix}PgnssResult", plain(result.summary))
             // Cleared only by a run that really did rebuild. See the failure paths.
             ctx.variables.set("${prefix}PgnssAlert", "")
+            ctx.variables.set("${prefix}PgnssAlert${PanelSay.SHOWN}", "")
             store?.let { ctx.variables.set(it, result.summary) }
             recordHistory(outDir, built(result), ctx.logger)
             ctx.variables.set("${prefix}PgnssWindow", windowOf(result))
@@ -165,11 +168,15 @@ class HuaweiPgnssAction : Action {
             // (see AlmanacCheck). A constellation whose almanac cannot be measured that way —
             // GLONASS is not Keplerian — keeps the bare age rather than borrowing another's number.
             val worstKm = result.almanacReadings.associate { it.system to it.worstKm }
+            // Only the panel prints this, so it is written in the panel's language.
             ctx.variables.set(
                 "${prefix}PgnssAlmanac",
                 ages.entries.joinToString(" · ") { (k, v) ->
                     val km = worstKm[k]
-                    if (km == null) "$k ${v}d" else "$k ${v}d/%.0f km".format(km)
+                    PanelSay.shown(
+                        if (km == null) PanelSay.almanacAge.of(k, v)
+                        else PanelSay.almanacAgeKm.of(k, v, "%.0f".format(java.util.Locale.ROOT, km)),
+                    )
                 },
             )
             val stalest = ages.maxByOrNull { it.value }
@@ -186,13 +193,13 @@ class HuaweiPgnssAction : Action {
                 val which = ages.filter { it.value > PgnssSources.ALMANAC_STALE_DAYS }
                     .entries.joinToString(", ") { (k, v) -> "$k ${v} days old" }
                 // A WARNING, never a refusal: a stale almanac still beats none (2026-08-29).
-                ctx.variables.set(
-                    "${prefix}PgnssAlert",
-                    "THE ALMANAC IS STALE — $which. It says which satellites to look for and " +
-                        "roughly where, so the fix will be slow. The source publishes daily; " +
-                        "press 概略暦を探し続ける on the panel and the publisher is checked every " +
-                        "${AlmanacWatch.EVERY_MINUTES} min in the background, telling you the " +
-                        "moment a current one appears so you can rebuild.",
+                PanelSay.set(
+                    ctx.variables, "${prefix}PgnssAlert",
+                    PanelSay.alertAlmanacStale.of(
+                        ages.filter { it.value > PgnssSources.ALMANAC_STALE_DAYS }.entries
+                            .map { (k, v) -> PanelSay.almanacDaysOld.of(k, v) }.joinLoc(", "),
+                        AlmanacWatch.EVERY_MINUTES,
+                    ),
                 )
                 GnssForecastReminder.staleAlmanac(ctx.app, which)
             } else {
@@ -201,13 +208,12 @@ class HuaweiPgnssAction : Action {
                 // which is precisely the failure it was built to catch, arriving by another door.
                 AlmanacCheck.complaint(result.almanacReadings)?.let { complaint ->
                     val loud = result.almanacReadings.any { it.loud }
-                    ctx.variables.set(
-                        "${prefix}PgnssAlert",
-                        (if (loud) "THE ALMANAC IS WRONG" else "THE ALMANAC IS OFF") +
-                            " — $complaint. It says which satellites to look for and roughly " +
-                            "where, so the fix will be slow even though the file is current. " +
-                            "Rebuilding may pick up a corrected one; the watch's own search is " +
-                            "what this costs.",
+                    PanelSay.set(
+                        ctx.variables, "${prefix}PgnssAlert",
+                        PanelSay.alertAlmanacBad.of(
+                            if (loud) PanelSay.almanacWrong else PanelSay.almanacOff,
+                            complaint,
+                        ),
                     )
                     if (loud) GnssForecastReminder.staleAlmanac(ctx.app, complaint)
                 }
@@ -218,17 +224,24 @@ class HuaweiPgnssAction : Action {
             com.opentasker.core.huawei.GnssRebuildSchedule.built(ctx.app)
             return ActionResult.Success
         } catch (cancelled: PgnssCancelledException) {
-            ctx.variables.set("${prefix}PgnssResult", "NOT REBUILT — cancelled at step ${panel.step}")
-            recordHistory(outDir, "NOT REBUILT · cancelled at step ${panel.step}", ctx.logger)
-            ctx.variables.set(
-                "${prefix}PgnssAlert",
-                "${HuaweiGnssAction.NOT_REBUILT} — cancelled at step ${panel.step}. The watch still holds " +
-                    "whatever it had before, which may be out of date.",
+            // The panel prints a result only under a finished hand-over, so this one is never shown:
+            // its twin carries the same words, and is written so that it cannot go stale.
+            PanelSay.set(
+                ctx.variables, "${prefix}PgnssResult",
+                plain("NOT REBUILT — cancelled at step ${panel.step}"),
             )
-            return panel.fail(store, panel.step, "cancelled")
+            recordHistory(outDir, "NOT REBUILT · cancelled at step ${panel.step}", ctx.logger)
+            PanelSay.set(
+                ctx.variables, "${prefix}PgnssAlert",
+                PanelSay.alertCancelled.of(PanelSay.notRebuilt(HuaweiGnssAction.NOT_REBUILT), panel.step),
+            )
+            return panel.fail(store, panel.step, PanelSay.whyCancelled)
         } catch (timeout: TimeoutCancellationException) {
-            val why = "gave up after ${MAX_RUN_MS / 60_000} minutes — ${panel.phase.ifEmpty { "no progress" }}"
-            GnssForecastReminder.buildFailed(ctx.app, why)
+            val why = PanelSay.whyGaveUp.of(
+                MAX_RUN_MS / 60_000,
+                panel.phase.ifEmpty { null }?.let(::plain) ?: PanelSay.noProgress,
+            )
+            GnssForecastReminder.buildFailed(ctx.app, why.en)
             return panel.fail(store, panel.step, why)
         } catch (stopped: CancellationException) {
             // The engine or the user stopped the task. Propagate: a coroutine that swallows its own
@@ -237,21 +250,20 @@ class HuaweiPgnssAction : Action {
             throw stopped
         } catch (error: Throwable) {
             val why = error.message ?: error::class.java.simpleName
-            ctx.variables.set("${prefix}PgnssResult", "NOT REBUILT — $why")
+            PanelSay.set(ctx.variables, "${prefix}PgnssResult", plain("NOT REBUILT — $why"))
             recordHistory(outDir, "NOT REBUILT · $why", ctx.logger)
             // The loud one. A build that fails leaves the PREVIOUS set on disk and the band goes on
             // being served it — which is exactly how a set from 2026-09-02 survived four days of
             // runs whose panel read "Build done" (白い熊, 2026-09-06). Silence here is the bug.
-            ctx.variables.set(
-                "${prefix}PgnssAlert",
-                "${HuaweiGnssAction.NOT_REBUILT} — $why. The watch still holds the previous set, which may " +
-                    "be out of date. Nothing new has been handed over.",
+            PanelSay.set(
+                ctx.variables, "${prefix}PgnssAlert",
+                PanelSay.alertFailed.of(PanelSay.notRebuilt(HuaweiGnssAction.NOT_REBUILT), why),
             )
             // …and loud where it will actually be SEEN. The banner above is inside a panel; the
             // 2026-09-19 DNS failure sat in it unread for two days while the band's forecast ran
             // out underneath (白い熊, 2026-09-21).
             GnssForecastReminder.buildFailed(ctx.app, why)
-            return panel.fail(store, panel.step, why)
+            return panel.fail(store, panel.step, plain(why))
         } finally {
             // NonCancellable, for the reason spelled out in HuaweiSessionGuard: `withContext` calls
             // `ensureActive()` BEFORE it runs anything, so cleanup that hops dispatchers throws
@@ -373,14 +385,14 @@ class HuaweiPgnssAction : Action {
             // `huawei.gnss` in the same task, and it reads this to keep counting from where the
             // build left off instead of restarting the elapsed time at zero halfway through.
             set("PgnssStartedAt", startedAt.toString())
-            set("PgnssFailed", "")
-            set("PgnssResult", "")
+            both("PgnssFailed", NO_LOC)
+            both("PgnssResult", NO_LOC)
             set("PgnssLog", "")
             set("PgnssDetail", "")
             set("PgnssCount", "")
             set("PgnssEta", "")
             set("PgnssPct", "0")
-            phase = "Starting"
+            phase = PanelSay.tr("Starting")
             publishNow()
         }
 
@@ -438,22 +450,30 @@ class HuaweiPgnssAction : Action {
         fun finish(result: PgnssBuildResult) {
             step = 2
             finished = true
-            phase = "Built"
+            phase = PanelSay.tr("Built")
             detail = ""
             fraction = 1.0
             for (note in result.notes) {
                 lines.addLast(note)
                 while (lines.size > MAX_LOG_LINES) lines.removeFirst()
             }
-            set("PgnssResult", result.summary)
+            both("PgnssResult", plain(result.summary))
             publishNow()
             // After publishNow, not before: it writes PgnssSteps and PgnssEta itself, and setting
             // them first left the finished run showing step 2 still running.
             set("PgnssEta", "")
         }
 
+        /** As [fail], for a reason that has no wording of ours — an exception's own message. */
+        fun fail(store: String?, atStep: Int, why: String): ActionResult = fail(store, atStep, plain(why))
+
+        /**
+         * [said] is the reason in every language. Its English is what is matched, logged, stored
+         * and returned; the panel's language goes only into the display twin of `PgnssFailed`.
+         */
         @Synchronized
-        fun fail(store: String?, atStep: Int, why: String): ActionResult {
+        fun fail(store: String?, atStep: Int, said: Loc): ActionResult {
+            val why = said.en
             val steps = List(4) { i ->
                 when {
                     i + 1 < atStep -> "done"
@@ -462,9 +482,16 @@ class HuaweiPgnssAction : Action {
                 }
             }
             set("PgnssSteps", steps.joinToString(","))
-            set("PgnssFailed", "${STEP_NAMES[atStep - 1]}: $why")
+            both(
+                "PgnssFailed",
+                Loc(
+                    "${STEP_NAMES[atStep - 1]}: $why",
+                    PanelSay.failedAt.of(PanelSay.steps[atStep - 1], said).ja,
+                    PanelSay.failedAt.of(PanelSay.steps[atStep - 1], said).cs,
+                ),
+            )
             set("PgnssEta", "")
-            set("PgnssPhase", "Failed")
+            set("PgnssPhase", PanelSay.tr("Failed"))
             set("PgnssElapsed", hms((System.currentTimeMillis() - startedAt) / 1000))
             lines.addLast(why)
             while (lines.size > MAX_LOG_LINES) lines.removeFirst()
@@ -528,11 +555,11 @@ class HuaweiPgnssAction : Action {
 
         private fun set(name: String, value: String) = ctx.variables.set("$prefix$name", value)
 
-        private fun hms(sec: Long) = when {
-            sec >= 3600 -> "${sec / 3600}h ${(sec % 3600) / 60}m"
-            sec >= 60 -> "${sec / 60}m ${sec % 60}s"
-            else -> "${sec}s"
-        }
+        /** A matched variable and its display twin, written together — see [PanelSay.set]. */
+        private fun both(name: String, loc: Loc) = PanelSay.set(ctx.variables, "$prefix$name", loc)
+
+        /** Elapsed, time left and quiet are only shown, so they are in the panel's language. */
+        private fun hms(sec: Long) = PanelSay.shown(PanelSay.duration(sec))
     }
 
     internal companion object {

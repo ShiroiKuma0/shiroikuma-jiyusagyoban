@@ -46,6 +46,24 @@ blanked itself mid-transfer (白い熊, 2026-08-30: "it skipped showing #3").
 The serving step additionally reuses what `huawei.gnss` already publishes — `GnssServed`,
 `GnssBytes`, `GnssLog` — rather than duplicating them.
 
+## The language of what is written (2026-12-11)
+
+The panel's page is Japanese exactly when the app's language is Japanese (`html_ja`), and English in
+every other language — Czech included, because the page has no Czech. What the app writes for the
+panel is decided by that same test and by nothing else (`PanelSay.language()`); it is not the
+language of the 「健康」 windows.
+
+- **Only shown, so written in the panel's language:** `PgnssPhase`, `PgnssDetail`, `PgnssElapsed`,
+  `PgnssEta`, `PgnssQuiet`, `PgnssAlmanac`, and `GnssPhase` on the small panel.
+- **Matched, compared or written to a report, so English for ever, with a display twin:**
+  `PgnssAlert` → `PgnssAlertShown`, `PgnssFailed` → `PgnssFailedShown`, `PgnssResult` →
+  `PgnssResultShown`, `GnssSummary` → `GnssSummaryShown`. The twin holds the same text in the panel's
+  language and is written and cleared in the same statement as its original (`PanelSay.set`). The
+  page shows a twin only while its original is not empty, and the original when the twin is empty.
+- **English always:** `PgnssLog`, `GnssLog`, the stored result (`store`), the action's result, the
+  run log, `built-log.txt` and `served-log.txt`.
+- The step names (`%Huawei_PgnssStepNames`) are written by the tasks, not by the app.
+
 ## Rules the UI depends on
 
 - **Throttle to about 2 s.** Every variable write bumps a revision *and* queues a Room upsert, and a

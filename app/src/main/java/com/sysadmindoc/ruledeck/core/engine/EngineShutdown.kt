@@ -10,6 +10,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import com.sysadmindoc.ruledeck.i18n.tr
 
 /**
  * The "the user asked the app to stop" flag, and the gate every way back in has to pass.
@@ -109,14 +110,16 @@ object EngineShutdown {
                     RuleDeckApp_NoHilt.db,
                     RunLogEntry(
                         taskId = 0,
-                        taskName = "停止中 — refused “$what”",
+                        taskName = tr("Stopped — refused “%1\$s”", tr(what)),
                         timestamp = now,
                         durationMs = 0,
                         success = false,
-                        message = "The app was shut down from the overflow menu, so “$what” was declined " +
-                            "instead of restarting the engine. Open 白い熊 自由作業盤 to start it again.",
+                        message = tr(
+                            "The app was shut down from the overflow menu, so “%1\$s” was declined instead of restarting the engine. Open 白い熊 自由作業盤 to start it again.",
+                            tr(what),
+                        ),
                         source = "system",
-                        sourceLabel = "Stopped",
+                        sourceLabel = tr("Stopped"),
                     ),
                 )
             }.onFailure { AppLogger.warn(TAG, "Could not log the refusal of “$what”: ${it.message}") }

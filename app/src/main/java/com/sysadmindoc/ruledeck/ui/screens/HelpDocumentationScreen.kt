@@ -83,6 +83,7 @@ fun HelpDocumentationScreen(
         item(key = "Action reference") {
             DocCard("Action reference", expandedSections) {
                 Para(tr("Every built-in action, generated from the live registry. The `type` is the id you put in a bundle's `actions[]`; the fields are the keys that go in that action's `args` map."))
+                Para(tr("Any argument may also be written in another language: `<key>_ja` or `<key>_cs` beside `<key>` (`text_ja` beside `text`). It is used in place of `<key>` when the app's language is that one and it is not blank; in every other language `<key>` is used."))
                 Text(
                     tr("%1\$s actions in %2\$s categories", actionsByCategory.values.sumOf { it.size }, actionsByCategory.size),
                     style = MaterialTheme.typography.labelMedium,

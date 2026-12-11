@@ -244,9 +244,18 @@ settings (the API key above all) over from a fresh export — a settings re-impo
   what runs by itself, what to do when it goes wrong. Texts in `.scratch/info/<project>.md`,
   generator `.scratch/build-info-tasks-bundle.py`; the rule and the format are in
   `docs/literate-bundles.md` (“Every project has a guide task”) and `docs/project-guides-format.md`.
-  (白い熊, 2026-12-10.) **A guide that also has a Czech text (`.scratch/info/cs/<project>.md` —
-  健康 so far) is updated in BOTH languages in the same change**; the dialog carries `text_cs`, shown
-  when the app's language is Czech.
+  (白い熊, 2026-12-10.) **Every guide also has a Japanese text (`.scratch/info/ja/<project>.md`,
+  since 2026-12-11), and 健康 a Czech one (`.scratch/info/cs/`): all of a guide's languages are
+  updated in the same change**; the dialog carries `text_ja` / `text_cs`, shown when the app's
+  language is that one.
+- **What a task shows is Japanese when the app is in Japanese** (白い熊, 2026-12-11). Any action
+  argument `K` may have a variant `K_ja` (or `K_cs`), used in place of `K` when the app's language is
+  that one; scene element texts likewise. A new or reworded flash, dialog, notification or scene
+  label that is not pure Japanese ships with its `_ja` variant in the same bundle. Never a variant
+  for a value the task compares, stores or sends (a menu item compared by its text, a message, a
+  variable's value). Translations: `.scratch/ja-variants/<project>.json`, applied to a fresh export
+  by `.scratch/apply-ja-variants.py`; the rule is in `docs/literate-bundles.md` (“A text in another
+  language”).
 - **The app is translated into Japanese AND Czech** (Czech since 2026-12-10). Every string added or
   reworded gets both translations in the same change — `values-ja`/`values-cs`, `i18n/ja`/`i18n/cs`,
   and the third argument of every `Loc(en, ja, cs)` in the 健康 window. `TranslationCoverageTest`

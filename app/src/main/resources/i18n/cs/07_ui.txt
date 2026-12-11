@@ -48,8 +48,8 @@
 : Umožní akci uzamčení 物理鍵 zamknout zařízení a vyžádat PIN/heslo (biometrie je vypnutá až do dalšího zadání přihlašovacích údajů).
 = Enable
 : Zapnout
-= 物理鍵 システムロック (screen.lockdown)
-: 物理鍵 システムロック (screen.lockdown)
+= 物理鍵 lockdown (screen.lockdown)
+: 物理鍵 — uzamčení (screen.lockdown)
 = Exact alarms
 : Přesné budíky
 = Allows precise scheduled automations. If denied, 白い熊 自由作業盤 falls back to inexact delivery windows.
@@ -406,18 +406,10 @@
 = Default
 : Výchozí
 # SetupWarning.kt
-= 設定が外れています · 1 setup item switched off
-: 1 položka přípravy je vypnutá
-= 設定が外れています · %1$s setup items switched off
-: Vypnuté položky přípravy: %1$s
-= 設定はすべて有効です · All setup items are on
-: Všechny položky přípravy jsou zapnuté
 = 1 setup item is switched off. Tasks that depend on it fail until it is switched back on.
 : 1 položka přípravy je vypnutá. Úlohy, které na ní závisejí, budou selhávat, dokud ji znovu nezapnete.
 = %1$s setup items are switched off. Tasks that depend on them fail until they are switched back on.
 : Vypnuté položky přípravy: %1$s. Úlohy, které na nich závisejí, budou selhávat, dokud je znovu nezapnete.
-= 後で — 通知に残す · Later — keep as a notification
-: Později — ponechat jako oznámení
 # ShareAppsScreen.kt
 = Share apps
 : Aplikace pro sdílení

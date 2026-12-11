@@ -122,13 +122,15 @@ object AutomationFlowGraphBuilder {
         tasks: List<Task>,
         strings: AutomationFlowStrings = AutomationFlowStrings.English,
         changedNodeKeys: Set<String> = emptySet(),
-    ): AutomationFlowGraph = build(profile, tasks.associateBy { it.id }, strings, changedNodeKeys)
+        lintStrings: AutomationLintStrings = AutomationLintStrings.English,
+    ): AutomationFlowGraph = build(profile, tasks.associateBy { it.id }, strings, changedNodeKeys, lintStrings)
 
     fun build(
         profile: Profile,
         tasksById: Map<Long, Task>,
         strings: AutomationFlowStrings = AutomationFlowStrings.English,
         changedNodeKeys: Set<String> = emptySet(),
+        lintStrings: AutomationLintStrings = AutomationLintStrings.English,
     ): AutomationFlowGraph {
         val nodes = mutableListOf<AutomationFlowNode>()
         val edges = mutableListOf<AutomationFlowEdge>()
@@ -212,7 +214,7 @@ object AutomationFlowGraphBuilder {
             warnings = warnings.distinct(),
             strings = strings,
             hasEnterTask = profile.enterTaskIdOrNull != null,
-            lintFindings = AutomationLint.analyze(profile, tasksById.values.toList()).forProfile(profile.id),
+            lintFindings = AutomationLint.analyze(profile, tasksById.values.toList(), strings = lintStrings).forProfile(profile.id),
         )
     }
 

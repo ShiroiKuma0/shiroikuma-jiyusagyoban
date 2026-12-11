@@ -45,7 +45,7 @@ class PgnssStoreWriteTest {
         val src = ProductionSources.read("com/sysadmindoc/ruledeck/core/actions/HuaweiPgnssAction.kt")
         // Success writes the summary; both failure paths write why not. A panel that goes green
         // while the store keeps a four-day-old set is the exact thing being prevented.
-        assertTrue("success must record the result", src.contains("PgnssResult\", result.summary"))
+        assertTrue("success must record the result", src.contains("PgnssResult\", plain(result.summary))"))
         assertTrue(
             "a cancel must say the set was NOT rebuilt",
             src.contains("NOT REBUILT — cancelled at step"),

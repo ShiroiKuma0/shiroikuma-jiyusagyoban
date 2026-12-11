@@ -393,13 +393,13 @@ object HuaweiText {
      * only thing missing was the sentence saying so.
      */
     val pullAllKinds = Loc(
-        "One pull fetches every kind — walks, lifting and 機能訓練 together — because the watch is " +
+        "One pull fetches every kind — walks, lifting and rehab together — because the watch is " +
             "asked for a stretch of time rather than for a sport. Whatever arrives is filed in its " +
             "own window; this one then reports its share.",
         "取得は一度で全種類を取ってくる。散歩も、重量挙げも、機能訓練も一緒に。" +
             "時計には期間を訊くのであって、種目を訊くのではないから。" +
             "届いたものはそれぞれの窓に仕舞われ、この窓はこの窓の分を報告する。",
-        "Jedno stažení přinese všechny druhy — procházky, posilování i 機能訓練 najednou — protože " +
+        "Jedno stažení přinese všechny druhy — procházky, posilování i rehabilitace najednou — protože " +
             "se hodinek ptáme na časový úsek, ne na sport. Co dorazí, uloží se do svého okna; " +
             "toto okno pak hlásí svůj podíl.",
     )

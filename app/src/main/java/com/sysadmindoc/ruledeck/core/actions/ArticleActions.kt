@@ -23,6 +23,7 @@ import com.sysadmindoc.ruledeck.core.ocr.article.ArticleReader
 import com.sysadmindoc.ruledeck.core.ocr.article.ArticleWriter
 import com.opentasker.ui.article.ArticleBuildActivity
 import com.opentasker.ui.article.ArticleEditActivity
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.ocr.flash
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import java.io.File
@@ -116,7 +117,7 @@ class ArticleToHtmlAction : Action {
 
             // This runs for minutes on a page like the sample. Say so immediately, and keep saying so
             // — dead air with nothing on screen is indistinguishable from a task that did nothing.
-            flash(ctx.app, preferences, "記事を読み取り中…")
+            flash(ctx.app, preferences, tr("Reading the article…"))
             val notifier = ProgressNotifier(ctx, pages.size)
             val started = SystemClock.elapsedRealtime()
 
@@ -159,6 +160,7 @@ class ArticleToHtmlAction : Action {
             ctx.variables.set("${prefix}_Chars", document.characters.toString())
             ctx.variables.set("${prefix}_Pages", pages.size.toString())
             ctx.variables.set("${prefix}_Ms", elapsed.toString())
+            // The end marker is a fixed value: a task may compare it. The lines before it are progress text.
             ctx.variables.set("${prefix}_Phase", "完了")
             ctx.variables.set("${prefix}_Pct", "100")
             ctx.logger(
@@ -166,7 +168,7 @@ class ArticleToHtmlAction : Action {
                     "${document.characters} characters from ${pages.size} page(s) in ${elapsed} ms " +
                     "-> ${output.absolutePath} (${output.length() / 1024} kB)"
             )
-            flash(ctx.app, preferences, "記事を書き出しました")
+            flash(ctx.app, preferences, tr("The article is written"))
             return ActionResult.Success
         } finally {
             temporary.forEach { runCatching { it.delete() } }
@@ -182,15 +184,17 @@ class ArticleToHtmlAction : Action {
     private fun describe(report: ArticleProgress, elapsedMs: Long): String {
         val head = when (report.phase) {
             ArticleProgress.Phase.SCANNING ->
-                "ページ ${report.page + 1}/${report.pages} · " +
-                    "スライス ${report.sliceInPage + 1}/${report.slicesInPage} · ${report.lines} 行"
-            ArticleProgress.Phase.ASSEMBLING -> "組み立て中"
-            ArticleProgress.Phase.FIGURES -> "図を切り出し中"
-            ArticleProgress.Phase.DONE -> "完了"
+                tr(
+                    "Page %1\$s/%2\$s · slice %3\$s/%4\$s · %5\$s lines",
+                    report.page + 1, report.pages, report.sliceInPage + 1, report.slicesInPage, report.lines,
+                )
+            ArticleProgress.Phase.ASSEMBLING -> tr("Assembling")
+            ArticleProgress.Phase.FIGURES -> tr("Cutting out the figures")
+            ArticleProgress.Phase.DONE -> tr("Done")
         }
         val remaining = report.remainingMs(elapsedMs) ?: return head
         val seconds = remaining / 1000
-        return "$head · 残り 約 %d:%02d".format(seconds / 60, seconds % 60)
+        return tr("%1\$s · about %2\$s left", head, "%d:%02d".format(seconds / 60, seconds % 60))
     }
 
     /**
@@ -239,10 +243,10 @@ class ArticleToHtmlAction : Action {
                 runCatching {
                     ctx.app.getSystemService(NotificationManager::class.java)
                         ?.createNotificationChannel(
-                            NotificationChannel(CHANNEL, CHANNEL_NAME, NotificationManager.IMPORTANCE_LOW)
+                            NotificationChannel(CHANNEL, tr("白い熊 自由作業盤 articles"), NotificationManager.IMPORTANCE_LOW)
                         )
                 }
-                post("読み取りを開始しました", 0)
+                post(tr("Reading started"), 0)
             }
         }
 
@@ -265,7 +269,7 @@ class ArticleToHtmlAction : Action {
                     ID,
                     NotificationCompat.Builder(ctx.app, CHANNEL)
                         .setSmallIcon(com.sysadmindoc.ruledeck.R.drawable.ic_notification)
-                        .setContentTitle(if (pages > 1) "記事を読み取り中 ($pages ページ)" else "記事を読み取り中")
+                        .setContentTitle(if (pages > 1) tr("Reading the article (%1\$s pages)", pages) else tr("Reading the article"))
                         .setContentText(phase)
                         .setProgress(100, percent.coerceIn(0, 100), false)
                         .setOnlyAlertOnce(true)
@@ -278,7 +282,6 @@ class ArticleToHtmlAction : Action {
 
         private companion object {
             const val CHANNEL = "opentasker.article"
-            const val CHANNEL_NAME = "白い熊 自由作業盤 記事"
             const val ID = 60792
             const val MIN_INTERVAL_MS = 1_200L
         }

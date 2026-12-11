@@ -35,11 +35,11 @@ data class ArticleProgress(
 
     /** The steps one slice goes through, in order, with what each is called on screen. */
     enum class Step(val label: String) {
-        DECODE("切り出し"),
-        ROWS("走査"),
-        DETECT("行の検出"),
-        RECOGNISE("文字の認識"),
-        MEASURE("字形の測定"),
+        DECODE("Cropping"),
+        ROWS("Scanning the rows"),
+        DETECT("Finding the lines"),
+        RECOGNISE("Reading the characters"),
+        MEASURE("Measuring the glyphs"),
     }
 
     /** The top bar: the slice in hand. */

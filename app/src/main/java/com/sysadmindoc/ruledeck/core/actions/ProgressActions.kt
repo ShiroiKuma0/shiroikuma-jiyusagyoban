@@ -9,6 +9,7 @@ import com.sysadmindoc.ruledeck.core.progress.ProgressPanel
 import com.sysadmindoc.ruledeck.core.progress.ProgressPanelState
 import com.sysadmindoc.ruledeck.core.progress.ProgressRow
 import com.sysadmindoc.ruledeck.core.progress.ProgressRowState
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.progress.ProgressPanelManager
 
 // ---------------------------------------------------------------------------------------------
@@ -85,7 +86,7 @@ class ShowProgressPanelAction : Action {
                 outerLines = args["lines"]?.trim()?.toIntOrNull()?.coerceIn(3, 30) ?: 10,
                 innerLines = args["item_lines"]?.trim()?.toIntOrNull()?.coerceIn(3, 30) ?: 8,
                 icons = asPackages,
-                cancelLabel = if (cancelVar.isEmpty()) "" else args["cancel_label"]?.trim()?.ifBlank { null } ?: "中止",
+                cancelLabel = if (cancelVar.isEmpty()) "" else args["cancel_label"]?.trim()?.ifBlank { null } ?: tr("Abort"),
                 cancelVar = cancelVar,
                 textScale = args["scale"]?.trim()?.toFloatOrNull()?.coerceIn(0.8f, 2.5f) ?: 1f,
                 // Same window as the plan it followed: starting the run must not shrink it.

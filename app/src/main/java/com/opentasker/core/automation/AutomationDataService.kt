@@ -13,6 +13,7 @@ import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt
 import com.sysadmindoc.ruledeck.core.transfer.SettingsBackup
+import com.sysadmindoc.ruledeck.i18n.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -193,11 +194,11 @@ class AutomationDataService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager?.createNotificationChannel(
-                NotificationChannel(CHANNEL, "自動化データ", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL, tr("Automation data"), NotificationManager.IMPORTANCE_LOW),
             )
         }
         return Notification.Builder(this, CHANNEL)
-            .setContentTitle(if (importing) "データを戻しています" else "データを書き出しています")
+            .setContentTitle(if (importing) tr("Restoring the data") else tr("Exporting the data"))
             .setSmallIcon(com.sysadmindoc.ruledeck.R.drawable.ic_notification)
             .setOngoing(true)
             .build()

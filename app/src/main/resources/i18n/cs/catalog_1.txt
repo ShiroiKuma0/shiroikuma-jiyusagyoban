@@ -928,11 +928,3 @@
 : prázdné = největší písmo na stránce. Zároveň název souboru
 = blank = mobile, the fast 16 MB model — an article is dozens of recognition passes, and the text is corrected by hand afterwards. server = the accurate 81 MB one. settings = follow the app-wide toggle
 : prázdné = mobile, rychlý model 16 MB — článek je desítky průchodů rozpoznávání a text se potom opravuje ručně. server = přesný model 81 MB. settings = řídit se přepínačem pro celou aplikaci
-= Text in Czech
-: Text v češtině
-= shown instead of Text when the app's language is Czech; blank = Text
-: zobrazí se místo textu, když je jazyk aplikace čeština; prázdné = text
-= OK label in Czech
-: Popisek OK v češtině
-= used when the app's language is Czech; blank = OK label
-: použije se, když je jazyk aplikace čeština; prázdné = popisek OK

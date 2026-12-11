@@ -219,6 +219,7 @@ object AutomationSensitivityRegistry {
         "widget.refresh",
         "widget.set",
         "wifi.settings",
+        "wifi.bands",
     )
 
     private val dataAccessActionIds = setOf(

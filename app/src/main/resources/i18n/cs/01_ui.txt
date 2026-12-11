@@ -28,3 +28,317 @@
 : Android pro tuto síť Wi-Fi nesdělil žádný název.
 = RuleDeck asks Android for the Wi-Fi name only while an enabled profile compares it.
 : RuleDeck se Androidu ptá na název Wi-Fi jen tehdy, když ho porovnává zapnutý profil.
+
+# f3 staging — OCR, article, panels
+
+# OcrReviewScreen.kt — the 文字認識 window
+= No text found
+: Nebyl nalezen žádný text
+= %1$s lines · %2$s ms · %3$s to check
+: Řádků: %1$s · %2$s ms · ke kontrole: %3$s
+= %1$s lines · %2$s ms
+: Řádků: %1$s · %2$s ms
+= Recognition failed: %1$s
+: Rozpoznání se nezdařilo: %1$s
+= No image
+: Žádný obrázek
+= Choose the image to read with “Choose image”. A shared screenshot opens here too.
+: Obrázek k rozpoznání vyberte tlačítkem „Vybrat obrázek“. Otevře se tu i sdílený snímek obrazovky.
+= Recognised text
+: Rozpoznaný text
+= Copied
+: Zkopírováno
+= No model is set for %1$s
+: Pro „%1$s“ není nastaven model
+= Recognition needs %1$s. Normally it is found by itself once it lies in 〇/[227] 日本語/[227][66] 辞書/[227][66][362] 文字認識モデル/.
+: K rozpoznání je potřeba %1$s. Obvykle se najde sám, jakmile leží v 〇/[227] 日本語/[227][66] 辞書/[227][66][362] 文字認識モデル/.
+= Set up the model
+: Nastavit model
+= Choose image
+: Vybrat obrázek
+= Detection settings
+: Nastavení detekce
+= Read again
+: Rozpoznat znovu
+= Copy and close
+: Zkopírovat a zavřít
+
+# ArticleBuildScreen.kt — the 記事変換 window
+= Article conversion
+: Převod článku
+= Put the screenshots in reading order
+: Seřaďte snímky obrazovky v pořadí čtení
+= %1$s pages · read from the top down; where two overlap, one copy is dropped automatically
+: Stran: %1$s · čtou se shora dolů; kde se dvě překrývají, jedna kopie se automaticky vypustí
+= Add pages
+: Přidat stránky
+= Recognition model
+: Model rozpoznávání
+= Fast, 16 MB
+: Rychlý, 16 MB
+= Accurate, 81 MB
+: Přesný, 81 MB
+= %1$s paragraphs · %2$s figures · %3$s characters — check it in the article editor
+: Odstavců: %1$s · obrázků: %2$s · znaků: %3$s — zkontrolujte v editoru článku
+= Failed: %1$s
+: Nezdařilo se: %1$s
+= Slice %1$s/%2$s · %3$s
+: Výřez %1$s/%2$s · %3$s
+= Assembling…
+: Sestavuje se…
+= Cutting out the figures…
+: Vyřezávají se obrázky…
+= Writing the file…
+: Zapisuje se soubor…
+= Page %1$s/%2$s · %3$s lines
+: Strana %1$s/%2$s · řádků: %3$s
+= Overall %1$s/%2$s · %3$s %%
+: Celkem %1$s/%2$s · %3$s %%
+= Elapsed %1$s · remaining: measuring…
+: Uplynulo %1$s · zbývá: měří se…
+= Elapsed %1$s · about %2$s left
+: Uplynulo %1$s · zbývá asi %2$s
+
+# ArticleProgress.kt — Step labels, shown through tr(step.label)
+= Cropping
+: Ořez
+= Scanning the rows
+: Procházení řádků
+= Finding the lines
+: Hledání řádků
+= Reading the characters
+: Rozpoznávání znaků
+= Measuring the glyphs
+: Měření znaků
+
+# ArticleEditScreen.kt, ArticleEditModel.kt — the 記事編集 window
+= Cannot write there: %1$s
+: Tam nelze zapisovat: %1$s
+= Article editor
+: Editor článku
+= Open the HTML and the original images
+: Otevřete HTML a původní obrázky
+= %1$s paragraphs · %2$s pages
+: Odstavců: %1$s · stran: %2$s
+= %1$s paragraphs · %2$s pages · %3$s corrected
+: Odstavců: %1$s · stran: %2$s · opraveno míst: %3$s
+= Open the HTML
+: Otevřít HTML
+= Open the original images
+: Otevřít původní obrázky
+= The original images are missing. Open them from the menu.
+: Původní obrázky chybí. Otevřete je z nabídky.
+= Choose where to save
+: Vybrat místo uložení
+= Saved.
+: Uloženo.
+= Could not save: %1$s
+: Nepodařilo se uložit: %1$s
+= Delete this paragraph
+: Smazat tento odstavec
+= Figure %1$s×%2$s
+: Obrázek %1$s×%2$s
+= Delete this figure
+: Smazat tento obrázek
+
+# ArticleActions.kt — the flashes and the progress notification of article.read (also what %<prefix>_Phase shows)
+= Reading the article…
+: Článek se čte…
+= The article is written
+: Článek je zapsán
+= Page %1$s/%2$s · slice %3$s/%4$s · %5$s lines
+: Strana %1$s/%2$s · výřez %3$s/%4$s · řádků: %5$s
+= Assembling
+: Sestavování
+= Cutting out the figures
+: Vyřezávání obrázků
+= %1$s · about %2$s left
+: %1$s · zbývá asi %2$s
+= Reading started
+: Čtení zahájeno
+= Reading the article (%1$s pages)
+: Článek se čte (stran: %1$s)
+= Reading the article
+: Článek se čte
+= 白い熊 自由作業盤 articles
+: 白い熊 自由作業盤 – články
+
+# WindowModeActions.kt, AppActions.kt — toasts
+= No full-screen app on screen
+: Na obrazovce není žádná aplikace na celou obrazovku
+= Cannot launch %1$s
+: %1$s nelze spustit
+= Switching apps needs the “Usage access” permission
+: Přepínání aplikací vyžaduje oprávnění „Přístup k údajům o využití“
+= No recent app to switch to (open at least two other apps first)
+: Není kam přepnout (nejprve otevřete aspoň dvě jiné aplikace)
+= The app launch was blocked (background-start restriction)
+: Spuštění aplikace bylo zablokováno (omezení spouštění na pozadí)
+
+# BackupPlanAction.kt, PruneBackupsAction.kt, ProgressActions.kt — the built-in defaults of the panel (a task may override them)
+=[panel] Backup
+: Záloha
+= Start the backup
+: Spustit zálohu
+= Backup items
+: Položky zálohy
+= Tidy the backups
+: Úklid záloh
+= Abort
+: Přerušit
+
+# ProgressPanelManager.kt, ProgressPanel.kt — the progress / backup panel
+= App stopped
+: Aplikace zastavena
+= Could not stop it (Shizuku not connected?)
+: Nepodařilo se zastavit (Shizuku není připojeno?)
+= %1$s broken backups deleted
+: Smazáno poškozených záloh: %1$s
+= Launch management: set the app to manual and switch “Run in background” on, then press [Save again]
+: Správa spouštění: nastavte aplikaci na ruční správu a zapněte „Spouštět na pozadí“, potom stiskněte [Uložit znovu]
+= %1$s deleted · %2$s
+: Smazáno: %1$s · %2$s
+= Left as it is
+: Ponecháno
+= %1$s deleted · %2$s freed · %3$s failed
+: Smazáno: %1$s · uvolněno %2$s · selhalo: %3$s
+= %1$s deleted · %2$s freed
+: Smazáno: %1$s · uvolněno %2$s
+= No app is selected — there is nothing to save
+: Není vybrána žádná aplikace — není co uložit
+= No app is selected
+: Není vybrána žádná aplikace
+= Saved (%1$s apps) — but it could not be written back to the settings [01]
+: Uloženo (aplikací: %1$s) — do nastavení [01] se to ale nepodařilo zapsat
+= Backup items saved — %1$s apps
+: Položky zálohy uloženy — aplikací: %1$s
+= %1$s/%2$s items
+: Položek: %1$s/%2$s
+= Apps %1$s/%2$s · items %3$s/%4$s
+: Aplikace %1$s/%2$s · položky %3$s/%4$s
+= Delete %1$s/%2$s · %3$s
+: Smazat %1$s/%2$s · %3$s
+= Done %1$s ✓
+: Hotovo %1$s ✓
+= Failed %1$s ✗
+: Selhalo %1$s ✗
+= %1$s %2$s apps
+: %1$s – aplikací: %2$s
+= %1$s %2$s files · %3$s
+: %1$s – souborů: %2$s · %3$s
+= Save all the failed ones again (%1$s)
+: Uložit znovu vše, co selhalo (%1$s)
+= Select / deselect all
+: Vybrat / zrušit vše
+= Select / deselect everything in this app
+: Vybrat / zrušit vše u této aplikace
+= Allow all-files access
+: Povolit přístup ke všem souborům
+= Exempt from battery optimization
+: Vyjmout z optimalizace baterie
+= Stop and open launch management
+: Zastavit a otevřít správu spouštění
+= Save again
+: Uložit znovu
+= Choosing  %1$s
+: Výběr  %1$s
+= Destination (this time only)  %1$s
+: Cíl (jen tentokrát)  %1$s
+= Destination  %1$s
+: Cíl  %1$s
+= ‥ Up
+: ‥ Nahoru
+= Save here
+: Uložit sem
+= %1$s — stopping…
+: %1$s — zastavuje se…
+= Saving again…
+: Ukládá se znovu…
+= %1$s — saving again…
+: %1$s — ukládá se znovu…
+
+# OcrShareActivity.kt
+= No image was shared
+: Nebyl sdílen žádný obrázek
+= Could not read the image
+: Obrázek se nepodařilo načíst
+
+# SetupWarning.kt — replaces the bilingual keys “設定が外れています · …”, “設定はすべて有効です · …”, “後で — 通知に残す · …” of 07_ui (now orphans)
+= Setup warning
+: Upozornění na nastavení
+= 1 setup item is switched off
+: 1 položka přípravy je vypnutá
+= %1$s setup items are switched off
+: Vypnuté položky přípravy: %1$s
+= All setup items are on
+: Všechny položky přípravy jsou zapnuté
+= Setup items are switched off
+: Položky přípravy jsou vypnuté
+= Later — keep as a notification
+: Později — ponechat jako oznámení
+
+# RecordingNotification.kt
+= Recording
+: Nahrávání
+= Tap to stop and save
+: Klepnutím zastavíte a uložíte
+
+# AutomationDataService.kt — the notification of the data export / restore
+= Automation data
+: Data automatizace
+= Restoring the data
+: Obnovují se data
+= Exporting the data
+: Exportují se data
+
+# FlashBubbleOverlayManager.kt — the label of the kill-all bubble
+= All off
+: Zhasnout vše
+
+# MakeLauncherTasksAction.kt — the two option checkboxes of the app picker; DialogActions.kt — a row with no label
+= Create launch tasks
+: Vytvořit spouštěcí úlohy
+= Show freeze bubbles
+: Zobrazit bubliny zmrazení
+= (untitled)
+: (bez názvu)
+
+# UiCustomizationScreen.kt — 「文字認識」 OCR section: the download pills and the model rows
+= Japanese · detector
+: Japonština · detektor
+= Latin · Cyrillic
+: Latinka · cyrilice
+= Not set — %1$s
+: Nenastaveno — %1$s
+= Is set
+: Nastaveno
+= Choose
+: Vybrat
+= Change
+: Změnit
+
+# UiCustomizationScreen.kt — ChartColorTarget labels (replace the bilingual keys “心拍 — heart rate” … of 08_ui, now orphans)
+= Heart rate
+: Tepová frekvence
+= Band state index
+: Index stavu náramku
+= Blood oxygen
+: Okysličení krve
+= Body temperature
+: Tělesná teplota
+= Step count
+: Kroky
+= Resting heart rate (Huawei)
+: Klidová tepová frekvence (Huawei)
+= Systolic
+: Systolický
+= Diastolic
+: Diastolický
+= Sleep: deep
+: Spánek: hluboký
+= Sleep: light
+: Spánek: lehký
+= Sleep: REM
+: Spánek: REM
+= Sleep: awake
+: Spánek: bdění

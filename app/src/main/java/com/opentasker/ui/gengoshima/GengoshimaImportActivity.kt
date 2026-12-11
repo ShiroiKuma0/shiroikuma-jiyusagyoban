@@ -1,5 +1,6 @@
 package com.opentasker.ui.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.gengoshima.*
 import android.content.ClipboardManager
 import android.content.Context
@@ -219,14 +220,14 @@ private fun ImportScreen(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("言語島 — 取り込む", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(tr("言語島 — Import"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(
-                    "語彙と文を貼り付けて取り込む / paste vocabulary and sentences",
+                    tr("Paste vocabulary and sentences to import them"),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            HeaderPill("閉じる", onClose)
+            HeaderPill(tr("Close"), onClose)
         }
 
         val p = plan
@@ -239,9 +240,9 @@ private fun ImportScreen(
                 placeholder = { Text("島: 仕事 | Work\n語: 会議【かいぎ】 = meeting\n  例: 会議は三時からです。 = The meeting starts at three.\n文: 明日は休みを取ります。 = I am taking tomorrow off.") },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { onPaste(); editing = false }) { Text("貼り付け / Paste") }
-                OutlinedButton(onClick = { openFile.launch(arrayOf("text/*", "application/octet-stream")) }) { Text("ファイルを開く / Open file") }
-                if (editing) OutlinedButton(onClick = { editing = false }) { Text("内容を確かめる / Preview") }
+                Button(onClick = { onPaste(); editing = false }) { Text(tr("Paste")) }
+                OutlinedButton(onClick = { openFile.launch(arrayOf("text/*", "application/octet-stream")) }) { Text(tr("Open file")) }
+                if (editing) OutlinedButton(onClick = { editing = false }) { Text(tr("Check the content")) }
             }
             return@Column
         }
@@ -249,8 +250,8 @@ private fun ImportScreen(
         LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             item {
                 Text(
-                    "島 +${p.newIslands} · 語 +${p.newTerms} · 文 +${p.newSentences}" +
-                        (if (p.knownTerms + p.knownSentences > 0) "　（既にある: 語 ${p.knownTerms} · 文 ${p.knownSentences}）" else ""),
+                    tr("Islands +%1\$s · terms +%2\$s · sentences +%3\$s", p.newIslands, p.newTerms, p.newSentences) +
+                        (if (p.knownTerms + p.knownSentences > 0) "　" + tr("(already there: terms %1\$s · sentences %2\$s)", p.knownTerms, p.knownSentences) else ""),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -258,30 +259,30 @@ private fun ImportScreen(
             if (parsed.problems.isNotEmpty()) {
                 item {
                     Text(
-                        "読めない行 ${parsed.problems.size} — これらは取り込まれません / these lines are left out:",
+                        tr("%1\$s lines not understood — they are left out:", parsed.problems.size),
                         color = MaterialTheme.colorScheme.error,
                         fontWeight = FontWeight.Bold,
                     )
                 }
                 items(parsed.problems, key = { "p${it.line}" }) { problem ->
-                    Text("${problem.line} 行目　${problem.message}", color = MaterialTheme.colorScheme.error, fontSize = 15.sp)
+                    Text(tr("Line %1\$s: %2\$s", problem.line, problem.shown), color = MaterialTheme.colorScheme.error, fontSize = 15.sp)
                 }
             }
             if (p.knownTerms + p.knownSentences > 0) {
                 item(key = "known") {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            "既に入っている語 ${p.knownTerms} · 文 ${p.knownSentences} は取り込みません / already entered — not added again",
+                            tr("Already entered, not added again: terms %1\$s · sentences %2\$s", p.knownTerms, p.knownSentences),
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        TogglePill("既にあるものも表示 / show them too", showKnown) { showKnown = !showKnown }
+                        TogglePill(tr("Show what is already there too"), showKnown) { showKnown = !showKnown }
                     }
                 }
             }
             if (p.blocks.size > 1) {
                 item(key = "all") {
-                    OutlinedButton(onClick = { picking = ALL_BLOCKS }) { Text("すべての島を変える / Send everything to one island") }
+                    OutlinedButton(onClick = { picking = ALL_BLOCKS }) { Text(tr("Send everything to one island")) }
                 }
             }
             p.blocks.forEachIndexed { index, bp ->
@@ -291,7 +292,7 @@ private fun ImportScreen(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 when {
-                                    bp.needsIsland -> "島が決まっていません / no island yet"
+                                    bp.needsIsland -> tr("No island yet")
                                     bp.islandId == null -> "＋ ${bp.islandLabel}"
                                     else -> bp.islandLabel
                                 },
@@ -301,18 +302,18 @@ private fun ImportScreen(
                             )
                             // Said outright, so nothing lands in an island 白い熊 did not see named.
                             if (!bp.needsIsland) Text(
-                                if (bp.islandId == null) "新しい島を作ります / a new island will be created"
-                                else "既にある島に追加します / added to this existing island",
+                                if (bp.islandId == null) tr("A new island will be created")
+                                else tr("Added to this existing island"),
                                 fontSize = 14.sp,
                             )
                             Text(
-                                "語 +${bp.newTerms} · 文 +${bp.newSentences}" +
-                                    if (bp.knownTerms + bp.knownSentences > 0) " · 既に 語 ${bp.knownTerms} 文 ${bp.knownSentences}" else "",
+                                tr("Terms +%1\$s · sentences +%2\$s", bp.newTerms, bp.newSentences) +
+                                    if (bp.knownTerms + bp.knownSentences > 0) " · " + tr("already there: terms %1\$s, sentences %2\$s", bp.knownTerms, bp.knownSentences) else "",
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        OutlinedButton(onClick = { picking = index }) { Text("島を変える") }
+                        OutlinedButton(onClick = { picking = index }) { Text(tr("Change island")) }
                     }
                 }
                 // A term already entered still shows when it brings a new example; its line says so.
@@ -332,19 +333,19 @@ private fun ImportScreen(
                                 if (item.reading.isNotEmpty()) {
                                     Text(item.reading, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
                                 }
-                                if (where != null) Text("既にある（$where）", fontSize = 13.sp, color = soft)
+                                if (where != null) Text(tr("already there (%1\$s)", where), fontSize = 13.sp, color = soft)
                             }
                             Text(item.meaning, fontSize = 16.sp)
                             item.examples.filter { showKnown || it.line !in bp.known }.forEach { ex ->
                                 val there = bp.known[ex.line]
-                                Text("　${ex.ja}" + (there?.let { "　— 既にある（$it）" } ?: ""), fontSize = 15.sp, color = if (there == null) MaterialTheme.colorScheme.onSurface else soft)
+                                Text("　${ex.ja}" + (there?.let { "　— " + tr("already there (%1\$s)", it) } ?: ""), fontSize = 15.sp, color = if (there == null) MaterialTheme.colorScheme.onSurface else soft)
                                 Text("　${ex.en}", fontSize = 13.sp, color = soft)
                             }
-                            if (item.note.isNotEmpty()) Text("　注: ${item.note}", fontSize = 13.sp, color = soft)
+                            if (item.note.isNotEmpty()) Text("　" + tr("Note: %1\$s", item.note), fontSize = 13.sp, color = soft)
                         }
                         is VocabImport.Sentence -> Column(Modifier.fillMaxWidth()) {
                             val there = bp.known[item.text.line]
-                            Text(item.text.ja + (there?.let { "　— 既にある（$it）" } ?: ""), fontSize = 16.sp, color = if (there == null) MaterialTheme.colorScheme.onSurface else soft)
+                            Text(item.text.ja + (there?.let { "　— " + tr("already there (%1\$s)", it) } ?: ""), fontSize = 16.sp, color = if (there == null) MaterialTheme.colorScheme.onSurface else soft)
                             Text(item.text.en, fontSize = 13.sp, color = soft)
                         }
                     }
@@ -360,16 +361,16 @@ private fun ImportScreen(
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("取り込んで音声を作る / Import & voice", fontSize = 18.sp)
+                Text(tr("Import & voice"), fontSize = 18.sp)
                 // Where it all goes, on the button that sends it there.
                 val names = p.blocks.filter { !it.needsIsland }.map { (if (it.islandId == null) "＋" else "") + it.islandLabel.substringBefore(" — ") }.distinct()
                 if (names.isNotEmpty()) Text("→ " + names.joinToString(" · "), fontSize = 14.sp, fontWeight = FontWeight.Normal)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = { file(generate = false) }, enabled = p.ready && !nothing && !busy) { Text("取り込むだけ / Import only") }
-            OutlinedButton(onClick = { editing = true }) { Text("文面を直す / Edit text") }
-            OutlinedButton(onClick = { openFile.launch(arrayOf("text/*", "application/octet-stream")) }) { Text("ファイルを開く / Open file") }
+            OutlinedButton(onClick = { file(generate = false) }, enabled = p.ready && !nothing && !busy) { Text(tr("Import only")) }
+            OutlinedButton(onClick = { editing = true }) { Text(tr("Edit text")) }
+            OutlinedButton(onClick = { openFile.launch(arrayOf("text/*", "application/octet-stream")) }) { Text(tr("Open file")) }
         }
     }
 
@@ -378,7 +379,7 @@ private fun ImportScreen(
         val block = if (all) null else written.blocks.getOrNull(index)
         TargetDialog(
             islands = islands,
-            title = if (all) "すべてをひとつの島へ / Everything to one island" else "島を選ぶ / Choose an island",
+            title = if (all) tr("Everything to one island") else tr("Choose an island"),
             // The island the text itself names — to go back to after sending the block elsewhere.
             named = block?.label.orEmpty(),
             onDismiss = { picking = null },
@@ -429,7 +430,7 @@ private fun TargetDialog(
                         // Every row of a picker carries an icon coloured by what the row is about.
                         RoleIcon(Icons.Filled.Landscape, IconRole.PERSON, Modifier.size(20.dp))
                         Spacer(Modifier.width(10.dp))
-                        Text("$named（文面のとおり / as written）", fontSize = 17.sp, modifier = Modifier.fillMaxWidth())
+                        Text(tr("%1\$s (as written)", named), fontSize = 17.sp, modifier = Modifier.fillMaxWidth())
                     }
                 }
                 items(islands, key = { it.id }) { isl ->
@@ -441,7 +442,7 @@ private fun TargetDialog(
                 }
             }
         },
-        confirmButton = { Button(onClick = { creating = true }) { Text("＋ 新しい島") } },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("やめる") } },
+        confirmButton = { Button(onClick = { creating = true }) { Text(tr("+ New island")) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }

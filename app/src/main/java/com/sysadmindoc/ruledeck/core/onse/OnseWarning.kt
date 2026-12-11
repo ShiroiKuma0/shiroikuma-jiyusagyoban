@@ -51,21 +51,14 @@ object OnseWarning {
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, tr(CHANNEL_NAME), NotificationManager.IMPORTANCE_HIGH),
         )
-        val text = buildString {
-            append("白い熊 音声 を裏から起動できませんでした。\n")
-            append("下の「音声を開く」で 白い熊 音声 を開き、電池の最適化から外してください")
-            append("（設定 → アプリ → 白い熊 音声 → 電池 → 最適化しない）。")
-            append("アプリ起動管理で「手動管理」にして全部 ON にもしてください。\n\n")
-            append("白い熊 音声 could not be started from the background. Open it with the button ")
-            append("below and exempt it from battery optimisation (Settings → Apps → 白い熊 音声 → ")
-            append("Battery → don't optimise); in App launch, set it to manage manually with every ")
-            append("switch on.\n\n")
-            append(result.removePrefix("ERROR:"))
-        }
+        // One literal, on one line: the translation tables are keyed by the whole English text.
+        @Suppress("MaxLineLength")
+        val text = tr("白い熊 音声 could not be started from the background. Open it with the button below and exempt it from battery optimisation (Settings → Apps → 白い熊 音声 → Battery → don't optimise); in App launch, set it to manage manually with every switch on.") +
+            "\n\n" + result.removePrefix("ERROR:")
         val builder = NotificationCompat.Builder(app, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(com.sysadmindoc.ruledeck.ui.theme.UiRoles.argb(com.sysadmindoc.ruledeck.ui.theme.UiRole.NOTIFICATION_ACCENT))
-            .setContentTitle("音声：電池の最適化から外してください / exempt 白い熊 音声")
+            .setContentTitle(tr("Exempt 白い熊 音声 from battery optimisation"))
             .setContentText(text.lineSequence().first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
@@ -74,7 +67,7 @@ object OnseWarning {
                 app, REQUEST_OPEN, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             builder.setContentIntent(open)
-            builder.addAction(0, "音声を開く / Open 白い熊 音声", open)
+            builder.addAction(0, tr("Open 白い熊 音声"), open)
         } ?: AppLogger.warn(TAG, "白い熊 音声 has no launcher entry — the notification cannot open it")
         nm.notify(NOTIFICATION_ID, builder.build())
     }

@@ -159,7 +159,15 @@ class AlmanacCheckTest {
         )
         assertTrue(
             "the panel line pairs the age with the distance",
-            "if (km == null) \"\$k \${v}d\" else \"\$k \${v}d/%.0f km\".format(km)" in action,
+            "if (km == null) PanelSay.almanacAge.of(k, v)" in action &&
+                "else PanelSay.almanacAgeKm.of(k, v, \"%.0f\".format(java.util.Locale.ROOT, km))" in action,
+        )
+        // The line is only shown, so it is in the panel's language; its English is what it always was.
+        assertEquals(
+            "galileo 3d/2227 km",
+            com.sysadmindoc.ruledeck.core.huawei.PanelSay.almanacAgeKm.run {
+                com.sysadmindoc.ruledeck.ui.charts.Loc(en, ja, cs)
+            }.en.format("galileo", 3L, "2227"),
         )
         assertTrue(
             "and so does the one line kept per build",

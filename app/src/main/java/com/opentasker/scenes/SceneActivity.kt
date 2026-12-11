@@ -1,5 +1,7 @@
 package com.opentasker.scenes
 
+import com.sysadmindoc.ruledeck.core.engine.ArgLanguage
+import com.sysadmindoc.ruledeck.core.scenes.SceneLanguage
 import com.sysadmindoc.ruledeck.scenes.*
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
 import android.graphics.BitmapFactory
@@ -508,7 +510,10 @@ internal fun SceneElementView(
     onRunTask: (String) -> Unit,
     onSetVar: (name: String, value: String) -> Unit,
 ) {
-    val cfg = element.config
+    // A text in another language (`text_ja` beside `text`, see SceneLanguage) is chosen FIRST, on the
+    // raw config; its %variables are expanded afterwards like those of the text it stands in for.
+    val language = ArgLanguage.appLanguage()
+    val cfg = remember(element.config, language) { SceneLanguage.config(element.config, language) }
     // Task links resolve NAME-first: prefer the element's stored task name, fall back to the legacy id.
     // Gesture-config values (swipeUp, doubleTap, …) are passed through as-is — a name (new) or an id
     // string (legacy); runTask's resolver tries name then id, so both keep working.

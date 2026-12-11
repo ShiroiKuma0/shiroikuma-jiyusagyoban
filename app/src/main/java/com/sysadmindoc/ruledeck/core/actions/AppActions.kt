@@ -24,6 +24,7 @@ import com.sysadmindoc.ruledeck.core.engine.ActionResult
 import com.sysadmindoc.ruledeck.core.platform.BackgroundActivityStart
 import com.sysadmindoc.ruledeck.core.policy.AppFreeze
 import com.sysadmindoc.ruledeck.core.shizuku.ShizukuShell
+import com.sysadmindoc.ruledeck.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.sysadmindoc.ruledeck.widget.TaskShortcutHelper
@@ -415,17 +416,17 @@ internal object RecentAppsSwitcher {
 // Shared app-switch: report the precise reason as a toast (so a failed swipe isn't a silent no-op).
 private fun switchApp(ctx: ActionContext, forward: Boolean, label: String): ActionResult {
     if (!RecentAppsSwitcher.hasUsageAccess(ctx.app)) {
-        RecentAppsSwitcher.toast(ctx.app, "アプリ切替には「使用状況へのアクセス」(Usage access) の許可が必要です")
+        RecentAppsSwitcher.toast(ctx.app, tr("Switching apps needs the “Usage access” permission"))
         return ActionResult.Failure("Switch apps needs Usage access")
     }
     return when (RecentAppsSwitcher.navigate(ctx.app, forward)) {
         RecentAppsSwitcher.NavResult.SWITCHED -> { ctx.logger(label); ActionResult.Success }
         RecentAppsSwitcher.NavResult.NO_RECENT -> {
-            RecentAppsSwitcher.toast(ctx.app, "切替先の最近のアプリがありません（先に他のアプリを2つ以上開いてください）")
+            RecentAppsSwitcher.toast(ctx.app, tr("No recent app to switch to (open at least two other apps first)"))
             ActionResult.Failure("No app to switch to")
         }
         RecentAppsSwitcher.NavResult.LAUNCH_FAILED -> {
-            RecentAppsSwitcher.toast(ctx.app, "アプリの起動がブロックされました（背景起動制限）")
+            RecentAppsSwitcher.toast(ctx.app, tr("The app launch was blocked (background-start restriction)"))
             ActionResult.Failure("App launch blocked")
         }
     }

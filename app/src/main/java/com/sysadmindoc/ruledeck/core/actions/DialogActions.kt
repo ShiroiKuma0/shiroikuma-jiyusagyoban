@@ -10,6 +10,7 @@ import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
 import com.sysadmindoc.ruledeck.core.shizuku.ShizukuShell
+import com.sysadmindoc.ruledeck.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -404,7 +405,7 @@ class FormDialogAction : Action {
                 // A blank label would draw as an empty row — an untitled Jami one-to-one conversation
                 // has no title at all — so it shows as untitled plus the start of its value instead.
                 val named = opts.mapIndexed { i, label ->
-                    label.ifBlank { "(無題 / untitled) · " + vals.getOrNull(i).orEmpty().take(8) }
+                    label.ifBlank { tr("(untitled)") + " · " + vals.getOrNull(i).orEmpty().take(8) }
                 }
                 // "sort": "alpha" — a long list (conversations) in an order one can find things in:
                 // titles that start with a digit first, then the rest alphabetically, untitled last.

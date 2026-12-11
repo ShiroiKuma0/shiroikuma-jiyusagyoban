@@ -48,7 +48,7 @@
 : 物理鍵のロックダウンのアクションが端末をロックし、PINまたはパスワードを要求できるようにします（次に認証情報を入力するまで、生体認証は無効になります）。
 = Enable
 : 有効にする
-= 物理鍵 システムロック (screen.lockdown)
+= 物理鍵 lockdown (screen.lockdown)
 : 物理鍵 システムロック (screen.lockdown)
 = Exact alarms
 : 正確なアラーム
@@ -406,18 +406,10 @@
 = Default
 : 既定
 # SetupWarning.kt
-= 設定が外れています · 1 setup item switched off
-: 設定が1件外れています
-= 設定が外れています · %1$s setup items switched off
-: 設定が%1$s件外れています
-= 設定はすべて有効です · All setup items are on
-: 設定はすべて有効です
 = 1 setup item is switched off. Tasks that depend on it fail until it is switched back on.
 : セットアップ項目が1件外れています。有効に戻すまで、これに依存するタスクは失敗します。
 = %1$s setup items are switched off. Tasks that depend on them fail until they are switched back on.
 : セットアップ項目が%1$s件外れています。有効に戻すまで、これらに依存するタスクは失敗します。
-= 後で — 通知に残す · Later — keep as a notification
-: 後で — 通知に残す
 # ShareAppsScreen.kt
 = Share apps
 : 共有先アプリ

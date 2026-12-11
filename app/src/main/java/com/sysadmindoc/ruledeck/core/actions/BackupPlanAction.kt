@@ -7,6 +7,8 @@ import com.sysadmindoc.ruledeck.core.engine.ActionResult
 import com.sysadmindoc.ruledeck.core.progress.ProgressPanel
 import com.sysadmindoc.ruledeck.core.progress.ProgressPanelState
 import com.sysadmindoc.ruledeck.core.progress.ProgressRow
+import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.i18n.trc
 import com.sysadmindoc.ruledeck.progress.ProgressPanelManager
 
 /**
@@ -67,7 +69,7 @@ class BackupPlanAction : Action {
         ctx.variables.set(dirVar, "")
         ProgressPanel.show(
             ProgressPanelState(
-                title = args["title"]?.trim()?.ifBlank { null } ?: "保存",
+                title = args["title"]?.trim()?.ifBlank { null } ?: trc("panel", "Backup"),
                 outer = rows,
                 outerIndex = -1,
                 outerLines = 10,
@@ -75,9 +77,9 @@ class BackupPlanAction : Action {
                 icons = true,
                 selecting = true,
                 rowsSelectable = true,
-                confirmLabel = args["confirm"]?.trim()?.ifBlank { null } ?: "保存開始",
+                confirmLabel = args["confirm"]?.trim()?.ifBlank { null } ?: tr("Start the backup"),
                 confirmTask = args["confirm_task"]?.trim().orEmpty(),
-                cancelLabel = "キャンセル",
+                cancelLabel = tr("Cancel"),
                 textScale = 1.5f,
                 dirPath = args["dir"]?.trim().orEmpty(),
                 dirVar = dirVar,
@@ -164,7 +166,7 @@ class BackupEditItemsAction : Action {
         }
         ProgressPanel.show(
             ProgressPanelState(
-                title = args["title"]?.trim()?.ifBlank { null } ?: "保存項目",
+                title = args["title"]?.trim()?.ifBlank { null } ?: tr("Backup items"),
                 outer = rows,
                 outerIndex = -1,
                 outerLines = 10,
@@ -174,8 +176,8 @@ class BackupEditItemsAction : Action {
                 rowsSelectable = true,
                 itemsMode = true,
                 settingsTask = args["settings_task"]?.trim().orEmpty(),
-                confirmLabel = args["confirm"]?.trim()?.ifBlank { null } ?: "保存",
-                cancelLabel = "キャンセル",
+                confirmLabel = args["confirm"]?.trim()?.ifBlank { null } ?: tr("Save"),
+                cancelLabel = tr("Cancel"),
                 textScale = 1.5f,
                 projectId = ctx.variables.projectId,
             ),

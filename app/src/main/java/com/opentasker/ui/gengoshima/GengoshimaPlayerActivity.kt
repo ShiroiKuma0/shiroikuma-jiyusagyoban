@@ -1,5 +1,6 @@
 package com.opentasker.ui.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.gengoshima.*
 import android.content.ComponentName
 import android.content.Context
@@ -187,7 +188,8 @@ class GengoshimaPlayerActivity : ComponentActivity() {
     }
 }
 
-enum class ListenMode(val label: String) { LISTEN("聴く"), SHADOW("シャドーイング"), RECALL("思い出す") }
+/** [label] is the English key; every place that draws it wraps it in tr(). */
+enum class ListenMode(val label: String) { LISTEN("Listen"), SHADOW("Shadow"), RECALL("Recall") }
 
 /** The running session's log, kept across window re-creation (it lives as long as the process). */
 private object ListenLog {
@@ -343,7 +345,7 @@ private fun PlayerRoot(onClose: () -> Unit) {
             }
             resuming = false
         }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("続きを開いています… / opening where you left off…") }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(tr("Opening where you left off…")) }
         return
     }
     if (playing) {
@@ -512,10 +514,10 @@ private fun PickerScreen(onStart: (List<MediaItem>, ListenMode, List<Long>, Bool
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("言語島 — 聴く", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-            HeaderPill("閉じる", onClose)
+            Text(tr("言語島 — Listen"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            HeaderPill(tr("Close"), onClose)
         }
-        Text("島 / Islands", fontWeight = FontWeight.Bold)
+        Text(tr("Islands"), fontWeight = FontWeight.Bold)
         // Drag a row by its handle — it lifts on touch, and the box scrolls under it at its edges. The
         // islands' order is their order everywhere — here, in the editor, the audio tree and 暗記 — so
         // a drop renumbers them for good (白い熊, 2026-10-12).
@@ -543,7 +545,11 @@ private fun PickerScreen(onStart: (List<MediaItem>, ListenMode, List<Long>, Bool
                     Column {
                         Text("${i.position}. ${i.nameJa.ifBlank { i.nameEn }}", fontSize = 18.sp)
                         Text(
-                            "${i.nameEn} · $n 文" + (i.nextReview?.let { " · 次 ${java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate()}" } ?: " · 未復習 / never reviewed"),
+                            listOf(
+                                i.nameEn,
+                                tr("%1\$s sentences", n),
+                                i.nextReview?.let { tr("next %1\$s", java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate()) } ?: tr("never reviewed"),
+                            ).joinToString(" · "),
                             fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -555,15 +561,15 @@ private fun PickerScreen(onStart: (List<MediaItem>, ListenMode, List<Long>, Bool
         val due = islands.filter { (ready[it.id] ?: 0) > 0 && com.sysadmindoc.ruledeck.core.gengoshima.Rotation.isDue(it, today, zone) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { islands.forEach { chosen[it.id] = it in due } }, enabled = due.isNotEmpty()) {
-                Text("今日の島 (${due.size}) / due today")
+                Text(tr("Due today (%1\$s)", due.size))
             }
-            OutlinedButton(onClick = { islands.forEach { chosen[it.id] = true } }) { Text("全部 / all") }
+            OutlinedButton(onClick = { islands.forEach { chosen[it.id] = true } }) { Text(tr("All")) }
         }
-        Text("やり方 / Mode", fontWeight = FontWeight.Bold)
+        Text(tr("Mode"), fontWeight = FontWeight.Bold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ListenMode.entries.forEach { m ->
                 SelectionChip(
-                    label = if (m == ListenMode.SHADOW) "${m.label} ×${settings.shadowRepeats}" else m.label,
+                    label = if (m == ListenMode.SHADOW) "${tr(m.label)} ×${settings.shadowRepeats}" else tr(m.label),
                     selected = mode == m,
                     onSelect = { mode = m },
                 )
@@ -571,16 +577,16 @@ private fun PickerScreen(onStart: (List<MediaItem>, ListenMode, List<Long>, Bool
         }
         if (mode != ListenMode.RECALL) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectionChip(label = "日本語だけ", selected = !englishAfter, onSelect = { englishAfter = false })
-                SelectionChip(label = "原文も（日本語の後）/ source after", selected = englishAfter, onSelect = { englishAfter = true })
+                SelectionChip(label = tr("Japanese only"), selected = !englishAfter, onSelect = { englishAfter = false })
+                SelectionChip(label = tr("Source after the Japanese"), selected = englishAfter, onSelect = { englishAfter = true })
             }
         } else {
-            Text("思い出す: 原文 → 間 → 日本語 / Recall: the source (English or Czech), a pause, then the Japanese", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Recall: the source (English or Czech), a pause, then the Japanese"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text("順番 / Order", fontWeight = FontWeight.Bold)
+        Text(tr("Order"), fontWeight = FontWeight.Bold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SelectionChip(label = "入力順", selected = !shuffle, onSelect = { shuffle = false })
-            SelectionChip(label = "島をシャッフル", selected = shuffle, onSelect = { shuffle = true })
+            SelectionChip(label = tr("In the order entered"), selected = !shuffle, onSelect = { shuffle = false })
+            SelectionChip(label = tr("Shuffle the islands"), selected = shuffle, onSelect = { shuffle = true })
         }
         val picked = islands.filter { (chosen[it.id] ?: ((ready[it.id] ?: 0) > 0)) && (ready[it.id] ?: 0) > 0 }
         Button(
@@ -594,7 +600,7 @@ private fun PickerScreen(onStart: (List<MediaItem>, ListenMode, List<Long>, Bool
             },
             enabled = picked.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-        ) { Text("再生 / Play", fontSize = 22.sp) }
+        ) { Text(tr("Play"), fontSize = 22.sp) }
     }
 }
 
@@ -785,17 +791,17 @@ private fun PlayingScreen(c: MediaController, onClose: () -> Unit) {
                 )
                 val rep = extras.getInt(EXTRA_REPEATS, 1)
                 Text(
-                    "${ListenLog.mode.label} · $sentenceNo / ${distinct.size}" +
-                        if (rep > 1) " · ${extras.getInt(EXTRA_REPEAT, 1)} / $rep 回" else "",
+                    "${tr(ListenLog.mode.label)} · $sentenceNo / ${distinct.size}" +
+                        if (rep > 1) " · " + tr("repeat %1\$s / %2\$s", extras.getInt(EXTRA_REPEAT, 1), rep) else "",
                     fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             // 閉じる stops. With 「次回は続きから」 on it keeps the place and closes the window; off,
             // it forgets the place and goes back to the picker (白い熊, 2026-10-12 and 2026-10-24).
-            HeaderPill("閉じる") { onClose() }
+            HeaderPill(tr("Close")) { onClose() }
         }
-        TogglePill("文ごとに止める / pause after each sentence", stopAfter) { stopAfter = !stopAfter }
-        TogglePill("次回は続きから / resume here next time", keep) { keep = !keep }
+        TogglePill(tr("Pause after each sentence"), stopAfter) { stopAfter = !stopAfter }
+        TogglePill(tr("Resume here next time"), keep) { keep = !keep }
 
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -805,8 +811,8 @@ private fun PlayingScreen(c: MediaController, onClose: () -> Unit) {
             if (inGap) {
                 Text(
                     when (ListenLog.mode) {
-                        ListenMode.RECALL -> "日本語で言ってみて / say it in Japanese · ${(gapUntil - now + 999) / 1000}"
-                        else -> "言ってみて / your turn · ${(gapUntil - now + 999) / 1000}"
+                        ListenMode.RECALL -> tr("Say it in Japanese · %1\$s", (gapUntil - now + 999) / 1000)
+                        else -> tr("Your turn · %1\$s", (gapUntil - now + 999) / 1000)
                     },
                     fontSize = 18.sp, color = MaterialTheme.colorScheme.primary,
                 )
@@ -836,17 +842,17 @@ private fun PlayingScreen(c: MediaController, onClose: () -> Unit) {
             if (showEn || hideJa) {
                 Text(en, fontSize = 22.sp, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = { showEn = !showEn }) { Text(if (showEn) "原文を隠す / hide source" else "原文を出す / show source") }
+            TextButton(onClick = { showEn = !showEn }) { Text(if (showEn) tr("Hide source") else tr("Show source")) }
         }
 
-        if (ended) Text("おしまい / finished", fontSize = 18.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.CenterHorizontally))
+        if (ended) Text(tr("Finished"), fontSize = 18.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.CenterHorizontally))
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BigButton(Icons.Filled.SkipPrevious, "前 / previous", 76.dp) { c.seekToPrevious() }
-            BigButton(Icons.Filled.Replay, "もう一度 / replay", 76.dp) {
+            BigButton(Icons.Filled.SkipPrevious, tr("Previous"), 76.dp) { c.seekToPrevious() }
+            BigButton(Icons.Filled.Replay, tr("Play again"), 76.dp) {
                 // The start of this sentence, whichever repeat is playing.
                 var k = c.currentMediaItemIndex
                 val sid = sentenceIds.getOrNull(k)
@@ -854,11 +860,11 @@ private fun PlayingScreen(c: MediaController, onClose: () -> Unit) {
                 c.seekTo(k, 0L)
                 c.play()
             }
-            BigButton(Icons.Filled.SkipNext, "次 / next", 76.dp) { c.seekToNext() }
+            BigButton(Icons.Filled.SkipNext, tr("Next"), 76.dp) { c.seekToNext() }
         }
         BigButton(
             if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-            if (isPlaying) "一時停止 / pause" else "再生 / play",
+            if (isPlaying) tr("Pause") else tr("Play"),
             150.dp,
             Modifier.align(Alignment.CenterHorizontally),
             main = true,

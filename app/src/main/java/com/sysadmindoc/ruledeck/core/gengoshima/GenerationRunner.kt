@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.core.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.i18n.trc
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -43,6 +45,10 @@ import kotlinx.coroutines.withContext
  * answer is in; a file is marked ready on 音声's own per-item reply. So a run cut off halfway keeps
  * everything it finished, and the next run picks up exactly what is left.
  */
+/** The name of a source language (“en”, “cs”) in the app's language, for a label or a progress line. */
+internal fun languageLabel(code: String): String =
+    tr(if (GengoshimaLanguage.normalize(code) == GengoshimaLanguage.CS) "Czech" else "English")
+
 object GenerationRunner {
 
     private const val TAG = "Gengoshima"
@@ -124,13 +130,13 @@ object GenerationRunner {
 
     private fun newProgress(mode: Mode = Mode.GENERATE, anki: Boolean = true, splitOnly: Boolean = false) = Progress(
         steps = listOfNotNull(
-            Step("暗記から取り込む / Take the notes from 暗記", key = K.ADOPT).takeIf { mode == Mode.ADOPT },
-            Step("訳す / Translate", key = K.TRANSLATE).takeIf { mode != Mode.EDITOR },
-            Step("音声 / Voice", key = K.VOICE).takeIf { mode != Mode.EDITOR && !splitOnly },
-            Step("原文の音声 / source voice", key = K.ENGLISH).takeIf { mode != Mode.EDITOR && !splitOnly },
-            Step("整理 / Tidy the directories", key = K.TIDY).takeIf { !splitOnly },
-            Step("辞書用の一本 / Whole-island files for 辞書", key = K.EXPORT).takeIf { !splitOnly },
-            Step("暗記と同期 / Sync with 暗記", key = K.ANKI).takeIf { !splitOnly && (anki || mode != Mode.GENERATE) },
+            Step(tr("Take the notes from 暗記"), key = K.ADOPT).takeIf { mode == Mode.ADOPT },
+            Step(tr("Translate"), key = K.TRANSLATE).takeIf { mode != Mode.EDITOR },
+            Step(tr("Voice"), key = K.VOICE).takeIf { mode != Mode.EDITOR && !splitOnly },
+            Step(tr("Source voice"), key = K.ENGLISH).takeIf { mode != Mode.EDITOR && !splitOnly },
+            Step(tr("Tidy the directories"), key = K.TIDY).takeIf { !splitOnly },
+            Step(tr("Whole-island files for 辞書"), key = K.EXPORT).takeIf { !splitOnly },
+            Step(tr("Sync with 暗記"), key = K.ANKI).takeIf { !splitOnly && (anki || mode != Mode.GENERATE) },
         ),
     )
 
@@ -199,11 +205,11 @@ object GenerationRunner {
         val editorOnly: Boolean = false,
     ) {
         fun line(): String = listOfNotNull(
-            "訳 $translated · 音声 $voiced".takeUnless { editorOnly },
-            "失敗 $failed".takeIf { failed > 0 },
-            tidy?.takeIf { it.moved + it.deleted + it.lost > 0 }?.let { "整理 移動 ${it.moved} 削除 ${it.deleted}" },
+            tr("translated %1\$s · voiced %2\$s", translated, voiced).takeUnless { editorOnly },
+            tr("failed %1\$s", failed).takeIf { failed > 0 },
+            tidy?.takeIf { it.moved + it.deleted + it.lost > 0 }?.let { tr("tidied: moved %1\$s, deleted %2\$s", it.moved, it.deleted) },
             anki?.let { "暗記 $it" },
-        ).joinToString(" · ").ifEmpty { "変わったものはありません / nothing changed" } +
+        ).joinToString(" · ").ifEmpty { tr("Nothing changed") } +
             (error?.let { " — $it" } ?: "")
     }
 
@@ -281,7 +287,7 @@ object GenerationRunner {
             .apply { acquire(WAKE_MS) }
         _progress.value = newProgress(mode, settings.ankiSync, splitOnly)
         _working.value = only.orEmpty()
-        val notes = Notes(app, if (mode == Mode.EDITOR) "言語島：暗記と同期中 / syncing with 暗記" else "言語島：作成中 / generating")
+        val notes = Notes(app, if (mode == Mode.EDITOR) tr("言語島: syncing with 暗記") else tr("言語島: generating"))
         try {
             val dao = RuleDeckApp_NoHilt.db.gengoshimaDao()
             heardKana.clear()
@@ -309,11 +315,11 @@ object GenerationRunner {
             // Both voices exist: now the words. A reading the split corrects is voiced once more.
             val corrected = if (editor) 0 else splitVoiced(dao, settings, notes, only)
             if (corrected > 0) {
-                log("→ 読みを直した $corrected 文をもう一度 / voicing $corrected corrected sentences again")
+                log(tr("→ Voicing %1\$s corrected sentences again", corrected))
                 voiceAll(app, dao, settings, notes, pass = 2, only = only)
             }
-            notes.progress("整理 / tidying the directories", -1)
-            step(K.TIDY, StepState.RUN, "ディレクトリを付け合わせています / matching the directories to the list", -1)
+            notes.progress(tr("Tidying the directories"), -1)
+            step(K.TIDY, StepState.RUN, tr("Matching the directories to the list"), -1)
             val tidy = runCatching {
                 AudioTree.reconcile(dao.islands(), dao.allSentences(), settings, dao::updateIsland, dao::updateSentence)
             }.onFailure {
@@ -322,24 +328,24 @@ object GenerationRunner {
                 step(K.TIDY, StepState.FAIL, it.message.orEmpty())
             }.getOrNull()
             tidy?.let {
-                step(K.TIDY, StepState.DONE, "移動 ${it.moved} · 削除 ${it.deleted}" + if (it.lost > 0) " · 消えていた ${it.lost}" else "")
+                step(K.TIDY, StepState.DONE, tr("moved %1\$s · deleted %2\$s", it.moved, it.deleted) + if (it.lost > 0) " · " + tr("gone %1\$s", it.lost) else "")
             }
             // After 整理, so every sentence is at its final path and in its final order.
-            step(K.EXPORT, StepState.RUN, "つないでいます / joining", -1)
+            step(K.EXPORT, StepState.RUN, tr("Joining"), -1)
             runCatching {
-                IslandExport.buildAll(dao.islands(), dao.allSentences(), settings) { name -> step(K.EXPORT, StepState.RUN, "つないでいます / joining — $name") }
+                IslandExport.buildAll(dao.islands(), dao.allSentences(), settings) { name -> step(K.EXPORT, StepState.RUN, tr("Joining — %1\$s", name)) }
             }.onSuccess {
-                step(K.EXPORT, StepState.DONE, "${it.islands} 島 · 書き換え ${it.rewritten}")
-                if (it.rewritten > 0) log("✓ 辞書用: ${it.rewritten} 島を書き換え")
+                step(K.EXPORT, StepState.DONE, tr("%1\$s islands · %2\$s rewritten", it.islands, it.rewritten))
+                if (it.rewritten > 0) log(tr("✓ For 辞書: %1\$s islands rewritten", it.rewritten))
             }.onFailure {
                 rethrowCancel(it)
                 step(K.EXPORT, StepState.FAIL, it.message.orEmpty())
-                log("✕ 辞書用: ${it.message}")
+                log(tr("✕ For 辞書: %1\$s", it.message))
             }
             if (!editor) askJisho(app, dao, notes)
             // Last: 暗記 takes the sentences at their final text, audio and island.
             val anki = if (settings.ankiSync || mode != Mode.GENERATE) {
-                notes.progress("暗記 / syncing with 暗記", -1)
+                notes.progress(tr("Syncing with 暗記"), -1)
                 syncAnki(app, dao, settings, full = mode == Mode.FULL_SYNC, quiet = false)
             } else null
             val summary = Summary(
@@ -352,12 +358,12 @@ object GenerationRunner {
             AppLogger.info(TAG, "言語島 generation: ${summary.line()}")
             return summary
         } catch (e: kotlinx.coroutines.CancellationException) {
-            val summary = Summary(0, 0, 0, null, "中止しました / cancelled")
+            val summary = Summary(0, 0, 0, null, trc("islands", "Cancelled"))
             // The step it was in did not finish; the ones after it never began.
             _progress.value = _progress.value?.let { p ->
-                p.copy(steps = p.steps.map { if (it.state == StepState.RUN) it.copy(state = StepState.FAIL, detail = "中止 / cancelled") else it })
+                p.copy(steps = p.steps.map { if (it.state == StepState.RUN) it.copy(state = StepState.FAIL, detail = trc("islands", "Cancelled")) else it })
             }
-            log("■ 中止 / cancelled — できた分は保存済み / what was finished is kept")
+            log("■ " + tr("Cancelled — what was finished is kept"))
             finish(app, summary, cancelled = true)
             notes.done(summary)
             return summary
@@ -385,10 +391,10 @@ object GenerationRunner {
         if (waiting == 0) return
         _progress.value = _progress.value?.let { p ->
             val at = p.steps.indexOfFirst { it.key == K.ANKI }.let { if (it < 0) p.steps.size else it }
-            p.copy(steps = p.steps.toMutableList().apply { add(at, Step("辞書に聞く / Ask 辞書 about the terms", key = K.JISHO)) })
+            p.copy(steps = p.steps.toMutableList().apply { add(at, Step(tr("Ask 辞書 about the terms"), key = K.JISHO)) })
         }
-        notes.progress("辞書 / asking 辞書 about $waiting terms", -1)
-        step(K.JISHO, StepState.RUN, "0 / $waiting — 辞書を起こしています / waking 辞書", -1)
+        notes.progress(tr("Asking 辞書 about %1\$s terms", waiting), -1)
+        step(K.JISHO, StepState.RUN, "0 / $waiting — " + tr("Waking 辞書"), -1)
         val outcome = runCatching {
             VocabJisho.fetch(app, dao) { done, total -> step(K.JISHO, StepState.RUN, "$done / $total") }
         }.getOrElse { rethrowCancel(it); VocabJisho.Outcome(0, 0, it.message ?: it.toString()) }
@@ -416,9 +422,9 @@ object GenerationRunner {
         if (waiting.isEmpty()) return 0
         _progress.value = _progress.value?.let { p ->
             val at = p.steps.indexOfFirst { it.key == K.TIDY }.let { if (it < 0) p.steps.size else it }
-            p.copy(steps = p.steps.toMutableList().apply { add(at, Step("単語に分ける / Split into words", key = K.SPLIT)) })
+            p.copy(steps = p.steps.toMutableList().apply { add(at, Step(tr("Split into words"), key = K.SPLIT)) })
         }
-        log("→ Claude: ${waiting.size} 文を単語に分ける / splitting ${waiting.size} into words")
+        log(tr("→ Claude: splitting %1\$s sentences into words", waiting.size))
         val vocab = dao.allVocab()
         var before = 0
         var done = 0
@@ -434,7 +440,7 @@ object GenerationRunner {
                     val (n, last) = Translator.completed(live.text)
                     val overall = before + n.coerceAtMost(chunk.size)
                     step(K.SPLIT, StepState.RUN, "$overall / ${waiting.size}" + (last?.let { "\n$it" } ?: ""), overall * 100 / waiting.size)
-                    notes.progress("単語に分ける / splitting $overall / ${waiting.size}", overall * 100 / waiting.size)
+                    notes.progress(tr("Splitting into words %1\$s / %2\$s", overall, waiting.size), overall * 100 / waiting.size)
                 }
             }.onSuccess { map ->
                 val now = System.currentTimeMillis()
@@ -445,8 +451,8 @@ object GenerationRunner {
                     if (tokens.isEmpty()) { failed++; return@forEach }
                     heardKana[sentence.id]?.let { kana ->
                         val check = ReadingCheck.fix(tokens, kana)
-                        check.fixed.forEach { log("  読 ${it.surface}: 振り仮名 ${it.furigana} · 声 ${it.voice}") }
-                        check.stuck.forEach { log("  ✕ 読 ${it.surface}: 振り仮名 ${it.furigana} · 声 ${it.voice} — 直せません / cannot fix") }
+                        check.fixed.forEach { log("  " + tr("reading of %1\$s: furigana %2\$s · voice %3\$s", it.surface, it.furigana, it.voice)) }
+                        check.stuck.forEach { log("  ✕ " + tr("reading of %1\$s: furigana %2\$s · voice %3\$s", it.surface, it.furigana, it.voice) + " — " + tr("cannot be fixed")) }
                         tokens = check.tokens
                         if (check.revoice) corrected++
                     }
@@ -454,16 +460,16 @@ object GenerationRunner {
                     done++
                 }
                 before += chunk.size
-                log("✓ 単語 $before / ${waiting.size} 文")
+                log(tr("✓ Words: %1\$s / %2\$s sentences", before, waiting.size))
             }.onFailure { e ->
                 rethrowCancel(e)
                 before += chunk.size
                 failed += chunk.size
                 error = e.message
-                log("✕ 単語: ${e.message}")
+                log(tr("✕ Words: %1\$s", e.message))
             }
         }
-        step(K.SPLIT, if (failed == 0) StepState.DONE else StepState.FAIL, "$done / ${waiting.size}" + if (failed > 0) " — 失敗 $failed: $error" else "", 100)
+        step(K.SPLIT, if (failed == 0) StepState.DONE else StepState.FAIL, "$done / ${waiting.size}" + if (failed > 0) " — " + tr("%1\$s failed: %2\$s", failed, error) else "", 100)
         return corrected
     }
 
@@ -479,9 +485,9 @@ object GenerationRunner {
             running = false,
             ok = ok,
             result = when {
-                cancelled -> "中止しました — できた分は保存済みです / cancelled — what was finished is kept"
-                ok -> "できました — ${summary.line()}"
-                else -> "終わらなかったものがあります — ${summary.line()}"
+                cancelled -> tr("Cancelled — what was finished is kept")
+                ok -> tr("Done — %1\$s", summary.line())
+                else -> tr("Some things did not finish — %1\$s", summary.line())
             },
             percent = 100,
             finishedAt = System.currentTimeMillis(),
@@ -516,11 +522,11 @@ object GenerationRunner {
         val total = waiting.values.sum()
         val anyEdited = dao.allSentences().any { it.state == GengoshimaSentenceEntity.STATE_ANNOTATE && inScope(it) }
         if (total == 0 && !anyEdited) {
-            step(K.TRANSLATE, StepState.SKIP, "訳すものはありません / nothing to translate")
+            step(K.TRANSLATE, StepState.SKIP, tr("Nothing to translate"))
             return Translated(0, 0, null)
         }
         if (s.apiKey.isBlank()) {
-            val why = "no API key — set %Gengoshima_ApiKey in 日本語の設定 and run it"
+            val why = tr("No API key — set %Gengoshima_ApiKey in 日本語の設定 and run it again")
             step(K.TRANSLATE, StepState.FAIL, why)
             log("✕ $why")
             return Translated(0, total, why)
@@ -543,8 +549,8 @@ object GenerationRunner {
                 val all = dao.sentences(island.id) // fresh: the previous chunk's Japanese is context now
                 val name = island.nameJa.ifBlank { island.nameEn }
                 val part = if (chunks.size > 1) " (${k + 1}/${chunks.size})" else ""
-                notes.progress("訳す / translating $count / $total — $name", count * 100 / total)
-                log("→ Claude: $name$part — ${pending.size} 文")
+                notes.progress(tr("Translating %1\$s / %2\$s — %3\$s", count, total, name), count * 100 / total)
+                log(tr("→ Claude: %1\$s — %2\$s sentences", "$name$part", pending.size))
                 val started = System.currentTimeMillis()
                 var shown = 0
                 val answer = runCatching {
@@ -553,9 +559,9 @@ object GenerationRunner {
                         val (done, last) = Translator.completed(live.text)
                         val detail = if (live.phase == "thinking") {
                             val thought = live.thinking.trim().lineSequence().lastOrNull { it.isNotBlank() }?.take(140)
-                            "$name$part — 考えています / thinking… ${secs}秒" + (thought?.let { "\n💭 $it" } ?: "")
+                            tr("%1\$s — thinking… %2\$s s", "$name$part", secs) + (thought?.let { "\n💭 $it" } ?: "")
                         } else {
-                            "$name$part — 書いています / writing ${done} / ${pending.size} · ${secs}秒" +
+                            tr("%1\$s — writing %2\$s / %3\$s · %4\$s s", "$name$part", done, pending.size, secs) +
                                 (last?.let { "\n$it" } ?: "")
                         }
                         val overall = count + done.coerceAtMost(pending.size)
@@ -565,7 +571,7 @@ object GenerationRunner {
                             shown = done
                             log("  ${count + done}/$total  $last")
                         }
-                        notes.progress("訳す / translating $overall / $total — $name", overall * 100 / total)
+                        notes.progress(tr("Translating %1\$s / %2\$s — %3\$s", overall, total, name), overall * 100 / total)
                     }
                 }.getOrElse { e ->
                     rethrowCancel(e)
@@ -603,13 +609,13 @@ object GenerationRunner {
                     count++
                 }
                 val secs = (System.currentTimeMillis() - started) / 1000
-                log("✓ ${island.nameJa.ifBlank { island.nameEn }}$part: ${pending.size} 文 · ${secs}秒")
+                log(tr("✓ %1\$s: %2\$s sentences · %3\$s s", "${island.nameJa.ifBlank { island.nameEn }}$part", pending.size, secs))
             }
         }
         // Hand-edited Japanese: split into words again (the text itself is kept exactly).
         val edited = dao.allSentences().filter { it.state == GengoshimaSentenceEntity.STATE_ANNOTATE && inScope(it) }
         if (edited.isNotEmpty()) {
-            log("→ Claude: 手直しした日本語 ${edited.size} 文を単語に分ける / re-splitting ${edited.size} edited")
+            log(tr("→ Claude: splitting %1\$s hand-edited sentences into words", edited.size))
             var before = 0
             val vocab = dao.allVocab()
             for (chunk in edited.chunked(CHUNK)) runCatching {
@@ -617,8 +623,8 @@ object GenerationRunner {
                 Translator.annotate(chunk, s, fixed) { live ->
                     val (done, last) = Translator.completed(live.text)
                     val overall = before + done.coerceAtMost(chunk.size)
-                    step(K.TRANSLATE, StepState.RUN, "手直し / edited $overall / ${edited.size}" + (last?.let { "\n$it" } ?: ""), overall * 100 / edited.size)
-                    notes.progress("単語に分ける / splitting $overall / ${edited.size}", overall * 100 / edited.size)
+                    step(K.TRANSLATE, StepState.RUN, tr("Hand-edited %1\$s / %2\$s", overall, edited.size) + (last?.let { "\n$it" } ?: ""), overall * 100 / edited.size)
+                    notes.progress(tr("Splitting into words %1\$s / %2\$s", overall, edited.size), overall * 100 / edited.size)
                 }
             }.onSuccess { map ->
                 before += chunk.size
@@ -638,18 +644,18 @@ object GenerationRunner {
                         count++
                     }
                 }
-                log("✓ 手直し $before / ${edited.size} 文")
+                log(tr("✓ Hand-edited: %1\$s / %2\$s sentences", before, edited.size))
             }.onFailure { e ->
                 rethrowCancel(e)
                 before += chunk.size
                 failed += chunk.size
                 error = e.message
-                log("✕ 手直し: ${e.message}")
+                log(tr("✕ Hand-edited: %1\$s", e.message))
             }
         }
         step(K.TRANSLATE,
             if (failed == 0) StepState.DONE else StepState.FAIL,
-            "$count / ${total + edited.size}" + if (failed > 0) " — 失敗 $failed: $error" else "",
+            "$count / ${total + edited.size}" + if (failed > 0) " — " + tr("%1\$s failed: %2\$s", failed, error) else "",
             100,
         )
         return Translated(count, failed, error)
@@ -694,12 +700,12 @@ object GenerationRunner {
             Job(sentence, text, hash, AudioTree.sentenceFile(island, sentence, s))
         }
         if (jobs.isEmpty()) {
-            step(K.VOICE, StepState.SKIP, "読ませるものはありません / nothing to voice")
+            step(K.VOICE, StepState.SKIP, tr("Nothing to voice"))
             return Voiced(0, 0, null)
         }
-        notes.progress("音声 / voicing 0 / ${jobs.size}", 0)
-        step(K.VOICE, StepState.RUN, "白い熊 音声 を起こしています / waking 白い熊 音声 — 0 / ${jobs.size}", 0)
-        log("音声: ${jobs.size} 文…")
+        notes.progress(tr("Voicing %1\$s / %2\$s", 0, jobs.size), 0)
+        step(K.VOICE, StepState.RUN, tr("Waking 白い熊 音声") + " — 0 / ${jobs.size}", 0)
+        log(tr("音声: %1\$s sentences…", jobs.size))
         grantTempAllowance(OnseRender.PACKAGE, (120L + jobs.size * 30L) * 1000L)?.let { AppLogger.info(TAG, it) }
         val byId = jobs.associateBy { it.sentence.id.toString() }
         var ok = 0
@@ -718,8 +724,8 @@ object GenerationRunner {
             val total = jobs.size
             if (done == 0) {
                 val secs = (now - renderStart) / 1000
-                return if (!sent) "白い熊 音声 を起こしています / waking 白い熊 音声 · ${secs}秒"
-                else "声を読み込み、一文目を作っています / loading the voice, making 1 / $total · ${secs}秒\n${jobs[0].sentence.ja}"
+                return if (!sent) tr("Waking 白い熊 音声") + " · " + tr("%1\$s s", secs)
+                else tr("Loading the voice, making 1 / %1\$s · %2\$s s", total, secs) + "\n${jobs[0].sentence.ja}"
             }
             if (done >= total) return "$done / $total"
             // Per-file pace from the files after the first, which alone carries the model load.
@@ -727,8 +733,8 @@ object GenerationRunner {
                 ?: 0L
             val eta = each * (total - done) / 1000
             val since = (now - lastAt) / 1000
-            return "作成中 / making ${done + 1} / $total · ${since}秒" +
-                (if (eta > 0) " · 残り約 ${eta}秒 / ~${eta}s left" else "") +
+            return tr("Making %1\$s / %2\$s · %3\$s s", done + 1, total, since) +
+                (if (eta > 0) " · " + tr("about %1\$s s left", eta) else "") +
                 "\n${jobs[done].sentence.ja}"
         }
         val result = kotlinx.coroutines.coroutineScope {
@@ -754,7 +760,7 @@ object GenerationRunner {
                     ),
                     onSent = {
                         sent = true
-                        log("→ 白い熊 音声: ${jobs.size} 文")
+                        log(tr("→ 白い熊 音声: %1\$s sentences", jobs.size))
                         step(K.VOICE, StepState.RUN, voiceDetail())
                     },
                 ) { reply ->
@@ -767,8 +773,8 @@ object GenerationRunner {
                         // Does the audio say what the furigana says? A corrected sentence keeps this
                         // file for now; its new override makes it stale, so the second pass re-voices it.
                         val check = reply.kana?.let { ReadingCheck.fix(Translator.tokens(job.sentence.tokensJson), it) }
-                        check?.fixed?.forEach { log("  読 ${it.surface}: 振り仮名 ${it.furigana} · 声 ${it.voice}") }
-                        check?.stuck?.forEach { log("  ✕ 読 ${it.surface}: 振り仮名 ${it.furigana} · 声 ${it.voice} — 直せません / cannot fix") }
+                        check?.fixed?.forEach { log("  " + tr("reading of %1\$s: furigana %2\$s · voice %3\$s", it.surface, it.furigana, it.voice)) }
+                        check?.stuck?.forEach { log("  ✕ " + tr("reading of %1\$s: furigana %2\$s · voice %3\$s", it.surface, it.furigana, it.voice) + " — " + tr("cannot be fixed")) }
                         if (check?.revoice == true) revoice++
                         // A re-voice replaces the old file atomically at the NEW path; if the
                         // sentence's name changed, the old file is now a stray that 整理 removes.
@@ -783,7 +789,7 @@ object GenerationRunner {
                                 tokensJson = if (check != null && check.fixed.isNotEmpty()) Translator.tokensJson(check.tokens) else job.sentence.tokensJson,
                             ),
                         )
-                        log("  ♪ ${reply.index}/${reply.total}  ${reply.durationMs / 100 / 10.0}秒の音声 · 作成 ${took}秒  ${job.sentence.ja}")
+                        log("  ♪ ${reply.index}/${reply.total}  " + tr("%1\$s s of audio · made in %2\$s s", reply.durationMs / 100 / 10.0, took) + "  ${job.sentence.ja}")
                     } else {
                         failed++
                         dao.updateSentence(
@@ -799,7 +805,7 @@ object GenerationRunner {
                     if (firstAt == null) firstAt = now
                     lastAt = now
                     val pct = reply.index * 100 / reply.total.coerceAtLeast(1)
-                    notes.progress("音声 / voicing ${reply.index} / ${reply.total}", pct)
+                    notes.progress(tr("Voicing %1\$s / %2\$s", reply.index, reply.total), pct)
                     step(K.VOICE, StepState.RUN, voiceDetail(), pct)
                 }
             } finally {
@@ -816,7 +822,7 @@ object GenerationRunner {
         // Anything not answered OK failed — including items a cancelled or refused batch never reached.
         val error = if (result.ok) null else result.result.removePrefix("ERROR:")
         if (revoice > 0 && pass == 1) {
-            log("→ 読みを直した $revoice 文をもう一度 / voicing $revoice corrected sentences again")
+            log(tr("→ Voicing %1\$s corrected sentences again", revoice))
             val again = voiceAll(app, dao, s, notes, pass = 2, only = only)
             return Voiced(ok, (jobs.size - ok) + again.failed, error ?: again.error)
         }
@@ -847,14 +853,14 @@ object GenerationRunner {
             Job(sentence, lang, hash, AudioTree.sentenceEnFile(island, sentence, s))
         }
         if (jobs.isEmpty()) {
-            step(K.ENGLISH, StepState.SKIP, "読ませるものはありません / nothing to voice")
+            step(K.ENGLISH, StepState.SKIP, tr("Nothing to voice"))
             return Voiced(0, 0, null)
         }
-        step(K.ENGLISH, StepState.RUN, "白い熊 音声 に原文の声があるか確かめています / asking 音声 for its voices", 0)
+        step(K.ENGLISH, StepState.RUN, tr("Asking 白い熊 音声 for its voices"), 0)
         val pong = OnseRender.ping(app)
         if (pong == null) {
-            step(K.ENGLISH, StepState.SKIP, "原文は飛ばしました / skipped — 白い熊 音声 did not answer")
-            log("– 原文: 白い熊 音声 did not answer")
+            step(K.ENGLISH, StepState.SKIP, tr("Source skipped — 白い熊 音声 did not answer"))
+            log("– " + tr("Source skipped — 白い熊 音声 did not answer"))
             return Voiced(0, 0, null)
         }
         val skipped = ArrayList<String>()
@@ -862,18 +868,18 @@ object GenerationRunner {
             val installed = if (lang == GengoshimaLanguage.CS) pong.csCanSpeak(s.csVoice) else pong.enInstalled
             if (!installed) {
                 val why = if (lang == GengoshimaLanguage.CS) {
-                    "Czech voice ${s.csVoice.ifBlank { pong.csDefault }} not installed in 白い熊 音声 (main screen → Czech voices → ⤓) — ${list.size} 文 wait"
+                    tr("Czech voice %1\$s is not installed in 白い熊 音声 (main screen → Czech voices → ⤓) — %2\$s sentences wait", s.csVoice.ifBlank { pong.csDefault }, list.size)
                 } else {
-                    "English model not installed in 白い熊 音声 (main screen → English voices → ⤓)"
+                    tr("The English model is not installed in 白い熊 音声 (main screen → English voices → ⤓)")
                 }
-                skipped += "${GengoshimaLanguage.japaneseName(lang)}: $why"
-                log("– ${GengoshimaLanguage.japaneseName(lang)}: $why")
+                skipped += "${languageLabel(lang)}: $why"
+                log("– ${languageLabel(lang)}: $why")
             }
             installed
         }
         val todo = batches.values.flatten()
         if (todo.isEmpty()) {
-            step(K.ENGLISH, StepState.SKIP, "原文は飛ばしました / skipped — " + skipped.joinToString("; "))
+            step(K.ENGLISH, StepState.SKIP, tr("Source skipped — %1\$s", skipped.joinToString("; ")))
             return Voiced(0, 0, null)
         }
         grantTempAllowance(OnseRender.PACKAGE, (120L + todo.size * 15L) * 1000L)?.let { AppLogger.info(TAG, it) }
@@ -883,8 +889,8 @@ object GenerationRunner {
         val start = System.currentTimeMillis()
         for ((lang, list) in batches) {
             val cs = lang == GengoshimaLanguage.CS
-            val name = GengoshimaLanguage.japaneseName(lang)
-            log("→ 白い熊 音声 ($name ${if (cs) s.csVoice.ifBlank { pong.csDefault } else s.enVoice}): ${list.size} 文")
+            val name = languageLabel(lang)
+            log(tr("→ 白い熊 音声 (%1\$s): %2\$s sentences", "$name ${if (cs) s.csVoice.ifBlank { pong.csDefault } else s.enVoice}", list.size))
             val byId = list.associateBy { it.sentence.id.toString() }
             val before = done
             val result = OnseRender.render(
@@ -896,7 +902,7 @@ object GenerationRunner {
                 } else {
                     OnseRender.Voice(lang = GengoshimaLanguage.EN, enVoice = s.enVoice, speed = s.enSpeed, bitrateKbps = s.bitrateKbps)
                 },
-                onSent = { step(K.ENGLISH, StepState.RUN, "${name}の声を読み込み、一文目を作っています / loading the $lang voice\n${list[0].sentence.en}") },
+                onSent = { step(K.ENGLISH, StepState.RUN, tr("Loading the %1\$s voice, making the first sentence", name) + "\n${list[0].sentence.en}") },
             ) { reply ->
                 val job = byId[reply.id] ?: return@render
                 // Re-read: the Japanese step may have just written this row.
@@ -904,7 +910,7 @@ object GenerationRunner {
                 if (reply.ok) {
                     ok++
                     dao.updateSentence(row.copy(enAudioPath = reply.outPath, enAudioHash = job.hash, enDurationMs = reply.durationMs))
-                    log("  ♪ $lang ${reply.index}/${reply.total}  ${reply.durationMs / 100 / 10.0}秒  ${job.sentence.en}")
+                    log("  ♪ $lang ${reply.index}/${reply.total}  " + tr("%1\$s s", reply.durationMs / 100 / 10.0) + "  ${job.sentence.en}")
                 } else {
                     log("✕ $lang ${reply.index}/${reply.total}  ${job.sentence.en}: ${reply.error}")
                 }
@@ -913,8 +919,8 @@ object GenerationRunner {
                 val each = (System.currentTimeMillis() - start) / done.coerceAtLeast(1)
                 val eta = each * (todo.size - done) / 1000
                 val next = list.getOrNull(reply.index)?.sentence?.en
-                notes.progress("原文 / source $done / ${todo.size}", pct)
-                step(K.ENGLISH, StepState.RUN, "$done / ${todo.size}" + (if (eta > 0) " · 残り約 ${eta}秒" else "") + (next?.let { "\n$it" } ?: ""), pct)
+                notes.progress(tr("Source voice %1\$s / %2\$s", done, todo.size), pct)
+                step(K.ENGLISH, StepState.RUN, "$done / ${todo.size}" + (if (eta > 0) " · " + tr("about %1\$s s left", eta) else "") + (next?.let { "\n$it" } ?: ""), pct)
             }
             done = before + list.size
             if (!result.ok) {
@@ -957,25 +963,25 @@ object GenerationRunner {
     private suspend fun syncAnki(app: Context, dao: GengoshimaDao, s: GengoshimaSettings, full: Boolean, quiet: Boolean): AnkiOutcome? {
         fun show(state: StepState, detail: String, pct: Int? = null) { if (!quiet) step(K.ANKI, state, detail, pct) }
         if (!AnkiIslands.installed(app)) {
-            show(StepState.SKIP, "白い熊 暗記 がありません / 暗記 is not installed")
+            show(StepState.SKIP, tr("白い熊 暗記 is not installed"))
             return null
         }
         val islands = dao.islands()
         val plan = AnkiIslands.plan(full, s, islands, dao.allSentences(), dao.tombstones(), lastIslandNames(app))
         if (plan.empty && !full) {
-            show(StepState.SKIP, "変わったものはありません / nothing changed")
+            show(StepState.SKIP, tr("Nothing changed"))
             return null
         }
-        show(StepState.RUN, "まとめています / packing ${plan.sentences} 文", -1)
+        show(StepState.RUN, tr("Packing %1\$s sentences", plan.sentences), -1)
         val zip = File(app.cacheDir, "gengoshima-anki-sync.zip")
         return try {
             withContext(Dispatchers.IO) { AnkiIslands.writeZip(plan, zip) }
             grantTempAllowance(AnkiIslands.PACKAGE, 11L * 60 * 1000)?.let { AppLogger.info(TAG, it) }
-            if (!quiet) log("→ 白い熊 暗記 (${if (full) "full" else "delta"}): ${plan.sentences} 文" +
-                (if (plan.tombstones.isNotEmpty()) " · 削除 ${plan.tombstones.size}" else "") + " · ${zip.length() / 1024} KB")
-            show(StepState.RUN, "白い熊 暗記 に渡しています / handing over ${plan.sentences} 文", -1)
+            if (!quiet) log(tr("→ 白い熊 暗記 (%1\$s): %2\$s sentences", if (full) "full" else "delta", plan.sentences) +
+                (if (plan.tombstones.isNotEmpty()) " · " + tr("deleted %1\$s", plan.tombstones.size) else "") + " · ${zip.length() / 1024} KB")
+            show(StepState.RUN, tr("Handing %1\$s sentences over to 白い熊 暗記", plan.sentences), -1)
             val reply = AnkiIslands.sync(app, zip) { done, total ->
-                if (total > 0) show(StepState.RUN, "$done / $total 文", done * 100 / total)
+                if (total > 0) show(StepState.RUN, tr("%1\$s / %2\$s sentences", done, total), done * 100 / total)
             }
             if (!reply.ok) {
                 val why = reply.result.removePrefix("ERROR:")
@@ -996,15 +1002,15 @@ object GenerationRunner {
             if (plan.tombstones.isNotEmpty()) dao.clearTombstones(plan.tombstones)
             rememberIslandNames(app, plan.islandNames)
             val (added, updated, moved, deleted) = (reply.result.removePrefix("OK:").split("|") + List(4) { "0" }).take(4)
-            val line = "追加 $added · 更新 $updated · 移動 $moved · 削除 $deleted" +
-                if (missed.isNotEmpty()) " · 取れなかった ${missed.size}" else ""
+            val line = tr("added %1\$s · updated %2\$s · moved %3\$s · deleted %4\$s", added, updated, moved, deleted) +
+                if (missed.isNotEmpty()) " · " + tr("not taken %1\$s", missed.size) else ""
             if (!quiet) {
                 log("✓ 暗記: $line")
                 val text = dao.allSentences().associateBy { it.uuid }
                 reply.errors.forEach { (uuid, why) -> log("  ✕ ${text[uuid]?.en ?: uuid}: $why") }
             }
             show(if (missed.isEmpty()) StepState.DONE else StepState.FAIL, line, 100)
-            AnkiOutcome(line, if (missed.isEmpty()) null else "暗記: ${missed.size} 文が取られませんでした")
+            AnkiOutcome(line, if (missed.isEmpty()) null else tr("暗記: %1\$s sentences were not taken", missed.size))
         } catch (e: Exception) {
             rethrowCancel(e)
             show(StepState.FAIL, e.message.orEmpty())
@@ -1041,7 +1047,7 @@ object GenerationRunner {
             log("  ✎ $en")
             fixed++
         }
-        if (fixed > 0) log("✓ 取り込んだ文の記号を直しました / fixed the escaped characters in $fixed 文")
+        if (fixed > 0) log(tr("✓ Fixed the escaped characters in %1\$s imported sentences", fixed))
     }
 
     /**
@@ -1058,11 +1064,11 @@ object GenerationRunner {
      * thing, is left alone. A note that cannot be taken is listed, never guessed at.
      */
     private suspend fun adoptFromAnki(app: Context, dao: GengoshimaDao, s: GengoshimaSettings, notes: Notes): String? {
-        step(K.ADOPT, StepState.RUN, "白い熊 暗記 に尋ねています / asking 暗記 for its notes", -1)
-        notes.progress("暗記から取り込む / reading 暗記", -1)
+        step(K.ADOPT, StepState.RUN, tr("Asking 白い熊 暗記 for its notes"), -1)
+        notes.progress(tr("Reading 暗記"), -1)
         if (!AnkiIslands.installed(app)) {
-            step(K.ADOPT, StepState.FAIL, "白い熊 暗記 がありません / 暗記 is not installed")
-            return "暗記 is not installed"
+            step(K.ADOPT, StepState.FAIL, tr("白い熊 暗記 is not installed"))
+            return tr("白い熊 暗記 is not installed")
         }
         grantTempAllowance(AnkiIslands.PACKAGE, 3L * 60 * 1000)?.let { AppLogger.info(TAG, it) }
         val file = File(app.cacheDir, "gengoshima-anki-list.json")
@@ -1075,7 +1081,7 @@ object GenerationRunner {
                 return "暗記: $why"
             }
             val listed = withContext(Dispatchers.IO) { AnkiIslands.parseList(file.readText()) }
-            log("← 暗記: ${listed.size} 文")
+            log(tr("← 暗記: %1\$s sentences", listed.size))
             val islands = dao.islands().toMutableList()
             val byName = HashMap<String, GengoshimaIslandEntity>()
             islands.forEach { i -> listOf(i.nameJa, i.nameEn).filter { it.isNotBlank() }.forEach { byName.putIfAbsent(it.trim(), i) } }
@@ -1089,7 +1095,7 @@ object GenerationRunner {
             val now = System.currentTimeMillis()
             for (note in listed) {
                 if (note.english.isBlank() || note.japanese.isBlank()) {
-                    misses += "nid ${note.nid}: 英語か日本語が空 / an empty field — 「${note.english.ifBlank { note.japanese }}」"
+                    misses += tr("nid %1\$s: an empty field — 「%2\$s」", note.nid, note.english.ifBlank { note.japanese })
                     continue
                 }
                 val same = byNid[note.nid] ?: byText[note.english to note.japanese]
@@ -1103,7 +1109,7 @@ object GenerationRunner {
                     val pos = dao.lastIslandPosition() + 1
                     val row = GengoshimaIslandEntity(position = pos, nameEn = leaf, nameJa = leaf, createdAt = now)
                     newIslands++
-                    log("  + 島 $leaf")
+                    log("  + " + tr("island %1\$s", leaf))
                     row.copy(id = dao.insertIsland(row))
                 }
                 dao.insertSentence(
@@ -1122,11 +1128,11 @@ object GenerationRunner {
                 added++
             }
             misses.forEach { log("  ✕ $it") }
-            val line = "島 +$newIslands · 文 +$added" + (if (already > 0) " · 既に $already" else "") +
-                if (misses.isNotEmpty()) " · 取れなかった ${misses.size}" else ""
-            log("✓ 取り込み: $line")
+            val line = tr("islands +%1\$s · sentences +%2\$s", newIslands, added) + (if (already > 0) " · " + tr("already there %1\$s", already) else "") +
+                if (misses.isNotEmpty()) " · " + tr("not taken %1\$s", misses.size) else ""
+            log(tr("✓ Taken in: %1\$s", line))
             step(K.ADOPT, if (misses.isEmpty()) StepState.DONE else StepState.FAIL, line, 100)
-            return if (misses.isEmpty()) null else "取り込めなかった注記 ${misses.size}"
+            return if (misses.isEmpty()) null else tr("%1\$s notes could not be taken in", misses.size)
         } finally {
             file.delete()
         }
@@ -1183,7 +1189,7 @@ object GenerationRunner {
                 NotificationCompat.Builder(app, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setColor(com.sysadmindoc.ruledeck.ui.theme.UiRoles.argb(com.sysadmindoc.ruledeck.ui.theme.UiRole.NOTIFICATION_ACCENT))
-                    .setContentTitle(if (bad) "言語島：終わらなかったものがあります" else "言語島：できました / done")
+                    .setContentTitle(if (bad) tr("言語島: some things did not finish") else tr("言語島: done"))
                     .setContentText(summary.line())
                     .setStyle(NotificationCompat.BigTextStyle().bigText(summary.line()))
                     .setContentIntent(openWindow())

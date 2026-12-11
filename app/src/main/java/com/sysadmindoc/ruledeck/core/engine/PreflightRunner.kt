@@ -970,7 +970,8 @@ object PreflightRunner {
         // An import placeholder never runs, and its note names variables like %LOC to explain the step,
         // so filling them in would only read the location for nothing.
         val placeholder = spec.type in IMPORT_PLACEHOLDER_TYPES
-        val rawValues = spec.args.mapValues { (key, raw) ->
+        // The check reads the step as the run does: with the texts of the app's language in place.
+        val rawValues = ArgLanguage.forAction(spec.type, spec.args).mapValues { (key, raw) ->
             val pathBase = outputNames.pathBase(key, raw)
             when {
                 placeholder || outputNames.keepsAsWritten(key, raw) -> TemplateExpansionResult(raw, emptyList(), emptyList())

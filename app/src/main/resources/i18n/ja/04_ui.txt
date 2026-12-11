@@ -46,7 +46,7 @@
 # GengoshimaBoard.kt
 = 言語島 — Language islands
 : 言語島
-= 長押しで並べ替え / long-press and drag to reorder
+= Long-press and drag to reorder
 : 長押ししてドラッグで並べ替え
 
 # GengoshimaBoard.kt — the line under each tile's Japanese title (GS_TILES)
@@ -80,207 +80,185 @@
 : 暗記の文を島にする
 
 # GengoshimaEntryActivity.kt
-= 書き終えたら下の「訳して音声を作る」/ when done, press Translate & voice below
+= When done, press “Translate & voice” below
 : 書き終えたら下の「訳して音声を作る」を押してください
-= 未分類 (%1$s) — 島に入れる / file captured sentences
+= Unfiled (%1$s) — file captured sentences
 : 未分類 (%1$s) — 島に入れる
-= 取り込む / Import
-: 取り込む
-= まず島を作ってください — 話題ひとつにつき島ひとつ。\nMake an island first: one topic, one island.
+= Make an island first: one topic, one island.
 : まず島を作ってください — 話題ひとつにつき島ひとつ。
-= チェコ語の文 — Enter で追加 / Czech sentence, Enter adds it
+= Czech sentence — Enter adds it
 : チェコ語の文 — Enterで追加
-= 英文 — Enter で追加 / English sentence, Enter adds it
+= English sentence — Enter adds it
 : 英文 — Enterで追加
-= 追加 / Add
-: 追加
-= 似た文がもうあります / already written:
+= Already written:
 : 似た文がもうあります：
-= 訳して音声を作る / Translate & voice
+= Translate & voice
 : 訳して音声を作る
-= 訳待ち / to translate
+= To translate
 : 訳待ち
-= 新しい島 / New island
+= New island
 : 新しい島
-= 話題（英語） / Topic
+= Topic (in English)
 : 話題（英語）
-= 話し方 / Register
+= Register
 : 話し方
-= 例: 同僚に、丁寧に / to a colleague, polite
+= e.g. to a colleague, polite
 : 例：同僚に、丁寧に
-= 誰に・どんな場面で話すか。島の全文の丁寧さがこれで決まる。空なら丁寧（です／ます）。\nWho you're talking to, and how formally: it sets the politeness of every sentence in the island. Blank means polite (です／ます).
+= Who you're talking to, and how formally: it sets the politeness of every sentence in the island. Blank means polite (です／ます).
 : 誰に・どんな場面で話すかを書きます。島の全文の丁寧さがこれで決まります。空なら丁寧（です／ます）になります。
-= 日本語の島名は訳と一緒に付きます。\nThe Japanese name comes with the translation.
+= The Japanese name comes with the translation.
 : 日本語の島名は訳と一緒に付きます。
 
 # GengoshimaInboxActivity.kt
-= 島の提案ができませんでした / no proposal: %1$s
+= Could not propose islands: %1$s
 : 島の提案ができませんでした：%1$s
-= Claude が島を考えています… / Claude is choosing islands…
+= Claude is choosing islands…
 : Claudeが島を考えています…
-= %1$s 文を選択中 / selected
+= %1$s sentences selected
 : %1$s文を選択中
-= 島を押すと変更、長押しで複数選択 / tap an island to change it, long-press to select
+= Tap an island to change it, long-press to select
 : 島を押すと変更、長押しで複数選択
-= 島を変える / Move
-: 島を変える
-= %1$s 文を島に入れました / filed.
+= %1$s sentences filed.
 : %1$s文を島に入れました。
-= 未分類の文はありません。kxkb で確認した文がここに届きます。\nNothing waiting — sentences reviewed in kxkb arrive here.
+= Nothing waiting — sentences reviewed in kxkb arrive here.
 : 未分類の文はありません。kxkbで確認した文がここに届きます。
-= 確定できませんでした / could not file: %1$s
+= Could not file: %1$s
 : 確定できませんでした：%1$s
-= 島のない文が %1$s あります / %1$s without an island
-: 島のない文が%1$s件あります（%1$s件に島を選んでください）
-= すべて確定 / File all
+= %1$s sentences without an island
+: 島のない文が%1$s件あります
+= File all
 : すべて確定
-= 島を選ぶ / Choose an island
+= Choose an island
 : 島を選ぶ
 
 # GengoshimaIslandsActivity.kt
-= 上へ / up
-: 上へ
-= 下へ / down
-: 下へ
-= 辞書で学ぶ / Study in 辞書
-: 辞書で学ぶ
-= 別の作業が走っています / another run is going
+= Another run is going
 : 別の作業が実行中です
-= 話し方 / Register: %1$s
+= Register: %1$s
 : 話し方：%1$s
-= （丁寧・既定 / polite, default）
+= (polite, default)
 : （丁寧・既定）
-= 島を直す / edit island
+= Edit island
 : 島を直す
-= 辞書で学ぶ / study in 辞書
-: 辞書で学ぶ
-= 島を仕上げる / finish island
+= Finish island
 : 島を仕上げる
-= 島を暗記で更新 / update island in 暗記
+= Update island in 暗記
 : 島を暗記で更新
-= 島を消す / delete island
+= Delete island
 : 島を消す
-= 作業中 / working — %1$s
+= Working — %1$s
 : 作業中 — %1$s
-= 分け直しますか？ / Re-split?
+= Re-split?
 : 分け直しますか？
-= 訳し直しますか？ / Translate again?
+= Translate again?
 : 訳し直しますか？
-= 手で分けた語は自動の分け方に戻ります。同じ語に付けた読みは残ります。\nYour split goes back to the automatic one. Readings you set stay on the same words.
+= Your split goes back to the automatic one. Readings you set stay on the same words.
 : 手で分けた語は自動の分け方に戻ります。同じ語に付けた読みは残ります。
-= 手で書いた日本語と分け方は新しい訳に置き換わります。\nYour own Japanese and split are replaced by a new translation.
+= Your own Japanese and split are replaced by a new translation.
 : 手で書いた日本語と分け方は新しい訳に置き換わります。
-= 進める / go ahead
+= Go ahead
 : 進める
-= この文を消しますか？ / Delete this sentence?
+= Delete this sentence?
 : この文を消しますか？
-= 島ごと消しますか？ / Delete the whole island?
+= Delete the whole island?
 : 島ごと消しますか？
-= %1$s — %2$s 文と音声がすべて消えます。\nIts %2$s sentences and their audio go with it.
-: %1$s — %2$s文と、その%2$s文の音声がすべて消えます。
-= 島を直す / Edit island
-: 島を直す
-= 日本語の島名 / Japanese name
+= %1$s — its %2$s sentences and their audio go with it.
+: %1$s — %2$s文とその音声がすべて消えます。
+= Japanese name
 : 日本語の島名
-= 話し方を変えると、手で直した行を除き島全体を訳し直します。\nChanging the register re-translates the island, except lines you wrote in Japanese.
+= Changing the register re-translates the island, except lines you wrote in Japanese.
 : 話し方を変えると、手で直した行を除き島全体を訳し直します。
-= どの島へ / Move to which island
+= Move to which island
 : どの島へ移しますか
-= 消す / delete
+=[islands] Delete
 : 消す
-= この島の「%1$s」はまだありません — 「訳して音声を作る」を一度走らせてください。\nThis island's whole-island file does not exist yet — run 「訳して音声を作る」 once.
+= This island's whole-island file “%1$s” does not exist yet — run “Translate & voice” once.
 : この島の「%1$s」はまだありません — 「訳して音声を作る」を一度実行してください。
-= 白い熊の辞書 はまだこの受け口（STUDY_AUDIO）を持っていません。辞書側の更新を待ってください。\n白い熊の辞書 does not accept STUDY_AUDIO yet; it needs an update on its side.\n\n%1$s
+= 白い熊の辞書 does not accept STUDY_AUDIO yet; it needs an update on its side.\n\n%1$s
 : 白い熊の辞書はまだこの受け口（STUDY_AUDIO）を持っていません。辞書側の更新を待ってください。\n\n%1$s
-= 開けませんでした / could not open: %1$s
+= Could not open: %1$s
 : 開けませんでした：%1$s
 
 # SentenceCard.kt — the state pills (CardState)
-= 訳し直し待ち / to translate
+= To translate again
 : 訳し直し待ち
-= 分け直し待ち / to re-split
+= To re-split
 : 分け直し待ち
-= 音声待ち / to voice
+= To voice
 : 音声待ち
-= 失敗 / failed
-: 失敗
 
 # SentenceCard.kt
-= 作業中… / working…
+= Working…
 : 作業中…
-= 暗記待ち / to 暗記
+= Waiting for 暗記
 : 暗記待ち
-= 手書きの日本語 / hand-written
+= Hand-written Japanese
 : 手書きの日本語
-= 手で分けた / split by hand
+= Split by hand
 : 手で分けた
-= 声にする / voice it
+= Voice it
 : 声にする
-= 仕上げる / finish
+= Finish
 : 仕上げる
-= 暗記へ / to 暗記
+= Send to 暗記
 : 暗記へ
-= 別の島へ / move
+= Move to another island
 : 別の島へ
-= その他 / more
+= More
 : その他
-= 分けるだけ / split only — check before voicing
+= Split only — check before voicing
 : 分けるだけ — 声にする前に確かめる
-= 訳し直す / translate again
+= Translate again
 : 訳し直す
-= 分け直す / re-split
+= Re-split
 : 分け直す
-= 声を作り直す / re-voice both
+= Re-voice both
 : 声を両方作り直す
-= 暗記を更新 / update in 暗記
+= Update in 暗記
 : 暗記を更新
-= 直す / edit
+=[islands] Edit
 : 直す
-= 原文を直す / Edit the source
+= Edit the source
 : 原文を直す
-= 原文の言語 / source language
+= Source language
 : 原文の言語
-= 原文（%1$s） / Source
+= Source (%1$s)
 : 原文（%1$s）
-= 直すと訳し直し待ちになります。「仕上げる」で訳して声にします。\nSaved, it waits to be translated again; 「仕上げる」 translates and voices it.
+= Saved, it waits to be translated again; “Finish” translates and voices it.
 : 直すと訳し直し待ちになります。「仕上げる」で訳して声にします。
-= 日本語を直す / Edit the Japanese
+= Edit the Japanese
 : 日本語を直す
-= 日本語 / Japanese
-: 日本語
-= その通りに残します。単語分けと振り仮名は作り直し、手で直した読みは同じ語に残ります。\nKept exactly. The words and furigana are made again; a reading you set stays on the same word.
+= Kept exactly. The words and furigana are made again; a reading you set stays on the same word.
 : その通りに残します。単語分けと振り仮名は作り直し、手で直した読みは同じ語に残ります。
-= 語を直す / Edit the word — %1$s
+= Edit the word — %1$s
 : 語を直す — %1$s
-= 振り仮名 / furigana
+= Furigana
 : 振り仮名
-= 声もこの読みで作ります（例: 生 → なま）。\nThe voice reads it this way too (e.g. 生 → なま).
+= The voice reads it this way too (e.g. 生 → なま).
 : 声もこの読みで作ります（例：生 → なま）。
-= ここで切る / cut after:
+= Cut after:
 : ここで切る：
-= 切る / cut
+=[islands] Cut
 : 切る
-= 戻る / back
-: 戻る
-= 次とつなぐ / join next
+= Join with the next
 : 次とつなぐ
 
 # VocabEdit.kt
-= 語 / term
+= Term
 : 語
-= 読み（ひらがな）/ reading
+= Reading (hiragana)
 : 読み（ひらがな）
-= 訳 — 複数は ; で / translation, senses split by ;
+= Translation — senses split by ;
 : 訳 — 複数は ; で区切る
-= 注 / note
+=[islands] Note
 : 注
-= 島 / island
+= Island
 : 島
-= 訳が要ります / a translation is required
+= A translation is required
 : 訳が必要です
 = English
 : 英語
-= 島の最後に普通の文として入り、音声が付きます。\nIt joins the island as an ordinary sentence and is voiced.
+= It joins the island as an ordinary sentence and is voiced.
 : 島の最後に普通の文として入り、音声が付きます。
 
 # ActionEditorDialogs.kt
@@ -296,6 +274,10 @@
 : パラメーターを削除
 = Add parameter
 : パラメーターを追加
+= shown instead when the app's language is %1$s; blank = %2$s
+: アプリの言語が%1$sのとき、代わりに表示します。空欄なら「%2$s」のまま。
+= Texts in other languages
+: 他の言語のテキスト
 = Default
 : 既定
 = Design layout (visual editor)
@@ -598,8 +580,6 @@
 # TaskRunActivity.kt
 = Invalid task
 : タスクの指定が正しくありません
-= 白い熊 自由作業盤 は停止中 — open the app to start it
-: 白い熊 自由作業盤は停止中です — 開始するにはアプリを開いてください
 = Task not found
 : タスクが見つかりません
 = %1$s is corrupt; restore a database backup
@@ -696,3 +676,597 @@
 : 背景
 = Background corner (dp)
 : 背景の角の丸み (dp)
+
+# f1 — 言語島 screens, part 1 (staging; to be merged into 04_ui.txt)
+
+# GengoshimaEntryActivity.kt
+= 言語島 — Write sentences
+: 言語島 — 文を入れる
+= + New island
+: ＋ 新しい島
+= %1$s sentences
+: %1$s 文
+
+# GengoshimaEntryActivity.kt, GengoshimaIslandsActivity.kt — the quick picks of the Register field (the text a chip writes into the field stays English: it goes to Claude)
+=[register] Polite
+: 丁寧
+=[register] Casual
+: くだけた
+=[register] Honorific
+: 敬語
+
+# GengoshimaProgressActivity.kt
+= 言語島 — Translate & voice
+: 言語島 — 訳と音声
+= Nothing is running.
+: いま動いているものはありません。
+= Elapsed: %1$s
+: 経過 %1$s
+= Hide — it keeps running
+: 隠す — 裏で続きます
+= Cancel the run
+: 中止
+= Tap the notification to come back here.
+: 通知を押すとこの画面に戻ります。
+= %1$s min %2$s s
+: %1$s 分 %2$s 秒
+= %1$s s
+: %1$s 秒
+
+# GengoshimaStatsActivity.kt
+= 言語島 — Statistics
+: 言語島 — 統計
+= Totals
+: 合計
+= Days in a row
+: 連続
+= %1$s days (longest: %2$s days)
+: %1$s 日（最長 %2$s 日）
+= %1$s days
+: %1$s 日
+= Time listened
+: 聴いた時間
+= Listening sessions
+: 回数
+= %1$s of %2$s voiced
+: %1$s / %2$s 音声あり
+= Islands
+: 島
+= Yellow = a day listened to; the corner number is minutes.
+: 黄色の日は聴いた日、角の数字は分です。
+= Time of day
+: 時間帯
+= Per island
+: 島ごと
+= voiced %1$s/%2$s
+: 音声 %1$s/%2$s
+= each sentence at least %1$s×
+: 各文 最少 %1$s 回
+= last review %1$s
+: 前回 %1$s
+= next review %1$s
+: 次 %1$s
+= today
+: 今日
+= interval %1$s days
+: 間隔 %1$s 日
+= ● = due today. Hearing every sentence of an island in one session counts as one review.
+: ● = 今日の島（復習の日）。島の全文を一度に聴くと一回の復習になります。
+= Vocabulary
+: 語彙
+= Terms
+: 語
+= Terms never heard
+: まだ聴いていない語
+= %1$s terms · heard %2$s× · never heard: %3$s
+: %1$s 語 · 聴いた %2$s 回 · 未聴 %3$s
+= Heard least first
+: 聴いた回数の少ない順
+= %1$s× · %2$s sentences
+: %1$s 回 · %2$s 文
+= Show fewer
+: 少なく表示
+= Show all %1$s terms
+: 全 %1$s 語を表示
+= × = plays of the sentences that say the term: its examples, and any other sentence whose word split holds it.
+: 回 = その語を言う文が再生された回数（例文と、単語分けでその語を含む他の文）。
+
+# GengoshimaStatsActivity.kt — an island's place in the rotation (statusLabel)
+=[island_status] New
+: 新しい
+=[island_status] Shadowed
+: シャドーイング済
+=[island_status] Recalled
+: 思い出せた
+=[island_status] Rotating
+: 定着・巡回中
+
+# GengoshimaStatsActivity.kt — the heading of the picked day: a DateTimeFormatter pattern, not a sentence
+= EEE, d MMM
+: M月d日（E）
+= Nothing listened to that day
+: この日は聴いていません
+
+# GengoshimaStatsActivity.kt — the mode of a session
+= Listen
+: 聴く
+= Shadow
+: シャドーイング
+= Recall
+: 思い出す
+= %1$s:00
+: %1$s時
+= Most listening at %1$s:00
+: いちばん多いのは %1$s時台
+
+# ListeningStats.kt — duration()
+= %1$s h %2$s min
+: %1$s時間 %2$s分
+= %1$s min
+: %1$s分
+
+# GengoshimaLanguage.kt — the name of a sentence's source language
+= Czech
+: チェコ語
+
+# GengoshimaImportActivity.kt
+= 言語島 — Import
+: 言語島 — 取り込む
+= Paste vocabulary and sentences to import them
+: 語彙と文を貼り付けて取り込みます
+= Open file
+: ファイルを開く
+= Check the content
+: 内容を確かめる
+= Islands +%1$s · terms +%2$s · sentences +%3$s
+: 島 +%1$s · 語 +%2$s · 文 +%3$s
+= (already there: terms %1$s · sentences %2$s)
+: （既にある: 語 %1$s · 文 %2$s）
+= %1$s lines not understood — they are left out:
+: 読めない行 %1$s — これらは取り込まれません：
+= Line %1$s: %2$s
+: %1$s 行目　%2$s
+= Already entered, not added again: terms %1$s · sentences %2$s
+: 既に入っている語 %1$s · 文 %2$s は取り込みません
+= Show what is already there too
+: 既にあるものも表示
+= Send everything to one island
+: すべてをひとつの島へ送る
+= No island yet
+: 島が決まっていません
+= A new island will be created
+: 新しい島を作ります
+= Added to this existing island
+: 既にある島に追加します
+= Terms +%1$s · sentences +%2$s
+: 語 +%1$s · 文 +%2$s
+= already there: terms %1$s, sentences %2$s
+: 既に 語 %1$s 文 %2$s
+= Change island
+: 島を変える
+= already there (%1$s)
+: 既にある（%1$s）
+= Note: %1$s
+: 注: %1$s
+= Import & voice
+: 取り込んで音声を作る
+= Import only
+: 取り込むだけ
+= Edit text
+: 文面を直す
+= Everything to one island
+: すべてをひとつの島へ
+= %1$s (as written)
+: %1$s（文面のとおり）
+
+# VocabImport.kt — why a line was left out (Problem.text, shown through tr(text) in the import window)
+= Not understood
+: 読めない行
+= The island has no name
+: 島の名前がありません
+= No translation
+: 訳がありません
+= An example with no term above it
+: 例の前に語がありません
+= A note with no term above it
+: 注の前に語がありません
+
+# GengoshimaInboxActivity.kt
+= 言語島 — Unfiled (%1$s)
+: 言語島 — 未分類 (%1$s)
+= Retry
+: 再試行
+= + %1$s (new)
+: ＋ %1$s（新）
+
+# GengoshimaIslandsActivity.kt
+= ← Islands
+: ← 島一覧
+= 言語島 — Edit
+: 言語島 — 編集
+
+# f2 — 言語島 player, vocabulary, cards, generation run; the 音声 warning
+
+# GengoshimaPlayerActivity.kt — the 言語島 player (ListenMode labels are drawn through tr(mode.label))
+= Opening where you left off…
+: 続きを開いています…
+= 言語島 — Listen
+: 言語島 — 聴く
+= next %1$s
+: 次 %1$s
+= never reviewed
+: 未復習
+= Due today (%1$s)
+: 今日の島 (%1$s)
+= Japanese only
+: 日本語だけ
+= Source after the Japanese
+: 原文も（日本語の後）
+= Recall: the source (English or Czech), a pause, then the Japanese
+: 思い出す：原文（英語かチェコ語）→ 間 → 日本語
+= Order
+: 順番
+= In the order entered
+: 入力順
+= Shuffle the islands
+: 島をシャッフル
+= Play
+: 再生
+= repeat %1$s / %2$s
+: %1$s / %2$s 回
+= Pause after each sentence
+: 文ごとに止める
+= Resume here next time
+: 次回は続きから
+= Say it in Japanese · %1$s
+: 日本語で言ってみて · %1$s
+= Your turn · %1$s
+: 言ってみて · %1$s
+= Hide source
+: 原文を隠す
+= Show source
+: 原文を出す
+= Finished
+: おしまい
+= Previous
+: 前
+= Play again
+: もう一度
+= Next
+: 次
+= Pause
+: 一時停止
+
+# GengoshimaVocabActivity.kt — the vocabulary window (VocabSort labels are drawn through tr(sort.label))
+= Kana order / A–Z
+: 五十音 / A–Z
+= By island
+: 島の順
+= Newest first
+: 新しい順
+= Recent
+: 最近
+= 言語島 — Vocabulary
+: 言語島 — 語彙
+= List
+: 一覧
+= Menu
+: メニュー
+= Study in 辞書
+: 辞書で学ぶ
+= Search — term, kana, romaji, English
+: 検索 — 語・かな・ローマ字・英語
+= EN→JA
+: 英→日
+= JA→EN
+: 日→英
+= Detailed
+: 詳細
+= Headwords
+: 見出し
+= Order: %1$s
+: 順：%1$s
+= ★ only
+: ★ だけ
+= No vocabulary yet: Menu → Import.
+: 語彙はまだありません —「メニュー」の「取り込む」から入れてください。
+= Nothing found for “%1$s”
+: 「%1$s」は見つかりません
+= No starred terms
+: ★ を付けた語はありません
+= No term opened yet
+: まだ開いた語がありません
+= No terms in this island
+: この島に語彙はありません
+=[islands] Import
+: 取り込む
+= Export everything
+: 全部を書き出す
+= Export this island
+: この島を書き出す
+= Unfold every heading
+: すべて開く
+= Fold every heading
+: すべて畳む
+= Ask 辞書 again
+: 辞書を更新
+= Asking 辞書…
+: 辞書に聞いています…
+= 辞書: %1$s
+: 辞書：%1$s
+= Undo the last import (%1$s)
+: 直前の取り込みを取り消す（%1$s）
+= Undone: %1$s
+: 取り消しました：%1$s
+= Nothing to undo
+: 取り消すものがありません
+= Edit the island
+: 島を編集
+=[islands] Export
+: 書き出す
+= Edit “%1$s”
+: 「%1$s」を編集
+= “%1$s” is filed already; nothing was changed.
+: 「%1$s」は既にあります — 変えていません。
+= That sentence was in an island already; it is now this term's example.
+: その文は既に島にあります — この語の例文にしました。
+= That sentence is another term's example already; nothing was changed.
+: その文は既に別の語の例文です — 変えていません。
+= Unfold
+: 開く
+= Fold
+: 畳む
+= Terms inside it
+: この中の語
+= Terms that contain it
+: この語を含む語
+= Add an example
+: 例文を追加
+= Open in 辞書
+: 辞書で開く
+= Delete “%1$s”?
+: 「%1$s」を削除しますか？
+= Only the term is deleted; its example sentences stay in the island.
+: 語だけを消します。例文は島に残ります。
+
+# VocabEdit.kt
+= Add an example for “%1$s”
+: 「%1$s」の例文を追加
+= Japanese
+: 日本語
+= Add
+: 追加
+= Add to the vocabulary
+: 語彙に追加
+
+# VocabCard.kt — a term's card and what 辞書 knows about it
+= Unstar
+: 印を外す
+= Star
+: 印を付ける
+= Also in
+: 他の文にも
+= … and %1$s more sentences
+: … 他 %1$s 文
+= not asked yet
+: まだ聞いていません
+= no entry found
+: 見出しなし
+= (not voiced yet)
+: （音声待ち）
+= Kanji
+: 漢字
+= On %1$s
+: 音 %1$s
+= Kun %1$s
+: 訓 %1$s
+= %1$s strokes
+: %1$s 画
+= Grade %1$s
+: 学年 %1$s
+= Conjugation (%1$s)
+: 活用（%1$s）
+= Conjugation
+: 活用
+= 辞書's examples
+: 辞書の例文
+
+# SentenceCard.kt
+= Move up
+: 上へ
+= Move down
+: 下へ
+= Furigana of %1$s
+: %1$s の振り仮名
+
+# VocabJisho.kt — the outcome of asking 辞書 (the vocabulary window's message, the run's 辞書 step)
+= asked %1$s · found %2$s
+: 聞いた %1$s · 見つかった %2$s
+= this 辞書 has no lookup door (it needs 1.6.0+033)
+: この辞書は未対応です（1.6.0+033 以降が必要）
+
+# GenerationRunner.kt — the run's steps, their details, its log, its notification and its outcome
+= Take the notes from 暗記
+: 暗記から取り込む
+= Translate
+: 訳す
+= Voice
+: 音声
+= Source voice
+: 原文の音声
+= Tidy the directories
+: 整理
+= Whole-island files for 辞書
+: 辞書用の一本
+= Sync with 暗記
+: 暗記と同期
+= translated %1$s · voiced %2$s
+: 訳 %1$s · 音声 %2$s
+= failed %1$s
+: 失敗 %1$s
+= tidied: moved %1$s, deleted %2$s
+: 整理 移動 %1$s 削除 %2$s
+= Nothing changed
+: 変わったものはありません
+= 言語島: syncing with 暗記
+: 言語島：暗記と同期中
+= 言語島: generating
+: 言語島：作成中
+= → Voicing %1$s corrected sentences again
+: → 読みを直した %1$s 文をもう一度声にします
+= Tidying the directories
+: 整理しています
+= Matching the directories to the list
+: ディレクトリを付け合わせています
+= moved %1$s · deleted %2$s
+: 移動 %1$s · 削除 %2$s
+= gone %1$s
+: 消えていた %1$s
+= Joining
+: つないでいます
+= Joining — %1$s
+: つないでいます — %1$s
+= %1$s islands · %2$s rewritten
+: %1$s 島 · 書き換え %2$s
+= ✓ For 辞書: %1$s islands rewritten
+: ✓ 辞書用：%1$s 島を書き換え
+= ✕ For 辞書: %1$s
+: ✕ 辞書用：%1$s
+= Syncing with 暗記
+: 暗記と同期しています
+=[islands] Cancelled
+: 中止しました
+= Cancelled — what was finished is kept
+: 中止しました — できた分は保存済みです
+= Ask 辞書 about the terms
+: 辞書に聞く
+= Asking 辞書 about %1$s terms
+: 辞書に %1$s 語を聞いています
+= Waking 辞書
+: 辞書を起こしています
+= Split into words
+: 単語に分ける
+= → Claude: splitting %1$s sentences into words
+: → Claude：%1$s 文を単語に分ける
+= Splitting into words %1$s / %2$s
+: 単語に分ける %1$s / %2$s
+= reading of %1$s: furigana %2$s · voice %3$s
+: 読 %1$s：振り仮名 %2$s · 声 %3$s
+= cannot be fixed
+: 直せません
+= ✓ Words: %1$s / %2$s sentences
+: ✓ 単語 %1$s / %2$s 文
+= ✕ Words: %1$s
+: ✕ 単語：%1$s
+= %1$s failed: %2$s
+: 失敗 %1$s：%2$s
+= Done — %1$s
+: できました — %1$s
+= Some things did not finish — %1$s
+: 終わらなかったものがあります — %1$s
+= Nothing to translate
+: 訳すものはありません
+= No API key — set %Gengoshima_ApiKey in 日本語の設定 and run it again
+: API キーがありません — 日本語の設定 で %Gengoshima_ApiKey を設定して、もう一度実行してください
+= Translating %1$s / %2$s — %3$s
+: 訳しています %1$s / %2$s — %3$s
+= → Claude: %1$s — %2$s sentences
+: → Claude：%1$s — %2$s 文
+= %1$s — thinking… %2$s s
+: %1$s — 考えています… %2$s秒
+= %1$s — writing %2$s / %3$s · %4$s s
+: %1$s — 書いています %2$s / %3$s · %4$s秒
+= ✓ %1$s: %2$s sentences · %3$s s
+: ✓ %1$s：%2$s 文 · %3$s秒
+= → Claude: splitting %1$s hand-edited sentences into words
+: → Claude：手直しした日本語 %1$s 文を単語に分ける
+= Hand-edited %1$s / %2$s
+: 手直し %1$s / %2$s
+= ✓ Hand-edited: %1$s / %2$s sentences
+: ✓ 手直し %1$s / %2$s 文
+= ✕ Hand-edited: %1$s
+: ✕ 手直し：%1$s
+= Nothing to voice
+: 読ませるものはありません
+= Voicing %1$s / %2$s
+: 音声 %1$s / %2$s
+= Waking 白い熊 音声
+: 白い熊 音声 を起こしています
+= 音声: %1$s sentences…
+: 音声：%1$s 文…
+= Loading the voice, making 1 / %1$s · %2$s s
+: 声を読み込み、一文目を作っています 1 / %1$s · %2$s秒
+= Making %1$s / %2$s · %3$s s
+: 作成中 %1$s / %2$s · %3$s秒
+= about %1$s s left
+: 残り約 %1$s秒
+= → 白い熊 音声: %1$s sentences
+: → 白い熊 音声：%1$s 文
+= %1$s s of audio · made in %2$s s
+: %1$s秒の音声 · 作成 %2$s秒
+= Asking 白い熊 音声 for its voices
+: 白い熊 音声 に原文の声があるか確かめています
+= Source skipped — 白い熊 音声 did not answer
+: 原文は飛ばしました — 白い熊 音声 が応答しません
+= Czech voice %1$s is not installed in 白い熊 音声 (main screen → Czech voices → ⤓) — %2$s sentences wait
+: チェコ語の声 %1$s が 白い熊 音声 に入っていません（メイン画面 → チェコ語の声 → ⤓）— %2$s 文が待っています
+= The English model is not installed in 白い熊 音声 (main screen → English voices → ⤓)
+: 英語のモデルが 白い熊 音声 に入っていません（メイン画面 → 英語の声 → ⤓）
+= Source skipped — %1$s
+: 原文は飛ばしました — %1$s
+= → 白い熊 音声 (%1$s): %2$s sentences
+: → 白い熊 音声（%1$s）：%2$s 文
+= Loading the %1$s voice, making the first sentence
+: %1$sの声を読み込み、一文目を作っています
+= Source voice %1$s / %2$s
+: 原文 %1$s / %2$s
+= 白い熊 暗記 is not installed
+: 白い熊 暗記 がありません
+= Packing %1$s sentences
+: %1$s 文をまとめています
+= → 白い熊 暗記 (%1$s): %2$s sentences
+: → 白い熊 暗記（%1$s）：%2$s 文
+= deleted %1$s
+: 削除 %1$s
+= Handing %1$s sentences over to 白い熊 暗記
+: 白い熊 暗記 に %1$s 文を渡しています
+= %1$s / %2$s sentences
+: %1$s / %2$s 文
+= added %1$s · updated %2$s · moved %3$s · deleted %4$s
+: 追加 %1$s · 更新 %2$s · 移動 %3$s · 削除 %4$s
+= not taken %1$s
+: 取れなかった %1$s
+= 暗記: %1$s sentences were not taken
+: 暗記：%1$s 文が取られませんでした
+= ✓ Fixed the escaped characters in %1$s imported sentences
+: ✓ 取り込んだ %1$s 文の記号を直しました
+= Asking 白い熊 暗記 for its notes
+: 白い熊 暗記 に尋ねています
+= Reading 暗記
+: 暗記から取り込んでいます
+= ← 暗記: %1$s sentences
+: ← 暗記：%1$s 文
+= nid %1$s: an empty field — 「%2$s」
+: nid %1$s：英語か日本語が空 — 「%2$s」
+= island %1$s
+: 島 %1$s
+= islands +%1$s · sentences +%2$s
+: 島 +%1$s · 文 +%2$s
+= already there %1$s
+: 既に %1$s
+= ✓ Taken in: %1$s
+: ✓ 取り込み：%1$s
+= %1$s notes could not be taken in
+: 取り込めなかった注記 %1$s
+= 言語島: some things did not finish
+: 言語島：終わらなかったものがあります
+= 言語島: done
+: 言語島：できました
+
+# OnseWarning.kt — the notification raised when 白い熊 音声 cannot be started
+= 白い熊 音声 could not be started from the background. Open it with the button below and exempt it from battery optimisation (Settings → Apps → 白い熊 音声 → Battery → don't optimise); in App launch, set it to manage manually with every switch on.
+: 白い熊 音声 を裏から起動できませんでした。下の「白い熊 音声 を開く」で開き、電池の最適化から外してください（設定 → アプリ → 白い熊 音声 → 電池 → 最適化しない）。アプリ起動管理でも「手動管理」にして、すべてのスイッチをオンにしてください。
+= Exempt 白い熊 音声 from battery optimisation
+: 白い熊 音声 を電池の最適化から外してください
+= Open 白い熊 音声
+: 白い熊 音声 を開く

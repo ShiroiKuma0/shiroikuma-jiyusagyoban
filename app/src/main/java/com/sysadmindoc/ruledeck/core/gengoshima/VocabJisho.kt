@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
 import android.content.Context
 import com.sysadmindoc.ruledeck.core.jisho.JishoLookup
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaDao
@@ -13,7 +14,8 @@ import com.sysadmindoc.ruledeck.core.storage.GengoshimaDao
 object VocabJisho {
 
     data class Outcome(val asked: Int, val found: Int, val error: String?) {
-        val line get() = "聞いた $asked · 見つかった $found" + (error?.let { " — $it" } ?: "")
+        /** Shown — in the vocabulary window's message and as the run's 辞書 step — so in the app's language. */
+        val line get() = tr("asked %1\$s · found %2\$s", asked, found) + (error?.let { " — $it" } ?: "")
     }
 
     /** Terms still to ask about — [all] = every term, as 「辞書を更新」 wants. */
@@ -27,7 +29,7 @@ object VocabJisho {
     ): Outcome {
         val terms = pending(dao, all)
         if (terms.isEmpty()) return Outcome(0, 0, null)
-        if (!JishoLookup.supported(context)) return Outcome(0, 0, "辞書: 未対応 / this 辞書 has no lookup door (needs 1.6.0+033)")
+        if (!JishoLookup.supported(context)) return Outcome(0, 0, tr("this 辞書 has no lookup door (it needs 1.6.0+033)"))
         var asked = 0
         var found = 0
         for (batch in terms.chunked(JishoLookup.MAX_ITEMS)) {

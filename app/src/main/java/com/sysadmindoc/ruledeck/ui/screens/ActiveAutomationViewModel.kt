@@ -868,7 +868,7 @@ class ActiveAutomationViewModel(
                     previous?.requiresRiskAcknowledgement == true &&
                     (profile.enabled || !profile.requiresRiskAcknowledgement)
                 ) {
-                    throw IllegalStateException("Review imported automation powers before enabling this profile.")
+                    throw IllegalStateException(tr("Review imported automation powers before enabling this profile."))
                 }
                 if (profile.enabled && previous?.enabled != true) {
                     writeSettingsGuard.requireWriteSettingsIfEnabled(profile)
@@ -983,7 +983,7 @@ class ActiveAutomationViewModel(
                     )
                     val encoded = RuleDeckBundleCodec.encode(bundle)
                     val stream = appContext.contentResolver.openOutputStream(uri)
-                        ?: error("Unable to open export destination")
+                        ?: error(tr("Unable to open export destination"))
                     stream.bufferedWriter(Charsets.UTF_8).use { writer -> writer.write(encoded) }
                     bundle
                 }
@@ -1032,7 +1032,7 @@ class ActiveAutomationViewModel(
                     )
                     val encoded = RuleDeckBundleCodec.encode(bundle)
                     val stream = appContext.contentResolver.openOutputStream(uri)
-                        ?: error("Unable to open export destination")
+                        ?: error(tr("Unable to open export destination"))
                     stream.bufferedWriter(Charsets.UTF_8).use { writer -> writer.write(encoded) }
                     bundle
                 }
@@ -1159,7 +1159,7 @@ class ActiveAutomationViewModel(
             try {
                 val report = DiagnosticExport.buildReport(appContext, db)
                 val clipboard = appContext.getSystemService(ClipboardManager::class.java)
-                    ?: throw IllegalStateException("Clipboard service is unavailable")
+                    ?: throw IllegalStateException(tr("Clipboard service is unavailable"))
                 clipboard.setPrimaryClip(ClipData.newPlainText("白い熊 自由作業盤 Diagnostic Report", report))
                 events.send(UiMessage(tr("Diagnostic report copied to the clipboard.")))
             } catch (ex: Exception) {
@@ -1570,7 +1570,7 @@ internal fun readBoundedDocumentText(context: Context, uri: Uri, maxBytes: Int, 
 
 internal fun readBoundedDocumentBytes(context: Context, uri: Uri, maxBytes: Int, label: String): ByteArray {
     val stream = context.contentResolver.openInputStream(uri)
-        ?: error("Unable to open selected $label")
+        ?: error(tr("Unable to open the selected file (%1\$s)", tr(label)))
     ByteArrayOutputStream().use { output ->
         stream.use { input ->
             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
@@ -1580,7 +1580,7 @@ internal fun readBoundedDocumentBytes(context: Context, uri: Uri, maxBytes: Int,
                 if (read == -1) break
                 totalBytes += read
                 require(totalBytes <= maxBytes) {
-                    "$label is larger than ${maxBytes / (1024 * 1024)} MB"
+                    tr("%1\$s: the file is larger than %2\$s MB", tr(label), maxBytes / (1024 * 1024))
                 }
                 output.write(buffer, 0, read)
             }

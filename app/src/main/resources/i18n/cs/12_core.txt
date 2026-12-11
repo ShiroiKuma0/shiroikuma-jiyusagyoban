@@ -551,3 +551,85 @@
 : %1$s: nepodporováno
 = %1$s: needs %2$s
 : %1$s: vyžaduje %2$s
+
+# RunLogScreenContent.kt — the rows the engine writes itself (ENGINE_TRACE_LABELS)
+= permission check
+: kontrola oprávnění
+= action classification
+: zařazení akce
+= action capability
+: podpora akce
+= flow control
+: řízení toku
+= collision policy
+: pravidlo pro souběh
+
+# ActiveAutomationViewModel.kt — errors that reach the screen through “Error: %1$s”
+= Review imported automation powers before enabling this profile.
+: Než tento profil zapnete, zkontrolujte, co importovaná automatizace smí.
+= Unable to open export destination
+: Cíl exportu nelze otevřít
+= Clipboard service is unavailable
+: Schránka není dostupná
+= Unable to open the selected file (%1$s)
+: Vybraný soubor nelze otevřít (%1$s)
+= %1$s: the file is larger than %2$s MB
+: %1$s: soubor je větší než %2$s MB
+
+# ActiveAutomationViewModel.kt — the kinds of file named in those two errors (shown through tr(label))
+= import
+: importovaný soubor
+= MacroDroid backup
+: záloha MacroDroid
+= Tasker XML file
+: soubor XML z Taskeru
+
+# AppShutdown.kt — the Run Log row of a shutdown
+= Shutdown — the app was shut down
+: Ukončení — aplikace byla ukončena
+= Shutdown
+: Ukončení
+= Run on exit: %1$s
+: Spuštěno při ukončení: %1$s
+= none completed
+: nic se nedokončilo
+= still running after %1$s s: %2$s
+: po %1$s s stále běží: %2$s
+= configured but missing: %1$s
+: nastaveno, ale chybí: %1$s
+= Left running: %1$s
+: Zůstalo spuštěno: %1$s
+= Nothing was left running.
+: Nic nezůstalo spuštěno.
+
+# EngineShutdown.kt — the Run Log row of an entry point refused while the app is stopped
+= Stopped — refused “%1$s”
+: Zastaveno — odmítnuto: „%1$s“
+= Stopped
+: Zastaveno
+= The app was shut down from the overflow menu, so “%1$s” was declined instead of restarting the engine. Open 白い熊 自由作業盤 to start it again.
+: Aplikace byla ukončena z nabídky, proto bylo „%1$s“ odmítnuto a jádro se znovu nespustilo. Chcete-li ji znovu spustit, otevřete 白い熊 自由作業盤.
+
+# EngineShutdown.refuse(…) — what was refused (shown through tr(what))
+= widget / shortcut tap
+: klepnutí na widget nebo zástupce
+= external intent (run task)
+: externí intent (spuštění úlohy)
+= per-minute tick
+: minutový tik
+= adb bridge (run task)
+: most adb (spuštění úlohy)
+= guide link (run task)
+: odkaz v průvodci (spuštění úlohy)
+= quick-settings tile
+: dlaždice rychlého nastavení
+
+# TaskRunActivity.kt
+= 白い熊 自由作業盤 is stopped — open the app to start it again.
+: 白い熊 自由作業盤 je zastavena — otevřete aplikaci a spustí se znovu.
+
+# SettingsBackup.kt — import errors
+= No selected categories found in this archive.
+: Tento archiv neobsahuje žádnou z vybraných kategorií.
+= This ZIP carries no workspace export (%1$s).
+: Tento ZIP neobsahuje export pracovního prostoru (%1$s).

@@ -30,6 +30,7 @@ import com.sysadmindoc.ruledeck.core.engine.executeAndLogTask
 import com.sysadmindoc.ruledeck.core.engine.resolveTaskByName
 import com.sysadmindoc.ruledeck.core.model.ActionSpec
 import com.sysadmindoc.ruledeck.core.model.Task
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -205,7 +206,7 @@ object FlashBubbleOverlayManager {
     /** The kill-all bubble: this app's own icon + ✕ badge, labeled 全消灯. */
     private fun buildKillView(): View? {
         val ctx = appContext ?: return null
-        return buildBubbleView(ctx, "全消灯", "✕") { iv ->
+        return buildBubbleView(ctx, tr("All off"), "✕") { iv ->
             runCatching { iv.setImageDrawable(ctx.packageManager.getApplicationIcon(ctx.packageName)) }
         }
     }

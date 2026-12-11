@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaDao
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaIslandEntity
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaSentenceEntity
@@ -51,7 +52,15 @@ object VocabImport {
         val label get() = listOf(nameJa, nameEn).filter { it.isNotBlank() }.distinct().joinToString(" — ")
     }
 
-    data class Problem(val line: Int, val message: String)
+    /**
+     * A line that was left out. [text] is English and one of a closed set (each has its entry in the
+     * translation tables); [detail] is the start of the line itself. [message] stays English for the
+     * broadcast bridge; the import window shows [shown].
+     */
+    data class Problem(val line: Int, val text: String, val detail: String = "") {
+        val message: String get() = if (detail.isEmpty()) text else "$text: $detail"
+        val shown: String get() = if (detail.isEmpty()) tr(text) else tr("%1\$s: %2\$s", tr(text), detail)
+    }
 
     data class Parsed(val blocks: List<Block>, val problems: List<Problem>) {
         val empty get() = blocks.all { it.items.isEmpty() }
@@ -114,7 +123,7 @@ object VocabImport {
             if (line.startsWith(HEADER)) return@forEachIndexed
             val m = KEY.find(line)
             if (m == null) {
-                problems += Problem(no, "読めない行 / not understood: ${line.take(40)}")
+                problems += Problem(no, "Not understood", line.take(40))
                 return@forEachIndexed
             }
             val rest = m.groupValues[2].trim()
@@ -124,7 +133,7 @@ object VocabImport {
                     val parts = rest.split('|', '｜').map { it.trim() }
                     val first = parts.getOrElse(0) { "" }
                     if (first.isEmpty()) {
-                        problems += Problem(no, "島の名前がありません / the island has no name")
+                        problems += Problem(no, "The island has no name")
                     }
                     // One name only: Japanese when it is written in Japanese, otherwise the English one.
                     val second = parts.getOrElse(1) { "" }
@@ -140,7 +149,7 @@ object VocabImport {
                     closeTerm()
                     val p = pair(rest)
                     if (p == null) {
-                        problems += Problem(no, "訳がありません / no translation: ${rest.take(40)}")
+                        problems += Problem(no, "No translation", rest.take(40))
                         return@forEachIndexed
                     }
                     val r = READING.find(p.first)
@@ -156,19 +165,19 @@ object VocabImport {
                 "例", "ex", "example" -> {
                     val p = pair(rest)
                     when {
-                        term == null -> problems += Problem(no, "例の前に語がありません / an example with no term above it")
-                        p == null -> problems += Problem(no, "訳がありません / no translation: ${rest.take(40)}")
+                        term == null -> problems += Problem(no, "An example with no term above it")
+                        p == null -> problems += Problem(no, "No translation", rest.take(40))
                         else -> examples += Line(p.first, p.second, no)
                     }
                 }
                 "注", "note" -> {
-                    if (term == null) problems += Problem(no, "注の前に語がありません / a note with no term above it")
+                    if (term == null) problems += Problem(no, "A note with no term above it")
                     else note = listOf(note, rest).filter { it.isNotEmpty() }.joinToString("\n")
                 }
                 "文", "sentence" -> {
                     closeTerm()
                     val p = pair(rest)
-                    if (p == null) problems += Problem(no, "訳がありません / no translation: ${rest.take(40)}")
+                    if (p == null) problems += Problem(no, "No translation", rest.take(40))
                     else items += Sentence(Line(p.first, p.second, no))
                 }
             }

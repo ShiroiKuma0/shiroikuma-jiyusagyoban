@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaSessionEntity
 import java.time.Instant
 import java.time.LocalDate
@@ -70,13 +71,13 @@ object ListeningStats {
         return Summary(perDay, perHour, streak, longest, sessions.sumOf { listened(it) }, sessions.size)
     }
 
-    /** `1時間 5分` / `12分` / `40秒`. */
+    /** `1 h 5 min` / `12 min` / `40 s`, in the app's language — only ever shown. */
     fun duration(ms: Long): String {
         val m = ms / 60_000
         return when {
-            m >= 60 -> "${m / 60}時間 ${m % 60}分"
-            m > 0 -> "${m}分"
-            else -> "${ms / 1000}秒"
+            m >= 60 -> tr("%1\$s h %2\$s min", m / 60, m % 60)
+            m > 0 -> tr("%1\$s min", m)
+            else -> tr("%1\$s s", ms / 1000)
         }
     }
 }

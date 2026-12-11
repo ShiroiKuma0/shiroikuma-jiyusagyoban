@@ -1,5 +1,7 @@
 package com.opentasker.ui.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.trc
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.gengoshima.*
 import android.content.Context
 import android.content.Intent
@@ -110,20 +112,23 @@ private fun StatsScreen(onClose: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row {
-            Text("言語島 — 統計", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-            HeaderPill("閉じる", onClose)
+            Text(tr("言語島 — Statistics"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+            HeaderPill(tr("Close"), onClose)
         }
 
-        Card("合計 / Totals") {
+        Card(tr("Totals")) {
             val ready = sentences.count { it.state == GengoshimaSentenceEntity.STATE_READY }
-            Line("連続 / in a row", "${stats.streak} 日" + if (stats.longest > stats.streak) "（最長 ${stats.longest} 日）" else "")
-            Line("聴いた時間 / listened", ListeningStats.duration(stats.totalMs))
-            Line("回数 / sessions", "${stats.sessions}")
-            Line("文 / sentences", "$ready / ${sentences.size} 音声あり")
-            Line("島 / islands", "${islands.size}")
+            Line(
+                tr("Days in a row"),
+                if (stats.longest > stats.streak) tr("%1\$s days (longest: %2\$s days)", stats.streak, stats.longest) else tr("%1\$s days", stats.streak),
+            )
+            Line(tr("Time listened"), ListeningStats.duration(stats.totalMs))
+            Line(tr("Listening sessions"), "${stats.sessions}")
+            Line(tr("Sentences"), tr("%1\$s of %2\$s voiced", ready, sentences.size))
+            Line(tr("Islands"), "${islands.size}")
         }
 
-        Card("毎日 / Every day") {
+        Card(tr("Every day")) {
             val first = sessions.minOfOrNull { it.startedAt }
                 ?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
                 ?: today.minusWeeks(3)
@@ -140,15 +145,15 @@ private fun StatsScreen(onClose: () -> Unit) {
                 )
             }
             DayGrid(days = cells, zone = zone, onTap = { picked = it }, gridStyle = DayGridStyle.DAYS)
-            Text("黄色の日 = 聴いた日、角の数字 = 分。/ Yellow = a day listened to; the corner number is minutes.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Yellow = a day listened to; the corner number is minutes."), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             picked?.let { day -> DaySessions(day, sessions, islands, zone) }
         }
 
-        Card("時間帯 / Time of day") {
+        Card(tr("Time of day")) {
             HourBars(stats.perHour)
         }
 
-        Card("島ごと / Per island") {
+        Card(tr("Per island")) {
             val playsBy = plays.associate { it.sentenceId to it.plays }
             val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
             islands.forEach { i ->
@@ -163,15 +168,19 @@ private fun StatsScreen(onClose: () -> Unit) {
                         color = if (due) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        "${statusLabel(i.status)} · 音声 ${ready.size}/${mine.size} · 各文 最少 ${least} 回" +
-                            " · 前回 ${i.lastReview?.let { Instant.ofEpochMilli(it).atZone(zone).format(fmt) } ?: "—"}" +
-                            " · 次 ${i.nextReview?.let { Instant.ofEpochMilli(it).atZone(zone).format(fmt) } ?: "今日 / today"}" +
-                            (if (i.intervalDays >= 1) " · 間隔 ${i.intervalDays.toInt()} 日" else ""),
+                        listOfNotNull(
+                            statusLabel(i.status),
+                            tr("voiced %1\$s/%2\$s", ready.size, mine.size),
+                            tr("each sentence at least %1\$s×", least),
+                            tr("last review %1\$s", i.lastReview?.let { Instant.ofEpochMilli(it).atZone(zone).format(fmt) } ?: "—"),
+                            tr("next review %1\$s", i.nextReview?.let { Instant.ofEpochMilli(it).atZone(zone).format(fmt) } ?: tr("today")),
+                            if (i.intervalDays >= 1) tr("interval %1\$s days", i.intervalDays.toInt()) else null,
+                        ).joinToString(" · "),
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            Text("● = 今日の島（復習の日）。島の全文を一度に聴くと一回の復習になる。\n● = due today. Hearing every sentence of an island in one session counts as one review.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("● = due today. Hearing every sentence of an island in one session counts as one review."), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         if (vocab.isNotEmpty()) VocabStats(vocab, islands, sentences, plays.associate { it.sentenceId to it.plays })
@@ -211,17 +220,17 @@ private fun VocabStats(
         }
     }
     var all by remember { mutableStateOf(false) }
-    Card("語彙 / Vocabulary") {
-        Line("語 / terms", "${terms.size}")
-        Line("まだ聴いていない語 / never heard", "${terms.count { it.heard == 0 }}")
+    Card(tr("Vocabulary")) {
+        Line(tr("Terms"), "${terms.size}")
+        Line(tr("Terms never heard"), "${terms.count { it.heard == 0 }}")
         islands.forEach { i ->
             val mine = terms.filter { it.vocab.islandId == i.id }
             if (mine.isNotEmpty()) Line(
                 "${i.position}. ${i.nameJa.ifBlank { i.nameEn }}",
-                "${mine.size} 語 · 聴いた ${mine.sumOf { it.heard }} 回 · 未聴 ${mine.count { it.heard == 0 }}",
+                tr("%1\$s terms · heard %2\$s× · never heard: %3\$s", mine.size, mine.sumOf { it.heard }, mine.count { it.heard == 0 }),
             )
         }
-        Text("聴いた回数の少ない順 / heard least first", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Heard least first"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val ordered = terms.sortedWith(compareBy({ it.heard }, { it.vocab.term }))
         (if (all) ordered else ordered.take(TERMS_SHOWN)).forEach { t ->
             Row(
@@ -231,16 +240,16 @@ private fun VocabStats(
             ) {
                 Text(t.vocab.term, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text("　${t.vocab.meaning}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
-                Text("${t.heard} 回 · ${t.sentences} 文", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(tr("%1\$s× · %2\$s sentences", t.heard, t.sentences), fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (ordered.size > TERMS_SHOWN) {
             com.sysadmindoc.ruledeck.ui.components.OutlinedButton(onClick = { all = !all }) {
-                Text(if (all) "少なく表示 / show fewer" else "全 ${ordered.size} 語を表示 / show all ${ordered.size}")
+                Text(if (all) tr("Show fewer") else tr("Show all %1\$s terms", ordered.size))
             }
         }
         Text(
-            "回 = その語を言う文が再生された回数（例文と、単語分けでその語を含む他の文）。\n回 = plays of the sentences that say the term: its examples, and any other sentence whose word split holds it.",
+            tr("× = plays of the sentences that say the term: its examples, and any other sentence whose word split holds it."),
             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -249,10 +258,10 @@ private fun VocabStats(
 private const val TERMS_SHOWN = 20
 
 private fun statusLabel(s: String) = when (s) {
-    "new" -> "新しい / new"
-    "shadowed" -> "シャドーイング済 / shadowed"
-    "recalled" -> "思い出せた / recalled"
-    "rotating" -> "定着・巡回中 / rotating"
+    "new" -> trc("island_status", "New")
+    "shadowed" -> trc("island_status", "Shadowed")
+    "recalled" -> trc("island_status", "Recalled")
+    "rotating" -> trc("island_status", "Rotating")
     else -> s
 }
 
@@ -262,16 +271,16 @@ private fun DaySessions(day: Long, sessions: List<GengoshimaSessionEntity>, isla
     val those = sessions.filter { Instant.ofEpochMilli(it.startedAt).atZone(zone).toLocalDate() == date }
     val hm = DateTimeFormatter.ofPattern("HH:mm")
     val names = islands.associate { it.id to it.nameJa.ifBlank { it.nameEn } }
-    Text(date.format(DateTimeFormatter.ofPattern("M月d日（E）", java.util.Locale.JAPANESE)), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+    Text(date.format(DateTimeFormatter.ofPattern(tr("EEE, d MMM"), java.util.Locale.getDefault())), fontWeight = FontWeight.Bold, fontSize = 16.sp)
     if (those.isEmpty()) {
-        Text("この日は聴いていません / nothing that day", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Nothing listened to that day"), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     those.forEach { s ->
         val start = Instant.ofEpochMilli(s.startedAt).atZone(zone).format(hm)
         val end = s.endedAt?.let { Instant.ofEpochMilli(it).atZone(zone).format(hm) } ?: "…"
-        val mode = when (s.mode) { "shadow" -> "シャドーイング"; "recall" -> "思い出す"; else -> "聴く" }
+        val mode = when (s.mode) { "shadow" -> tr("Shadow"); "recall" -> tr("Recall"); else -> tr("Listen") }
         val where = s.islandIds.split(",").mapNotNull { it.toLongOrNull()?.let(names::get) }.joinToString("・")
-        Text("$start–$end · $mode · ${ListeningStats.duration(ListeningStats.listened(s))} · ${s.sentencesPlayed} 文 · $where", fontSize = 14.sp)
+        Text("$start–$end · $mode · ${ListeningStats.duration(ListeningStats.listened(s))} · ${tr("%1\$s sentences", s.sentencesPlayed)} · $where", fontSize = 14.sp)
     }
 }
 
@@ -291,11 +300,11 @@ private fun HourBars(perHour: LongArray) {
         drawLine(grid, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f))
     }
     Row(Modifier.fillMaxWidth()) {
-        listOf(0, 6, 12, 18).forEach { h -> Text("${h}時", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f)) }
+        listOf(0, 6, 12, 18).forEach { h -> Text(tr("%1\$s:00", h), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f)) }
     }
     val peak = perHour.indices.maxByOrNull { perHour[it] }
     if (peak != null && perHour[peak] > 0) {
-        Text("いちばん多いのは ${peak}時台 / most listening at $peak:00", fontSize = 13.sp)
+        Text(tr("Most listening at %1\$s:00", peak), fontSize = 13.sp)
     }
 }
 

@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.opentasker.ui.gengoshima.hiragana
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -102,12 +103,12 @@ internal fun VocabCard(
             IconButton(onClick = onStar) {
                 Icon(
                     if (v.starred) Icons.Filled.Star else Icons.Filled.StarBorder,
-                    contentDescription = if (v.starred) "印を外す / unstar" else "印を付ける / star",
+                    contentDescription = if (v.starred) tr("Unstar") else tr("Star"),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
             IconButton(onClick = onShare) {
-                Icon(Icons.Filled.Share, contentDescription = "共有 / share", tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Filled.Share, contentDescription = tr("Share"), tint = MaterialTheme.colorScheme.primary)
             }
         }
         if (v.note.isNotBlank()) Text(v.note, fontSize = 15.sp, color = ink.copy(alpha = SOFT))
@@ -115,9 +116,9 @@ internal fun VocabCard(
         entry.examples.forEach { ExampleLine(it, v.term, null, player) }
 
         if (others.isNotEmpty()) {
-            Text("他の文にも / also in", fontSize = 13.sp, color = ink.copy(alpha = SOFT), modifier = Modifier.padding(top = 4.dp))
+            Text(tr("Also in"), fontSize = 13.sp, color = ink.copy(alpha = SOFT), modifier = Modifier.padding(top = 4.dp))
             others.take(OTHERS_SHOWN).forEach { (island, s) -> ExampleLine(s, v.term, island?.let { it.nameJa.ifBlank { it.nameEn } }, player) }
-            if (others.size > OTHERS_SHOWN) Text("　… 他 ${others.size - OTHERS_SHOWN} 文", fontSize = 13.sp, color = ink.copy(alpha = SOFT))
+            if (others.size > OTHERS_SHOWN) Text("　" + tr("… and %1\$s more sentences", others.size - OTHERS_SHOWN), fontSize = 13.sp, color = ink.copy(alpha = SOFT))
         }
 
         // ── what 辞書 knows ──
@@ -132,8 +133,8 @@ internal fun VocabCard(
             Text(
                 (if (onJishoToggle == null) "辞書" else if (open) "辞書 ▾" else "辞書 ▸") +
                     when {
-                        v.jishoAt == 0L -> "　まだ聞いていません / not asked yet"
-                        jisho == null -> "　見出しなし / no heading"
+                        v.jishoAt == 0L -> "　" + tr("not asked yet")
+                        jisho == null -> "　" + tr("no entry found")
                         open -> ""
                         else -> "　" + listOfNotNull(
                             jisho.pos.take(3).joinToString(" ").takeIf { it.isNotBlank() },
@@ -162,7 +163,7 @@ private fun ExampleLine(s: GengoshimaSentenceEntity, term: String, island: Strin
         IconButton(onClick = { player.toggle(s.id, false, s.audioPath) }, enabled = playable, modifier = Modifier.size(40.dp)) {
             Icon(
                 if (player.playing == s.id to false) Icons.Filled.Stop else Icons.Filled.PlayArrow,
-                contentDescription = "再生 / play",
+                contentDescription = tr("Play"),
                 tint = MaterialTheme.colorScheme.primary.copy(alpha = if (playable) 1f else 0.35f),
             )
         }
@@ -170,7 +171,7 @@ private fun ExampleLine(s: GengoshimaSentenceEntity, term: String, island: Strin
             val tokens = remember(s.tokensJson) { Translator.tokens(s.tokensJson) }
             RubyLine(s.ja, tokens, term)
             Text(
-                s.en + (island?.let { "　— $it" } ?: "") + if (playable) "" else "　（音声待ち / not voiced yet）",
+                s.en + (island?.let { "　— $it" } ?: "") + if (playable) "" else "　" + tr("(not voiced yet)"),
                 fontSize = 14.sp,
                 color = ink.copy(alpha = SOFT),
             )
@@ -291,7 +292,7 @@ private fun JishoSection(j: JishoEntry, term: String) {
             g.senses.forEachIndexed { i, sense -> Text("${i + 1}. $sense", fontSize = 16.sp) }
         }
         if (j.kanji.isNotEmpty()) {
-            Text("漢字 / kanji", fontSize = 12.sp, color = soft)
+            Text(tr("Kanji"), fontSize = 12.sp, color = soft)
             j.kanji.forEach { k ->
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(k.char, fontSize = 30.sp)
@@ -299,14 +300,14 @@ private fun JishoSection(j: JishoEntry, term: String) {
                         Text(k.meanings.joinToString(", "), fontSize = 16.sp)
                         Text(
                             listOfNotNull(
-                                k.on.joinToString("・").takeIf { it.isNotEmpty() }?.let { "音 $it" },
-                                k.kun.joinToString("・").takeIf { it.isNotEmpty() }?.let { "訓 $it" },
+                                k.on.joinToString("・").takeIf { it.isNotEmpty() }?.let { tr("On %1\$s", it) },
+                                k.kun.joinToString("・").takeIf { it.isNotEmpty() }?.let { tr("Kun %1\$s", it) },
                             ).joinToString("　"),
                             fontSize = 14.sp, color = soft,
                         )
                         Text(
                             listOfNotNull(
-                                k.strokes?.let { "$it 画" }, k.grade?.let { "学年 $it" }, k.jlpt?.let { "JLPT $it" }, k.frequency?.let { "#$it" },
+                                k.strokes?.let { tr("%1\$s strokes", it) }, k.grade?.let { tr("Grade %1\$s", it) }, k.jlpt?.let { "JLPT $it" }, k.frequency?.let { "#$it" },
                             ).joinToString(" · "),
                             fontSize = 12.sp, color = soft,
                         )
@@ -315,7 +316,7 @@ private fun JishoSection(j: JishoEntry, term: String) {
             }
         }
         if (j.conjugation.isNotEmpty()) {
-            Text("活用 / conjugation" + if (j.conjugationClass.isNotBlank()) "（${j.conjugationClass}）" else "", fontSize = 12.sp, color = soft)
+            Text(if (j.conjugationClass.isNotBlank()) tr("Conjugation (%1\$s)", j.conjugationClass) else tr("Conjugation"), fontSize = 12.sp, color = soft)
             j.conjugation.forEach { c ->
                 Column(Modifier.fillMaxWidth()) {
                     Text(c.form, fontSize = 12.sp, color = soft)
@@ -327,7 +328,7 @@ private fun JishoSection(j: JishoEntry, term: String) {
             }
         }
         if (j.examples.isNotEmpty()) {
-            Text("辞書の例文 / 辞書's examples", fontSize = 12.sp, color = soft)
+            Text(tr("辞書's examples"), fontSize = 12.sp, color = soft)
             j.examples.forEach { ex ->
                 Column {
                     RubyLine(ex.ja, emptyList(), term, fontSize = 17.sp)

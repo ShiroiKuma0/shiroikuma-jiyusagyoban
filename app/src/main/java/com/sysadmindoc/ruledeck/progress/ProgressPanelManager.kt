@@ -68,6 +68,7 @@ import com.sysadmindoc.ruledeck.core.progress.ProgressRow
 import com.sysadmindoc.ruledeck.core.progress.ProgressRowState
 import com.sysadmindoc.ruledeck.core.shizuku.ShizukuShell
 import com.sysadmindoc.ruledeck.core.storage.toEntity
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.scenes.OverlayLifecycleOwner
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import kotlinx.coroutines.CoroutineScope
@@ -163,11 +164,11 @@ object ProgressPanelManager {
             val stopped = runCatching {
                 ShizukuShell.available() && ShizukuShell.exec("am force-stop $pkg").exitCode == 0
             }.getOrDefault(false)
-            notes += if (stopped) "アプリを停止" else "停止できず（Shizuku 未接続？）"
+            notes += if (stopped) tr("App stopped") else tr("Could not stop it (Shizuku not connected?)")
             if (stopped) delay(1_500)
         }
         val swept = sweepBrokenBackups(pkg, cleanupDir)
-        if (swept > 0) notes += "壊れた保存 $swept 件を削除"
+        if (swept > 0) notes += tr("%1\$s broken backups deleted", swept)
         return notes.joinToString(" · ")
     }
 
@@ -225,7 +226,7 @@ object ProgressPanelManager {
             val done = prepareRetry(row.key, panel.cleanupDir, stopFirst = true)
             ProgressPanel.annotate(
                 index,
-                listOfNotNull(done.takeIf { it.isNotBlank() }, "起動管理へ — 手動管理にして「バックグラウンドで実行」をON、そのあと［保存し直す］")
+                listOfNotNull(done.takeIf { it.isNotBlank() }, tr("Launch management: set the app to manual and switch “Run in background” on, then press [Save again]"))
                     .joinToString(" · "),
             )
             openAppLaunchManagement(row.key)
@@ -257,7 +258,7 @@ object ProgressPanelManager {
                 row.copy(
                     children = kept.map { it.copy(marked = false) },
                     state = if (rowRemoved > 0) ProgressRowState.DONE else ProgressRowState.SKIP,
-                    detail = if (rowRemoved > 0) "$rowRemoved 件削除 · ${humanSize(rowFreed)}" else "そのまま",
+                    detail = if (rowRemoved > 0) tr("%1\$s deleted · %2\$s", rowRemoved, humanSize(rowFreed)) else tr("Left as it is"),
                     bytes = row.bytes - rowFreed,
                 )
             }
@@ -267,10 +268,8 @@ object ProgressPanelManager {
                     selecting = false,
                     finished = true,
                     okLabel = "OK",
-                    summary = buildString {
-                        append("$removed 件削除 · ${humanSize(freed)} 解放")
-                        if (failed > 0) append(" · $failed 件失敗")
-                    },
+                    summary = if (failed > 0) tr("%1\$s deleted · %2\$s freed · %3\$s failed", removed, humanSize(freed), failed)
+                    else tr("%1\$s deleted · %2\$s freed", removed, humanSize(freed)),
                 )
             }
         }
@@ -288,7 +287,7 @@ object ProgressPanelManager {
         val apps = panel.markedRows
         // Silence here reads as a dead button. Say which of the two it is.
         if (apps.isEmpty()) {
-            flash(if (panel.itemsMode) "アプリが選ばれていません — 保存する項目がありません" else "アプリが選ばれていません")
+            flash(if (panel.itemsMode) tr("No app is selected — there is nothing to save") else tr("No app is selected"))
             return
         }
         if (panel.itemsMode) {
@@ -298,8 +297,8 @@ object ProgressPanelManager {
             io.launch {
                 val saved = persistItemSelection(panel.settingsTask, pairs)
                 flash(
-                    if (saved < 0) "保存しました（${pairs.size} アプリ）— 設定[01]に書き戻せませんでした"
-                    else "保存項目を保存しました — ${pairs.size} アプリ",
+                    if (saved < 0) tr("Saved (%1\$s apps) — but it could not be written back to the settings [01]", pairs.size)
+                    else tr("Backup items saved — %1\$s apps", pairs.size),
                 )
             }
             return
@@ -610,7 +609,7 @@ internal fun ProgressPanelUi(state: ProgressPanelState) {
                 // A plan counts items; the prune list counts files, which have a size worth showing.
                 row.copy(
                     detail = if (state.rowsSelectable) {
-                        "${marked.size}/${row.children.size} 項目"
+                        tr("%1\$s/%2\$s items", marked.size, row.children.size)
                     } else {
                         "(${marked.size}/${row.children.size}) · " +
                             humanPair(marked.sumOf { it.bytes }, row.children.sumOf { it.bytes })
@@ -687,19 +686,21 @@ internal fun ProgressPanelUi(state: ProgressPanelState) {
             title = state.title,
             counter = if (state.selecting) {
                 if (state.rowsSelectable) {
-                    "アプリ ${state.markedRows.size}/${state.outer.size} · " +
-                        "項目 ${state.markedRows.sumOf { r -> r.children.count { it.marked } }}/" +
-                        state.markedRows.sumOf { it.children.size }
+                    tr(
+                        "Apps %1\$s/%2\$s · items %3\$s/%4\$s",
+                        state.markedRows.size, state.outer.size,
+                        state.markedRows.sumOf { r -> r.children.count { it.marked } },
+                        state.markedRows.sumOf { it.children.size },
+                    )
                 } else {
-                    "削除 ${state.markedCount}/${state.totalChildren} 件 · " +
-                        humanPair(state.markedBytes, state.totalBytes)
+                    tr("Delete %1\$s/%2\$s · %3\$s", state.markedCount, state.totalChildren, humanPair(state.markedBytes, state.totalBytes))
                 }
             } else if (state.finished) {
                 // Live from the rows, so repairing one afterwards updates the tally.
                 val failed = state.failedRows.size
                 buildString {
-                    append("完了 ${state.doneCount} ✓")
-                    if (failed > 0) append(" · 失敗 $failed ✗")
+                    append(tr("Done %1\$s ✓", state.doneCount))
+                    if (failed > 0) append(" · " + tr("Failed %1\$s ✗", failed))
                     if (state.summary.isNotBlank()) append(" · ${state.summary}")
                 }
             } else {
@@ -771,15 +772,15 @@ internal fun ProgressPanelUi(state: ProgressPanelState) {
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PanelButton(
-                    label = state.cancelLabel.ifBlank { "キャンセル" },
+                    label = state.cancelLabel.ifBlank { tr("Cancel") },
                     modifier = Modifier.weight(1f),
                     onClick = { ProgressPanelManager.hide(); ProgressPanel.hide() },
                 )
                 PanelButton(
                     label = if (state.confirmTask.isNotBlank()) {
-                        "${state.confirmLabel} ${state.markedRows.size} アプリ"
+                        tr("%1\$s %2\$s apps", state.confirmLabel, state.markedRows.size)
                     } else {
-                        "${state.confirmLabel.ifBlank { "削除" }} ${state.markedCount} 件 · ${humanSize(state.markedBytes)}"
+                        tr("%1\$s %2\$s files · %3\$s", state.confirmLabel.ifBlank { tr("Delete") }, state.markedCount, humanSize(state.markedBytes))
                     },
                     modifier = Modifier.weight(1f),
                     emphasise = true,
@@ -793,7 +794,7 @@ internal fun ProgressPanelUi(state: ProgressPanelState) {
         if (state.finished && state.failedRows.size > 1 && state.retryTask.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
             PanelButton(
-                label = "失敗をすべて保存し直す (${state.failedRows.size})",
+                label = tr("Save all the failed ones again (%1\$s)", state.failedRows.size),
                 onClick = { ProgressPanelManager.retryAllFailed() },
             )
         }
@@ -948,14 +949,14 @@ private fun PanelLineView(
             }
             // Select / deselect everything, at the top of the list and inside each app.
             line.masterToggle -> ToggleLine(
-                label = "すべて選択 / 解除",
+                label = tr("Select / deselect all"),
                 indent = 0.dp,
                 rowHeight = rowHeight,
                 textScale = textScale,
                 onClick = { ProgressPanel.toggleAllRows() },
             )
             line.groupToggleKey.isNotEmpty() -> ToggleLine(
-                label = "この項目をすべて選択 / 解除",
+                label = tr("Select / deselect everything in this app"),
                 indent = 20.dp * textScale,
                 rowHeight = rowHeight,
                 textScale = textScale,
@@ -968,14 +969,14 @@ private fun PanelLineView(
             ) {
                 if (line.repairPackage.isNotEmpty()) {
                     PanelButton(
-                        label = "全ファイルアクセスを許可",
+                        label = tr("Allow all-files access"),
                         modifier = Modifier.weight(1f),
                         onClick = { ProgressPanelManager.openAllFilesAccess(line.repairPackage) },
                     )
                 }
                 if (line.repairBattery.isNotEmpty()) {
                     PanelButton(
-                        label = "電池最適化を除外",
+                        label = tr("Exempt from battery optimization"),
                         modifier = Modifier.weight(1f),
                         onClick = {
                             ProgressPanelManager.openBatteryExemption(line.repairBattery)
@@ -984,14 +985,14 @@ private fun PanelLineView(
                 }
                 if (line.repairStale) {
                     PanelButton(
-                        label = "停止して起動管理へ",
+                        label = tr("Stop and open launch management"),
                         modifier = Modifier.weight(1f),
                         emphasise = true,
                         onClick = { ProgressPanelManager.stopAndOpenLaunchManager(line.repairIndex) },
                     )
                 }
                 PanelButton(
-                    label = "保存し直す",
+                    label = tr("Save again"),
                     modifier = Modifier.weight(1f),
                     emphasise = !line.repairStale,
                     onClick = { ProgressPanelManager.retryRow(line.repairIndex) },
@@ -1216,9 +1217,9 @@ private fun DirPill(
         ) {
             Text(
                 text = when {
-                    browsing -> "選択中  $path"
-                    changed -> "保存先（今回のみ）  $path"
-                    else -> "保存先  $path"
+                    browsing -> tr("Choosing  %1\$s", path)
+                    changed -> tr("Destination (this time only)  %1\$s", path)
+                    else -> tr("Destination  %1\$s", path)
                 },
                 color = if (changed || browsing) Accent else DoneColor,
                 fontSize = (12f * scale).sp,
@@ -1233,7 +1234,7 @@ private fun DirPill(
 @Composable
 private fun FolderBrowser(state: ProgressPanelState) {
     val lines = buildList {
-        add(PanelLine(row = ProgressRow(key = "..", label = "‥ 上へ")))
+        add(PanelLine(row = ProgressRow(key = "..", label = tr("‥ Up"))))
         state.browseDirs.forEach { add(PanelLine(row = ProgressRow(key = it, label = it))) }
     }
     Pane(
@@ -1250,12 +1251,12 @@ private fun FolderBrowser(state: ProgressPanelState) {
     Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PanelButton(
-            label = "戻る",
+            label = tr("Back"),
             modifier = Modifier.weight(1f),
             onClick = { ProgressPanel.closeBrowser() },
         )
         PanelButton(
-            label = "ここに保存",
+            label = tr("Save here"),
             modifier = Modifier.weight(1f),
             emphasise = true,
             onClick = { ProgressPanel.chooseBrowsedDir() },
@@ -1308,7 +1309,7 @@ private fun CancelButton(label: String, cancelled: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = if (cancelled) "$label 中…" else label,
+            text = if (cancelled) tr("%1\$s — stopping…", label) else label,
             color = ink,
             fontSize = 15.sp,
         )

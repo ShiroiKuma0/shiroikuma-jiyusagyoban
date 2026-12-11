@@ -476,33 +476,11 @@
 = Puts every chart knob above back to what shipped — the colours that pass the checks in the preview.
 : Vrátí všechna nastavení grafů výše do původního stavu — barvy, které projdou kontrolami v náhledu.
 
-# UiCustomizationScreen.kt — ChartColorTarget labels (the Japanese part stays, the English gloss is dropped)
+# UiCustomizationScreen.kt — ChartColorTarget labels
 = Grid lines
 : Čáry mřížky
 = Axis + caption ink
 : Barva os a popisků
-= 心拍 — heart rate
-: 心拍 — tepová frekvence
-= バンド状態指数 — band state index
-: バンド状態指数 — index stavu náramku
-= 血中酸素 — blood oxygen
-: 血中酸素 — okysličení krve
-= 体温 — temperature
-: 体温 — teplota
-= 歩数 — steps
-: 歩数 — kroky
-= 安静時心拍 — resting heart rate (Huawei)
-: 安静時心拍 — klidová tepová frekvence (Huawei)
-= 収縮期 — systolic
-: 収縮期 — systolický
-= 拡張期 — diastolic
-: 拡張期 — diastolický
-= 睡眠 深い — deep
-: 睡眠 深い — hluboký
-= 睡眠 浅い — light
-: 睡眠 浅い — lehký
-= 睡眠 覚醒 — awake
-: 睡眠 覚醒 — bdění
 
 # UiCustomizationScreen.kt — Maintenance
 = Reset section order

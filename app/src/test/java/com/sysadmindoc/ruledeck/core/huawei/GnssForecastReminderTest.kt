@@ -4,6 +4,8 @@ import com.opentasker.core.huawei.AlmanacWatch
 import com.opentasker.core.huawei.GnssForecastReminder
 import com.opentasker.core.huawei.GnssForecastReminderReceiver
 import com.sysadmindoc.ruledeck.ProductionSources
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,9 +50,10 @@ class GnssForecastReminderTest {
         val received = 1790020320000L
         val at2011 = 1790021460000L
         val claims = received + GnssForecastReminder.BAND_WINDOW_HOURS * 3_600_000L
-        assertEquals("残り 2 日 23 時間 / 2 d 23 h left", GnssForecastReminder.leftLabel(claims, at2011))
+        assertEquals("2 d 23 h left", GnssForecastReminder.leftLabel(claims, at2011).en)
+        assertEquals("残り 2 日 23 時間", GnssForecastReminder.leftLabel(claims, at2011).ja)
         // …against what the data itself covers, which is the number our own panel must show.
-        assertEquals("残り 2 日 19 時間 / 2 d 19 h left", GnssForecastReminder.leftLabel(1790265540000L, at2011))
+        assertEquals("2 d 19 h left", GnssForecastReminder.leftLabel(1790265540000L, at2011).en)
     }
 
     /**
@@ -130,12 +133,64 @@ class GnssForecastReminderTest {
     @Test
     fun `the window is said in days and hours, both ways round`() {
         val now = until - 67 * 3_600_000L
-        assertEquals("残り 2 日 19 時間 / 2 d 19 h left", GnssForecastReminder.leftLabel(until, now))
+        // ONE language at a time — the label used to carry Japanese and English in one string.
+        assertEquals(Loc("2 d 19 h left", "残り 2 日 19 時間", "zbývá 2 d 19 h"), GnssForecastReminder.leftLabel(until, now))
         // Under a day it stays in hours; a whole number of days drops the hours.
-        assertEquals("残り 5 時間 / 5 h left", GnssForecastReminder.leftLabel(until, until - 5 * 3_600_000L))
-        assertEquals("残り 3 日 / 3 d left", GnssForecastReminder.leftLabel(until, until - 72 * 3_600_000L))
+        assertEquals(
+            Loc("5 h left", "残り 5 時間", "zbývá 5 h"),
+            GnssForecastReminder.leftLabel(until, until - 5 * 3_600_000L),
+        )
+        assertEquals(
+            Loc("3 d left", "残り 3 日", "zbývá 3 d"),
+            GnssForecastReminder.leftLabel(until, until - 72 * 3_600_000L),
+        )
         // Past the end it counts the other way, which is the fact that matters then.
-        assertEquals("切れて 5 時間 / OUT for 5 h", GnssForecastReminder.leftLabel(until, until + 5 * 3_600_000L))
+        assertEquals(
+            Loc("OUT for 5 h", "切れてから 5 時間", "vypršelo před 5 h"),
+            GnssForecastReminder.leftLabel(until, until + 5 * 3_600_000L),
+        )
+    }
+
+    /**
+     * ONE LANGUAGE PER NOTIFICATION — the one the 「健康」 windows show.
+     *
+     * Until 2026-12-11 every text here was written twice, Japanese and then English, in one string.
+     * The names 白い熊 has to find on the screen stay as they are in all three.
+     */
+    @Test
+    fun `every text of the reminder is one language at a time`() {
+        val kana = Regex("[\\u3040-\\u30ff]")
+        val cjk = Regex("[\\u3040-\\u30ff\\u4e00-\\u9faf]")
+        val names = listOf("「衛星 生成」", "„衛星 生成“", "「概略暦を探し続ける」", "„概略暦を探し続ける“")
+        fun bare(text: String) = names.fold(text) { rest, name -> rest.replace(name, "") }
+        val lines = GnssSay::class.java.declaredFields.filter { it.type == Loc::class.java }.map { field ->
+            field.isAccessible = true
+            field.name to (field.get(GnssSay) as Loc)
+        }
+        assertTrue("GnssSay lost its lines", lines.size > 30)
+        val specifier = Regex("%([0-9]+\\$)?[ds]")
+        for ((name, loc) in lines) {
+            assertTrue("$name holds Japanese in English: ${loc.en}", !cjk.containsMatchIn(bare(loc.en)))
+            assertTrue("$name holds Japanese in Czech: ${loc.cs}", !cjk.containsMatchIn(bare(loc.cs)))
+            assertTrue("$name has no Japanese: ${loc.ja}", kana.containsMatchIn(loc.ja) || cjk.containsMatchIn(loc.ja))
+            assertTrue("$name is bilingual by hand", " / " !in loc.en && " / " !in loc.ja && " / " !in loc.cs)
+            assertTrue("$name says „složka“", "složk" !in loc.cs.lowercase() && "folder" !in loc.en.lowercase())
+            val takes = specifier.findAll(loc.en).count()
+            assertEquals("$name: Japanese takes other arguments", takes, specifier.findAll(loc.ja).count())
+            assertEquals("$name: Czech takes other arguments", takes, specifier.findAll(loc.cs).count())
+        }
+        val reminder = ProductionSources.read("com/opentasker/core/huawei/GnssForecastReminder.kt")
+        assertTrue(
+            "the language is asked where the notification is built",
+            "val lang = language(context)" in reminder &&
+                "CzechDisplay.shown(HuaweiSettings.language(context))" in reminder,
+        )
+        for (old in listOf("衛星 / Satellite forecast", "閉じる / Close", "探索をやめる / Stop searching")) {
+            assertTrue("$old is back", old !in reminder)
+        }
+        // The variables the panel is bound to follow the same language when they are written.
+        val serve = ProductionSources.read("com/sysadmindoc/ruledeck/core/actions/HuaweiGnssAction.kt")
+        assertEquals(3, serve.split(")[GnssForecastReminder.language(ctx.app)]").size - 1)
     }
 
     /** Every surface is built from one text, so the notification and the dialog cannot disagree. */
@@ -143,13 +198,21 @@ class GnssForecastReminderTest {
     fun `the status names our window and what to do`() {
         val now = until - 67 * 3_600_000L
         val text = GnssForecastReminder.statusText(until, now)
-        assertTrue("our own end, in UTC", "2026-09-21 11:59" in text)
-        assertTrue("what is left, in days and hours", "2 日 19 時間" in text)
-        assertTrue("with the remedy named", "衛星 生成" in text)
+        for (lang in BandLanguage.entries) {
+            assertTrue("our own end, in UTC", "2026-09-21 11:59" in text[lang])
+            assertTrue("with the remedy named", "衛星 生成" in text[lang])
+        }
+        assertTrue("what is left, in days and hours", "2 日 19 時間" in text.ja)
+        assertTrue("what is left, in days and hours", "2 d 19 h left" in text.en)
+        assertTrue("what is left, in days and hours", "zbývá 2 d 19 h" in text.cs)
 
         val markup = GnssForecastReminder.statusMarkup(until, now)
-        assertTrue("a heading, so the dialog is not one grey block", markup.startsWith("# "))
-        assertTrue("the number carries bold", "## **残り 2 日 19 時間 / 2 d 19 h left**" in markup)
+        for (lang in BandLanguage.entries) {
+            assertTrue("a heading, so the dialog is not one grey block", markup[lang].startsWith("# "))
+        }
+        assertTrue("the number carries bold", "## **残り 2 日 19 時間**" in markup.ja)
+        assertTrue("the number carries bold", "## **2 d 19 h left**" in markup.en)
+        assertTrue("the number carries bold", "## **zbývá 2 d 19 h**" in markup.cs)
     }
 
     /**
@@ -241,33 +304,48 @@ class GnssForecastReminderTest {
         assertEquals(30L, AlmanacWatch.EVERY_MINUTES)
         assertEquals(24L, AlmanacWatch.GIVE_UP_HOURS)
         val reminder = ProductionSources.read("com/opentasker/core/huawei/GnssForecastReminder.kt")
-        assertTrue(
-            "the ongoing notification must name the cadence in its own title",
-            "衛星：概略暦を探しています（\$everyMinutes 分ごと）" in reminder,
+        // The ongoing notification must name the cadence in its own title, in every language.
+        assertEquals(
+            Loc(
+                "Satellite: searching for an almanac (every 30 min)",
+                "衛星：概略暦を探しています（30 分ごと）",
+                "Satelity: hledá se almanach (každých 30 min)",
+            ),
+            GnssSay.watchingTitle.of(AlmanacWatch.EVERY_MINUTES),
         )
         assertTrue(
             "and it must say it is searching, not waiting",
-            "SEARCHING in the background" in reminder,
+            GnssSay.watchingText.en.startsWith("SEARCHING in the background") &&
+                GnssSay.watchingText.cs.startsWith("HLEDÁ SE na pozadí") &&
+                "見に行き" in GnssSay.watchingText.ja,
         )
         assertTrue(
             "the stop lives on the notification, which is where the search is visible from",
-            "builder.addAction(0, \"探索をやめる / Stop searching\", AlmanacWatch.stopIntent(context))" in reminder,
+            "builder.addAction(0, GnssSay.stopSearching[lang], AlmanacWatch.stopIntent(context))" in reminder,
         )
+        assertEquals(Loc("Stop searching", "探索をやめる", "Zastavit hledání"), GnssSay.stopSearching)
         assertTrue(
             "nothing may go back to calling it waiting",
-            "新しい概略暦を待つ" !in reminder,
+            "新しい概略暦を待つ" !in reminder &&
+                "新しい概略暦を待つ" !in ProductionSources.read("com/sysadmindoc/ruledeck/core/huawei/GnssForecastSay.kt"),
         )
         // …and the same for the one other place that names the button: the banner the build writes.
         // It used to promise the watch would REBUILD, which it deliberately does not — a build is ten
         // minutes of radio and then wants 白い熊 at the band to press 更新.
+        // The banner's words live in PanelSay since 2026-12-11 (one text per language, the English
+        // being what `%HUAWEI_PgnssAlert` holds); the build only fills them in.
         val build = ProductionSources.read("com/sysadmindoc/ruledeck/core/actions/HuaweiPgnssAction.kt")
+        assertTrue("the build writes the stale banner from PanelSay", "PanelSay.alertAlmanacStale.of(" in build)
         assertTrue(
             "the stale banner must name the button as it now reads",
-            "press 概略暦を探し続ける on the panel" in build,
+            "press 概略暦を探し続ける on the panel" in PanelSay.alertAlmanacStale.en &&
+                "「概略暦を探し続ける」" in PanelSay.alertAlmanacStale.ja,
         )
         assertTrue(
             "and must not promise a rebuild the watch never performs",
-            "this will rebuild when a " !in build,
+            "this will rebuild when a " !in build &&
+                "this will rebuild when a " !in
+                ProductionSources.read("com/sysadmindoc/ruledeck/core/huawei/SatellitePanelSay.kt"),
         )
         val watch = ProductionSources.read("com/opentasker/core/huawei/AlmanacWatch.kt")
         assertTrue(

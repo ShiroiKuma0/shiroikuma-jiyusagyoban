@@ -34,16 +34,6 @@
 = Refused
 : Odmítnuto
 
-# HuaweiRfcommClient.kt
-= already paired
-: již spárováno
-= requesting
-: žádá se
-= paired
-: spárováno
-= pairing
-: páruje se
-
 # HuaweiSyncRunner.kt
 = Cancelled
 : Zrušeno
@@ -59,14 +49,6 @@
 : Hotovo
 = Waiting for the watch to ask again
 : Čeká se, až hodinky znovu požádají
-= accept on the watch, then on the phone
-: potvrďte na hodinkách, pak v telefonu
-= re-binding — the watch forgot this phone
-: znovu se propojuje — hodinky tento telefon zapomněly
-= Health's reconnect
-: Opětovné připojení Health
-= the watch is still talking — staying on the line
-: hodinky stále komunikují — spojení zůstává otevřené
 
 # PredictedSet.kt
 = Downloading

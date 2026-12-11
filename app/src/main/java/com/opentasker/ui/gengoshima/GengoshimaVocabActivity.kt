@@ -1,5 +1,7 @@
 package com.opentasker.ui.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.i18n.trc
 import com.sysadmindoc.ruledeck.ui.gengoshima.*
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -165,7 +167,7 @@ private const val TAB_RECENT = -2L
  * Japanese leads, A–Z when the English does (白い熊, 2026-11-17: “entries must be sorted in both
  * listings”). It stands first so that a stored 0 — the old 島の順 default — now means it.
  */
-private enum class VocabSort(val label: String) { ALPHA("五十音 / A–Z"), ISLAND("島の順"), NEWEST("新しい順") }
+private enum class VocabSort(val label: String) { ALPHA("Kana order / A–Z"), ISLAND("By island"), NEWEST("Newest first") }
 
 /** A foldable heading of the list with the lines under it. [key] is what its folded state is kept under. */
 private data class VocabGroup(val key: String, val label: String, val rows: List<VocabRow>)
@@ -243,9 +245,9 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
         val counts = vocab.groupingBy { it.islandId }.eachCount()
         val known = vocab.mapTo(HashSet()) { it.id }
         listOf(
-            PaperTab(TAB_ALL, "全部", vocab.size),
+            PaperTab(TAB_ALL, tr("All"), vocab.size),
             PaperTab(TAB_STAR, "★", vocab.count { it.starred }),
-            PaperTab(TAB_RECENT, "最近", recent.ids.count { it in known }),
+            PaperTab(TAB_RECENT, tr("Recent"), recent.ids.count { it in known }),
         ) +
             islands.map { PaperTab(it.id, it.nameJa.ifBlank { it.nameEn }, counts[it.id] ?: 0) }
     }
@@ -353,12 +355,12 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                "言語島 — 語彙",
+                tr("言語島 — Vocabulary"),
                 fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (openIndex != null) HeaderPill("一覧", onClick = { open = null }) else HeaderPill("メニュー", onClick = { menu = true })
-            HeaderPill("閉じる", onClose)
+            if (openIndex != null) HeaderPill(tr("List"), onClick = { open = null }) else HeaderPill(tr("Menu"), onClick = { menu = true })
+            HeaderPill(tr("Close"), onClose)
         }
 
         PaperTabBar(tabs = tabs, selectedId = tab, onSelect = ::select, onLongPress = { if (it > TAB_ALL) islandMenu = it })
@@ -409,11 +411,11 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
         // The island plays from here at once: no picker in between.
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val islandId = tab.takeIf { it > TAB_ALL }
-            item { Button(onClick = { play(islandId, ListenMode.LISTEN) }) { Text("▶ 聴く") } }
-            item { OutlinedButton(onClick = { play(islandId, ListenMode.SHADOW) }) { Text("シャドーイング") } }
-            item { OutlinedButton(onClick = { play(islandId, ListenMode.RECALL) }) { Text("思い出す") } }
+            item { Button(onClick = { play(islandId, ListenMode.LISTEN) }) { Text("▶ " + tr(ListenMode.LISTEN.label)) } }
+            item { OutlinedButton(onClick = { play(islandId, ListenMode.SHADOW) }) { Text(tr(ListenMode.SHADOW.label)) } }
+            item { OutlinedButton(onClick = { play(islandId, ListenMode.RECALL) }) { Text(tr(ListenMode.RECALL.label)) } }
             if (islandId != null) item {
-                OutlinedButton(onClick = { islandById[islandId]?.let { message = studyInJisho(context, it) } }) { Text("辞書で学ぶ") }
+                OutlinedButton(onClick = { islandById[islandId]?.let { message = studyInJisho(context, it) } }) { Text(tr("Study in 辞書")) }
             }
         }
 
@@ -424,31 +426,31 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
             singleLine = true,
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = {
-                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, contentDescription = "消す / clear") }
+                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, contentDescription = tr("Clear")) }
             },
-            placeholder = { Text("検索 — 語・かな・romaji・English") },
+            placeholder = { Text(tr("Search — term, kana, romaji, English")) },
         )
 
         // Each pill shows what the list is set to; a tap moves to the next choice.
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { OutlinedButton(onClick = { ui.englishFirst = !ui.englishFirst; ui.save() }) { Text(if (ui.englishFirst) "英→日" else "日→英") } }
-            item { OutlinedButton(onClick = { ui.detailed = !ui.detailed; ui.save() }) { Text(if (ui.detailed) "詳細" else "見出し") } }
+            item { OutlinedButton(onClick = { ui.englishFirst = !ui.englishFirst; ui.save() }) { Text(if (ui.englishFirst) tr("EN→JA") else tr("JA→EN")) } }
+            item { OutlinedButton(onClick = { ui.detailed = !ui.detailed; ui.save() }) { Text(if (ui.detailed) tr("Detailed") else tr("Headwords")) } }
             item {
                 OutlinedButton(onClick = { ui.sort = VocabSort.entries[(ui.sort.ordinal + 1) % VocabSort.entries.size]; ui.save() }) {
-                    Text("順: ${ui.sort.label}")
+                    Text(tr("Order: %1\$s", tr(ui.sort.label)))
                 }
             }
-            item { TogglePill("★ だけ", ui.starredOnly) { ui.starredOnly = !ui.starredOnly } }
+            item { TogglePill(tr("★ only"), ui.starredOnly) { ui.starredOnly = !ui.starredOnly } }
         }
 
         if (rows.isEmpty()) {
             Text(
                 when {
-                    vocab.isEmpty() -> "語彙はまだありません —「メニュー」の「取り込む」から。\nNo vocabulary yet: Menu → Import."
-                    query.isNotBlank() -> "「$query」は見つかりません / nothing found"
-                    tab == TAB_STAR -> "★ を付けた語はありません / no starred terms"
-                    tab == TAB_RECENT -> "まだ開いた語がありません / no term opened yet"
-                    else -> "この島に語彙はありません / no terms in this island"
+                    vocab.isEmpty() -> tr("No vocabulary yet: Menu → Import.")
+                    query.isNotBlank() -> tr("Nothing found for “%1\$s”", query)
+                    tab == TAB_STAR -> tr("No starred terms")
+                    tab == TAB_RECENT -> tr("No term opened yet")
+                    else -> tr("No terms in this island")
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 12.dp),
@@ -510,38 +512,38 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
     if (menu) {
         val last = remember(vocab, sentences) { VocabImporter.last(context) }
         MenuDialog(
-            title = "語彙",
+            title = tr("Vocabulary"),
             onDismiss = { menu = false },
             actions = listOfNotNull(
-                MenuAction("取り込む / Import", Icons.Filled.Download, IconRole.SHARE, opens = true) {
+                MenuAction(trc("islands", "Import"), Icons.Filled.Download, IconRole.SHARE, opens = true) {
                     context.startActivity(GengoshimaImportActivity.intent(context))
                 },
                 MenuAction(
-                    if (tab <= TAB_ALL) "全部を書き出す / Export everything" else "この島を書き出す / Export this island",
+                    if (tab <= TAB_ALL) tr("Export everything") else tr("Export this island"),
                     Icons.Filled.Upload, IconRole.SHARE,
                 ) { export(tab.takeIf { it > TAB_ALL }); Unit },
                 groups?.takeIf { it.size > 1 }?.let { gs ->
                     val keys = gs.mapTo(HashSet()) { it.key }
                     if (keys.all { it in ui.folded }) {
-                        MenuAction("すべて開く / Unfold every heading", Icons.Filled.UnfoldMore, IconRole.VIEW) { ui.fold(ui.folded - keys) }
+                        MenuAction(tr("Unfold every heading"), Icons.Filled.UnfoldMore, IconRole.VIEW) { ui.fold(ui.folded - keys) }
                     } else {
-                        MenuAction("すべて畳む / Fold every heading", Icons.Filled.UnfoldLess, IconRole.VIEW) { ui.fold(ui.folded + keys) }
+                        MenuAction(tr("Fold every heading"), Icons.Filled.UnfoldLess, IconRole.VIEW) { ui.fold(ui.folded + keys) }
                     }
                 },
-                MenuAction("辞書を更新 / Ask 辞書 again", Icons.Filled.Refresh, IconRole.CONNECT) {
-                    message = "辞書に聞いています… / asking 辞書…"
+                MenuAction(tr("Ask 辞書 again"), Icons.Filled.Refresh, IconRole.CONNECT) {
+                    message = tr("Asking 辞書…")
                     scope.launch {
                         message = runCatching { VocabJisho.fetch(context.applicationContext, dao, all = true).line }
-                            .getOrElse { "辞書: ${it.message}" }
+                            .getOrElse { tr("辞書: %1\$s", it.message) }
                     }
                     Unit
                 },
                 last?.let {
                     // It deletes what the import added, so it is marked as every deleting action is.
-                    MenuAction("直前の取り込みを取り消す（${it.summary}）/ Undo the last import", Icons.AutoMirrored.Filled.Undo, IconRole.DELETE, destructive = true) {
+                    MenuAction(tr("Undo the last import (%1\$s)", it.summary), Icons.AutoMirrored.Filled.Undo, IconRole.DELETE, destructive = true) {
                         scope.launch {
                             val gone = VocabImporter.undoLast(context.applicationContext)
-                            message = gone?.let { g -> "取り消しました: ${g.summary.replace('+', '−')}" } ?: "取り消すものがありません"
+                            message = gone?.let { g -> tr("Undone: %1\$s", g.summary.replace('+', '−')) } ?: tr("Nothing to undo")
                             // The deleted sentences' notes leave 暗記 with the editor's usual run.
                             com.sysadmindoc.ruledeck.core.gengoshima.GenerationRunner.tidy(
                                 context.applicationContext, com.sysadmindoc.ruledeck.core.gengoshima.GengoshimaSettings.last(context),
@@ -561,21 +563,21 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
             title = island.nameJa.ifBlank { island.nameEn },
             onDismiss = { islandMenu = null },
             actions = listOf(
-                MenuAction("聴く / Listen", Icons.Filled.Headphones, IconRole.CONNECT, opens = true) { play(id, ListenMode.LISTEN) },
-                MenuAction("シャドーイング / Shadow", Icons.Filled.RecordVoiceOver, IconRole.CONNECT, opens = true) { play(id, ListenMode.SHADOW) },
-                MenuAction("思い出す / Recall", Icons.Filled.Psychology, IconRole.CONNECT, opens = true) { play(id, ListenMode.RECALL) },
-                MenuAction("辞書で学ぶ / Study in 辞書", Icons.Filled.School, IconRole.VIEW, opens = true) { message = studyInJisho(context, island) },
-                MenuAction("島を編集 / Edit the island", Icons.Filled.Edit, IconRole.WRITE, opens = true) {
+                MenuAction(tr(ListenMode.LISTEN.label), Icons.Filled.Headphones, IconRole.CONNECT, opens = true) { play(id, ListenMode.LISTEN) },
+                MenuAction(tr(ListenMode.SHADOW.label), Icons.Filled.RecordVoiceOver, IconRole.CONNECT, opens = true) { play(id, ListenMode.SHADOW) },
+                MenuAction(tr(ListenMode.RECALL.label), Icons.Filled.Psychology, IconRole.CONNECT, opens = true) { play(id, ListenMode.RECALL) },
+                MenuAction(tr("Study in 辞書"), Icons.Filled.School, IconRole.VIEW, opens = true) { message = studyInJisho(context, island) },
+                MenuAction(tr("Edit the island"), Icons.Filled.Edit, IconRole.WRITE, opens = true) {
                     context.startActivity(GengoshimaIslandsActivity.intent(context))
                 },
-                MenuAction("書き出す / Export", Icons.Filled.Upload, IconRole.SHARE) { export(id); Unit },
+                MenuAction(trc("islands", "Export"), Icons.Filled.Upload, IconRole.SHARE) { export(id); Unit },
             ),
         )
     }
 
     editing?.let { entry ->
         VocabEditDialog(
-            title = "「${entry.vocab.term}」を編集",
+            title = tr("Edit “%1\$s”", entry.vocab.term),
             initial = VocabDraft(entry.vocab.term, entry.vocab.reading, entry.vocab.meaning, entry.vocab.note, entry.vocab.islandId),
             islands = islands,
             onDismiss = { editing = null },
@@ -584,7 +586,7 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
                 scope.launch {
                     val clash = VocabEdits.existing(dao, draft.term)?.takeIf { it.id != entry.vocab.id }
                     if (clash != null) {
-                        message = "「${draft.term}」は既にあります — 変えていません。\nThat term is filed already; nothing was changed."
+                        message = tr("“%1\$s” is filed already; nothing was changed.", draft.term)
                     } else {
                         VocabEdits.save(dao, entry.vocab, draft)
                         askJisho(context.applicationContext)
@@ -607,8 +609,8 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
                         )
                         context.startActivity(GengoshimaProgressActivity.intent(context))
                     }
-                    VocabEdits.Example.LINKED -> message = "その文は既に島にあります — この語の例文にしました。\nThat sentence was in an island already; it is now this term's example."
-                    VocabEdits.Example.TAKEN -> message = "その文は既に別の語の例文です — 変えていません。\nThat sentence is another term's example already; nothing was changed."
+                    VocabEdits.Example.LINKED -> message = tr("That sentence was in an island already; it is now this term's example.")
+                    VocabEdits.Example.TAKEN -> message = tr("That sentence is another term's example already; nothing was changed.")
                 }
             }
         }
@@ -618,7 +620,7 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
         AlertDialog(
             onDismissRequest = { message = null },
             text = { Text(text) },
-            confirmButton = { Button(onClick = { message = null }) { Text("閉じる") } },
+            confirmButton = { Button(onClick = { message = null }) { Text(tr("Close")) } },
         )
     }
 }
@@ -634,7 +636,7 @@ private fun GroupHeader(label: String, count: Int, shut: Boolean, onToggle: () -
     val ink = MaterialTheme.colorScheme.primary
     Column(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-            .clickable(onClickLabel = if (shut) "開く / unfold" else "畳む / fold", onClick = onToggle),
+            .clickable(onClickLabel = if (shut) tr("Unfold") else tr("Fold"), onClick = onToggle),
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(label, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
@@ -714,13 +716,13 @@ private fun SingleTerm(
             // The shorter filed terms this phrase is made of, each a link to its own entry.
             val parts = remember(entry.vocab.term, inside) { inside(entry) }
             if (parts.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                item { Text("この中の語", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text(tr("Terms inside it"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 items(parts.size) { k -> OutlinedButton(onClick = { onLink(parts[k].id) }) { Text("${parts[k].term} ›") } }
             }
             // And the other way: the longer filed phrases this term is written in.
             val wholes = remember(entry.vocab.term, containing) { containing(entry) }
             if (wholes.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                item { Text("この語を含む語", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text(tr("Terms that contain it"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 items(wholes.size) { k -> OutlinedButton(onClick = { onLink(wholes[k].id) }) { Text("${wholes[k].term} ›") } }
             }
             VocabCard(
@@ -735,22 +737,22 @@ private fun SingleTerm(
                 onShare = { onShare(entry) },
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { OutlinedButton(onClick = { onEdit(entry) }) { Text("編集") } }
-                item { OutlinedButton(onClick = { onAddExample(entry) }) { Text("例文を追加") } }
-                item { OutlinedButton(onClick = { onJisho(entry) }) { Text("辞書で開く") } }
-                item { OutlinedButton(onClick = { onCopy(entry) }) { Text("コピー") } }
-                item { OutlinedButton(onClick = { onShare(entry) }) { Text("共有") } }
-                item { OutlinedButton(onClick = { deleting = entry }, colors = destructiveButtonColors()) { Text("削除") } }
+                item { OutlinedButton(onClick = { onEdit(entry) }) { Text(tr("Edit")) } }
+                item { OutlinedButton(onClick = { onAddExample(entry) }) { Text(tr("Add an example")) } }
+                item { OutlinedButton(onClick = { onJisho(entry) }) { Text(tr("Open in 辞書")) } }
+                item { OutlinedButton(onClick = { onCopy(entry) }) { Text(tr("Copy")) } }
+                item { OutlinedButton(onClick = { onShare(entry) }) { Text(tr("Share")) } }
+                item { OutlinedButton(onClick = { deleting = entry }, colors = destructiveButtonColors()) { Text(tr("Delete")) } }
             }
         }
     }
     deleting?.let { entry ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("「${entry.vocab.term}」を削除しますか？") },
-            text = { Text("語だけを消します。例文は島に残ります。\nOnly the term is deleted; its example sentences stay in the island.") },
-            confirmButton = { Button(onClick = { deleting = null; onDelete(entry) }, colors = destructiveButtonColors()) { Text("削除") } },
-            dismissButton = { OutlinedButton(onClick = { deleting = null }) { Text("やめる") } },
+            title = { Text(tr("Delete “%1\$s”?", entry.vocab.term)) },
+            text = { Text(tr("Only the term is deleted; its example sentences stay in the island.")) },
+            confirmButton = { Button(onClick = { deleting = null; onDelete(entry) }, colors = destructiveButtonColors()) { Text(tr("Delete")) } },
+            dismissButton = { OutlinedButton(onClick = { deleting = null }) { Text(tr("Cancel")) } },
         )
     }
 }
@@ -795,6 +797,6 @@ private fun MenuDialog(title: String, onDismiss: () -> Unit, actions: List<MenuA
             }
         },
         confirmButton = {},
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("閉じる") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Close")) } },
     )
 }

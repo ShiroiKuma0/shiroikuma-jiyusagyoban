@@ -758,7 +758,7 @@ class TaskRunner(
             ?: ActionResult.Failure("unknown action: ${spec.type}").let { result ->
                 return result to traceFor(index, spec, started, result, ActionArgumentExpansionReport.Empty)
             }
-        val expansionReport = expandArgs(spec.args)
+        val expansionReport = expandArgs(spec.args, spec.type)
         val timeoutMs = actionTimeoutMs(spec.type)
         val rawResult = try {
             runStepWithinLimit(timeoutMs) {
@@ -798,7 +798,7 @@ class TaskRunner(
         spec: ActionSpec,
         started: Long,
     ): Pair<ActionResult, ActionExecutionTrace> {
-        val expansionReport = expandArgs(spec.args)
+        val expansionReport = expandArgs(spec.args, spec.type)
 
         fun finish(result: ActionResult): Pair<ActionResult, ActionExecutionTrace> =
             result to traceFor(index, spec, started, result, expansionReport)
@@ -843,7 +843,7 @@ class TaskRunner(
         spec: ActionSpec,
         started: Long,
     ): Pair<ActionResult, ActionExecutionTrace> {
-        val expansionReport = expandArgs(spec.args)
+        val expansionReport = expandArgs(spec.args, spec.type)
         val args = expansionReport.args
 
         fun fail(message: String): Pair<ActionResult, ActionExecutionTrace> {
@@ -1082,8 +1082,15 @@ class TaskRunner(
         argumentExpansions = expansionReport.expansions,
     )
 
-    private fun expandArgs(args: Map<String, String>): ActionArgumentExpansionReport {
-        if (args.isEmpty()) return ActionArgumentExpansionReport.Empty
+    /**
+     * The step's arguments as its action receives them. With [actionType] given, the texts written
+     * for the app's language (`text_ja` beside `text`, see [ArgLanguage]) take their base key's place
+     * first — before any variable is filled in, so a variant holds `%variables` like any other value
+     * and the text it replaces is never expanded at all.
+     */
+    private fun expandArgs(rawArgs: Map<String, String>, actionType: String? = null): ActionArgumentExpansionReport {
+        if (rawArgs.isEmpty()) return ActionArgumentExpansionReport.Empty
+        val args = if (actionType == null) rawArgs else ArgLanguage.forAction(actionType, rawArgs)
 
         val templateScope = ctx.variables.toTemplateScope(ctx.eventVariables, ctx.parameters)
         val expansions = mutableListOf<ActionArgumentExpansionTrace>()

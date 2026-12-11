@@ -8,6 +8,8 @@
 : アクション一覧
 = Every built-in action, generated from the live registry. The `type` is the id you put in a bundle's `actions[]`; the fields are the keys that go in that action's `args` map.
 : 組み込みのアクションすべてを、実際の登録内容から生成した一覧です。`type` はバンドルの `actions[]` に書くIDで、各フィールドはそのアクションの `args` マップに入れるキーです。
+= Any argument may also be written in another language: `<key>_ja` or `<key>_cs` beside `<key>` (`text_ja` beside `text`). It is used in place of `<key>` when the app's language is that one and it is not blank; in every other language `<key>` is used.
+: どの引数にも、別の言語の文言を添えられます。`<key>` の横に `<key>_ja` または `<key>_cs` を書きます（`text` の横に `text_ja`）。アプリの言語がその言語で、かつ空欄でないとき、`<key>` の代わりに使われます。それ以外の言語では `<key>` が使われます。
 = %1$s actions in %2$s categories
 : %2$s個のカテゴリにアクション%1$s件
 = Collapse %1$s

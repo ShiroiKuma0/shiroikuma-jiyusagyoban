@@ -4,6 +4,7 @@ import android.content.ContextWrapper
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
 import com.sysadmindoc.ruledeck.core.engine.VariableStore
+import com.sysadmindoc.ruledeck.core.huawei.of
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssProgress
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssStep
 import org.junit.Assert.assertEquals
@@ -137,6 +138,43 @@ class HuaweiPgnssPanelTest {
         // told yet, let alone taken anything, and a full bar there was simply a lie.
         assertEquals("90", v("PgnssPct"))
         assertTrue("BeiDou: 3 satellites" in v("PgnssLog")!!)
+    }
+
+    /**
+     * `PgnssFailed` is written to a report by 「衛星 診断」 and shown in three notifications, so it
+     * keeps its English; the panel shows its twin, which follows the app's language.
+     */
+    @Test
+    fun aFailureKeepsItsEnglishAndItsTwinFollowsThePanel() {
+        val before = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.JAPAN)
+            val japanese = HuaweiPgnssAction.Panel(ctx, "HUAWEI_")
+            japanese.start()
+            assertEquals("開始中", v("PgnssPhase"))
+            assertTrue("the clock is only shown: ${v("PgnssElapsed")}", v("PgnssElapsed")!!.endsWith(" 秒"))
+            japanese.fail("SUMMARY", 2, com.sysadmindoc.ruledeck.core.huawei.PanelSay.whyCancelled)
+            assertEquals("Build: cancelled", v("PgnssFailed"))
+            assertEquals("組み立て: 中止しました", v("PgnssFailedShown"))
+            assertEquals("失敗", v("PgnssPhase"))
+            assertEquals("the stored result is what a task compares", "cancelled", variables.get("SUMMARY"))
+            assertTrue("and the log stays English", v("PgnssLog")!!.endsWith("cancelled"))
+            // A new run clears both, so a twin cannot outlive the failure it describes.
+            japanese.start()
+            assertEquals("", v("PgnssFailed"))
+            assertEquals("", v("PgnssFailedShown"))
+
+            // Czech has no page of its own: the English page is shown, and English is written.
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("cs-CZ"))
+            val czech = HuaweiPgnssAction.Panel(ctx, "HUAWEI_")
+            czech.start()
+            assertEquals("Starting", v("PgnssPhase"))
+            czech.fail(null, 1, com.sysadmindoc.ruledeck.core.huawei.PanelSay.whyBattery.of(15))
+            assertEquals(v("PgnssFailed"), v("PgnssFailedShown"))
+            assertTrue(v("PgnssFailed")!!.startsWith("Download: the battery is at 15 % and this is several minutes"))
+        } finally {
+            java.util.Locale.setDefault(before)
+        }
     }
 
     @Test

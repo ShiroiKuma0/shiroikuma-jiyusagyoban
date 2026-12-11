@@ -9,6 +9,7 @@ import com.sysadmindoc.ruledeck.core.progress.ProgressPanel
 import com.sysadmindoc.ruledeck.core.progress.ProgressPanelState
 import com.sysadmindoc.ruledeck.core.progress.ProgressRow
 import com.sysadmindoc.ruledeck.core.progress.ProgressRowState
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.progress.ProgressPanelManager
 import com.sysadmindoc.ruledeck.progress.humanSize
 import java.io.File
@@ -84,7 +85,7 @@ class PruneBackupsAction : Action {
         }
         ProgressPanel.show(
             ProgressPanelState(
-                title = args["title"]?.trim()?.ifBlank { null } ?: "保存の整理",
+                title = args["title"]?.trim()?.ifBlank { null } ?: tr("Tidy the backups"),
                 outer = rows,
                 outerIndex = -1,
                 outerLines = args["lines"]?.trim()?.toIntOrNull()?.coerceIn(3, 30) ?: 5,
@@ -93,8 +94,8 @@ class PruneBackupsAction : Action {
                 textScale = 1.5f,
                 icons = true,
                 selecting = true,
-                confirmLabel = "削除",
-                cancelLabel = "キャンセル",
+                confirmLabel = tr("Delete"),
+                cancelLabel = tr("Cancel"),
                 projectId = ctx.variables.projectId,
             ),
         )

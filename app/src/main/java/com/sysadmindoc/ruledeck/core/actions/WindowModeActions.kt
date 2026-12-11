@@ -5,6 +5,7 @@ import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
 import com.sysadmindoc.ruledeck.core.shizuku.ShizukuShell
+import com.sysadmindoc.ruledeck.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -56,7 +57,7 @@ class WindowModeAction : Action {
         if (resolved == null) {
             RecentAppsSwitcher.toast(
                 ctx.app,
-                if (named.isEmpty()) "全画面のアプリがありません" else "$named を起動できません",
+                if (named.isEmpty()) tr("No full-screen app on screen") else tr("Cannot launch %1\$s", named),
             )
             return ActionResult.Failure(
                 if (named.isEmpty()) "no full-screen app on screen" else "no launchable activity in $named",

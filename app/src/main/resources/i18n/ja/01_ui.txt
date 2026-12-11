@@ -28,3 +28,317 @@
 : AndroidからこのWi-Fiネットワークの名前が通知されませんでした。
 = RuleDeck asks Android for the Wi-Fi name only while an enabled profile compares it.
 : RuleDeckがAndroidにWi-Fiの名前を問い合わせるのは、有効なプロファイルが名前を比較している間だけです。
+
+# f3 staging — OCR, article, panels
+
+# OcrReviewScreen.kt — the 文字認識 window
+= No text found
+: 文字が見つかりませんでした
+= %1$s lines · %2$s ms · %3$s to check
+: %1$s 行 · %2$s ms · 要確認 %3$s 行
+= %1$s lines · %2$s ms
+: %1$s 行 · %2$s ms
+= Recognition failed: %1$s
+: 認識に失敗しました: %1$s
+= No image
+: 画像がありません
+= Choose the image to read with “Choose image”. A shared screenshot opens here too.
+: 「画像を選ぶ」で認識する画像を選んでください。スクリーンショットを共有しても開きます。
+= Recognised text
+: 認識結果
+= Copied
+: コピーしました
+= No model is set for %1$s
+: %1$sのモデルが未設定です
+= Recognition needs %1$s. Normally it is found by itself once it lies in 〇/[227] 日本語/[227][66] 辞書/[227][66][362] 文字認識モデル/.
+: 認識には %1$s が要ります。通常は 〇/[227] 日本語/[227][66] 辞書/[227][66][362] 文字認識モデル/ に置けば自動で見つかります。
+= Set up the model
+: モデルを設定する
+= Choose image
+: 画像を選ぶ
+= Detection settings
+: 検出設定
+= Read again
+: 再認識
+= Copy and close
+: コピーして閉じる
+
+# ArticleBuildScreen.kt — the 記事変換 window
+= Article conversion
+: 記事変換
+= Put the screenshots in reading order
+: 読む順にスクリーンショットを並べてください
+= %1$s pages · read from the top down; where two overlap, one copy is dropped automatically
+: %1$s ページ · 上から順に読み、重なった部分は自動で片方を落とします
+= Add pages
+: ページを追加
+= Recognition model
+: 認識モデル
+= Fast, 16 MB
+: 速い 16 MB
+= Accurate, 81 MB
+: 正確 81 MB
+= %1$s paragraphs · %2$s figures · %3$s characters — check it in the article editor
+: %1$s 段落 · 図 %2$s 枚 · %3$s 文字 — 記事編集で確認してください
+= Failed: %1$s
+: 失敗しました: %1$s
+= Slice %1$s/%2$s · %3$s
+: スライス %1$s/%2$s · %3$s
+= Assembling…
+: 組み立てています…
+= Cutting out the figures…
+: 図を切り出しています…
+= Writing the file…
+: 書き出しています…
+= Page %1$s/%2$s · %3$s lines
+: ページ %1$s/%2$s · %3$s 行
+= Overall %1$s/%2$s · %3$s %%
+: 全体 %1$s/%2$s · %3$s %%
+= Elapsed %1$s · remaining: measuring…
+: 経過 %1$s · 残り 計測中…
+= Elapsed %1$s · about %2$s left
+: 経過 %1$s · 残り 約 %2$s
+
+# ArticleProgress.kt — Step labels, shown through tr(step.label)
+= Cropping
+: 切り出し
+= Scanning the rows
+: 走査
+= Finding the lines
+: 行の検出
+= Reading the characters
+: 文字の認識
+= Measuring the glyphs
+: 字形の測定
+
+# ArticleEditScreen.kt, ArticleEditModel.kt — the 記事編集 window
+= Cannot write there: %1$s
+: その場所には書けません: %1$s
+= Article editor
+: 記事編集
+= Open the HTML and the original images
+: HTML と元の画像を開いてください
+= %1$s paragraphs · %2$s pages
+: %1$s 段落 · %2$s ページ
+= %1$s paragraphs · %2$s pages · %3$s corrected
+: %1$s 段落 · %2$s ページ · %3$s 箇所を直しました
+= Open the HTML
+: HTML を開く
+= Open the original images
+: 元の画像を開く
+= The original images are missing. Open them from the menu.
+: 元の画像がありません。メニューから開いてください。
+= Choose where to save
+: 保存先を選ぶ
+= Saved.
+: 保存しました
+= Could not save: %1$s
+: 保存できませんでした: %1$s
+= Delete this paragraph
+: この段落を消す
+= Figure %1$s×%2$s
+: 図 %1$s×%2$s
+= Delete this figure
+: この図を消す
+
+# ArticleActions.kt — the flashes and the progress notification of article.read (also what %<prefix>_Phase shows)
+= Reading the article…
+: 記事を読み取り中…
+= The article is written
+: 記事を書き出しました
+= Page %1$s/%2$s · slice %3$s/%4$s · %5$s lines
+: ページ %1$s/%2$s · スライス %3$s/%4$s · %5$s 行
+= Assembling
+: 組み立て中
+= Cutting out the figures
+: 図を切り出し中
+= %1$s · about %2$s left
+: %1$s · 残り 約 %2$s
+= Reading started
+: 読み取りを開始しました
+= Reading the article (%1$s pages)
+: 記事を読み取り中（%1$s ページ）
+= Reading the article
+: 記事を読み取り中
+= 白い熊 自由作業盤 articles
+: 白い熊 自由作業盤 記事
+
+# WindowModeActions.kt, AppActions.kt — toasts
+= No full-screen app on screen
+: 全画面のアプリがありません
+= Cannot launch %1$s
+: %1$s を起動できません
+= Switching apps needs the “Usage access” permission
+: アプリ切替には「使用状況へのアクセス」の許可が必要です
+= No recent app to switch to (open at least two other apps first)
+: 切替先の最近のアプリがありません（先に他のアプリを2つ以上開いてください）
+= The app launch was blocked (background-start restriction)
+: アプリの起動がブロックされました（背景起動制限）
+
+# BackupPlanAction.kt, PruneBackupsAction.kt, ProgressActions.kt — the built-in defaults of the panel (a task may override them)
+=[panel] Backup
+: 保存
+= Start the backup
+: 保存開始
+= Backup items
+: 保存項目
+= Tidy the backups
+: 保存の整理
+= Abort
+: 中止
+
+# ProgressPanelManager.kt, ProgressPanel.kt — the progress / backup panel
+= App stopped
+: アプリを停止
+= Could not stop it (Shizuku not connected?)
+: 停止できず（Shizuku 未接続？）
+= %1$s broken backups deleted
+: 壊れた保存 %1$s 件を削除
+= Launch management: set the app to manual and switch “Run in background” on, then press [Save again]
+: 起動管理へ — 手動管理にして「バックグラウンドで実行」をON、そのあと［保存し直す］
+= %1$s deleted · %2$s
+: %1$s 件削除 · %2$s
+= Left as it is
+: そのまま
+= %1$s deleted · %2$s freed · %3$s failed
+: %1$s 件削除 · %2$s 解放 · %3$s 件失敗
+= %1$s deleted · %2$s freed
+: %1$s 件削除 · %2$s 解放
+= No app is selected — there is nothing to save
+: アプリが選ばれていません — 保存する項目がありません
+= No app is selected
+: アプリが選ばれていません
+= Saved (%1$s apps) — but it could not be written back to the settings [01]
+: 保存しました（%1$s アプリ）— 設定[01]に書き戻せませんでした
+= Backup items saved — %1$s apps
+: 保存項目を保存しました — %1$s アプリ
+= %1$s/%2$s items
+: %1$s/%2$s 項目
+= Apps %1$s/%2$s · items %3$s/%4$s
+: アプリ %1$s/%2$s · 項目 %3$s/%4$s
+= Delete %1$s/%2$s · %3$s
+: 削除 %1$s/%2$s 件 · %3$s
+= Done %1$s ✓
+: 完了 %1$s ✓
+= Failed %1$s ✗
+: 失敗 %1$s ✗
+= %1$s %2$s apps
+: %1$s %2$s アプリ
+= %1$s %2$s files · %3$s
+: %1$s %2$s 件 · %3$s
+= Save all the failed ones again (%1$s)
+: 失敗をすべて保存し直す (%1$s)
+= Select / deselect all
+: すべて選択 / 解除
+= Select / deselect everything in this app
+: この項目をすべて選択 / 解除
+= Allow all-files access
+: 全ファイルアクセスを許可
+= Exempt from battery optimization
+: 電池最適化を除外
+= Stop and open launch management
+: 停止して起動管理へ
+= Save again
+: 保存し直す
+= Choosing  %1$s
+: 選択中  %1$s
+= Destination (this time only)  %1$s
+: 保存先（今回のみ）  %1$s
+= Destination  %1$s
+: 保存先  %1$s
+= ‥ Up
+: ‥ 上へ
+= Save here
+: ここに保存
+= %1$s — stopping…
+: %1$s 中…
+= Saving again…
+: 保存し直しています…
+= %1$s — saving again…
+: %1$s — 保存し直しています…
+
+# OcrShareActivity.kt
+= No image was shared
+: 共有された画像がありません
+= Could not read the image
+: 画像を読み込めませんでした
+
+# SetupWarning.kt — replaces the bilingual keys “設定が外れています · …”, “設定はすべて有効です · …”, “後で — 通知に残す · …” of 07_ui (now orphans)
+= Setup warning
+: 設定の警告
+= 1 setup item is switched off
+: 設定が1件外れています
+= %1$s setup items are switched off
+: 設定が%1$s件外れています
+= All setup items are on
+: 設定はすべて有効です
+= Setup items are switched off
+: 設定が外れています
+= Later — keep as a notification
+: 後で — 通知に残す
+
+# RecordingNotification.kt
+= Recording
+: 録音中
+= Tap to stop and save
+: タップで停止して保存
+
+# AutomationDataService.kt — the notification of the data export / restore
+= Automation data
+: 自動化データ
+= Restoring the data
+: データを戻しています
+= Exporting the data
+: データを書き出しています
+
+# FlashBubbleOverlayManager.kt — the label of the kill-all bubble
+= All off
+: 全消灯
+
+# MakeLauncherTasksAction.kt — the two option checkboxes of the app picker; DialogActions.kt — a row with no label
+= Create launch tasks
+: 起動作業を作る
+= Show freeze bubbles
+: 凍結泡を出す
+= (untitled)
+: （無題）
+
+# UiCustomizationScreen.kt — 「文字認識」 OCR section: the download pills and the model rows
+= Japanese · detector
+: 日本語・検出器
+= Latin · Cyrillic
+: ラテン文字・キリル文字
+= Not set — %1$s
+: 未設定 — %1$s
+= Is set
+: 設定済み
+= Choose
+: 選ぶ
+= Change
+: 変更
+
+# UiCustomizationScreen.kt — ChartColorTarget labels (replace the bilingual keys “心拍 — heart rate” … of 08_ui, now orphans)
+= Heart rate
+: 心拍
+= Band state index
+: バンド状態指数
+= Blood oxygen
+: 血中酸素
+= Body temperature
+: 体温
+= Step count
+: 歩数
+= Resting heart rate (Huawei)
+: 安静時心拍（Huawei）
+= Systolic
+: 収縮期
+= Diastolic
+: 拡張期
+= Sleep: deep
+: 睡眠 深い
+= Sleep: light
+: 睡眠 浅い
+= Sleep: REM
+: 睡眠 REM
+= Sleep: awake
+: 睡眠 覚醒

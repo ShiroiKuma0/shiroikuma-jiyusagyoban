@@ -232,12 +232,12 @@ private fun ModelDownloadRow() {
     }
     // Two pills that hug their labels, each with the › of a row that leads away (to the browser).
     PillRow(
-        level = 1, label = "日本語・検出器", description = "", opens = true,
+        level = 1, label = tr("Japanese · detector"), description = "", opens = true,
         icon = Icons.Filled.Public, iconRole = IconRole.VIEW,
         onClick = { open(ModelSlot.DOWNLOAD_PAGE) },
     )
     PillRow(
-        level = 1, label = "Latin・Кириллица", description = "", opens = true,
+        level = 1, label = tr("Latin · Cyrillic"), description = "", opens = true,
         icon = Icons.Filled.Public, iconRole = IconRole.VIEW,
         onClick = { open(ModelSlot.DOWNLOAD_PAGE_MULTILINGUAL) },
     )
@@ -271,10 +271,10 @@ private fun ModelRow(slot: ModelSlot) {
     IconRow(1, Icons.Filled.Memory, IconRole.VIEW, ruled = true) {
         Column(Modifier.weight(1f)) {
             RowLabel(tr(slot.label))
-            if (current.isBlank()) RowNote("未設定 — ${slot.fileName}", warn = true) else RowValue("設定済み")
+            if (current.isBlank()) RowNote(tr("Not set — %1\$s", slot.fileName), warn = true) else RowValue(tr("Is set"))
             // The pill opens the file picker, so it carries the ›; its explanation sits beneath it.
             HuggingPill(
-                label = if (current.isBlank()) "選ぶ" else "変更",
+                label = if (current.isBlank()) tr("Choose") else tr("Change"),
                 opens = true,
                 modifier = Modifier.padding(vertical = 3.dp),
                 onClick = { picker.launch(arrayOf("*/*")) },
@@ -1603,7 +1603,7 @@ fun UiCustomizationScreen(
         snackbarHost = { ThemedSnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("白い熊 自由作業盤 UI") },
+                title = { Text(tr("白い熊 自由作業盤 UI")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"))
@@ -3051,18 +3051,18 @@ private enum class ChartColorTarget(
 ) {
     Grid("Grid lines", { it.chartGridColor }, { p, v -> p.copy(chartGridColor = v) }),
     AxisText("Axis + caption ink", { it.chartAxisTextColor }, { p, v -> p.copy(chartAxisTextColor = v) }),
-    HeartRate("心拍 — heart rate", { it.chartColorHeartRate }, { p, v -> p.copy(chartColorHeartRate = v) }),
-    BandState("バンド状態指数 — band state index", { it.chartColorBandState }, { p, v -> p.copy(chartColorBandState = v) }),
-    Spo2("血中酸素 — blood oxygen", { it.chartColorSpo2 }, { p, v -> p.copy(chartColorSpo2 = v) }),
-    Temperature("体温 — temperature", { it.chartColorTemperature }, { p, v -> p.copy(chartColorTemperature = v) }),
-    Steps("歩数 — steps", { it.chartColorSteps }, { p, v -> p.copy(chartColorSteps = v) }),
-    RestingHr("安静時心拍 — resting heart rate (Huawei)", { it.chartColorRestingHr }, { p, v -> p.copy(chartColorRestingHr = v) }),
-    Systolic("収縮期 — systolic", { it.chartColorSystolic }, { p, v -> p.copy(chartColorSystolic = v) }),
-    Diastolic("拡張期 — diastolic", { it.chartColorDiastolic }, { p, v -> p.copy(chartColorDiastolic = v) }),
-    SleepDeep("睡眠 深い — deep", { it.chartColorSleepDeep }, { p, v -> p.copy(chartColorSleepDeep = v) }),
-    SleepLight("睡眠 浅い — light", { it.chartColorSleepLight }, { p, v -> p.copy(chartColorSleepLight = v) }),
-    SleepRem("睡眠 REM", { it.chartColorSleepRem }, { p, v -> p.copy(chartColorSleepRem = v) }),
-    SleepAwake("睡眠 覚醒 — awake", { it.chartColorSleepAwake }, { p, v -> p.copy(chartColorSleepAwake = v) }),
+    HeartRate("Heart rate", { it.chartColorHeartRate }, { p, v -> p.copy(chartColorHeartRate = v) }),
+    BandState("Band state index", { it.chartColorBandState }, { p, v -> p.copy(chartColorBandState = v) }),
+    Spo2("Blood oxygen", { it.chartColorSpo2 }, { p, v -> p.copy(chartColorSpo2 = v) }),
+    Temperature("Body temperature", { it.chartColorTemperature }, { p, v -> p.copy(chartColorTemperature = v) }),
+    Steps("Step count", { it.chartColorSteps }, { p, v -> p.copy(chartColorSteps = v) }),
+    RestingHr("Resting heart rate (Huawei)", { it.chartColorRestingHr }, { p, v -> p.copy(chartColorRestingHr = v) }),
+    Systolic("Systolic", { it.chartColorSystolic }, { p, v -> p.copy(chartColorSystolic = v) }),
+    Diastolic("Diastolic", { it.chartColorDiastolic }, { p, v -> p.copy(chartColorDiastolic = v) }),
+    SleepDeep("Sleep: deep", { it.chartColorSleepDeep }, { p, v -> p.copy(chartColorSleepDeep = v) }),
+    SleepLight("Sleep: light", { it.chartColorSleepLight }, { p, v -> p.copy(chartColorSleepLight = v) }),
+    SleepRem("Sleep: REM", { it.chartColorSleepRem }, { p, v -> p.copy(chartColorSleepRem = v) }),
+    SleepAwake("Sleep: awake", { it.chartColorSleepAwake }, { p, v -> p.copy(chartColorSleepAwake = v) }),
 }
 
 private enum class ColorTarget(val label: String, val default: Int) {

@@ -2,6 +2,7 @@ package com.sysadmindoc.ruledeck.ui.gengoshima
 
 import com.opentasker.ui.gengoshima.hiragana
 import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.i18n.trc
 import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
 import android.media.MediaPlayer
 import android.os.Handler
@@ -70,10 +71,10 @@ import androidx.compose.ui.draw.clip
  * for him; yellow is the app's own ink, for "to voice"; red only for a failure.
  */
 internal enum class CardState(val colour: Color?, val label: String) {
-    TO_TRANSLATE(Color(0xFFFF8C00), "訳し直し待ち / to translate"),
-    TO_SPLIT(Color(0xFF1E5AFF), "分け直し待ち / to re-split"),
-    TO_VOICE(Color(0xFFFFFF00), "音声待ち / to voice"),
-    FAILED(Color(0xFFFF0000), "失敗 / failed"),
+    TO_TRANSLATE(Color(0xFFFF8C00), "To translate again"),
+    TO_SPLIT(Color(0xFF1E5AFF), "To re-split"),
+    TO_VOICE(Color(0xFFFFFF00), "To voice"),
+    FAILED(Color(0xFFFF0000), "Failed"),
     READY(null, ""),
     ;
 
@@ -218,10 +219,10 @@ internal fun SentenceCard(
         // What it is waiting for, and what was done by hand — in words.
         val marks = listOfNotNull(
             (tr(state.label) to state.colour).takeIf { state != CardState.READY },
-            (tr("作業中… / working…") to MaterialTheme.colorScheme.primary).takeIf { working },
-            (tr("暗記待ち / to 暗記") to dim).takeIf { ankiWaiting && state == CardState.READY },
-            (tr("手書きの日本語 / hand-written") to dim).takeIf { s.jaEdited },
-            (tr("手で分けた / split by hand") to dim).takeIf { s.wordsEdited },
+            (tr("Working…") to MaterialTheme.colorScheme.primary).takeIf { working },
+            (tr("Waiting for 暗記") to dim).takeIf { ankiWaiting && state == CardState.READY },
+            (tr("Hand-written Japanese") to dim).takeIf { s.jaEdited },
+            (tr("Split by hand") to dim).takeIf { s.wordsEdited },
         )
         if (marks.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -238,34 +239,34 @@ internal fun SentenceCard(
                 onClick = { player.toggle(s.id, true, s.enAudioPath) }, enabled = s.enAudioPath.isNotEmpty(),
             )
             ActionPill(
-                "日本語", if (jaOn) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                tr("Japanese"), if (jaOn) Icons.Filled.Stop else Icons.Filled.PlayArrow,
                 onClick = { player.toggle(s.id, false, s.audioPath) }, enabled = s.audioPath.isNotEmpty(),
             )
             val finish = when {
-                state == CardState.TO_VOICE -> tr("声にする / voice it")
-                state != CardState.READY -> tr("仕上げる / finish")
-                ankiWaiting -> tr("暗記へ / to 暗記")
+                state == CardState.TO_VOICE -> tr("Voice it")
+                state != CardState.READY -> tr("Finish")
+                ankiWaiting -> tr("Send to 暗記")
                 else -> null
             }
             if (finish != null) ActionPill(finish, Icons.Filled.DoneAll, onClick = onFinish, enabled = !working)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onUp, enabled = !first) { Icon(Icons.Filled.ArrowUpward, "上へ") }
-            IconButton(onClick = onDown, enabled = !last) { Icon(Icons.Filled.ArrowDownward, "下へ") }
-            IconButton(onClick = onMove, enabled = canMove && !working) { Icon(Icons.Filled.DriveFileMove, tr("別の島へ / move")) }
-            IconButton(onClick = onDelete, enabled = !working) { Icon(Icons.Filled.Delete, tr("消す / delete"), tint = role(UiRole.DELETE)) }
+            IconButton(onClick = onUp, enabled = !first) { Icon(Icons.Filled.ArrowUpward, tr("Move up")) }
+            IconButton(onClick = onDown, enabled = !last) { Icon(Icons.Filled.ArrowDownward, tr("Move down")) }
+            IconButton(onClick = onMove, enabled = canMove && !working) { Icon(Icons.Filled.DriveFileMove, tr("Move to another island")) }
+            IconButton(onClick = onDelete, enabled = !working) { Icon(Icons.Filled.Delete, trc("islands", "Delete"), tint = role(UiRole.DELETE)) }
             Box(Modifier.weight(1f))
             var menu by remember { mutableStateOf(false) }
             Box {
-                IconButton(onClick = { menu = true }, enabled = !working) { Icon(Icons.Filled.MoreVert, tr("その他 / more")) }
+                IconButton(onClick = { menu = true }, enabled = !working) { Icon(Icons.Filled.MoreVert, tr("More")) }
                 ThemedDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     val items = listOfNotNull(
-                        (tr("分けるだけ / split only — check before voicing") to SentenceAction.SPLIT_ONLY)
+                        (tr("Split only — check before voicing") to SentenceAction.SPLIT_ONLY)
                             .takeIf { state == CardState.TO_TRANSLATE || state == CardState.TO_SPLIT },
-                        (tr("訳し直す / translate again") to SentenceAction.TRANSLATE_AGAIN).takeIf { s.en.isNotBlank() },
-                        (tr("分け直す / re-split") to SentenceAction.RESPLIT).takeIf { s.ja.isNotBlank() },
-                        (tr("声を作り直す / re-voice both") to SentenceAction.REVOICE).takeIf { s.ja.isNotBlank() },
-                        (tr("暗記を更新 / update in 暗記") to SentenceAction.ANKI).takeIf { state == CardState.READY },
+                        (tr("Translate again") to SentenceAction.TRANSLATE_AGAIN).takeIf { s.en.isNotBlank() },
+                        (tr("Re-split") to SentenceAction.RESPLIT).takeIf { s.ja.isNotBlank() },
+                        (tr("Re-voice both") to SentenceAction.REVOICE).takeIf { s.ja.isNotBlank() },
+                        (tr("Update in 暗記") to SentenceAction.ANKI).takeIf { state == CardState.READY },
                     )
                     items.forEach { (label, a) ->
                         // Each row says what it does by its icon's colour: the three that rewrite
@@ -287,7 +288,7 @@ internal fun SentenceCard(
 
 @Composable
 private fun SmallEditPill(enabled: Boolean, onClick: () -> Unit) {
-    IconButton(onClick = onClick, enabled = enabled) { Icon(Icons.Filled.Edit, tr("直す / edit")) }
+    IconButton(onClick = onClick, enabled = enabled) { Icon(Icons.Filled.Edit, trc("islands", "Edit")) }
 }
 
 @Composable
@@ -311,24 +312,24 @@ internal fun SourceEditDialog(s: GengoshimaSentenceEntity, onDismiss: () -> Unit
     var language by remember { mutableStateOf(GengoshimaLanguage.normalize(s.language)) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("原文を直す / Edit the source")) },
+        title = { Text(tr("Edit the source")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(tr("原文の言語 / source language"), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Source language"), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LanguageChip(language, onClick = { language = GengoshimaLanguage.toggle(language) })
                 }
-                OutlinedTextField(en, { en = it }, label = { Text(tr("原文（%1\$s） / Source", GengoshimaLanguage.japaneseName(language))) })
+                OutlinedTextField(en, { en = it }, label = { Text(tr("Source (%1\$s)", GengoshimaLanguage.japaneseName(language))) })
                 Text(
                     tr(
-                        "直すと訳し直し待ちになります。「仕上げる」で訳して声にします。\nSaved, it waits to be translated again; 「仕上げる」 translates and voices it.",
+                        "Saved, it waits to be translated again; “Finish” translates and voices it.",
                     ),
                     fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        confirmButton = { Button(onClick = { onSave(en.trim(), language) }, enabled = en.isNotBlank()) { Text("保存") } },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("やめる") } },
+        confirmButton = { Button(onClick = { onSave(en.trim(), language) }, enabled = en.isNotBlank()) { Text(tr("Save")) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -338,20 +339,20 @@ internal fun JapaneseEditDialog(s: GengoshimaSentenceEntity, onDismiss: () -> Un
     var ja by remember { mutableStateOf(s.ja) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("日本語を直す / Edit the Japanese")) },
+        title = { Text(tr("Edit the Japanese")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(ja, { ja = it }, label = { Text(tr("日本語 / Japanese")) })
+                OutlinedTextField(ja, { ja = it }, label = { Text(tr("Japanese")) })
                 Text(
                     tr(
-                        "その通りに残します。単語分けと振り仮名は作り直し、手で直した読みは同じ語に残ります。\nKept exactly. The words and furigana are made again; a reading you set stays on the same word.",
+                        "Kept exactly. The words and furigana are made again; a reading you set stays on the same word.",
                     ),
                     fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        confirmButton = { Button(onClick = { onSave(ja.trim()) }, enabled = ja.isNotBlank()) { Text("保存") } },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("やめる") } },
+        confirmButton = { Button(onClick = { onSave(ja.trim()) }, enabled = ja.isNotBlank()) { Text(tr("Save")) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -368,7 +369,7 @@ internal fun WordDialog(tokens: List<Translator.Token>, k: Int, onDismiss: () ->
     var readingB by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("語を直す / Edit the word — %1\$s", t.surface)) },
+        title = { Text(tr("Edit the word — %1\$s", t.surface)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (t.gloss.isNotBlank() || t.base != t.surface) {
@@ -376,13 +377,13 @@ internal fun WordDialog(tokens: List<Translator.Token>, k: Int, onDismiss: () ->
                 }
                 val cut = cutAt
                 if (cut == null) {
-                    OutlinedTextField(reading, { reading = it }, label = { Text(tr("振り仮名 / furigana")) }, singleLine = true)
+                    OutlinedTextField(reading, { reading = it }, label = { Text(tr("Furigana")) }, singleLine = true)
                     Text(
-                        tr("声もこの読みで作ります（例: 生 → なま）。\nThe voice reads it this way too (e.g. 生 → なま)."),
+                        tr("The voice reads it this way too (e.g. 生 → なま)."),
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (t.surface.length > 1) {
-                        Text(tr("ここで切る / cut after:"), fontSize = 14.sp)
+                        Text(tr("Cut after:"), fontSize = 14.sp)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             for (at in 1 until t.surface.length) {
                                 StateMarkButton("${t.surface.take(at)}｜${t.surface.drop(at)}") {
@@ -395,8 +396,8 @@ internal fun WordDialog(tokens: List<Translator.Token>, k: Int, onDismiss: () ->
                         }
                     }
                 } else {
-                    OutlinedTextField(readingA, { readingA = it }, label = { Text("${t.surface.take(cut)} の振り仮名") }, singleLine = true)
-                    OutlinedTextField(readingB, { readingB = it }, label = { Text("${t.surface.drop(cut)} の振り仮名") }, singleLine = true)
+                    OutlinedTextField(readingA, { readingA = it }, label = { Text(tr("Furigana of %1\$s", t.surface.take(cut))) }, singleLine = true)
+                    OutlinedTextField(readingB, { readingB = it }, label = { Text(tr("Furigana of %1\$s", t.surface.drop(cut))) }, singleLine = true)
                 }
             }
         },
@@ -407,16 +408,16 @@ internal fun WordDialog(tokens: List<Translator.Token>, k: Int, onDismiss: () ->
                     if (cut == null) WordEdit.setReading(tokens, k, reading)
                     else WordEdit.split(tokens, k, cut, readingA, readingB),
                 )
-            }) { Text(if (cutAt == null) "保存" else tr("切る / cut")) }
+            }) { Text(if (cutAt == null) "保存" else trc("islands", "Cut")) }
         },
         dismissButton = {
             Row {
                 if (cutAt != null) {
-                    OutlinedButton(onClick = { cutAt = null }) { Text(tr("戻る / back")) }
+                    OutlinedButton(onClick = { cutAt = null }) { Text(tr("Back")) }
                 } else if (k + 1 < tokens.size) {
-                    OutlinedButton(onClick = { onSave(WordEdit.joinNext(tokens, k)) }) { Text(tr("次とつなぐ / join next")) }
+                    OutlinedButton(onClick = { onSave(WordEdit.joinNext(tokens, k)) }) { Text(tr("Join with the next")) }
                 }
-                OutlinedButton(onClick = onDismiss) { Text("やめる") }
+                OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) }
             }
         },
     )

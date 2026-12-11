@@ -1,5 +1,6 @@
 package com.opentasker.ui.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.gengoshima.*
 import android.content.Context
 import android.content.Intent
@@ -141,14 +142,14 @@ internal fun ProgressPanelContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "言語島 — 訳と音声 / Translate & voice",
+                tr("言語島 — Translate & voice"),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
             if (p == null) {
-                Text("いま動いているものはありません。\nNothing is running.", fontSize = 17.sp)
-                Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("閉じる / Close", fontSize = 18.sp) }
+                Text(tr("Nothing is running."), fontSize = 17.sp)
+                Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text(tr("Close"), fontSize = 18.sp) }
                 return@Column
             }
 
@@ -171,7 +172,7 @@ internal fun ProgressPanelContent(
             }
             val end = p.finishedAt ?: now
             Text(
-                "経過 / elapsed ${elapsed(end - p.startedAt)}",
+                tr("Elapsed: %1\$s", elapsed(end - p.startedAt)),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -210,7 +211,7 @@ internal fun ProgressPanelContent(
 
             if (running) {
                 OutlinedButton(onClick = onHide, modifier = Modifier.fillMaxWidth()) {
-                    Text("隠す — 裏で続きます / Hide — it keeps running", fontSize = 16.sp)
+                    Text(tr("Hide — it keeps running"), fontSize = 16.sp)
                 }
                 // 中止, in red — the one pill here that ends something (白い熊, 2026-11-16). What the
                 // run has finished stays; the rest waits for the next run.
@@ -219,16 +220,16 @@ internal fun ProgressPanelContent(
                     modifier = Modifier.fillMaxWidth(),
                     colors = destructiveButtonColors(),
                 ) {
-                    Text("中止 / Cancel the run", fontSize = 16.sp)
+                    Text(tr("Cancel the run"), fontSize = 16.sp)
                 }
                 Text(
-                    "通知を押すとこの画面に戻ります。\nTap the notification to come back here.",
+                    tr("Tap the notification to come back here."),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
                 Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
-                    Text("閉じる / Close", fontSize = 18.sp)
+                    Text(tr("Close"), fontSize = 18.sp)
                 }
             }
         }
@@ -271,5 +272,5 @@ private fun StepRow(n: Int, step: GenerationRunner.Step) {
 
 private fun elapsed(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
-    return if (s >= 60) "${s / 60} 分 ${s % 60} 秒" else "$s 秒"
+    return if (s >= 60) tr("%1\$s min %2\$s s", s / 60, s % 60) else tr("%1\$s s", s)
 }

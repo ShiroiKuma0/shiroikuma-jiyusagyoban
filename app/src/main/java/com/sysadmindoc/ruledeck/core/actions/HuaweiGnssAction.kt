@@ -8,6 +8,13 @@ import com.opentasker.core.huawei.GnssForecastReminder
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PredictedSet
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
+import com.sysadmindoc.ruledeck.core.huawei.NO_LOC
+import com.sysadmindoc.ruledeck.core.huawei.PanelSay
+import com.sysadmindoc.ruledeck.core.huawei.of
+import com.sysadmindoc.ruledeck.core.huawei.plain
+import com.sysadmindoc.ruledeck.core.huawei.plus
+import com.sysadmindoc.ruledeck.core.huawei.said
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import java.io.File
 
 /**
@@ -128,7 +135,12 @@ class HuaweiGnssAction : Action {
             ctx.variables.set("${prefix}GnssBandHours", hoursLeft.toString())
             // Days AND hours, so the panel can be held up against the band's own screen without
             // arithmetic (白い熊, 2026-09-21) — and what that screen will be claiming, beside it.
-            ctx.variables.set("${prefix}GnssBandLeft", GnssForecastReminder.leftLabel(untilMs))
+            // In the language the 「健康」 windows show when it is written: a panel may print it,
+            // and nothing parses it (the 衛星予測 panel counts from GnssBandUntil by itself).
+            ctx.variables.set(
+                "${prefix}GnssBandLeft",
+                GnssForecastReminder.leftLabel(untilMs)[GnssForecastReminder.language(ctx.app)],
+            )
             // What the BAND will be saying is a question about when it took the set, which this
             // early read does not know — only the transfer below does. Left to that.
         }
@@ -190,13 +202,7 @@ class HuaweiGnssAction : Action {
         }
         if (predictedHeld > 0 && live == 0) {
             val until = expired.joinToString(", ")
-            ctx.variables.set(
-                "${prefix}PgnssAlert",
-                "THE WATCH WAS NOT GIVEN THE FORECAST — every file in the set is out of date " +
-                    "($until). Nothing was handed over: a dead set stops the watch asking for the " +
-                    "broadcast ephemeris it can still use, which is worse than giving it nothing. " +
-                    "Run 衛星更新 again to build a current one.",
-            )
+            PanelSay.set(ctx.variables, "${prefix}PgnssAlert", PanelSay.alertNotGiven.of(until))
             return fail(
                 ctx, prefix, store,
                 "NOT HANDED OVER — the whole predicted set is past its window ($until)",
@@ -218,6 +224,10 @@ class HuaweiGnssAction : Action {
         // 「衛星 再送」 exists precisely to hand over the set already on the phone, and it clears the
         // failure variables at its own start, so it never trips this.
         val standingAlert = ctx.variables.get("${prefix}PgnssAlert").orEmpty()
+        // Its display twin, carried with it. An alert written before the twin existed has none, and
+        // is then shown as it was written.
+        val standingShown = ctx.variables.get("${prefix}PgnssAlert${PanelSay.SHOWN}").orEmpty()
+            .ifEmpty { standingAlert }
         val buildFailureStanding = standingAlert.startsWith(NOT_REBUILT)
         val serveStale = args["serve_stale"]?.trim()?.lowercase() in setOf("1", "true", "yes", "on")
         if (buildFailureStanding && !serveStale && predictedHeld > 0) {
@@ -239,10 +249,9 @@ class HuaweiGnssAction : Action {
         args["min_hours"]?.trim()?.toLongOrNull()?.let { minHours ->
             val leftHours = if (windowEnd == 0L) -1L else (windowEnd - nowGps) / 3600
             if (predictedHeld > 0 && leftHours < minHours) {
-                ctx.variables.set(
-                    "${prefix}PgnssAlert",
-                    "THE SET ON THE PHONE HAS ONLY $leftHours h LEFT, and this run wanted at least " +
-                        "$minHours. Nothing was handed over. Rebuild with 衛星 生成.",
+                PanelSay.set(
+                    ctx.variables, "${prefix}PgnssAlert",
+                    PanelSay.alertTooOld.of(leftHours, minHours),
                 )
                 GnssForecastReminder.refusedStaleSet(
                     ctx.app,
@@ -262,18 +271,18 @@ class HuaweiGnssAction : Action {
         // that gap is what cost four days in September 2026 — see [bandHoldsUntil].
         val bandLeftHours = bandHoldsUntil(mirror)
             ?.let { (it - System.currentTimeMillis()) / 3_600_000L }
-        ctx.variables.set(
-            "${prefix}PgnssAlert",
+        // The alert and its display twin: the English is what the page and the next serve match,
+        // the twin is the same thing in the panel's language. See [PanelSay].
+        PanelSay.set(
+            ctx.variables, "${prefix}PgnssAlert",
             when {
                 // Never overwritten with silence: see the block above. Kept even when this run is
                 // allowed to proceed, because the set it is serving is still the one nobody rebuilt.
-                buildFailureStanding -> standingAlert
-                bandLeftHours == null -> ""
-                bandLeftHours < 0 -> "THE WATCH'S FORECAST RAN OUT ${-bandLeftHours} h AGO — it has " +
-                    "been fixing the slow way since. Press 更新 on the watch while this is open."
-                bandLeftHours < BAND_WARN_HOURS -> "The watch's forecast has $bandLeftHours h left. " +
-                    "Press 更新 on the watch while this is open."
-                else -> ""
+                buildFailureStanding -> standingAlert.let { Loc(it, standingShown, standingShown) }
+                bandLeftHours == null -> NO_LOC
+                bandLeftHours < 0 -> PanelSay.alertRanOut.of(-bandLeftHours)
+                bandLeftHours < BAND_WARN_HOURS -> PanelSay.alertRunningOut.of(bandLeftHours)
+                else -> NO_LOC
             },
         )
 
@@ -309,18 +318,26 @@ class HuaweiGnssAction : Action {
         fun panelSet(name: String, value: String) {
             if (panel) ctx.variables.set("$prefix$name", value)
         }
+        /** A matched panel variable and its display twin, written together — see [PanelSay.set]. */
+        fun panelBoth(name: String, loc: Loc) {
+            if (panel) PanelSay.set(ctx.variables, "$prefix$name", loc)
+        }
         /** The heartbeat and the run clock, which the panel uses to tell a live run from a corpse. */
         fun panelBeat() {
             if (!panel) return
             val now = System.currentTimeMillis()
             ctx.variables.set("${prefix}PgnssHeartbeat", now.toString())
-            ctx.variables.set("${prefix}PgnssElapsed", hms((now - runStartedAt) / 1000))
+// The panel's clock is only shown, so it is in the panel's language.
+            ctx.variables.set(
+                "${prefix}PgnssElapsed",
+                PanelSay.shown(PanelSay.duration((now - runStartedAt) / 1000)),
+            )
         }
         // Live state for a scene to bind to. A transfer is a minute of silence otherwise, and the
         // band's own screen sits at 0 % throughout, so without this there is nothing to look at.
         val lines = ArrayDeque<String>()
         ctx.variables.set("${prefix}GnssLog", "")
-        ctx.variables.set("${prefix}GnssPhase", "Starting")
+        ctx.variables.set("${prefix}GnssPhase", PanelSay.tr("Starting"))
         fun progress(phase: String, line: String?) {
             ctx.variables.set("${prefix}GnssPhase", phase)
             panelBeat()
@@ -333,11 +350,11 @@ class HuaweiGnssAction : Action {
         val clock = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
         ctx.variables.set("${prefix}GnssSince", clock.format(java.util.Date()))
         ctx.variables.set("${prefix}GnssRunning", "0s")
-        if (pruned > 0) progress("Staging", "removed $pruned stale predicted file(s) from the store")
+        if (pruned > 0) progress(PanelSay.shown(PanelSay.staging), "removed $pruned stale predicted file(s) from the store")
         if (expired.isNotEmpty()) {
-            progress("Staging", "past its window, offered anyway: ${expired.joinToString(", ")}")
+            progress(PanelSay.shown(PanelSay.staging), "past its window, offered anyway: ${expired.joinToString(", ")}")
         }
-        progress("Offering ${files.size} file(s)", "Ready: ${files.keys.joinToString(", ")}")
+        progress(PanelSay.shown(PanelSay.offering.of(files.size)), "Ready: ${files.keys.joinToString(", ")}")
         val announce = args["announce"]?.trim()?.lowercase() !in setOf("0", "false", "no", "off")
         // Whether the predicted set is on the table. If it is, the band merely taking its 7 KB
         // broadcast file — which it asks for on its own whenever it wants a fix — is NOT this
@@ -349,8 +366,11 @@ class HuaweiGnssAction : Action {
         // the band takes that seventh on its own errand and may simply not want it.
         val target = if (predictedOffered) predicted else files.keys.toList()
         panelSet("PgnssSteps", "done,done,run,wait")
-        panelSet("PgnssPhase", "Waiting for the watch")
-        panelSet("PgnssDetail", "${files.size} file(s) ready · ${files.values.sumOf { it.size } / 1024} KB")
+        panelSet("PgnssPhase", PanelSay.tr("Waiting for the watch"))
+        panelSet(
+            "PgnssDetail",
+            PanelSay.shown(PanelSay.filesReady.of(files.size, files.values.sumOf { it.size } / 1024)),
+        )
         panelSet("PgnssCount", "0/${files.size}")
         panelSet("PgnssPct", "90")
         panelBeat()
@@ -370,9 +390,9 @@ class HuaweiGnssAction : Action {
                 val predictedServed = served.any { it.startsWith(HuaweiSyncRunner.PGNSS_PREFIX) }
                 if (!predictedOffered || predictedServed) {
                     panelSet("PgnssSteps", "done,done,done,run")
-                    panelSet("PgnssPhase", "The watch is taking the files")
+                    panelSet("PgnssPhase", PanelSay.shown(PanelSay.taking))
                 } else {
-                    panelSet("PgnssPhase", "Waiting for the watch")
+                    panelSet("PgnssPhase", PanelSay.tr("Waiting for the watch"))
                 }
                 panelSet("PgnssDetail", served.joinToString(", "))
                 panelSet("PgnssCount", "${served.count { it in target }}/${target.size}")
@@ -392,45 +412,43 @@ class HuaweiGnssAction : Action {
             },
         ).fold(
             onSuccess = { r ->
-                val text = buildString {
-                    append(if (r.asked) "watch asked" else "watch did not ask")
-                    r.source?.let { append(" for $it") }
-                    append(" · offered ${files.size} file(s), ${files.values.sumOf { it.size }} B")
-                    if (fresh > 0) append(" ($fresh from the app's own store)")
-                    if (r.served.isEmpty()) {
-                        append(" · the watch took NOTHING")
-                    } else {
-                        append(" · it took ${r.served.joinToString(", ")} (${r.bytes} B)")
-                    }
-                    if (r.detail.isNotEmpty()) append(" · ${r.detail}")
-                }
+                // One line, in every language. Its English — `text`, word for word what this has
+                // always said — is the summary, the stored result and the log line; the panel's
+                // language goes only into the display twins.
+                val said = summaryOf(
+                    asked = r.asked, source = r.source, offered = files.size,
+                    offeredBytes = files.values.sumOf { it.size }, fresh = fresh,
+                    served = r.served, servedBytes = r.bytes, detail = r.detail,
+                )
+                val text = said.en
                 // Taking ONLY the broadcast file is not this action's job done. The band asks for
                 // that on its own whenever it wants a fix; the predicted set is what the run exists
                 // to deliver, and it arrives only after Update is pressed on the band.
                 val onlyBroadcast = predictedOffered &&
                     r.served.isNotEmpty() && r.served.none { it.startsWith(HuaweiSyncRunner.PGNSS_PREFIX) }
-                progress(if (r.served.isEmpty()) "Nothing taken" else "Done", null)
+                progress(
+                    if (r.served.isEmpty()) PanelSay.shown(PanelSay.nothingTaken) else PanelSay.tr("Done"),
+                    null,
+                )
                 if (r.served.isEmpty() || onlyBroadcast) {
                     panelSet("PgnssSteps", "done,done,fail,wait")
-                    panelSet(
+                    panelBoth(
                         "PgnssFailed",
-                        if (onlyBroadcast) {
-                            "On the watch: it took only the broadcast file and never asked for the " +
-                                "forecast — press Update on the watch while this is open"
-                        } else {
-                            "On the watch: the watch took nothing"
-                        },
+                        PanelSay.failedAt.of(
+                            PanelSay.steps[2],
+                            if (onlyBroadcast) PanelSay.whyOnlyBroadcast else PanelSay.whyTookNothing,
+                        ),
                     )
                 } else {
                     panelSet("PgnssSteps", "done,done,done,done")
-                    panelSet("PgnssPhase", "Transferred")
+                    panelSet("PgnssPhase", PanelSay.shown(PanelSay.transferred))
                     panelSet("PgnssDetail", "")
                     panelSet("PgnssCount", "${r.served.count { it in target }}/${target.size}")
                     panelSet("PgnssPct", "100")
-                    panelSet("PgnssResult", text)
+                    panelBoth("PgnssResult", said)
                 }
                 panelBeat()
-                ctx.variables.set("${prefix}GnssSummary", text)
+                PanelSay.set(ctx.variables, "${prefix}GnssSummary", said)
                 ctx.variables.set("${prefix}GnssServed", r.served.joinToString(","))
                 // Stats for the result panel: a watch that ran for half an hour should be able to
                 // say WHEN it caught the band and how long that took, not merely that it did.
@@ -476,7 +494,7 @@ class HuaweiGnssAction : Action {
                     )
                     ctx.variables.set(
                         "${prefix}GnssBandLeft",
-                        GnssForecastReminder.leftLabel(unixOf(windowEnd)),
+                        GnssForecastReminder.leftLabel(unixOf(windowEnd))[GnssForecastReminder.language(ctx.app)],
                     )
                     // THE BAND COUNTS FROM RECEIPT, and this is the moment of it. Recorded so the
                     // panel can print what its screen will be claiming beside what the data has —
@@ -488,7 +506,7 @@ class HuaweiGnssAction : Action {
                         "${prefix}GnssBandClaims",
                         GnssForecastReminder.leftLabel(
                             receivedAt + GnssForecastReminder.BAND_WINDOW_HOURS * 3_600_000L,
-                        ),
+                        )[GnssForecastReminder.language(ctx.app)],
                     )
                     // AND THE BANNER COMES DOWN. It was raised before the wait, from what the band
                     // was holding THEN — "THE BAND'S FORECAST RAN OUT n h AGO" — and nothing
@@ -497,6 +515,7 @@ class HuaweiGnssAction : Action {
                     // band holds a live forecast now; that is the whole of what the banner exists to
                     // say, and it has nothing left to say.
                     ctx.variables.set("${prefix}PgnssAlert", "")
+                    ctx.variables.set("${prefix}PgnssAlert${PanelSay.SHOWN}", "")
                     // SAY IT, AND COME BACK AND SAY IT AGAIN. A window written to a file and a
                     // variable is a window nobody reads: on 2026-09-21 白い熊 walked five hours past
                     // the end of a forecast while the band's own screen promised eighteen more, and
@@ -508,16 +527,22 @@ class HuaweiGnssAction : Action {
                 // Offering data the band declines is not success. Saying so here is the whole
                 // lesson of the weather bug: a transfer that reports "sent" while the band kept
                 // nothing is indistinguishable from one that worked.
-                if (r.served.isEmpty() || onlyBroadcast) fail(ctx, prefix, store, text)
+                if (r.served.isEmpty() || onlyBroadcast) fail(ctx, prefix, store, said)
                 else ActionResult.Success
             },
             onFailure = {
                 val why = it.message ?: it::class.java.simpleName
+                // The same reason in every language when it is the sync's own; a foreign
+                // exception keeps its words.
+                val said = if (it.message == null) plain(why) else it.said()
                 panelSet("PgnssSteps", "done,done,fail,wait")
-                panelSet("PgnssFailed", "On the watch: $why")
+                panelBoth(
+                    "PgnssFailed",
+                    PanelSay.failedAt.of(PanelSay.steps[2], said).let { loc -> Loc("On the watch: $why", loc.ja, loc.cs) },
+                )
                 panelBeat()
                 recordServed(mirror, "FAILED · $why", ctx.logger)
-                fail(ctx, prefix, store, why)
+                fail(ctx, prefix, store, Loc(why, said.ja, said.cs))
             },
         )
     }
@@ -541,8 +566,16 @@ class HuaweiGnssAction : Action {
         }.getOrElse { raw }   // a bad gzip is served as-is; the band's CRC check is the real gate
     }
 
-    private fun fail(ctx: ActionContext, prefix: String, store: String?, why: String): ActionResult {
-        ctx.variables.set("${prefix}GnssSummary", why)
+    private fun fail(ctx: ActionContext, prefix: String, store: String?, why: String): ActionResult =
+        fail(ctx, prefix, store, plain(why))
+
+    /**
+     * [said] in every language: its English is the summary, the stored result, the log line and the
+     * failure; the panel's language goes only into the summary's display twin.
+     */
+    private fun fail(ctx: ActionContext, prefix: String, store: String?, said: Loc): ActionResult {
+        val why = said.en
+        PanelSay.set(ctx.variables, "${prefix}GnssSummary", said)
         store?.let { ctx.variables.set(it, why) }
         ctx.logger("Huawei GNSS failed: $why")
         return ActionResult.Failure(why)
@@ -551,6 +584,38 @@ class HuaweiGnssAction : Action {
     internal companion object {
         /** Enough to see what happened, few enough to stay readable on a phone panel. */
         const val MAX_LOG_LINES = 12
+
+        /**
+         * What a hand-over came to, as one line in every language.
+         *
+         * The English is word for word the summary this action has always written — it is what
+         * `%HUAWEI_GnssSummary`, the stored result, the run log and 「衛星 診断」 hold. [detail] is
+         * the sync's own trace and stays as it is in every language.
+         */
+        internal fun summaryOf(
+            asked: Boolean,
+            source: String?,
+            offered: Int,
+            offeredBytes: Int,
+            fresh: Int,
+            served: List<String>,
+            servedBytes: Int,
+            detail: String,
+        ): Loc {
+            var said = when {
+                // The English has always glued the source on whether or not the watch asked.
+                source != null && asked -> PanelSay.watchAskedFor.of(source)
+                source != null -> PanelSay.watchDidNotAsk + plain(" for $source")
+                asked -> PanelSay.watchAsked
+                else -> PanelSay.watchDidNotAsk
+            }
+            said += PanelSay.offered.of(offered, offeredBytes)
+            if (fresh > 0) said += PanelSay.fromOwnStore.of(fresh)
+            said += if (served.isEmpty()) PanelSay.tookNothing
+            else PanelSay.tookFiles.of(served.joinToString(", "), servedBytes)
+            if (detail.isNotEmpty()) said += " · $detail"
+            return said
+        }
 
         /**
          * How a failed BUILD announces itself, written by `huawei.pgnss` and read here.

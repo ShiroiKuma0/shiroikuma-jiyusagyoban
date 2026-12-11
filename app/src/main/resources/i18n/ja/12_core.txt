@@ -551,3 +551,85 @@
 : %1$s：非対応
 = %1$s: needs %2$s
 : %1$s：%2$sが必要
+
+# RunLogScreenContent.kt — the rows the engine writes itself (ENGINE_TRACE_LABELS)
+= permission check
+: 権限の確認
+= action classification
+: アクションの分類
+= action capability
+: アクションの対応状況
+= flow control
+: フロー制御
+= collision policy
+: 衝突時の扱い
+
+# ActiveAutomationViewModel.kt — errors that reach the screen through “Error: %1$s”
+= Review imported automation powers before enabling this profile.
+: このプロファイルを有効にする前に、インポートした自動化の権限を確認してください。
+= Unable to open export destination
+: エクスポート先を開けません
+= Clipboard service is unavailable
+: クリップボードを利用できません
+= Unable to open the selected file (%1$s)
+: 選んだファイルを開けません（%1$s）
+= %1$s: the file is larger than %2$s MB
+: %1$s：ファイルが %2$s MB を超えています
+
+# ActiveAutomationViewModel.kt — the kinds of file named in those two errors (shown through tr(label))
+= import
+: インポートファイル
+= MacroDroid backup
+: MacroDroid のバックアップ
+= Tasker XML file
+: Tasker の XML ファイル
+
+# AppShutdown.kt — the Run Log row of a shutdown
+= Shutdown — the app was shut down
+: 終了 — アプリを終了しました
+= Shutdown
+: 終了
+= Run on exit: %1$s
+: 終了時に実行：%1$s
+= none completed
+: 完了したものはありません
+= still running after %1$s s: %2$s
+: %1$s 秒たっても実行中：%2$s
+= configured but missing: %1$s
+: 設定されているが見つからない：%1$s
+= Left running: %1$s
+: 動いたまま残ったもの：%1$s
+= Nothing was left running.
+: 動いたまま残ったものはありません。
+
+# EngineShutdown.kt — the Run Log row of an entry point refused while the app is stopped
+= Stopped — refused “%1$s”
+: 停止中 — 「%1$s」を断りました
+= Stopped
+: 停止中
+= The app was shut down from the overflow menu, so “%1$s” was declined instead of restarting the engine. Open 白い熊 自由作業盤 to start it again.
+: アプリはメニューから終了されているため、エンジンを再び起動せずに「%1$s」を断りました。再開するには 白い熊 自由作業盤 を開いてください。
+
+# EngineShutdown.refuse(…) — what was refused (shown through tr(what))
+= widget / shortcut tap
+: ウィジェット／ショートカットのタップ
+= external intent (run task)
+: 外部インテント（タスクの実行）
+= per-minute tick
+: 毎分の時刻合図
+= adb bridge (run task)
+: adb ブリッジ（タスクの実行）
+= guide link (run task)
+: ガイドのリンク（タスクの実行）
+= quick-settings tile
+: クイック設定タイル
+
+# TaskRunActivity.kt
+= 白い熊 自由作業盤 is stopped — open the app to start it again.
+: 白い熊 自由作業盤 は停止中です — 再開するにはアプリを開いてください。
+
+# SettingsBackup.kt — import errors
+= No selected categories found in this archive.
+: このアーカイブには、選択したカテゴリがひとつもありません。
+= This ZIP carries no workspace export (%1$s).
+: この ZIP にはワークスペースのエクスポート（%1$s）が入っていません。

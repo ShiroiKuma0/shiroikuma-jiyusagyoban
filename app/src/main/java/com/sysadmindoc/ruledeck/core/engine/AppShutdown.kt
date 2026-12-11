@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import com.sysadmindoc.ruledeck.i18n.tr
 
 /**
  * "Exit app fully" — the ordered teardown behind the top-bar overflow item.
@@ -113,32 +114,41 @@ object AppShutdown {
     }
 
     private fun logReport(context: Context, report: Report) {
-        val message = buildString {
-            append("Run on exit: ")
-            append(if (report.ran.isEmpty()) "none completed" else report.ran.joinToString())
-            if (report.timedOut.isNotEmpty()) {
-                append(" · still running after ${EXIT_TASK_TIMEOUT_MS / 1000}s: ${report.timedOut.joinToString()}")
+        // The record of the shutdown is written twice: in English for the log file, and in the app's
+        // language for the Run Log row, which is what 白い熊 reads.
+        fun text(translated: Boolean): String {
+            fun t(text: String, vararg args: Any?) = if (translated) tr(text, *args) else String.format(text, *args)
+            return buildString {
+                append(t("Run on exit: %1\$s", if (report.ran.isEmpty()) t("none completed") else report.ran.joinToString()))
+                if (report.timedOut.isNotEmpty()) {
+                    append(" · ").append(t("still running after %1\$s s: %2\$s", EXIT_TASK_TIMEOUT_MS / 1000, report.timedOut.joinToString()))
+                }
+                if (report.missing.isNotEmpty()) {
+                    append(" · ").append(t("configured but missing: %1\$s", report.missing.joinToString()))
+                }
+                val left = when {
+                    !translated -> RuntimeInventory.describe(report.leftovers)
+                    report.leftovers.isEmpty() -> tr("Nothing was left running.")
+                    else -> report.leftovers.joinToString("; ") { "${tr(it.kind.title)}: ${it.label} (${it.detail})" }
+                }
+                append(" · ").append(t("Left running: %1\$s", left))
             }
-            if (report.missing.isNotEmpty()) {
-                append(" · configured but missing: ${report.missing.joinToString()}")
-            }
-            append(" · Left running: ")
-            append(RuntimeInventory.describe(report.leftovers))
         }
-        AppLogger.info(TAG, message)
+        val message = text(translated = true)
+        AppLogger.info(TAG, text(translated = false))
         io.launch {
             runCatching {
                 insertRunLog(
                     RuleDeckApp_NoHilt.db,
                     RunLogEntry(
                         taskId = 0,
-                        taskName = "終了 — app shut down",
+                        taskName = tr("Shutdown — the app was shut down"),
                         timestamp = System.currentTimeMillis(),
                         durationMs = 0,
                         success = report.clean,
                         message = message,
                         source = "system",
-                        sourceLabel = "Shutdown",
+                        sourceLabel = tr("Shutdown"),
                     ),
                 )
             }.onFailure { AppLogger.warn(TAG, "Could not write the shutdown report: ${it.message}") }

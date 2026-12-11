@@ -1,5 +1,6 @@
 package com.opentasker.ui.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.trc
 import com.sysadmindoc.ruledeck.ui.gengoshima.*
 import android.content.Context
 import android.content.Intent
@@ -163,14 +164,14 @@ private fun EntryScreen(onClose: () -> Unit, onGenerate: () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text("言語島 — 文を入れる", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text(tr("言語島 — Write sentences"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Text(
-                    status ?: tr("書き終えたら下の「訳して音声を作る」/ when done, press Translate & voice below"),
+                    status ?: tr("When done, press “Translate & voice” below"),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            HeaderPill("閉じる", onClose)
+            HeaderPill(tr("Close"), onClose)
         }
 
         // Walk-captured sentences waiting for an island (kxkb → 未分類).
@@ -178,7 +179,7 @@ private fun EntryScreen(onClose: () -> Unit, onGenerate: () -> Unit) {
         if (inboxCount > 0) {
             val context = androidx.compose.ui.platform.LocalContext.current
             OutlinedButton(onClick = { context.startActivity(GengoshimaInboxActivity.intent(context)) }, modifier = Modifier.fillMaxWidth()) {
-                Text(tr("未分類 (%1\$s) — 島に入れる / file captured sentences", inboxCount))
+                Text(tr("Unfiled (%1\$s) — file captured sentences", inboxCount))
             }
         }
 
@@ -186,17 +187,17 @@ private fun EntryScreen(onClose: () -> Unit, onGenerate: () -> Unit) {
             items(islands, key = { it.id }) { i ->
                 SelectionChip(label = islandLabel(i), selected = i.id == selected, onSelect = { selected = i.id })
             }
-            item { OutlinedButton(onClick = { newIsland = true }) { Text("＋ 新しい島") } }
+            item { OutlinedButton(onClick = { newIsland = true }) { Text(tr("+ New island")) } }
             item {
                 // Vocabulary and sentences another chat handed over as text, pasted in one go.
                 val context = androidx.compose.ui.platform.LocalContext.current
-                OutlinedButton(onClick = { context.startActivity(GengoshimaImportActivity.intent(context)) }) { Text(tr("取り込む / Import")) }
+                OutlinedButton(onClick = { context.startActivity(GengoshimaImportActivity.intent(context)) }) { Text(trc("islands", "Import")) }
             }
         }
 
         if (island == null) {
             Text(
-                tr("まず島を作ってください — 話題ひとつにつき島ひとつ。\nMake an island first: one topic, one island."),
+                tr("Make an island first: one topic, one island."),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
@@ -207,27 +208,27 @@ private fun EntryScreen(onClose: () -> Unit, onGenerate: () -> Unit) {
                 textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp),
                 label = {
                     Text(
-                        if (language == GengoshimaLanguage.CS) tr("チェコ語の文 — Enter で追加 / Czech sentence, Enter adds it")
-                        else tr("英文 — Enter で追加 / English sentence, Enter adds it"),
+                        if (language == GengoshimaLanguage.CS) tr("Czech sentence — Enter adds it")
+                        else tr("English sentence — Enter adds it"),
                     )
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { add() }),
             )
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Button(onClick = { add() }, enabled = query.isNotEmpty()) { Text(tr("追加 / Add")) }
+                Button(onClick = { add() }, enabled = query.isNotEmpty()) { Text(tr("Add")) }
                 Spacer(Modifier.width(12.dp))
                 // What the next sentence is written in; tap to switch EN ⇄ CS.
                 LanguageChip(language, onClick = { language = GengoshimaLanguage.toggle(language) })
                 Spacer(Modifier.width(12.dp))
-                Text("${sentences.size} 文", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("%1\$s sentences", sentences.size), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
         LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (matches.isNotEmpty()) {
                 item {
-                    Text(tr("似た文がもうあります / already written:"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                    Text(tr("Already written:"), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                 }
                 items(matches, key = { "m${it.id}" }) { m ->
                     val where = islands.firstOrNull { it.id == m.islandId }
@@ -249,7 +250,7 @@ private fun EntryScreen(onClose: () -> Unit, onGenerate: () -> Unit) {
             onClick = onGenerate,
             enabled = waiting,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) { Text(tr("訳して音声を作る / Translate & voice"), fontSize = 18.sp) }
+        ) { Text(tr("Translate & voice"), fontSize = 18.sp) }
     }
 
     if (newIsland) {
@@ -296,7 +297,7 @@ private fun SentenceRow(s: GengoshimaSentenceEntity) {
         when {
             s.ja.isNotBlank() -> Text(mark + s.ja, fontSize = 17.sp, color = color)
             s.error.isNotBlank() -> Text("✕ " + s.error, fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
-            else -> Text(tr("訳待ち / to translate"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else -> Text(tr("To translate"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -307,20 +308,20 @@ internal fun NewIslandDialog(onDismiss: () -> Unit, onCreate: (String, String) -
     var register by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("新しい島 / New island")) },
+        title = { Text(tr("New island")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(en, { en = it }, label = { Text(tr("話題（英語） / Topic")) }, singleLine = true)
+                OutlinedTextField(en, { en = it }, label = { Text(tr("Topic (in English)")) }, singleLine = true)
                 OutlinedTextField(
                     register, { register = it },
-                    label = { Text(tr("話し方 / Register")) },
-                    placeholder = { Text(tr("例: 同僚に、丁寧に / to a colleague, polite")) },
+                    label = { Text(tr("Register")) },
+                    placeholder = { Text(tr("e.g. to a colleague, polite")) },
                 )
                 // Said up front, not only as a placeholder: a hint that appears once the field is
                 // tapped explains nothing to someone deciding whether to tap it (白い熊, 2026-09-30).
                 Text(
                     tr(
-                        "誰に・どんな場面で話すか。島の全文の丁寧さがこれで決まる。空なら丁寧（です／ます）。\nWho you're talking to, and how formally: it sets the politeness of every sentence in the island. Blank means polite (です／ます).",
+                        "Who you're talking to, and how formally: it sets the politeness of every sentence in the island. Blank means polite (です／ます).",
                     ),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -330,20 +331,20 @@ internal fun NewIslandDialog(onDismiss: () -> Unit, onCreate: (String, String) -
                 // Wraps rather than clips: the folded screen at 白い熊's font scale is narrow.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     REGISTER_PRESETS.forEach { (label, value) ->
-                        SelectionChip(label = label, selected = register == value, onSelect = { register = value })
+                        SelectionChip(label = trc("register", label), selected = register == value, onSelect = { register = value })
                     }
                 }
-                Text(tr("日本語の島名は訳と一緒に付きます。\nThe Japanese name comes with the translation."), fontSize = 13.sp)
+                Text(tr("The Japanese name comes with the translation."), fontSize = 13.sp)
             }
         },
-        confirmButton = { Button(onClick = { onCreate(en.trim(), register.trim()) }, enabled = en.isNotBlank()) { Text("作る") } },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("やめる") } },
+        confirmButton = { Button(onClick = { onCreate(en.trim(), register.trim()) }, enabled = en.isNotBlank()) { Text(tr("Create")) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
 /** The three registers most islands want; each chip writes its text into the Register field. */
 private val REGISTER_PRESETS = listOf(
-    "丁寧" to "polite (です／ます), everyday",
-    "くだけた" to "casual, plain form, to a friend",
-    "敬語" to "formal, with honorific and humble 敬語",
+    "Polite" to "polite (です／ます), everyday",
+    "Casual" to "casual, plain form, to a friend",
+    "Honorific" to "formal, with honorific and humble 敬語",
 )

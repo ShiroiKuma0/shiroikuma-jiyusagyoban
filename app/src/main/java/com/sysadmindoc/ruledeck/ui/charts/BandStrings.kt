@@ -347,11 +347,11 @@ object BandText {
         "Všechny noci a všechna hodnocení — řádků: %d, hodnocených: %d",
     )
     val registerNightsNote = Loc(
-        "Newest first. 体感 is the number you tapped. Night HR, the low, 実睡眠, HRV and blood oxygen are graded against published ranges — tap the i above for the cut points and their sources. 皮膚温, deep, deep+REM, bed HR, the swing and breathing are graded against your own recent nights, because no absolute band fits them. These are the same grades as everywhere else in 健康. A dash is a value the band never recorded; a row of dashes is a rating with no night beside it.",
+        "Newest first. Woke is the number you tapped. Night HR, the low, time asleep, HRV and blood oxygen are graded against published ranges — tap the i above for the cut points and their sources. Skin temperature, deep, deep+REM, bed HR, the swing and breathing are graded against your own recent nights, because no absolute band fits them. These are the same grades as everywhere else in 健康. A dash is a value the band never recorded; a row of dashes is a rating with no night beside it.",
         "新しい順。体感は押した数字そのもの。夜間心拍・最低心拍・実睡眠・心拍変動・血中酸素は公表された範囲で採点する — 区切りと出典は上の i を押せば出る。皮膚温・深い睡眠・深＋レム・就床心拍・振れ・呼吸数は自分自身の直近の夜と比べる。当てはまる絶対的な基準がないため。健康のほかの画面と同じ採点である。ダッシュはバンドが記録しなかった値、全部ダッシュの行は夜のない評価。",
-        "Nejnovější první. 体感 je číslo, na které jste klepli. Noční TF, minimum, 実睡眠, HRV a okysličení "
+        "Nejnovější první. Probuzení je číslo, na které jste klepli. Noční TF, minimum, doba spánku, HRV a okysličení "
             + "krve se hodnotí podle publikovaných rozsahů — hranice a jejich zdroje zobrazíte klepnutím "
-            + "na i výše. 皮膚温, hluboký spánek, hluboký+REM, TF při ulehnutí, rozkmit a dýchání se hodnotí "
+            + "na i výše. Teplota kůže, hluboký spánek, hluboký+REM, TF při ulehnutí, rozkmit a dýchání se hodnotí "
             + "podle vašich vlastních nedávných nocí, protože na ně žádné absolutní pásmo nesedí. Jde "
             + "o stejné stupně jako všude jinde v 健康. Pomlčka je hodnota, kterou náramek nezaznamenal; "
             + "řádek samých pomlček je hodnocení bez noci.",
@@ -365,10 +365,10 @@ object BandText {
     val bandsTitle = Loc("The bands, and where they come from", "この区切りと、その出典", "Pásma a jejich původ")
 
     /** A section of the panel: the metric, and the source line under its ladder. */
-    val bandsSleepTitle = Loc("実睡眠 — Time asleep", "実睡眠", "実睡眠 — Doba spánku")
-    val bandsHrTitle = Loc("夜間心拍 — Night HR", "夜間心拍", "夜間心拍 — Noční TF")
-    val bandsTempTitle = Loc("皮膚温 — Skin temperature", "皮膚温", "皮膚温 — Teplota kůže")
-    val bandsFeltTitle = Loc("体感 — How you felt", "体感", "体感 — Jak jste se cítili")
+    val bandsSleepTitle = Loc("Time asleep", "実睡眠", "Doba spánku")
+    val bandsHrTitle = Loc("Night HR", "夜間心拍", "Noční TF")
+    val bandsTempTitle = Loc("Skin temperature", "皮膚温", "Teplota kůže")
+    val bandsFeltTitle = Loc("How you felt", "体感", "Jak jste se cítili")
 
     // --- 実睡眠, rung by rung. The times are the actual cut points in RecoveryReference.
     val bandsSleep1 = Loc("7h00 – 9h00", "7時間00分 〜 9時間00分", "7:00 h – 9:00 h")
@@ -447,12 +447,12 @@ object BandText {
         "Číslo, na které jste klepli. Není co převádět ani s čím srovnávat — samo už je stupnicí.",
     )
     val bandsRingNote = Loc(
-        "These are the grades everywhere in 健康: the deviation strip, the 回復 card and the health index "
+        "These are the grades everywhere in 健康: the deviation strip, the Recovery card and the health index "
             + "colour and word the same number the same way. Where \"usual …\" is printed beside a "
             + "reading, that is your own recent range — a fact about your nights, not the grade.",
         "これが健康のどこでも同じ採点である。平常との差、回復のカード、健康指数は、同じ数字を同じ色と言葉で"
             + "示す。読み値の横の「平常 …」は自分の直近の範囲で、夜についての事実であって採点ではない。",
-        "Tyto stupně platí v 健康 všude: pás odchylek, karta 回復 i index zdraví vyjadřují stejné číslo "
+        "Tyto stupně platí v 健康 všude: pás odchylek, karta Zotavení i index zdraví vyjadřují stejné číslo "
             + "stejnou barvou a stejným slovem. Kde je vedle hodnoty uvedeno „obvykle …“, jde o váš "
             + "vlastní nedávný rozsah — fakt o vašich nocích, ne stupeň.",
     )
@@ -557,11 +557,11 @@ object BandText {
     )
     val bandsNotCounted = Loc(
         "Every column counts. A 4 or a 5 anywhere in a row is a reading graded bad, and the row's "
-            + "count — like the 回復 headline for last night — is how many there are.",
+            + "count — like the Recovery headline for last night — is how many there are.",
         "どの列も数える。行のどこかの 4 か 5 は悪い評価の読み値であり、行の数 — 昨夜の回復の見出しも同じ — は"
             + "その個数である。",
         "Počítá se každý sloupec. 4 nebo 5 kdekoli v řádku je špatně hodnocená hodnota a počet "
-            + "v řádku — stejně jako nadpis 回復 pro poslední noc — udává, kolik jich je.",
+            + "v řádku — stejně jako nadpis Zotavení pro poslední noc — udává, kolik jich je.",
     )
 
     val regColDate = Loc("Date", "日付", "Datum")
@@ -650,10 +650,10 @@ object BandText {
     val scoreClose = Loc("Close", "閉じる", "Zavřít")
     val scoreWeightsTitle = Loc("Night score weights", "夜の点数の重み", "Váhy skóre noci")
     val scoreWeightsIntro = Loc(
-        "The score is a summary you tune, not a verdict. No weighted readiness score has been validated anywhere; the count of markers outside usual (≥ 2 of 3) stays the alarm on the 回復 card. How you woke is not a component — it is what the score is checked against below.",
+        "The score is a summary you tune, not a verdict. No weighted readiness score has been validated anywhere; the count of markers outside usual (≥ 2 of 3) stays the alarm on the Recovery card. How you woke is not a component — it is what the score is checked against below.",
         "点数は調整する要約で、判定ではありません。重み付きの回復スコアで検証済みのものはどこにもなく、警報は回復カードの「平常外の指標の数（3 つ中 2 つ以上）」のまま。目覚めは成分ではなく、下で点数を照らし合わせる相手です。",
         "Skóre je souhrn, který si ladíte, ne verdikt. Žádné vážené skóre připravenosti nebylo nikde "
-            + "ověřeno; poplachem na kartě 回復 zůstává počet ukazatelů mimo obvyklý rozsah (≥ 2 ze 3). "
+            + "ověřeno; poplachem na kartě Zotavení zůstává počet ukazatelů mimo obvyklý rozsah (≥ 2 ze 3). "
             + "Jak jste se probudili, není součástí skóre — je to to, s čím se skóre níže porovnává.",
     )
     val scoreFit = Loc(
@@ -790,9 +790,9 @@ object BandText {
     )
     /** The same note before there is a baseline to quote a threshold from. */
     val registerNightsNotePlain = Loc(
-        "Newest first. 体感 is the number you tapped. Heart rate, the low, sleep, HRV and blood oxygen are graded on published ranges; the other measured columns against your own recent nights — 3 inside your usual range, 4 and 5 outside it on the worse side, 2 and 1 on the better. These are the same grades as everywhere else in 健康. A dash is a value the band never recorded; a row of dashes is a rating with no night beside it. Grey means there is no baseline yet to judge against.",
+        "Newest first. Woke is the number you tapped. Heart rate, the low, sleep, HRV and blood oxygen are graded on published ranges; the other measured columns against your own recent nights — 3 inside your usual range, 4 and 5 outside it on the worse side, 2 and 1 on the better. These are the same grades as everywhere else in 健康. A dash is a value the band never recorded; a row of dashes is a rating with no night beside it. Grey means there is no baseline yet to judge against.",
         "新しい順。体感はあなたが押した数字そのもの。心拍・最低心拍・睡眠・心拍変動・血中酸素は公表された範囲で採点し、ほかの測定値は自分自身の直近の夜と比べる：3 は平常の範囲内、4 と 5 は悪い側の外、2 と 1 は良い側の外。健康のほかの画面と同じ採点である。ダッシュはバンドが記録しなかった値、全部ダッシュの行は夜のない評価。灰色はまだ比べる基準がない値。",
-        "Nejnovější první. 体感 je číslo, na které jste klepli. Tepová frekvence, minimum, spánek, HRV "
+        "Nejnovější první. Probuzení je číslo, na které jste klepli. Tepová frekvence, minimum, spánek, HRV "
             + "a okysličení krve se hodnotí podle publikovaných rozsahů, ostatní měřené sloupce podle "
             + "vašich vlastních nedávných nocí — 3 v obvyklém rozsahu, 4 a 5 mimo něj na horší straně, "
             + "2 a 1 na lepší. Jde o stejné stupně jako všude jinde v 健康. Pomlčka je hodnota, kterou "
@@ -856,9 +856,9 @@ object BandText {
             + "takže brzy ráno ukazuje poslední den, který je měl.",
     )
     val sleepAwakeNote = Loc(
-        "Time actually asleep. The 睡眠 card below shows the whole session — the difference is the %d min you were awake in it.",
+        "Time actually asleep. The Sleep card below shows the whole session — the difference is the %d min you were awake in it.",
         "実際に眠っていた時間。下の 睡眠 カードは区間全体を出しているので、その差が途中で起きていた %d 分。",
-        "Skutečná doba spánku. Karta 睡眠 níže ukazuje celý úsek — rozdíl tvoří %d min, kdy jste "
+        "Skutečná doba spánku. Karta Spánek níže ukazuje celý úsek — rozdíl tvoří %d min, kdy jste "
             + "v něm byli vzhůru.",
     )
     val regimeTravel = Loc(

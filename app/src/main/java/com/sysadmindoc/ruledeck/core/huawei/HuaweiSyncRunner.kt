@@ -8,7 +8,6 @@ import com.sysadmindoc.ruledeck.core.storage.HuaweiEcgEntity
 import com.sysadmindoc.ruledeck.core.storage.HuaweiSampleEntity
 import com.sysadmindoc.ruledeck.core.storage.HuaweiSleepEntity
 import com.sysadmindoc.ruledeck.core.storage.HuaweiSyncEntity
-import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -1199,19 +1198,19 @@ object HuaweiSyncRunner {
         while (ask == null && System.currentTimeMillis() < deadline) {
             if (shouldCancel()) {
                 cancelled = true
-                onProgress(tr("Cancelled"), "Called off before the watch asked")
+                onProgress(PanelSay.tr("Cancelled"), "Called off before the watch asked")
                 break
             }
             // Elapsed, not remaining. A countdown implies a deadline matters; what 白い熊 needs to
             // see is how long this has been sitting there, and since when.
             onTick(System.currentTimeMillis() - watchStart)
-            onProgress(tr("Waiting for the watch"), null)
+            onProgress(PanelSay.tr("Waiting for the watch"), null)
             ask = session.awaitFrame(HuaweiCommands.SVC_GNSS_ASK, HuaweiCommands.GNSS_NOTIFY, 1_000)
         }
         if (cancelled) log.append("cancelled; ")
         val caughtAt = if (ask != null) System.currentTimeMillis() else 0L
         if (ask != null) {
-            onProgress(tr("The watch asked"), "The watch asked for data")
+            onProgress(PanelSay.tr("The watch asked"), "The watch asked for data")
             log.append("watch asked; ")
             runCatching {
                 session.send(
@@ -1229,10 +1228,10 @@ object HuaweiSyncRunner {
                     HuaweiProtocol.parseTlvs(outer.value).firstOrNull { it.tag == 6 }
                         ?.value?.toString(Charsets.UTF_8)
                 }
-                source?.let { onProgress(tr("The watch asked"), "It wants: $it") }
+                source?.let { onProgress(PanelSay.tr("The watch asked"), "It wants: $it") }
             }
         } else if (!cancelled) {
-            onProgress(tr("The watch never asked"), "The watch never asked — its data is still fresh")
+            onProgress(PanelSay.tr("The watch never asked"), "The watch never asked — its data is still fresh")
             log.append("watch did not ask; ")
         }
 
@@ -1280,7 +1279,7 @@ object HuaweiSyncRunner {
                 val again = session.awaitFrame(
                     HuaweiCommands.SVC_GNSS_ASK, HuaweiCommands.GNSS_NOTIFY, 3_000,
                 ) ?: return@run null
-                onProgress(tr("The watch asked again"), "Another round — answering")
+                onProgress(PanelSay.tr("The watch asked again"), "Another round — answering")
                 log.append("watch asked again; ")
                 runCatching {
                     session.send(
@@ -1298,7 +1297,7 @@ object HuaweiSyncRunner {
                             ?.value?.toString(Charsets.UTF_8)
                     }?.let {
                         source = it
-                        onProgress(tr("The watch asked again"), "It wants: $it")
+                        onProgress(PanelSay.tr("The watch asked again"), "It wants: $it")
                     }
                 }
                 runCatching {
@@ -1328,7 +1327,7 @@ object HuaweiSyncRunner {
                 // a half-written file the band believes is whole is worse than a slow exit.
                 if (shouldCancel()) {
                     cancelled = true
-                    onProgress(tr("Cancelled"), "Stopped between rounds")
+                    onProgress(PanelSay.tr("Cancelled"), "Stopped between rounds")
                     log.append("cancelled between rounds; ")
                     break@loop
                 }
@@ -1344,7 +1343,7 @@ object HuaweiSyncRunner {
                 }
                 HuaweiGnssServer.Transfer.Step.FILE_DONE -> {
                     onProgress(
-                        if (done()) tr("Done") else tr("Waiting for the watch to ask again"),
+                        if (done()) PanelSay.tr("Done") else PanelSay.tr("Waiting for the watch to ask again"),
                         "${transfer.served.last()} complete",
                     )
                     onServed(served.toList(), transfer.bytes)

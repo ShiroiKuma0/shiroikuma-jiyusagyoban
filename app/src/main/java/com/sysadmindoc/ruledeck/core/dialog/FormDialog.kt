@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.Info
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -265,7 +266,7 @@ private fun FormBlock(f: FormField, onInfo: () -> Unit, content: @Composable () 
 private fun InfoMark(onClick: () -> Unit) {
     Icon(
         Icons.Outlined.Info,
-        contentDescription = "info",
+        contentDescription = tr("Info"),
         tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).padding(6.dp).size(22.dp),
     )
@@ -377,7 +378,7 @@ private fun ChoicePicker(title: String, options: List<String>, selected: Int, on
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    OutlinedButton(onClick = onDismiss) { Text("戻る / Back") }
+                    OutlinedButton(onClick = onDismiss) { Text(tr("Back")) }
                 }
             }
         }

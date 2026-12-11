@@ -21,6 +21,9 @@ import com.sysadmindoc.ruledeck.core.logging.AppLogger
 import com.sysadmindoc.ruledeck.core.scheduling.AlarmSchedulePrecision
 import com.sysadmindoc.ruledeck.core.scheduling.ExactAlarmSupport
 import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -109,14 +112,20 @@ object GnssForecastReminder {
         received = receivedAtMs
         notify(
             app,
-            title = "衛星：時計の予測暦 ${leftLabel(untilMs)}",
-            text = statusText(untilMs),
+            titleSaid = GnssSay.armedTitle.of(leftLabel(untilMs)),
+            textSaid = statusText(untilMs),
             ongoing = false,
             dialogFor = untilMs,
         )
         schedule(app, untilMs - WARN_BEFORE_MS, ACTION_WARN, REQUEST_WARN, untilMs)
         schedule(app, untilMs, ACTION_END, REQUEST_END, untilMs)
     }
+
+    /**
+     * The language of the 「健康」 windows, asked at the moment a text is built — the reminder speaks
+     * the language those windows show, not two at once (白い熊, 2026-12-11).
+     */
+    fun language(context: Context): BandLanguage = CzechDisplay.shown(HuaweiSettings.language(context))
 
     /**
      * DAYS AND HOURS, never a bare hour count.
@@ -126,54 +135,28 @@ object GnssForecastReminder {
      * be held up against "2 days 19 hours" without arithmetic nobody does while getting ready to
      * walk. Past the end it counts the other way, because "ran out 5 hours ago" is the fact then.
      */
-    internal fun leftLabel(untilMs: Long, now: Long = System.currentTimeMillis()): String {
+    internal fun leftLabel(untilMs: Long, now: Long = System.currentTimeMillis()): Loc {
         val totalHours = (untilMs - now) / 3_600_000L
         val over = totalHours < 0
         val h = kotlin.math.abs(totalHours)
-        val ja = when {
-            h < 24 -> "$h 時間"
-            h % 24 == 0L -> "${h / 24} 日"
-            else -> "${h / 24} 日 ${h % 24} 時間"
+        val span = when {
+            h < 24 -> GnssSay.hours.of(h)
+            h % 24 == 0L -> GnssSay.days.of(h / 24)
+            else -> GnssSay.daysHours.of(h / 24, h % 24)
         }
-        val en = when {
-            h < 24 -> "$h h"
-            h % 24 == 0L -> "${h / 24} d"
-            else -> "${h / 24} d ${h % 24} h"
-        }
-        return if (over) "切れて $ja / OUT for $en" else "残り $ja / $en left"
+        return (if (over) GnssSay.ranOut else GnssSay.left).of(span)
     }
 
     /** The one text every notification and the dialog are built from, so they cannot disagree. */
-    internal fun statusText(untilMs: Long, now: Long = System.currentTimeMillis()): String {
+    internal fun statusText(untilMs: Long, now: Long = System.currentTimeMillis()): Loc {
         val bandClaims = bandClaimsUntil(now)
-        val dead = untilMs <= now
-        return buildString {
-            if (dead) {
-                append("予測暦は ${utc(untilMs)} UTC（${local(untilMs)}）で切れました。")
-                append("歩く前に「衛星 生成」を。\n")
-            } else {
-                append("時計の予測暦は ${utc(untilMs)} UTC（${local(untilMs)}）まで。")
-                append("${leftLabel(untilMs, now)}。切れる前に「衛星 生成」を。\n")
-            }
-            if (bandClaims != null) {
-                append("時計自身の画面はおそらく ${leftLabel(bandClaims, now)} と言います — ")
-                append("Band 11 Pro は受け取った時刻から $BAND_WINDOW_HOURS 時間を数えていたためで、")
-                append("資料そのものの窓ではありません。\n\n")
-            } else {
-                append("\n")
-            }
-            if (dead) {
-                append("The forecast ENDED ${utc(untilMs)} UTC (${local(untilMs)}). ")
-                append("Run 衛星 生成 before you walk.\n")
-            } else {
-                append("The watch's forecast runs to ${utc(untilMs)} UTC (${local(untilMs)}) — ")
-                append("${leftLabel(untilMs, now)}. Rebuild with 衛星 生成 before then.\n")
-            }
-            if (bandClaims != null) {
-                append("The watch's own screen likely says ${leftLabel(bandClaims, now)} — the Band 11 Pro counted ")
-                append("$BAND_WINDOW_HOURS h from the moment it TOOK the set, not the window the data has.")
-            }
+        val first = if (untilMs <= now) {
+            GnssSay.statusDead.of(utc(untilMs), local(untilMs))
+        } else {
+            GnssSay.statusAlive.of(utc(untilMs), local(untilMs), leftLabel(untilMs, now))
         }
+        return if (bandClaims == null) first
+        else first + "\n" + GnssSay.statusBandClaims.of(leftLabel(bandClaims, now), BAND_WINDOW_HOURS)
     }
 
     /**
@@ -183,36 +166,19 @@ object GnssForecastReminder {
      * it in color — bold."* `dialog.text` in markup mode at FULL size is the app's own way to put a
      * page in front of someone; the headings take the theme's yellow and `**` carries the numbers.
      */
-    internal fun statusMarkup(untilMs: Long, now: Long = System.currentTimeMillis()): String {
+    internal fun statusMarkup(untilMs: Long, now: Long = System.currentTimeMillis()): Loc {
         val bandClaims = bandClaimsUntil(now)
         val dead = untilMs <= now
-        return buildString {
-            append(if (dead) "# 予測暦は切れています\n" else "# 時計の予測暦\n")
-            append("\n")
-            append("## **${leftLabel(untilMs, now)}**\n")
-            append("\n")
-            append("${utc(untilMs)} UTC まで — ${local(untilMs)}\n")
-            append("to ${utc(untilMs)} UTC — ${local(untilMs)}\n")
-            append("\n")
-            if (bandClaims != null) {
-                append("---\n")
-                append("\n")
-                append("## 時計の画面はおそらく **${leftLabel(bandClaims, now)}**\n")
-                append("\n")
-                append("Band 11 Pro は **受け取った時刻から $BAND_WINDOW_HOURS 時間** を数えていました — ")
-                append("${utc(received)} UTC から。資料そのものの窓ではないので、")
-                append("作ってから渡すまでの間だけ長く出ていました。\n")
-                append("The Band 11 Pro counted **$BAND_WINDOW_HOURS h from when it TOOK the set** ")
-                append("(${utc(received)} UTC), not the window the data has — so it over-claimed by ")
-                append("exactly the delay between building a set and handing it over.\n")
-                append("\n")
-            }
-            append("---\n")
-            append("\n")
-            append(if (dead) "## いま「衛星 生成」を\n" else "## 切れる前に「衛星 生成」を\n")
-            append("\n")
-            append(if (dead) "Run 衛星 生成 now.\n" else "Rebuild with 衛星 生成 before it runs out.\n")
+        var page = plain("# ") + (if (dead) GnssSay.markupHeadDead else GnssSay.markupHeadAlive) + "\n\n" +
+            plain("## **") + leftLabel(untilMs, now) + "**\n\n" +
+            GnssSay.markupUntil.of(utc(untilMs), local(untilMs)) + "\n\n"
+        if (bandClaims != null) {
+            page = page + "---\n\n" +
+                plain("## ") + GnssSay.markupBandClaims.of(leftLabel(bandClaims, now)) + "\n\n" +
+                GnssSay.markupBandWhy.of(BAND_WINDOW_HOURS, utc(received)) + "\n\n"
         }
+        return page + "---\n\n" +
+            plain("## ") + (if (dead) GnssSay.markupDoDead else GnssSay.markupDoAlive) + "\n"
     }
 
     /** Drop the reminders — nothing is owed when no forecast was accepted. */
@@ -230,15 +196,8 @@ object GnssForecastReminder {
     fun buildFailed(context: Context, why: String) {
         notify(
             context.applicationContext,
-            title = "衛星：一式を作り直せませんでした",
-            text = buildString {
-                append(why).append("\n\n")
-                append("時計は前の一式を着けたままです。期限が切れていても、時計の画面はまだ有効に")
-                append("見えるかもしれません（Band 11 Pro は「受け取ってから $BAND_WINDOW_HOURS 時間」を数え続けた）。\n\n")
-                append("The set was NOT rebuilt — the watch still wears the previous one, and its own ")
-                append("screen may still look healthy (the Band 11 Pro went on counting $BAND_WINDOW_HOURS h ")
-                append("from when it TOOK that one).")
-            },
+            titleSaid = GnssSay.buildFailedTitle,
+            textSaid = GnssSay.buildFailedText.of(why, BAND_WINDOW_HOURS),
             ongoing = true,
         )
     }
@@ -252,14 +211,8 @@ object GnssForecastReminder {
     fun refusedStaleSet(context: Context, why: String) {
         notify(
             context.applicationContext,
-            title = "衛星：時計には渡していません",
-            text = buildString {
-                append(why).append("\n\n")
-                append("古い一式を新しいふりをして渡すことはしません。時計は前のものを着けたままです。\n")
-                append("「衛星 生成」をやり直してください。\n\n")
-                append("Nothing was handed to the watch — an old set is not passed off as a new one. ")
-                append("It still wears the previous forecast. Run 衛星 生成 again.")
-            },
+            titleSaid = GnssSay.refusedTitle,
+            textSaid = GnssSay.refusedText.of(why),
             ongoing = true,
         )
     }
@@ -275,16 +228,8 @@ object GnssForecastReminder {
     fun watchingForAlmanac(context: Context, have: String, hours: Long, everyMinutes: Long) {
         notify(
             context.applicationContext,
-            title = "衛星：概略暦を探しています（$everyMinutes 分ごと）",
-            text = buildString {
-                append("いま積んでいるのは $have の概略暦です。\n")
-                append("背景で $everyMinutes 分ごとに発行元を見に行き、新しいものが出た時点で知らせます")
-                append("（最長 $hours 時間、その後は自分で止まります）。\n")
-                append("やめるときは下の「探索をやめる」。\n\n")
-                append("SEARCHING in the background: the publisher is checked every $everyMinutes ")
-                append("minutes for something newer than $have, for up to $hours h, and you are told ")
-                append("the moment one appears. Stop it with the button below.")
-            },
+            titleSaid = GnssSay.watchingTitle.of(everyMinutes),
+            textSaid = GnssSay.watchingText.of(have, everyMinutes, hours),
             ongoing = true,
             stopWatch = true,
         )
@@ -294,9 +239,8 @@ object GnssForecastReminder {
     fun almanacWatchStopped(context: Context) {
         notify(
             context.applicationContext,
-            title = "衛星：概略暦の探索をやめました",
-            text = "もう探しません。必要になったら画面からまた始められます。\n\n" +
-                "The search has stopped. Start it again from the panel whenever you want it.",
+            titleSaid = GnssSay.stoppedTitle,
+            textSaid = GnssSay.stoppedText,
             ongoing = false,
         )
     }
@@ -305,13 +249,8 @@ object GnssForecastReminder {
     fun almanacArrived(context: Context, have: String, newer: String, runTask: String) {
         notify(
             context.applicationContext,
-            title = "衛星：新しい概略暦が出ました（$newer）",
-            text = buildString {
-                append("$have → $newer。いま作り直せば、時計は正しい空を探します。\n")
-                append("この通知を押すと「$runTask」が走ります。\n\n")
-                append("A newer almanac is published: $have → $newer. Rebuild now and the watch will ")
-                append("search the right sky. Tapping this runs 「$runTask」.")
-            },
+            titleSaid = GnssSay.arrivedTitle.of(newer),
+            textSaid = GnssSay.arrivedText.of(have, newer, runTask),
             ongoing = true,
             runTask = runTask,
         )
@@ -321,9 +260,8 @@ object GnssForecastReminder {
     fun almanacGaveUp(context: Context, have: String, hours: Long) {
         notify(
             context.applicationContext,
-            title = "衛星：新しい概略暦は出ませんでした",
-            text = "$hours 時間待ちましたが、$have より新しいものは出ていません。監視をやめます。\n\n" +
-                "Nothing newer than $have appeared in $hours h; the watch has stopped.",
+            titleSaid = GnssSay.gaveUpTitle,
+            textSaid = GnssSay.gaveUpText.of(hours, have),
             ongoing = false,
         )
     }
@@ -332,19 +270,8 @@ object GnssForecastReminder {
     fun staleAlmanac(context: Context, which: String) {
         notify(
             context.applicationContext,
-            title = "衛星：概略暦が古いまま作りました",
-            text = buildString {
-                append(which).append("\n")
-                append("概略暦は「どの衛星をどのあたりで探すか」を決めるので、測位は遅くなります。\n")
-                append("画面の「概略暦を探し続ける」を押しておけば、背景で ")
-                append(AlmanacWatch.EVERY_MINUTES)
-                append(" 分ごとに発行元を見に行き、出た時点で知らせます。\n\n")
-                append("The set was built on a stale almanac. It decides which satellites to look ")
-                append("for and roughly where, so the fix will be slow. Press 概略暦を探し続ける on ")
-                append("the panel and the publisher is checked every ")
-                append(AlmanacWatch.EVERY_MINUTES)
-                append(" minutes in the background until a current one appears.")
-            },
+            titleSaid = GnssSay.staleTitle,
+            textSaid = GnssSay.staleText.of(which, AlmanacWatch.EVERY_MINUTES),
             ongoing = true,
         )
     }
@@ -353,9 +280,8 @@ object GnssForecastReminder {
     internal fun remind(context: Context, expired: Boolean, untilMs: Long) {
         notify(
             context.applicationContext,
-            title = if (expired) "衛星：予測暦が切れました / forecast ENDED"
-            else "衛星：予測暦 ${leftLabel(untilMs)}",
-            text = statusText(untilMs),
+            titleSaid = if (expired) GnssSay.endedTitle else GnssSay.remindTitle.of(leftLabel(untilMs)),
+            textSaid = statusText(untilMs),
             ongoing = expired,
             dialogFor = untilMs,
         )
@@ -402,8 +328,8 @@ object GnssForecastReminder {
 
     private fun notify(
         context: Context,
-        title: String,
-        text: String,
+        titleSaid: Loc,
+        textSaid: Loc,
         ongoing: Boolean,
         dialogFor: Long? = null,
         runTask: String? = null,
@@ -417,6 +343,11 @@ object GnssForecastReminder {
             return
         }
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        // ONE language, the one the 「健康」 windows show right now — asked here, where every
+        // notification is built, so a change of language is picked up by the next one posted.
+        val lang = language(context)
+        val title = titleSaid[lang]
+        val text = textSaid[lang]
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, tr(CHANNEL_NAME), NotificationManager.IMPORTANCE_HIGH),
         )
@@ -466,19 +397,19 @@ object GnssForecastReminder {
                     Intent(context, DialogActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         .putExtra(DialogActivity.EXTRA_TYPE, DialogActivity.TYPE_TEXT)
-                        .putExtra(DialogActivity.EXTRA_TITLE, "衛星 / Satellite forecast")
-                        .putExtra(DialogActivity.EXTRA_TEXT, statusMarkup(until))
+                        .putExtra(DialogActivity.EXTRA_TITLE, GnssSay.dialogTitle[lang])
+                        .putExtra(DialogActivity.EXTRA_TEXT, statusMarkup(until)[lang])
                         .putExtra(DialogActivity.EXTRA_MARKUP, true)
                         .putExtra(DialogActivity.EXTRA_SIZE, "full")
                         .putExtra(DialogActivity.EXTRA_TEXT_SCALE, 1.35f)
-                        .putExtra(DialogActivity.EXTRA_OK, "閉じる / Close"),
+                        .putExtra(DialogActivity.EXTRA_OK, GnssSay.dialogClose[lang]),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 ),
             )
         }
         // The way out lives ON the notification, because that is where the search is visible from.
         if (stopWatch) {
-            builder.addAction(0, "探索をやめる / Stop searching", AlmanacWatch.stopIntent(context))
+            builder.addAction(0, GnssSay.stopSearching[lang], AlmanacWatch.stopIntent(context))
         }
         nm.notify(NOTIFICATION_ID, builder.build())
     }
@@ -494,8 +425,11 @@ object GnssForecastReminder {
             .format(Date(ms))
 
     /** …and the same instant in 白い熊's own clock, which is the one they walk by. */
-    internal fun local(ms: Long): String =
-        SimpleDateFormat("M月d日 HH:mm", Locale.US).format(Date(ms))
+    internal fun local(ms: Long): Loc = Loc(
+        SimpleDateFormat("d MMM HH:mm", Locale.US).format(Date(ms)),
+        SimpleDateFormat("M月d日 HH:mm", Locale.US).format(Date(ms)),
+        SimpleDateFormat("d. M. HH:mm", Locale.US).format(Date(ms)),
+    )
 }
 
 /** Wakes for the two reminders [GnssForecastReminder] schedules. */

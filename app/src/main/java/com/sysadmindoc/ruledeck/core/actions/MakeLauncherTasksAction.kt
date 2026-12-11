@@ -146,7 +146,7 @@ class MakeLauncherTasksAction : Action {
             putExtra(DialogActivity.EXTRA_TITLE, tr("Select apps"))
             putExtra(DialogActivity.EXTRA_PRESELECTED, ticked.joinToString("\n"))
             if (bubbleVar.isNotEmpty()) {
-                putExtra(DialogActivity.EXTRA_TOGGLES, arrayOf("起動作業を作る", "凍結泡を出す"))
+                putExtra(DialogActivity.EXTRA_TOGGLES, arrayOf(tr("Create launch tasks"), tr("Show freeze bubbles")))
             }
         }
         val picked: List<Pair<String, String>> = when (outcome) {

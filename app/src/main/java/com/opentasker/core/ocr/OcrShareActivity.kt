@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
 import com.opentasker.ui.ocr.OcrReviewActivity
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.ocr.flash
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 
@@ -37,7 +38,7 @@ class OcrShareActivity : Activity() {
     private fun handle(intent: Intent?) {
         val uri = intent?.let(OcrShareIntake::imageUri)
         if (uri == null) {
-            notify("共有された画像がありません")
+            notify(tr("No image was shared"))
             finish()
             return
         }
@@ -46,7 +47,7 @@ class OcrShareActivity : Activity() {
             .onFailure { AppLogger.warn(TAG, "could not read the shared image", it) }
             .getOrNull()
 
-        if (cached == null) notify("画像を読み込めませんでした") else OcrReviewActivity.open(this, cached)
+        if (cached == null) notify(tr("Could not read the image")) else OcrReviewActivity.open(this, cached)
         finish()
     }
 

@@ -187,12 +187,12 @@ fun GengoshimaBoardScreen(
                         textDecoration = TextDecoration.Underline,
                     )
                     Text(
-                        tr("長押しで並べ替え / long-press and drag to reorder"),
+                        tr("Long-press and drag to reorder"),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                HeaderPill("閉じる", onClose)
+                HeaderPill(tr("Close"), onClose)
             }
         }
         items(order, key = { it.key }, span = { t -> GridItemSpan(if (t.wide) maxLineSpan else 1) }) { tile ->

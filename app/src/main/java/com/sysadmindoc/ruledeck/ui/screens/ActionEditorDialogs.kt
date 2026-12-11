@@ -54,6 +54,7 @@ import com.sysadmindoc.ruledeck.core.actions.ActionMetadataRegistry
 import com.sysadmindoc.ruledeck.core.actions.FieldType
 import com.sysadmindoc.ruledeck.core.capabilities.ActionCapabilityRegistry
 import com.sysadmindoc.ruledeck.core.capabilities.CapabilityLevel
+import com.sysadmindoc.ruledeck.core.engine.ArgLanguage
 import com.sysadmindoc.ruledeck.core.engine.SUB_TASK_ACTION_ID
 import com.sysadmindoc.ruledeck.core.engine.SUB_TASK_PARAM_PREFIX
 import com.sysadmindoc.ruledeck.core.model.ActionSpec
@@ -74,6 +75,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.outlined.Info
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -289,6 +291,72 @@ internal fun preservedActionArgs(
     }
 }
 
+/**
+ * The fields that hold free text — the ones a text in another language makes sense for (see
+ * [ArgLanguage]). A number, a switch, a colour, a choice from a list, an app or a path is the same in
+ * every language.
+ */
+internal fun takesLanguageVariants(field: ActionField): Boolean =
+    field.fieldType == FieldType.MULTILINE || (field.fieldType == FieldType.TEXT && !field.pathPicker)
+
+/**
+ * Every `<key>_<language>` the form of [metadata] owns: one per free-text field and language the app
+ * can be set to. A key the action declares as a field of its own is that field, never a variant.
+ */
+internal fun languageVariantKeys(metadata: ActionMetadata): List<String> {
+    val declared = metadata.fields.mapTo(HashSet()) { it.key }
+    return metadata.fields.filter(::takesLanguageVariants).flatMap { field ->
+        ArgLanguage.LANGUAGES.map { ArgLanguage.variantKey(field.key, it) }.filter { it !in declared }
+    }
+}
+
+/**
+ * The form's rows: each field, and directly under a free-text field its texts in other languages —
+ * those the action already carries ([shown]), and with [revealAll] the empty ones for every language
+ * but English as well. A row is the field to draw and, for a variant, its language.
+ */
+internal fun actionFormRows(
+    metadata: ActionMetadata,
+    shown: Set<String>,
+    revealAll: Boolean,
+): List<Pair<ActionField, String?>> {
+    val owned = languageVariantKeys(metadata).toSet()
+    return metadata.fields.flatMap { field ->
+        val variants = if (!takesLanguageVariants(field)) emptyList() else ArgLanguage.LANGUAGES.mapNotNull { language ->
+            val key = ArgLanguage.variantKey(field.key, language)
+            if (key !in owned || !(key in shown || (revealAll && language != "en"))) return@mapNotNull null
+            field.copy(key = key, required = false, info = emptyList()) to language
+        }
+        listOf<Pair<ActionField, String?>>(field to null) + variants
+    }
+}
+
+/** A language in its own language, as the app's language picker names it: 日本語, Čeština. */
+internal fun languageOwnName(language: String): String {
+    val locale = java.util.Locale.forLanguageTag(language)
+    return locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }.ifEmpty { language }
+}
+
+/** The label of a field's text in another language: its own label with the language's own name. */
+internal fun languageVariantLabel(baseLabel: String, language: String): String =
+    "$baseLabel — ${languageOwnName(language)}"
+
+/** The line under such a field: when it is shown, and what a blank one falls back to. */
+internal fun languageVariantHint(baseLabel: String, language: String): String {
+    val shownIn = java.util.Locale.forLanguageTag(language).getDisplayLanguage(java.util.Locale.getDefault())
+    return tr("shown instead when the app's language is %1\$s; blank = %2\$s", shownIn, baseLabel)
+}
+
+/** The pill that reveals the empty fields for the other languages — the action and the scene element editor share it. */
+@Composable
+internal fun OtherLanguagesPill(onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick) {
+        Icon(Icons.Filled.Language, contentDescription = null)
+        Spacer(Modifier.width(6.dp))
+        Text(tr("Texts in other languages"))
+    }
+}
+
 @Composable
 internal fun ActionConfigDialog(
     state: ActionEditState,
@@ -298,6 +366,8 @@ internal fun ActionConfigDialog(
     var label by rememberSaveable(state.existing?.id, state.metadata.id) {
         mutableStateOf(state.existing?.label ?: state.metadata.name)
     }
+    // The texts in other languages (`text_ja` under `text`) belong to the form like the fields do.
+    val ownedVariantKeys = remember(state.metadata.id) { languageVariantKeys(state.metadata) }
     var values by rememberSaveable(state.existing?.id, state.metadata.id) {
         mutableStateOf(
             state.metadata.fields.associate { field ->
@@ -306,9 +376,12 @@ internal fun ActionConfigDialog(
                     key = field.key,
                     args = state.existing?.args.orEmpty(),
                 )
-            }
+            } + ownedVariantKeys.mapNotNull { key -> state.existing?.args?.get(key)?.let { key to it } }
         )
     }
+    // The empty fields for the other languages, shown once “Texts in other languages” was tapped.
+    var allLanguages by rememberSaveable(state.existing?.id, state.metadata.id) { mutableStateOf(false) }
+    val rows = actionFormRows(state.metadata, values.keys, allLanguages)
     val capability = remember(state.metadata.id) { ActionCapabilityRegistry.get(state.metadata.id) }
     val missingRequired = state.metadata.fields.any { it.required && values[it.key].isNullOrBlank() }
 
@@ -388,16 +461,35 @@ internal fun ActionConfigDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                items(state.metadata.fields, key = { it.key }) { field ->
-                    ActionFieldInput(
-                        field = field,
-                        value = values[field.key].orEmpty(),
-                        onChange = { newValue -> values = values + (field.key to newValue) },
-                    )
+                items(rows, key = { it.first.key }) { (field, language) ->
+                    if (language == null) {
+                        ActionFieldInput(
+                            field = field,
+                            value = values[field.key].orEmpty(),
+                            onChange = { newValue -> values = values + (field.key to newValue) },
+                        )
+                    } else {
+                        // The same field in another language: its label with the language's own name.
+                        val baseLabel = tr(field.label)
+                        ActionFieldInput(
+                            field = field.copy(
+                                label = languageVariantLabel(baseLabel, language),
+                                hint = languageVariantHint(baseLabel, language),
+                            ),
+                            value = values[field.key].orEmpty(),
+                            onChange = { newValue -> values = values + (field.key to newValue) },
+                            translated = true,
+                        )
+                    }
                 }
                 if (isRunTask) {
                     item {
                         RunTaskParametersSection(params = params, onChange = { params = it })
+                    }
+                }
+                if (!allLanguages && ownedVariantKeys.isNotEmpty()) {
+                    item(key = "\u0000languages") {
+                        OtherLanguagesPill(onClick = { allLanguages = true })
                     }
                 }
             }
@@ -419,7 +511,8 @@ internal fun ActionConfigDialog(
                             label = label.trim().ifBlank { state.metadata.name },
                             args = preservedActionArgs(
                                 actionId = state.metadata.id,
-                                fieldKeys = state.metadata.fields.map { it.key },
+                                // A text in another language that was cleared is taken out, not kept.
+                                fieldKeys = state.metadata.fields.map { it.key } + ownedVariantKeys,
                                 existing = state.existing?.args.orEmpty(),
                             ) + values.filterValues { it.isNotBlank() } + paramArgs,
                             continueOnError = state.existing?.continueOnError ?: false,
@@ -492,8 +585,15 @@ private fun RunTaskParametersSection(
 }
 
 @Composable
-internal fun ActionFieldInput(field: ActionField, value: String, onChange: (String) -> Unit) {
-    val label = tr(field.label) + if (field.required) " *" else ""
+internal fun ActionFieldInput(
+    field: ActionField,
+    value: String,
+    onChange: (String) -> Unit,
+    /** The label and the hint are already in the app's language (a text in another language). */
+    translated: Boolean = false,
+) {
+    val shown: (String) -> String = { text -> if (translated) text else tr(text) }
+    val label = shown(field.label) + if (field.required) " *" else ""
     when (field.fieldType) {
         FieldType.CHECKBOX -> {
             val checked = value.toBoolean()
@@ -553,7 +653,7 @@ internal fun ActionFieldInput(field: ActionField, value: String, onChange: (Stri
             value = value,
             onValueChange = onChange,
             label = { Text(label) },
-            placeholder = field.hint?.let { { Text(tr(it)) } },
+            placeholder = field.hint?.let { { Text(shown(it)) } },
             supportingText = if (field.required) {{ Text(stringResource(R.string.label_required)) }} else null,
             minLines = 3,
             modifier = Modifier.fillMaxWidth(),
@@ -700,7 +800,7 @@ internal fun ActionFieldInput(field: ActionField, value: String, onChange: (Stri
             value = value,
             onValueChange = onChange,
             label = { Text(label) },
-            placeholder = field.hint?.let { { Text(tr(it)) } },
+            placeholder = field.hint?.let { { Text(shown(it)) } },
             supportingText = if (field.required) {{ Text(stringResource(R.string.label_required)) }} else null,
             // Not single-line: short values stay compact but long ones (a font name, a path, a message)
             // wrap and grow so they stay fully editable rather than scrolling inside one hidden line.

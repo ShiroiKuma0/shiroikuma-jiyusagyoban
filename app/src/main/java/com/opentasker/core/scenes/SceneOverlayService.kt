@@ -1,5 +1,6 @@
 package com.opentasker.core.scenes
 
+import com.sysadmindoc.ruledeck.core.scenes.SceneLanguage
 import com.sysadmindoc.ruledeck.core.scenes.*
 import android.app.Notification
 import android.app.NotificationChannel
@@ -199,6 +200,8 @@ class SceneOverlayService : Service() {
     }
 
     private fun buildElementView(element: SceneElement, widthPx: Int, heightPx: Int): View {
+        // The texts as the app's language wants them (`label_ja` beside `label`, see SceneLanguage).
+        val shown = SceneLanguage.config(element.config)
         if (
             element.type == SceneElementType.SLIDER ||
             element.type == SceneElementType.IMAGE
@@ -207,7 +210,7 @@ class SceneOverlayService : Service() {
         }
         return when (element.type) {
             SceneElementType.BUTTON -> Button(this).apply {
-                text = element.config["label"] ?: getString(R.string.scene_overlay_default_button)
+                text = shown["label"] ?: getString(R.string.scene_overlay_default_button)
                 // The element carries no colour of its own here, so it wears the theme's outlined
                 // pill instead of the platform's grey slab.
                 stylePillButton(this)
@@ -228,7 +231,7 @@ class SceneOverlayService : Service() {
             SceneElementType.TEXT -> TextView(this).apply {
                 // `label` is read as a fallback so an element migrated from a removed type keeps
                 // the caption it was authored with instead of rendering as an invisible box.
-                text = element.config["text"] ?: element.config["label"].orEmpty()
+                text = shown["text"] ?: shown["label"].orEmpty()
                 setTextColor(UiRoles.argb(UiRole.SCENE_TEXT))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             }
@@ -298,7 +301,7 @@ class SceneOverlayService : Service() {
                         ImageView(this@SceneOverlayService).apply {
                             setImageBitmap(bitmap)
                             scaleType = ImageView.ScaleType.CENTER_CROP
-                            contentDescription = element.config["content_description"]?.trim()?.takeIf { it.isNotEmpty() }
+                            contentDescription = shown["content_description"]?.trim()?.takeIf { it.isNotEmpty() }
                             importantForAccessibility = if (
                                 element.config["decorative"].equals("true", ignoreCase = true)
                             ) {

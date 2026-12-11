@@ -1266,3 +1266,9 @@
 : 転送ダイアログを消します。タスクが終わり得るすべての道 — 成功の道、失敗のそれぞれ、キャンセルの道 — に置きます
 = the key given to Show. Blank = every transfer dialog
 : 表示の時に指定したキー。空欄 = すべての転送ダイアログ
+= WiFi bands supported
+: 対応するWi-Fiの周波数帯
+= Ask Android which Wi-Fi bands and standards this firmware will use — 2.4, 5, 6 and 60 GHz, Wi-Fi 6 and Wi-Fi 7. False means that the firmware never uses it, whatever the chip can do
+: このファームウェアが使うWi-Fiの周波数帯と規格をAndroidに尋ねます — 2.4、5、6、60 GHz、Wi-Fi 6、Wi-Fi 7。false は、チップの性能にかかわらず、ファームウェアがそれを決して使わないという意味です
+= %wifi — writes %wifi_24, %wifi_5, %wifi_6, %wifi_60, %wifi_ax, %wifi_be: true, false, or unknown where this build cannot answer
+: %wifi — %wifi_24、%wifi_5、%wifi_6、%wifi_60、%wifi_ax、%wifi_be に書き込みます: true、false、またはこのビルドが答えられない場合は unknown

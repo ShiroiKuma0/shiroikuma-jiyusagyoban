@@ -1266,3 +1266,9 @@
 : Odstraní dialog přenosu. Umístěte tuto akci na každou cestu, kterou může úloha skončit — tu úspěšnou, každé selhání i zrušení
 = the key given to Show. Blank = every transfer dialog
 : klíč zadaný při zobrazení. Prázdné = všechny dialogy přenosu
+= WiFi bands supported
+: Podporovaná pásma Wi-Fi
+= Ask Android which Wi-Fi bands and standards this firmware will use — 2.4, 5, 6 and 60 GHz, Wi-Fi 6 and Wi-Fi 7. False means that the firmware never uses it, whatever the chip can do
+: Zeptá se Androidu, která pásma a standardy Wi-Fi tento firmware používá — 2,4, 5, 6 a 60 GHz, Wi-Fi 6 a Wi-Fi 7. Hodnota false znamená, že je firmware nepoužije nikdy, ať čip umí cokoli
+= %wifi — writes %wifi_24, %wifi_5, %wifi_6, %wifi_60, %wifi_ax, %wifi_be: true, false, or unknown where this build cannot answer
+: %wifi — zapíše %wifi_24, %wifi_5, %wifi_6, %wifi_60, %wifi_ax, %wifi_be: true, false, nebo unknown, pokud toto sestavení odpovědět neumí

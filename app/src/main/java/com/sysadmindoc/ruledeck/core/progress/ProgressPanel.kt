@@ -3,6 +3,7 @@ package com.sysadmindoc.ruledeck.core.progress
 import com.sysadmindoc.ruledeck.core.actions.backupVarSuffix
 import com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope
 import com.sysadmindoc.ruledeck.core.storage.SUPER_GLOBAL_PROJECT_ID
+import com.sysadmindoc.ruledeck.i18n.tr
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -324,7 +325,7 @@ object ProgressPanel {
         val outer = panel.outer.toMutableList().also {
             it[index] = row.copy(
                 state = ProgressRowState.ACTIVE,
-                detail = if (prefix.isEmpty()) "保存し直しています…" else "$prefix — 保存し直しています…",
+                detail = if (prefix.isEmpty()) tr("Saving again…") else tr("%1\$s — saving again…", prefix),
             )
         }
         panel.copy(outer = outer, outerIndex = index)

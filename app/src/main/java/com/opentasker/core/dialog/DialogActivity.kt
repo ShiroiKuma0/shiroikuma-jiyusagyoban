@@ -578,7 +578,7 @@ private fun ListMultiSelectDialog(
                 ) {
                     Checkbox(checked = allChecked, onCheckedChange = null, colors = markColors())
                     Text(
-                        "全選択",
+                        tr("Select all"),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 8.dp),

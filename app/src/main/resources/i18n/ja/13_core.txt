@@ -34,39 +34,21 @@
 = Refused
 : 拒否されました
 
-# HuaweiRfcommClient.kt
-= already paired
-: ペア設定済み
-= requesting
-: 要求中
-= paired
-: ペア設定しました
-= pairing
-: ペア設定中
-
 # HuaweiSyncRunner.kt
 = Cancelled
 : キャンセルしました
 = Waiting for the watch
-: ウォッチを待っています
+: 時計を待っています
 = The watch asked
-: ウォッチから要求がありました
+: 時計が求めてきました
 = The watch never asked
-: ウォッチからの要求はありませんでした
+: 時計は求めてきませんでした
 = The watch asked again
-: ウォッチから再び要求がありました
+: 時計がまた求めてきました
 = Done
 : 完了
 = Waiting for the watch to ask again
-: ウォッチの次の要求を待っています
-= accept on the watch, then on the phone
-: ウォッチで承認してから、端末で承認してください
-= re-binding — the watch forgot this phone
-: 再登録中 — ウォッチがこの端末を忘れています
-= Health's reconnect
-: 「Health」の再接続
-= the watch is still talking — staying on the line
-: ウォッチがまだ通信中のため、接続を保っています
+: 時計の次の要求を待っています
 
 # PredictedSet.kt
 = Downloading

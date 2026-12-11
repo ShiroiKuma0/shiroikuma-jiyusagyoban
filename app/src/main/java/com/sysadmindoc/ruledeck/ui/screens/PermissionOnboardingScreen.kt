@@ -572,7 +572,7 @@ internal fun buildPermissionItems(
             },
             actionLabel = tr("Enable"),
             action = PermissionAction.DeviceAdmin,
-            requiredFor = tr("物理鍵 システムロック (screen.lockdown)"),
+            requiredFor = tr("物理鍵 lockdown (screen.lockdown)"),
         ),
         PermissionSetupItem(
             title = tr("Exact alarms"),

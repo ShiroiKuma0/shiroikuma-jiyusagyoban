@@ -72,7 +72,7 @@ import kotlinx.coroutines.withContext
 object SetupWarning {
     private const val TAG = "RuleDeck"
     private const val CHANNEL_ID = "opentasker.setup_warning"
-    private const val CHANNEL_NAME = "設定の警告 · Setup warning"
+    private const val CHANNEL_NAME = "Setup warning"
     private const val NOTIFICATION_ID = 63_361
 
     /** Long enough for the system to bind the accessibility service and for Shizuku to come up. */
@@ -156,8 +156,8 @@ object SetupWarning {
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(UiRoles.argb(UiRole.NOTIFICATION_ACCENT))
                 .setContentTitle(
-                    if (off.size == 1) tr("設定が外れています · 1 setup item switched off")
-                    else tr("設定が外れています · %1\$s setup items switched off", off.size),
+                    if (off.size == 1) tr("1 setup item is switched off")
+                    else tr("%1\$s setup items are switched off", off.size),
                 )
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -190,7 +190,7 @@ class SetupWarningActivity : ComponentActivity() {
                     },
                     onAllReady = {
                         SetupWarning.clear(applicationContext)
-                        Toast.makeText(this, tr("設定はすべて有効です · All setup items are on"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, tr("All setup items are on"), Toast.LENGTH_SHORT).show()
                         finish()
                     },
                 )
@@ -257,7 +257,7 @@ private fun SetupWarningPanel(onLater: () -> Unit, onAllReady: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "設定が外れています",
+                tr("Setup items are switched off"),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.error,
@@ -276,7 +276,7 @@ private fun SetupWarningPanel(onLater: () -> Unit, onAllReady: () -> Unit) {
                 }
             }
             OutlinedButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
-                Text(tr("後で — 通知に残す · Later — keep as a notification"))
+                Text(tr("Later — keep as a notification"))
             }
         }
     }

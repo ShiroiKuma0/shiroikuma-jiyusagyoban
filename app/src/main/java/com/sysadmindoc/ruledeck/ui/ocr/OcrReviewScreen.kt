@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import com.sysadmindoc.ruledeck.core.ocr.OcrShareIntake
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
+import com.sysadmindoc.ruledeck.i18n.tr
 import java.io.File
 import android.view.Gravity
 import androidx.compose.foundation.Canvas
@@ -175,9 +176,9 @@ fun OcrReviewScreen(
             // only way to know something needs checking.
             val toCheck = result.linesToCheck()
             status = when {
-                result.isEmpty -> "文字が見つかりませんでした"
-                toCheck > 0 -> "${result.blocks.size} 行 · ${result.elapsedMs} ms · 要確認 $toCheck 行"
-                else -> "${result.blocks.size} 行 · ${result.elapsedMs} ms"
+                result.isEmpty -> tr("No text found")
+                toCheck > 0 -> tr("%1\$s lines · %2\$s ms · %3\$s to check", result.blocks.size, result.elapsedMs, toCheck)
+                else -> tr("%1\$s lines · %2\$s ms", result.blocks.size, result.elapsedMs)
             }
         }.onFailure { failure ->
             lineConfidence = emptyList()
@@ -187,7 +188,7 @@ fun OcrReviewScreen(
             missingSlot = (failure as? OcrModels.MissingModel)?.slot
             status = when (failure) {
                 is OcrModels.MissingModel -> null   // the panel below says it properly
-                else -> "認識に失敗しました: ${failure.message ?: failure.javaClass.simpleName}"
+                else -> tr("Recognition failed: %1\$s", failure.message ?: failure.javaClass.simpleName)
             }
         }
         busy = false
@@ -208,8 +209,8 @@ fun OcrReviewScreen(
             // No image yet — a task opened the window empty, or a picked file would not decode.
             EmptyPane(
                 modifier = Modifier.fillMaxWidth().weight(1f),
-                message = "画像がありません",
-                detail = "「画像を選ぶ」で認識する画像を選んでください。スクリーンショットを共有しても開きます。",
+                message = tr("No image"),
+                detail = tr("Choose the image to read with “Choose image”. A shared screenshot opens here too."),
             )
         } else ImagePane(
             bitmap = bitmap,
@@ -236,7 +237,7 @@ fun OcrReviewScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp),
                 textStyle = MaterialTheme.typography.bodyLarge,
-                label = { Text("認識結果") },
+                label = { Text(tr("Recognised text")) },
                 // Exactly three lines, always: it scrolls internally for longer text rather than eating
                 // the image. minLines pins the height so the layout does not jump as the text changes.
                 minLines = TEXT_BOX_LINES,
@@ -270,7 +271,7 @@ fun OcrReviewScreen(
                 copyToClipboard(context, field.text)
                 // The app's own flash, not a system Toast: a Toast renders in the OS palette, which on
                 // this phone is a white-on-black slab that has nothing to do with 白い熊's black-yellow.
-                flash(context, prefs, "コピーしました")
+                flash(context, prefs, tr("Copied"))
                 onClose()
             },
         )
@@ -376,19 +377,21 @@ private fun MissingModelPanel(slot: com.sysadmindoc.ruledeck.core.ocr.ModelSlot,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            "${slot.label}のモデルが未設定です",
+            tr("No model is set for %1\$s", tr(slot.label)),
             style = MaterialTheme.typography.titleMedium,
             color = ChartPalette.BAND_WARN,
         )
         Text(
-            "認識には ${slot.fileName} が要ります。通常は 〇/[227] 日本語/[227][66] 辞書/[227][66][362] " +
-                "文字認識モデル/ に置けば自動で見つかります。",
+            tr(
+                "Recognition needs %1\$s. Normally it is found by itself once it lies in 〇/[227] 日本語/[227][66] 辞書/[227][66][362] 文字認識モデル/.",
+                slot.fileName,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedButton(onClick = onAdjust) {
             Icon(Icons.Filled.Tune, contentDescription = null)
-            Text("  モデルを設定する")
+            Text("  " + tr("Set up the model"))
         }
     }
 }
@@ -475,15 +478,15 @@ private fun BottomBar(
         ) {
             OutlinedButton(onClick = onPickImage, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Filled.Image, contentDescription = null)
-                Text("  画像を選ぶ")
+                Text("  " + tr("Choose image"))
             }
             OutlinedButton(onClick = onAdjust, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Filled.Tune, contentDescription = null)
-                Text("  検出設定")
+                Text("  " + tr("Detection settings"))
             }
             OutlinedButton(onClick = onRerun, enabled = !busy, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Filled.Refresh, contentDescription = null)
-                Text("  再認識")
+                Text("  " + tr("Read again"))
             }
         }
         Button(
@@ -492,7 +495,7 @@ private fun BottomBar(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         ) {
             Icon(Icons.Filled.ContentCopy, contentDescription = null)
-            Text("  コピーして閉じる")
+            Text("  " + tr("Copy and close"))
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.references
 
+import com.sysadmindoc.ruledeck.core.engine.ArgLanguage
 import com.sysadmindoc.ruledeck.core.model.Scene
 import com.sysadmindoc.ruledeck.core.model.Task
 
@@ -24,9 +25,22 @@ object NameFollowers {
 
     data class Changes(val tasks: List<Task> = emptyList(), val scenes: List<Scene> = emptyList(), val places: Int = 0)
 
-    /** An action argument that holds the name of a task to run. */
-    fun holdsTaskName(actionType: String, key: String): Boolean =
-        key == "task" || key.endsWith("_task") || (actionType == "backup.edititems" && key == "confirm")
+    /**
+     * An action argument that holds the name of a task to run — or the variant of one in another
+     * language (`task_ja`, see [ArgLanguage]), which names a task just the same.
+     */
+    fun holdsTaskName(actionType: String, key: String): Boolean {
+        val base = ArgLanguage.baseKey(key, ArgLanguage.declaredKeys(actionType))
+        return base == "task" || base.endsWith("_task") || (actionType == "backup.edititems" && base == "confirm")
+    }
+
+    /** [key] is [base], or [base] in another language (`links_ja` for `links`). */
+    private fun isOrVariantOf(key: String, base: String, actionType: String): Boolean =
+        key == base || ArgLanguage.variantOf(key, ArgLanguage.declaredKeys(actionType))?.base == base
+
+    /** The keys of a dialog's body: `text`, and `text_<language>` beside it. */
+    private fun dialogTextKeys(args: Map<String, String>): List<String> =
+        args.keys.filter { it == "text" || it.startsWith("text_") && it != "text_scale" }
 
     /** A scene element setting that names a task: the gestures of an edge, a tap, a long press. */
     private val SCENE_TASK_KEY = Regex("swipe|tap|press|task", RegexOption.IGNORE_CASE)
@@ -62,11 +76,14 @@ object NameFollowers {
             // A guide, or a sheet that carries links: the names it quotes belong to the project its
             // `links` field names. A long sheet builds its text from variables first, so the quoted
             // names of the whole task follow, in the dialog's text and in the values it is made of.
-            val links = task.actions.firstNotNullOfOrNull { action ->
-                action.args["links"]?.trim()?.takeIf { action.type == "dialog.text" && it.isNotEmpty() }
+            // `links` may differ by language (`links_ja`); the names follow when any of them means
+            // the renamed task's project.
+            val links = task.actions.filter { it.type == "dialog.text" }.flatMap { action ->
+                action.args.filterKeys { isOrVariantOf(it, "links", action.type) }.values.map(String::trim).filter(String::isNotEmpty)
             }
-            val quotesFollow = links != null &&
-                meant(projectNames.entries.firstOrNull { it.value.equals(links, ignoreCase = true) }?.key)
+            val quotesFollow = links.any { link ->
+                meant(projectNames.entries.firstOrNull { it.value.equals(link, ignoreCase = true) }?.key)
+            }
             val actions = task.actions.map { action ->
                 var args = action.args
                 if (follows) {
@@ -76,8 +93,8 @@ object NameFollowers {
                 }
                 // A dialog's text in every language it carries: `text`, and `text_cs` beside it.
                 val textKeys = when (action.type) {
-                    "dialog.text" -> args.keys.filter { it == "text" || it.startsWith("text_") && it != "text_scale" }
-                    "var.set" -> listOf("value")
+                    "dialog.text" -> dialogTextKeys(args)
+                    "var.set" -> args.keys.filter { isOrVariantOf(it, "value", action.type) }
                     else -> emptyList()
                 }
                 for (textKey in textKeys) {
@@ -131,13 +148,19 @@ object NameFollowers {
                 changed = changed.copy(name = guideName(newName)); places++
             }
             val actions = changed.actions.map { action ->
-                val links = action.args["links"]?.trim().orEmpty()
-                if (action.type != "dialog.text" || !links.equals(oldName, ignoreCase = true)) return@map action
-                var args = action.args + ("links" to newName)
-                if (args["title"]?.trim() == oldName) args = args + ("title" to newName)
+                if (action.type != "dialog.text") return@map action
+                // `links` and `title`, each in every language the dialog carries (`links_ja`, `title_cs`).
+                val linkKeys = action.args.filter { (key, value) ->
+                    isOrVariantOf(key, "links", action.type) && value.trim().equals(oldName, ignoreCase = true)
+                }.keys
+                if (linkKeys.isEmpty()) return@map action
+                var args = action.args + linkKeys.associateWith { newName }
+                args = args.mapValues { (key, value) ->
+                    if (isOrVariantOf(key, "title", action.type) && value.trim() == oldName) newName else value
+                }
                 // `{fold:info-<project>}` in `text`, and `{fold:info-<project>-cs}` in `text_cs`.
                 val fold = Regex("""\{fold:info-${Regex.escape(oldName)}(-[a-z][a-z])?\}""")
-                for (key in args.keys.filter { it == "text" || it.startsWith("text_") && it != "text_scale" }) {
+                for (key in dialogTextKeys(args)) {
                     val text = args.getValue(key)
                     args = args + (key to text.replace(fold) { "{fold:info-$newName${it.groupValues[1]}}" })
                 }

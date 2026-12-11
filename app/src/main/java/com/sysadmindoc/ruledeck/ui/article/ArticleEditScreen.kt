@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -144,7 +145,7 @@ fun ArticleEditScreen(
     ) { tree ->
         tree ?: return@rememberLauncherForActivityResult
         val path = treePath(tree)
-        if (path == null) status = "その場所には書けません: $tree" else { directory = path; status = null }
+        if (path == null) status = tr("Cannot write there: %1\$s", tree) else { directory = path; status = null }
     }
 
     /*
@@ -190,11 +191,11 @@ fun ArticleEditScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text("記事編集", style = MaterialTheme.typography.titleMedium)
+                Text(tr("Article editor"), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (nodes.isEmpty()) "HTML と元の画像を開いてください"
-                    else "${nodes.count { it is ArticleText }} 段落 · ${pages.size} ページ" +
-                        if (edits.isEmpty()) "" else " · ${edits.size} 箇所を直しました",
+                    if (nodes.isEmpty()) tr("Open the HTML and the original images")
+                    else if (edits.isEmpty()) tr("%1\$s paragraphs · %2\$s pages", nodes.count { it is ArticleText }, pages.size)
+                    else tr("%1\$s paragraphs · %2\$s pages · %3\$s corrected", nodes.count { it is ArticleText }, pages.size, edits.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -203,18 +204,18 @@ fun ArticleEditScreen(
             // already two panes and a save button.
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = "メニュー")
+                    Icon(Icons.Filled.MoreVert, contentDescription = tr("Menu"))
                 }
                 ThemedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text("HTML を開く") },
+                        text = { Text(tr("Open the HTML")) },
                         onClick = { menuOpen = false; onOpenHtml() },
                         icon = Icons.Filled.Description,
                         role = IconRole.VIEW,
                         opens = true,
                     )
                     DropdownMenuItem(
-                        text = { Text("元の画像を開く") },
+                        text = { Text(tr("Open the original images")) },
                         onClick = { menuOpen = false; imagePicker.launch(arrayOf("image/*")) },
                         icon = Icons.Filled.Image,
                         role = IconRole.VIEW,
@@ -222,7 +223,7 @@ fun ArticleEditScreen(
                     )
                     MenuDivider()
                     DropdownMenuItem(
-                        text = { Text("閉じる") },
+                        text = { Text(tr("Close")) },
                         onClick = { menuOpen = false; onClose() },
                         icon = Icons.Filled.Close,
                         role = IconRole.BLOCK,
@@ -238,7 +239,7 @@ fun ArticleEditScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    "元の画像がありません。メニューから開いてください。",
+                    tr("The original images are missing. Open them from the menu."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(24.dp),
@@ -305,10 +306,10 @@ fun ArticleEditScreen(
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodySmall,
-                label = { Text("ファイル名", style = MaterialTheme.typography.labelSmall) },
+                label = { Text(tr("File name"), style = MaterialTheme.typography.labelSmall) },
             )
             IconButton(onClick = { folderPicker.launch(null) }) {
-                Icon(Icons.Filled.Folder, contentDescription = "保存先を選ぶ")
+                Icon(Icons.Filled.Folder, contentDescription = tr("Choose where to save"))
             }
             Button(
                 onClick = {
@@ -323,16 +324,16 @@ fun ArticleEditScreen(
                             withContext(Dispatchers.IO) { ArticleWriter.writeTo(document, target) }
                         }.onSuccess {
                             status = it.absolutePath
-                            flash(context, prefs, "保存しました")
+                            flash(context, prefs, tr("Saved."))
                         }.onFailure {
-                            status = "保存できませんでした: ${it.message}"
+                            status = tr("Could not save: %1\$s", it.message)
                         }
                     }
                 },
                 enabled = nodes.isNotEmpty(),
             ) {
                 Icon(Icons.Filled.Save, contentDescription = null)
-                Text("  保存")
+                Text("  " + tr("Save"))
             }
         }
     }
@@ -393,7 +394,7 @@ private fun BlockRow(
             },
         )
         IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Close, contentDescription = "この段落を消す")
+            Icon(Icons.Filled.Close, contentDescription = tr("Delete this paragraph"))
         }
     }
 }
@@ -409,14 +410,14 @@ private fun FigureRow(node: ArticleFigure, onDelete: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "図 ${node.width}×${node.height}" +
+            tr("Figure %1\$s×%2\$s", node.width, node.height) +
                 (node.caption?.plain?.let { " · $it" } ?: ""),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Close, contentDescription = "この図を消す")
+            Icon(Icons.Filled.Close, contentDescription = tr("Delete this figure"))
         }
     }
 }

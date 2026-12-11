@@ -8,6 +8,8 @@
 : Přehled akcí
 = Every built-in action, generated from the live registry. The `type` is the id you put in a bundle's `actions[]`; the fields are the keys that go in that action's `args` map.
 : Všechny vestavěné akce, vygenerované z aktuálního registru. `type` je ID, které zapíšete do `actions[]` balíčku; pole jsou klíče, které patří do mapy `args` dané akce.
+= Any argument may also be written in another language: `<key>_ja` or `<key>_cs` beside `<key>` (`text_ja` beside `text`). It is used in place of `<key>` when the app's language is that one and it is not blank; in every other language `<key>` is used.
+: Každý argument lze zapsat i v jiném jazyce: `<key>_ja` nebo `<key>_cs` vedle `<key>` (`text_ja` vedle `text`). Použije se místo `<key>`, když je jazykem aplikace právě tento jazyk a hodnota není prázdná; ve všech ostatních jazycích se použije `<key>`.
 = %1$s actions in %2$s categories
 : Akce: %1$s v kategoriích: %2$s
 = Collapse %1$s

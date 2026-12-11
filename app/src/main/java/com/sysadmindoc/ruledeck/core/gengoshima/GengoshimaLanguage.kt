@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.core.gengoshima
 
+import com.sysadmindoc.ruledeck.i18n.tr
+
 /**
  * The languages a 言語島 source sentence can be in — what 白い熊 wrote or said before it became
  * Japanese. English is the default and the majority; Czech arrives from kxkb's walk capture, where
@@ -23,8 +25,8 @@ object GengoshimaLanguage {
     /** The chip's text: `EN` / `CS`. */
     fun chip(code: String): String = normalize(code).uppercase()
 
-    /** The language's name for a label: 英語 / チェコ語. */
-    fun japaneseName(code: String): String = if (normalize(code) == CS) "チェコ語" else "英語"
+    /** The language's name for a label, in the app's language (英語 / チェコ語 in Japanese) — only ever shown. */
+    fun japaneseName(code: String): String = if (normalize(code) == CS) tr("Czech") else tr("English")
 
     /**
      * The Japanese name an island gets from its [topic] at once: the topic itself when it is already

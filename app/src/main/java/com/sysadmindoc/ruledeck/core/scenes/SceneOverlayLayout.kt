@@ -73,7 +73,8 @@ object SceneElementConfigResolver {
                 ?: min
             ).coerceIn(min, max)
         return SceneSliderConfig(
-            label = element.config["label"].orEmpty(),
+            // The one text of a slider: in the app's language when the element carries `label_ja`.
+            label = SceneLanguage.config(element.config)["label"].orEmpty(),
             min = min,
             max = max,
             value = value,

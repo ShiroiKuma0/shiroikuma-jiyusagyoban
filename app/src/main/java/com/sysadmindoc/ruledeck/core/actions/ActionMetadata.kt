@@ -1098,8 +1098,6 @@ fun registerActionMetadata() {
                 ActionField("text", "Text", FieldType.MULTILINE),
                 ActionField("ok", "OK label", hint = "default: OK"),
                 ActionField("cancel", "Cancel label", hint = "default: Cancel"),
-                ActionField("text_cs", "Text in Czech", FieldType.MULTILINE, hint = "shown instead of Text when the app's language is Czech; blank = Text"),
-                ActionField("ok_cs", "OK label in Czech", hint = "used when the app's language is Czech; blank = OK label"),
                 ActionField("size", "Size", hint = "normal (default) / large / full — full nearly fills the screen and the body scrolls"),
                 ActionField("markup", "Formatted text", FieldType.CHECKBOX, hint = "read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*; ## {icon:name|colour} gives a section an icon,, {index} alone on a line a row of chips that jump to the sections, and {fold} alone on a line makes the sections fold ({fold:name} also remembers which sections were left open, under that name)"),
                 ActionField("links", "Run tasks from the text", hint = "with formatted text: a project's name. Every task of that project written as 「task name」 in the body becomes a link that asks, then runs the task; the dialog stays open underneath. Blank = no links"),
@@ -2815,6 +2813,18 @@ fun registerActionMetadata() {
                 // newest result is. Read those before trusting the list as "now".
                 ActionField("var", "Output variable prefix", hint = "%wifi — writes %wifi_count, %wifi1_ssid, %wifi1_bssid, %wifi1_level, %wifi_fresh, %wifi_age_ms"),
                 ActionField("limit", "Maximum networks", FieldType.NUMBER, hint = "1–64; default 20"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "wifi.bands",
+            name = "WiFi bands supported",
+            description = "Ask Android which Wi-Fi bands and standards this firmware will use — 2.4, 5, 6 and 60 GHz, Wi-Fi 6 and Wi-Fi 7. False means that the firmware never uses it, whatever the chip can do",
+            category = "Settings",
+            fields = listOf(
+                ActionField("var", "Output variable prefix", hint = "%wifi — writes %wifi_24, %wifi_5, %wifi_6, %wifi_60, %wifi_ax, %wifi_be: true, false, or unknown where this build cannot answer"),
             )
         )
     )

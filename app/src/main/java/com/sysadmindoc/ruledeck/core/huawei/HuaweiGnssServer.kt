@@ -1,6 +1,5 @@
 package com.sysadmindoc.ruledeck.core.huawei
 
-import com.sysadmindoc.ruledeck.i18n.tr
 import java.security.MessageDigest
 
 /**
@@ -74,7 +73,7 @@ object HuaweiGnssServer {
             val svc = HuaweiCommands.SVC_GNSS_FILES
             when (f.commandId) {
                 HuaweiCommands.GNSS_LIST -> {
-                    onProgress(tr("Transferring"), "Offering: " + files.keys.joinToString(", "))
+                    onProgress(PanelSay.tr("Transferring"), "Offering: " + files.keys.joinToString(", "))
                     // NOTE: no result tag on this one — the capture's answer is tag 1 alone.
                     session.send(svc, HuaweiCommands.GNSS_LIST, HuaweiProtocol.tlv(1, files.keys.joinToString(";")))
                 }
@@ -84,10 +83,10 @@ object HuaweiGnssServer {
                 }
                 HuaweiCommands.GNSS_PICK -> {
                     current = str(1)
-                    onProgress(tr("Transferring"), "It chose ${current ?: "?"}")
+                    onProgress(PanelSay.tr("Transferring"), "It chose ${current ?: "?"}")
                     val data = files[current]
                     if (data == null) {
-                        onProgress(tr("Refused"), "It asked for $current, which we do not have")
+                        onProgress(PanelSay.tr("Refused"), "It asked for $current, which we do not have")
                         return Step.UNKNOWN_FILE
                     }
                     // Size and CRC, and again no result tag.
@@ -120,7 +119,7 @@ object HuaweiGnssServer {
                         sent += n; seq++
                     }
                     bytes += sent
-                    onProgress(tr("Transferring"), "  sent $sent B of ${current ?: name}  ($bytes B total)")
+                    onProgress(PanelSay.tr("Transferring"), "  sent $sent B of ${current ?: name}  ($bytes B total)")
                 }
                 HuaweiCommands.GNSS_DONE -> {
                     session.send(svc, HuaweiCommands.GNSS_DONE, ok())

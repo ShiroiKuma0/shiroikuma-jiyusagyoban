@@ -383,7 +383,7 @@ object MetricSpecs {
                     "It is not motion artefact either. Awake-but-stationary (no steps for 15 " +
                     "minutes, median 48) looks like awake-and-moving (54), not like asleep (21).\n\n" +
                     "The band never sends beat intervals, so no real HRV could be computed from what " +
-                    "it transmits. It has been removed from 健康指数 and is drawn here only because " +
+                    "it transmits. It has been removed from the Health Index and is drawn here only because " +
                     "the record exists.",
                 "心拍変動でない根拠：心拍と**正**の相関を持つ（全体 +0.383、睡眠中 +0.179）— " +
                     "本物の変動指標はどれも負の相関になります。睡眠段階の情報をまったく持たない" +
@@ -403,7 +403,7 @@ object MetricSpecs {
                         "Není to ani pohybový artefakt. Bdění bez pohybu (15 minut bez kroků, medián 48) " +
                         "vypadá jako bdění v pohybu (54), ne jako spánek (21).\n\n" +
                         "Náramek nikdy neposílá intervaly mezi údery, takže z toho, co vysílá, nelze " +
-                        "spočítat žádnou skutečnou HRV. Hodnota byla vyřazena z 健康指数 a je zde nakreslena " +
+                        "spočítat žádnou skutečnou HRV. Hodnota byla vyřazena z indexu zdraví a je zde nakreslena " +
                         "jen proto, že záznam existuje.",
             ),
         ),

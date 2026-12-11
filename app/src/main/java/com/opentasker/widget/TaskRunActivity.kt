@@ -58,7 +58,7 @@ class TaskRunActivity : ComponentActivity() {
         // A widget or launcher-shortcut tap must not resurrect an app the user has exited — say so
         // instead of running the task, which would drag the whole engine back up with it.
         if (EngineShutdown.refuse(this, "widget / shortcut tap")) {
-            finishWithMessage(tr("白い熊 自由作業盤 は停止中 — open the app to start it"))
+            finishWithMessage(tr("白い熊 自由作業盤 is stopped — open the app to start it again."))
             return
         }
 

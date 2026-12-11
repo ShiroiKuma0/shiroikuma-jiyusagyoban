@@ -1,6 +1,7 @@
 package com.sysadmindoc.ruledeck.core.actions
 
 import android.content.Intent
+import com.sysadmindoc.ruledeck.core.scenes.SceneLanguage
 import com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt
 import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
@@ -205,7 +206,9 @@ private fun gesturesOf(
             ?.let { put("tap", it) }
         taskName(element.longPressTaskName.ifBlank { element.longPressTaskId?.toString().orEmpty() })
             ?.let { put("longPress", it) }
-        element.config.forEach { (key, value) ->
+        // What the scene really runs: a gesture key may carry a variant (`swipeUp_ja`), and the
+        // renderer picks it by the app's language — not by the language of this sheet.
+        SceneLanguage.config(element.config).forEach { (key, value) ->
             if (key in GESTURE_CONFIG_KEYS) taskName(value)?.let { put(key, it) }
         }
     }
@@ -276,7 +279,9 @@ class SceneGesturesAction : Action {
             for (scene in scenes) {
                 val blocks = scene.elements.mapIndexedNotNull { index, element ->
                     gesturesOf(element, taskNameById, lang).takeIf { it.isNotEmpty() }?.let { gestures ->
-                        val label = element.config["label"]?.trim()?.takeIf { it.isNotEmpty() }
+                        // The element's name in the language of the sheet (`label_ja` beside `label`).
+                        val label = SceneLanguage.config(element.config, if (lang == SheetLang.JA) "ja" else "en")["label"]
+                            ?.trim()?.takeIf { it.isNotEmpty() }
                             ?: lang.of("要素 ${index + 1}", "Element ${index + 1}")
                         label to gestures
                     }

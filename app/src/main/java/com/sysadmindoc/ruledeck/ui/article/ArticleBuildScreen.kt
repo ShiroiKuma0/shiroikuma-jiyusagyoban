@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
+import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -139,13 +140,13 @@ fun ArticleBuildScreen(
             .padding(horizontal = 12.dp),
     ) {
         Text(
-            "記事変換",
+            tr("Article conversion"),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(top = 10.dp, bottom = 2.dp),
         )
         Text(
-            if (pages.isEmpty()) "読む順にスクリーンショットを並べてください"
-            else "${pages.size} ページ · 上から順に読み、重なった部分は自動で片方を落とします",
+            if (pages.isEmpty()) tr("Put the screenshots in reading order")
+            else tr("%1\$s pages · read from the top down; where two overlap, one copy is dropped automatically", pages.size),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp),
@@ -175,7 +176,7 @@ fun ArticleBuildScreen(
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
         ) {
             Icon(Icons.Filled.Add, contentDescription = null)
-            Text("  ページを追加")
+            Text("  " + tr("Add pages"))
         }
 
         // Mobile by default: an article is dozens of recognition passes, and measured over 26 000
@@ -185,11 +186,11 @@ fun ArticleBuildScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("認識モデル", style = MaterialTheme.typography.bodyMedium)
+            Text(tr("Recognition model"), style = MaterialTheme.typography.bodyMedium)
             // Short labels and a scrolling row: folded, this panel is 1008 px wide and "正確 (81 MB)"
             // wrapped onto two lines inside its own chip.
-            SelectionChip("速い 16MB", selected = !accurate, enabled = !running) { accurate = false }
-            SelectionChip("正確 81MB", selected = accurate, enabled = !running) { accurate = true }
+            SelectionChip(tr("Fast, 16 MB"), selected = !accurate, enabled = !running) { accurate = false }
+            SelectionChip(tr("Accurate, 81 MB"), selected = accurate, enabled = !running) { accurate = true }
         }
 
         progress?.let { report ->
@@ -215,7 +216,7 @@ fun ArticleBuildScreen(
         if (running) {
             Button(
                 onClick = {
-                    status = "中止しています…"
+                    status = tr("Cancelling…")
                     job?.cancel()
                 },
                 // Stopping a run is a warning, not a deletion: the pill lends the Warning role to its
@@ -224,7 +225,7 @@ fun ArticleBuildScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
             ) {
                 Icon(Icons.Filled.Close, contentDescription = null)
-                Text("  中止")
+                Text("  " + tr("Cancel"))
             }
         } else {
             Button(
@@ -262,16 +263,18 @@ fun ArticleBuildScreen(
                                     .resolve("handover-${System.currentTimeMillis()}.html")
                                     .apply { writeText(ArticleHtml.render(document, stamp())) }
                             }
-                            status = "${document.blocks} 段落 · 図 ${document.figures} 枚 · " +
-                                "${document.characters} 文字 — 記事編集で確認してください"
+                            status = tr(
+                                "%1\$s paragraphs · %2\$s figures · %3\$s characters — check it in the article editor",
+                                document.blocks, document.figures, document.characters,
+                            )
                             ArticleEditActivity.open(context, handover, directory.absolutePath)
                         } catch (cancelled: CancellationException) {
-                            status = "中止しました"
+                            status = tr("Cancelled")
                             throw cancelled
                         } catch (missing: OcrModels.MissingModel) {
-                            status = "${missing.slot.label}のモデルが未設定です (${missing.slot.fileName})"
+                            status = tr("No model is set for %1\$s", tr(missing.slot.label)) + " (${missing.slot.fileName})"
                         } catch (failure: Throwable) {
-                            status = "失敗しました: ${failure.message ?: failure.javaClass.simpleName}"
+                            status = tr("Failed: %1\$s", failure.message ?: failure.javaClass.simpleName)
                         } finally {
                             job = null
                             progress = null
@@ -282,7 +285,7 @@ fun ArticleBuildScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 10.dp),
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                Text("  変換")
+                Text("  " + tr("Convert"))
             }
         }
     }
@@ -305,30 +308,30 @@ private fun ProgressPanel(progress: ArticleProgress, elapsedMs: Long) {
         Bar(
             label = when (progress.phase) {
                 ArticleProgress.Phase.SCANNING ->
-                    "スライス ${progress.sliceInPage + 1}/${progress.slicesInPage} · ${progress.step.label}"
-                ArticleProgress.Phase.ASSEMBLING -> "組み立てています…"
-                ArticleProgress.Phase.FIGURES -> "図を切り出しています…"
-                ArticleProgress.Phase.DONE -> "書き出しています…"
+                    tr("Slice %1\$s/%2\$s · %3\$s", progress.sliceInPage + 1, progress.slicesInPage, tr(progress.step.label))
+                ArticleProgress.Phase.ASSEMBLING -> tr("Assembling…")
+                ArticleProgress.Phase.FIGURES -> tr("Cutting out the figures…")
+                ArticleProgress.Phase.DONE -> tr("Writing the file…")
             },
             fraction = if (scanning) progress.sliceProgress else 1f,
             color = MaterialTheme.colorScheme.primary,
         )
         Bar(
-            label = "ページ ${progress.page + 1}/${progress.pages} · ${progress.lines} 行",
+            label = tr("Page %1\$s/%2\$s · %3\$s lines", progress.page + 1, progress.pages, progress.lines),
             fraction = progress.pageFraction,
             color = MaterialTheme.colorScheme.primary,
             muted = true,
         )
         Bar(
-            label = "全体 ${progress.slicesDone}/${progress.slicesTotal} · ${progress.percent} %",
+            label = tr("Overall %1\$s/%2\$s · %3\$s %%", progress.slicesDone, progress.slicesTotal, progress.percent),
             fraction = progress.totalFraction,
             color = MaterialTheme.colorScheme.secondary,
         )
 
         val remaining = progress.remainingMs(elapsedMs)
         Text(
-            "経過 ${clock(elapsedMs)}" +
-                if (remaining == null) " · 残り 計測中…" else " · 残り 約 ${clock(remaining)}",
+            if (remaining == null) tr("Elapsed %1\$s · remaining: measuring…", clock(elapsedMs))
+            else tr("Elapsed %1\$s · about %2\$s left", clock(elapsedMs), clock(remaining)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
@@ -413,13 +416,13 @@ private fun PageRow(
             )
         }
         IconButton(onClick = onUp, enabled = enabled && index > 0) {
-            Icon(Icons.Filled.ArrowUpward, contentDescription = "上へ")
+            Icon(Icons.Filled.ArrowUpward, contentDescription = tr("Move up"))
         }
         IconButton(onClick = onDown, enabled = enabled && index < count - 1) {
-            Icon(Icons.Filled.ArrowDownward, contentDescription = "下へ")
+            Icon(Icons.Filled.ArrowDownward, contentDescription = tr("Move down"))
         }
         IconButton(onClick = onRemove, enabled = enabled) {
-            Icon(Icons.Filled.Close, contentDescription = "外す")
+            Icon(Icons.Filled.Close, contentDescription = tr("Remove"))
         }
     }
 }

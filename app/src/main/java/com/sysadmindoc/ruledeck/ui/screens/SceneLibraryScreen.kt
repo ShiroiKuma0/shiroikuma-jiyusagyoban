@@ -108,6 +108,8 @@ import com.sysadmindoc.ruledeck.core.model.Scene
 import com.sysadmindoc.ruledeck.core.model.SceneElement
 import com.sysadmindoc.ruledeck.core.model.SceneElementType
 import com.sysadmindoc.ruledeck.core.model.Task
+import com.sysadmindoc.ruledeck.core.scenes.SceneLanguage
+import com.sysadmindoc.ruledeck.core.engine.ArgLanguage
 import com.sysadmindoc.ruledeck.core.scenes.AlignmentGuide
 import com.sysadmindoc.ruledeck.core.scenes.GuideOrientation
 import com.sysadmindoc.ruledeck.core.scenes.SceneAlignmentGuides
@@ -1117,6 +1119,11 @@ private fun SceneElementEditorDialog(
     var label by rememberSaveable(state.scene.id, state.index) {
         mutableStateOf(initial.config["label"] ?: initial.config["text"] ?: "")
     }
+    // The element's text in other languages (`text_ja`, `label_cs` — see SceneLanguage): language → text.
+    var textVariants by rememberSaveable(state.scene.id, state.index) {
+        mutableStateOf(SceneLanguage.textVariants(initial.config, SceneLanguage.textKey(type)))
+    }
+    var allLanguages by rememberSaveable(state.scene.id, state.index) { mutableStateOf(false) }
     var sliderMin by rememberSaveable(state.scene.id, state.index) { mutableStateOf(initial.config["min"] ?: "0") }
     var sliderMax by rememberSaveable(state.scene.id, state.index) { mutableStateOf(initial.config["max"] ?: "100") }
     var sliderValue by rememberSaveable(state.scene.id, state.index) { mutableStateOf(initial.config["value"] ?: "50") }
@@ -1165,6 +1172,7 @@ private fun SceneElementEditorDialog(
                         width = defaults.widthDp.toString()
                         height = defaults.heightDp.toString()
                         label = defaults.config["label"] ?: defaults.config["text"] ?: ""
+                        textVariants = emptyMap()
                         sliderMin = defaults.config["min"] ?: "0"
                         sliderMax = defaults.config["max"] ?: "100"
                         sliderValue = defaults.config["value"] ?: "50"
@@ -1192,21 +1200,27 @@ private fun SceneElementEditorDialog(
                     )
                 }
                 when (type) {
-                    SceneElementType.TEXT -> OutlinedTextField(
-                        value = label,
-                        onValueChange = { label = it.take(80) },
-                        label = { Text(stringResource(R.string.label_text)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    SceneElementType.TEXT -> {
+                        OutlinedTextField(
+                            value = label,
+                            onValueChange = { label = it.take(80) },
+                            label = { Text(stringResource(R.string.label_text)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        SceneTextVariantFields(stringResource(R.string.label_text), 80, textVariants, allLanguages, { textVariants = it }, { allLanguages = true })
+                    }
 
-                    SceneElementType.BUTTON -> OutlinedTextField(
-                        value = label,
-                        onValueChange = { label = it.take(48) },
-                        label = { Text(stringResource(R.string.label_button_label)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    SceneElementType.BUTTON -> {
+                        OutlinedTextField(
+                            value = label,
+                            onValueChange = { label = it.take(48) },
+                            label = { Text(stringResource(R.string.label_button_label)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        SceneTextVariantFields(stringResource(R.string.label_button_label), 48, textVariants, allLanguages, { textVariants = it }, { allLanguages = true })
+                    }
 
                     SceneElementType.SLIDER -> {
                         OutlinedTextField(
@@ -1216,6 +1230,7 @@ private fun SceneElementEditorDialog(
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        SceneTextVariantFields(stringResource(R.string.label_slider_label), 48, textVariants, allLanguages, { textVariants = it }, { allLanguages = true })
                         Row(horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm), modifier = Modifier.fillMaxWidth()) {
                             NumberField(stringResource(R.string.label_min), sliderMin, { sliderMin = it.filter(Char::isDigit).take(5) }, parsedSliderMin == null, Modifier.weight(1f))
                             NumberField(stringResource(R.string.label_max), sliderMax, { sliderMax = it.filter(Char::isDigit).take(5) }, parsedSliderMax == null || (parsedSliderMin != null && parsedSliderMax < parsedSliderMin), Modifier.weight(1f))
@@ -1259,17 +1274,24 @@ private fun SceneElementEditorDialog(
                             yDp = parsedY ?: 0,
                             widthDp = parsedWidth ?: 1,
                             heightDp = parsedHeight ?: 1,
-                            config = elementConfig(
-                                type = type,
-                                label = label,
-                                sliderMin = sliderMin,
-                                sliderMax = sliderMax,
-                                sliderValue = sliderValue,
-                                imageSource = imageSource,
-                                defaultTextLabel = defaultTextLabel,
-                                defaultButtonLabel = defaultButtonLabel,
-                                defaultSliderLabel = defaultSliderLabel,
-                                defaultImageLabel = defaultImageLabel,
+                            // The form's own keys, plus the texts in other languages: those edited here,
+                            // and — untouched — the variants of any other key the element keeps.
+                            config = SceneLanguage.withVariants(
+                                config = elementConfig(
+                                    type = type,
+                                    label = label,
+                                    sliderMin = sliderMin,
+                                    sliderMax = sliderMax,
+                                    sliderValue = sliderValue,
+                                    imageSource = imageSource,
+                                    defaultTextLabel = defaultTextLabel,
+                                    defaultButtonLabel = defaultButtonLabel,
+                                    defaultSliderLabel = defaultSliderLabel,
+                                    defaultImageLabel = defaultImageLabel,
+                                ),
+                                textKey = SceneLanguage.textKey(type),
+                                edited = textVariants,
+                                previous = initial.config,
                             ),
                             tapTaskId = tapTaskId,
                             longPressTaskId = longPressTaskId,
@@ -1287,6 +1309,33 @@ private fun SceneElementEditorDialog(
             OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+}
+
+/**
+ * The element's text in other languages, under its own field: one field per language the element
+ * already has a text in, and — once the pill was tapped — an empty one for every language but
+ * English. The same labels, hint and pill as in the action editor; a blank field is not saved.
+ */
+@Composable
+private fun SceneTextVariantFields(
+    baseLabel: String,
+    maxLength: Int,
+    variants: Map<String, String>,
+    allLanguages: Boolean,
+    onChange: (Map<String, String>) -> Unit,
+    onRevealAll: () -> Unit,
+) {
+    ArgLanguage.LANGUAGES.filter { it in variants || (allLanguages && it != "en") }.forEach { language ->
+        OutlinedTextField(
+            value = variants[language].orEmpty(),
+            onValueChange = { onChange(variants + (language to it.take(maxLength))) },
+            label = { Text(languageVariantLabel(baseLabel, language)) },
+            supportingText = { Text(languageVariantHint(baseLabel, language)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    if (!allLanguages) OtherLanguagesPill(onClick = onRevealAll)
 }
 
 @Composable

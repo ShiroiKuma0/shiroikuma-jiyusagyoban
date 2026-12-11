@@ -652,8 +652,17 @@ private fun RunLogCard(entry: RunLogEntry, onReplayHeld: (RunLogEntry) -> Unit, 
  * title it with that id while Tasks shows "Show Notification". Returns the action's name for those
  * steps, and null for a step with its own label or a type the registry doesn't know.
  */
-internal fun runLogTraceTitle(trace: RunLogActionDiagnostic): String? =
-    if (trace.label == trace.actionType) ActionMetadataRegistry.get(trace.actionType)?.name else null
+internal fun runLogTraceTitle(trace: RunLogActionDiagnostic): String? = when {
+    trace.label == trace.actionType -> ActionMetadataRegistry.get(trace.actionType)?.name
+    // The engine's own rows (TaskRunner, TaskExecutionHelper) are recorded in English and translated here.
+    trace.label in ENGINE_TRACE_LABELS -> trace.label
+    else -> null
+}
+
+/** The labels the engine gives the rows it writes itself; the keys of their translations. */
+private val ENGINE_TRACE_LABELS = setOf(
+    "permission check", "action classification", "action capability", "flow control", "collision policy",
+)
 
 @Composable
 private fun RunLogTraceRow(trace: RunLogActionDiagnostic) {

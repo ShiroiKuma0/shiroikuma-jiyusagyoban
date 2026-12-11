@@ -31,6 +31,7 @@ import com.sysadmindoc.ruledeck.core.storage.GengoshimaIslandEntity
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaSentenceEntity
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaVocabEntity
 import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.i18n.trc
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import com.sysadmindoc.ruledeck.ui.components.Button
 import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
@@ -188,23 +189,23 @@ internal fun VocabEditDialog(
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(term, { term = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("語 / term")) })
-                OutlinedTextField(reading, { reading = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("読み（ひらがな）/ reading")) })
-                OutlinedTextField(meaning, { meaning = it }, Modifier.fillMaxWidth(), label = { Text(tr("訳 — 複数は ; で / translation, senses split by ;")) })
-                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(tr("注 / note")) })
-                Text(tr("島 / island"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(term, { term = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Term")) })
+                OutlinedTextField(reading, { reading = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Reading (hiragana)")) })
+                OutlinedTextField(meaning, { meaning = it }, Modifier.fillMaxWidth(), label = { Text(tr("Translation — senses split by ;")) })
+                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(trc("islands", "Note")) })
+                Text(tr("Island"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     islands.forEach { i ->
                         TogglePill(i.nameJa.ifBlank { i.nameEn }, i.id == islandId, choice = true) { islandId = i.id }
                     }
                 }
-                if (meaning.isBlank()) Text(tr("訳が要ります / a translation is required"), fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
+                if (meaning.isBlank()) Text(tr("A translation is required"), fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(VocabDraft(term, reading, meaning, note, islandId)) }, enabled = ready) { Text("保存") }
+            Button(onClick = { onSave(VocabDraft(term, reading, meaning, note, islandId)) }, enabled = ready) { Text(tr("Save")) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("やめる") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -215,19 +216,19 @@ internal fun ExampleAddDialog(term: String, onDismiss: () -> Unit, onSave: (ja: 
     var en by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("「$term」の例文を追加") },
+        title = { Text(tr("Add an example for “%1\$s”", term)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(ja, { ja = it }, Modifier.fillMaxWidth(), label = { Text("日本語") })
+                OutlinedTextField(ja, { ja = it }, Modifier.fillMaxWidth(), label = { Text(tr("Japanese")) })
                 OutlinedTextField(en, { en = it }, Modifier.fillMaxWidth(), label = { Text(tr("English")) })
                 Text(
-                    tr("島の最後に普通の文として入り、音声が付きます。\nIt joins the island as an ordinary sentence and is voiced."),
+                    tr("It joins the island as an ordinary sentence and is voiced."),
                     fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
-        confirmButton = { Button(onClick = { onSave(ja, en) }, enabled = ja.isNotBlank() && en.isNotBlank()) { Text("追加") } },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("やめる") } },
+        confirmButton = { Button(onClick = { onSave(ja, en) }, enabled = ja.isNotBlank() && en.isNotBlank()) { Text(tr("Add")) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) } },
     )
 }
 
@@ -258,7 +259,7 @@ internal fun AddTermFromWord(token: Translator.Token, sentenceId: Long, islandId
         hiragana(token.reading_override?.takeIf { it.isNotBlank() } ?: token.reading).takeIf { it != term }.orEmpty()
     } else ""
     VocabEditDialog(
-        title = "語彙に追加",
+        title = tr("Add to the vocabulary"),
         initial = VocabDraft(term, reading, "", "", islandId),
         islands = list,
         onDismiss = onDone,

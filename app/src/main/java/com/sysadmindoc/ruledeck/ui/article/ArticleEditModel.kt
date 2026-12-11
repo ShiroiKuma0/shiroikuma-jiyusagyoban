@@ -6,6 +6,7 @@ import com.sysadmindoc.ruledeck.core.ocr.article.ArticleFigure
 import com.sysadmindoc.ruledeck.core.ocr.article.ArticleNode
 import com.sysadmindoc.ruledeck.core.ocr.article.ArticleRun
 import com.sysadmindoc.ruledeck.core.ocr.article.ArticleText
+import com.sysadmindoc.ruledeck.i18n.tr
 import java.io.File
 
 /**
@@ -104,4 +105,4 @@ internal fun copyIn(context: Context, uri: Uri): File? = runCatching {
 }.getOrNull()
 
 /** A figure's own rectangle, for the row that stands in for it in the text pane. */
-internal val ArticleFigure.label: String get() = "図 ${width}×$height"
+internal val ArticleFigure.label: String get() = tr("Figure %1\$s×%2\$s", width, height)

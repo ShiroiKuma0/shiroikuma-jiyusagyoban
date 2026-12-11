@@ -476,33 +476,11 @@
 = Puts every chart knob above back to what shipped — the colours that pass the checks in the preview.
 : 上にあるグラフの設定をすべて出荷時の状態に戻します。プレビューの点検に合格する配色です。
 
-# UiCustomizationScreen.kt — ChartColorTarget labels (the Japanese part stays, the English gloss is dropped)
+# UiCustomizationScreen.kt — ChartColorTarget labels
 = Grid lines
 : 目盛線
 = Axis + caption ink
 : 軸と説明文の色
-= 心拍 — heart rate
-: 心拍
-= バンド状態指数 — band state index
-: バンド状態指数
-= 血中酸素 — blood oxygen
-: 血中酸素
-= 体温 — temperature
-: 体温
-= 歩数 — steps
-: 歩数
-= 安静時心拍 — resting heart rate (Huawei)
-: 安静時心拍（Huawei）
-= 収縮期 — systolic
-: 収縮期
-= 拡張期 — diastolic
-: 拡張期
-= 睡眠 深い — deep
-: 睡眠 深い
-= 睡眠 浅い — light
-: 睡眠 浅い
-= 睡眠 覚醒 — awake
-: 睡眠 覚醒
 
 # UiCustomizationScreen.kt — Maintenance
 = Reset section order

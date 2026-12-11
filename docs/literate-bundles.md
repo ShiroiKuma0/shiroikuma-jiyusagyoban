@@ -121,8 +121,8 @@ that adds a function without touching the guide is not finished.
 2026-12-10; 健康 first). Its Czech text is `.scratch/info/cs/<project>.md`. The dialog then also
 carries `text_cs` and `ok_cs` („Zavřít“), and **the app shows them when its own language is Czech** —
 the guide has no language setting of its own (白い熊: “it should follow the app's lang”). The Czech
-text remembers its open sections under `{fold:info-<project>-cs}`. Any text dialog may carry
-`text_cs`/`ok_cs` the same way (`inAppLanguage` in `DialogActions.kt`). **A
+text remembers its open sections under `{fold:info-<project>-cs}`. Every action takes texts in
+another language the same way — see “A text in another language” below. **A
 change to such a project updates the English AND the Czech text in the same change, and one build
 ships both** — never one language now and the other later. `pull`, `check` and `build` handle both
 files; `build` notes a 「name」 that occurs in one language only. The same structure line for line in
@@ -153,3 +153,43 @@ both files keeps them easy to compare.
 - A set-up procedure that is very long stays in its own task (as `携帯の設定情報 -- [71][016]` does);
   the guide then has a short section that says to run that task.
 - A new project gets its guide with its first bundle.
+
+## A text in another language
+
+**Any argument of any action may have a language variant, `<key>_<lang>`** (白い熊, 2026-12-11) —
+`text_ja` beside `text`, `title_cs` beside `title`, `param:greeting_ja` beside `param:greeting`.
+`<lang>` is a language the app can be set to: `ja`, `cs` (and `en`, for a task whose base text is
+not English).
+
+- **When it is used:** the app's own language is `<lang>` and the variant is not blank. It then takes
+  the place of `<key>` for that run — flashes, dialogs, notifications, menus, whatever the action
+  shows. A variant without its base key works too.
+- **The base text stays the fallback:** in every other language, and for a blank variant, the action
+  gets `<key>` exactly as before. A task with no variants behaves as it always did.
+- **Variables work as usual.** The choice is made before `%variables` and `{{ … }}` are filled in, so
+  a variant holds them like any other value.
+- **The action never sees the variant keys** — they are taken out once the choice is made, so a
+  `text_ja` cannot turn into a sub-task parameter or an intent extra.
+- **What is not a variant:** a key that merely ends in two letters (`delay_ms`, `task_id`, `copy_to`),
+  and any key the action itself declares as a field. Only the app's languages count.
+- **Not localised:** an action's `label` (the note in the editor), and the arguments the flow steps
+  read themselves (`flow.if` conditions, `flow.goto` targets, a `flow.stop` return value).
+- **In the editor:** a variant an action already carries is shown directly under its field
+  (“Text — 日本語”); **Texts in other languages** at the end of the form opens the empty ones. A
+  variant left blank is not stored.
+- A task rename follows into the variants too (`task_ja`, `text_cs` with its 「name」 links).
+
+The rule lives in `core/engine/ArgLanguage.kt`; the runner applies it in `TaskRunner.expandArgs`.
+
+**Scene elements take variants the same way.** A key of an element's `config` may have a variant —
+`text_ja` beside `text`, `label_cs` beside `label`, also `content_description_ja`, `html_ja`,
+`options_ja` or a gesture key (`swipeUp_ja` names the task to run while the app is in Japanese).
+The scene is drawn with the variant of the app's language wherever an element is drawn: the scene
+window and the edge overlays, the classic overlay, and the names of elements in a `scene.gestures`
+sheet (there in the sheet's own language). The variant is chosen first and its `%variables` are
+filled in afterwards, so a variant stays as live as the text it replaces. No config key that any
+element type reads ends in `_en`, `_ja` or `_cs`, so there is nothing to tell apart; should one
+appear, it goes into `SceneLanguage.DECLARED_KEYS`, and `SceneLanguageTest` fails until it does.
+In the element editor the text's variants are shown under its field (“Text — 日本語”), **Texts in
+other languages** opens the empty ones, and a blank one is not stored. A task rename follows into a
+gesture key's variant. The code is `core/scenes/SceneLanguage.kt`.

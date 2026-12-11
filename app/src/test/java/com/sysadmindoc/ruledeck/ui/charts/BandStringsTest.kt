@@ -75,6 +75,42 @@ class BandStringsTest {
         }
     }
 
+    /**
+     * The same two checks over the WHOLE of the three big tables, read by reflection so a new line
+     * cannot be left out: an English or a Czech slot holds no kana or kanji except a proper name.
+     *
+     * Four section titles read 「実睡眠 — Time asleep」 in English and 「実睡眠 — Doba spánku」 in Czech
+     * until 2026-12-11, and prose named cards by their Japanese titles (“the 回復 card”) in windows
+     * whose cards are titled “Recovery” and „Zotavení“. The names below are the ones that really are
+     * the same in every language: apps, the window, and tasks 白い熊 has to find by that name.
+     */
+    @Test
+    fun `no English or Czech slot of the big tables holds Japanese that is not a name`() {
+        val names = listOf(
+            "白い熊 地図", "白い熊 自由作業盤", "白い熊", "地図", "健康",
+            "時計接続（D3）", "運動記録", "衛星 生成",
+        )
+        val cjk = Regex("[\\u3040-\\u30ff\\u4e00-\\u9faf]")
+        fun bare(text: String) = names.fold(text) { rest, name -> rest.replace(name, "") }
+        val tables: List<Any> = listOf(
+            BandText,
+            com.sysadmindoc.ruledeck.ui.charts.huawei.HuaweiText,
+            com.sysadmindoc.ruledeck.core.huawei.HuaweiSay,
+        )
+        var seen = 0
+        for (table in tables) {
+            for (field in table::class.java.declaredFields.filter { it.type == Loc::class.java }) {
+                field.isAccessible = true
+                val loc = field.get(table) as Loc
+                val name = "${table::class.java.simpleName}.${field.name}"
+                seen++
+                assertFalse("$name holds Japanese in its English slot: ${loc.en.take(60)}", cjk.containsMatchIn(bare(loc.en)))
+                assertFalse("$name holds Japanese in its Czech slot: ${loc.cs.take(60)}", cjk.containsMatchIn(bare(loc.cs)))
+            }
+        }
+        assertTrue("the tables lost their lines ($seen)", seen > 300)
+    }
+
     @Test
     fun `the language tag parses tolerantly and never throws`() {
         assertEquals(BandLanguage.EN, BandLanguage.parse("en-US"))

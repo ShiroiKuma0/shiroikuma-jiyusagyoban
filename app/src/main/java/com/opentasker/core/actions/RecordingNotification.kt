@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.sysadmindoc.ruledeck.R
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
+import com.sysadmindoc.ruledeck.i18n.tr
 
 /**
  * The ongoing notification shown for as long as [AudioRecorderManager] holds the microphone.
@@ -33,7 +34,7 @@ object RecordingNotification {
         runCatching {
             val nm = app.getSystemService(NotificationManager::class.java) ?: return
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "録音中 · Recording", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                NotificationChannel(CHANNEL_ID, tr("Recording"), NotificationManager.IMPORTANCE_DEFAULT).apply {
                     setSound(null, null)
                     enableVibration(false)
                     setShowBadge(false)
@@ -48,8 +49,8 @@ object RecordingNotification {
             val notification = NotificationCompat.Builder(app, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(com.sysadmindoc.ruledeck.ui.theme.UiRoles.argb(com.sysadmindoc.ruledeck.ui.theme.UiRole.NOTIFICATION_ACCENT))
-                .setContentTitle("録音中 · Recording")
-                .setContentText("タップで停止して保存 · Tap to stop and save")
+                .setContentTitle(tr("Recording"))
+                .setContentText(tr("Tap to stop and save"))
                 .setOngoing(true)
                 .setAutoCancel(false)
                 .setOnlyAlertOnce(true)
