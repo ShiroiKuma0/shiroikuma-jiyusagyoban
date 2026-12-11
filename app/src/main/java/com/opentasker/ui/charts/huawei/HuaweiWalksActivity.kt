@@ -33,6 +33,7 @@ import com.sysadmindoc.ruledeck.core.huawei.HuaweiWorkoutImport
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiWorkoutStore
 import com.sysadmindoc.ruledeck.core.huawei.maps.WalkPlot
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.ChartStyle
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.LocalChartStyle
@@ -95,7 +96,7 @@ class HuaweiWalksActivity : ComponentActivity() {
         val kind = intent?.getStringExtra(EXTRA_KIND)
             ?.let { name -> HuaweiWorkoutStore.Kind.entries.firstOrNull { it.label == name } }
             ?: HuaweiWorkoutStore.Kind.WALK
-        val lang = BandLanguage.parse(HuaweiSettings.language(applicationContext))
+        val lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)
 
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()

@@ -1,0 +1,586 @@
+# ProfileTemplates.kt — the template gallery (titles, summaries, categories, safety notes, input labels and hints)
+# These live in ProfileTemplateCatalog.all (evaluated once) and are shown by ui/screens/EditorDialogs.kt.
+
+# -- titles
+= Work-hours focus
+: Soustředění v pracovní době
+= Headphones media
+: Média se sluchátky
+= Low-battery saver
+: Úspora při slabé baterii
+= WiFi arrival
+: Příchod podle Wi-Fi
+= Location evidence log
+: Protokol důkazů o poloze
+= App usage reminder
+: Připomínka používání aplikace
+= Find my phone
+: Najít telefon
+= Meeting mode from calendar
+: Režim schůzky podle kalendáře
+= Nightstand NFC sleep mode
+: Režim spánku s NFC na nočním stolku
+= Search incoming phone numbers
+: Vyhledat čísla příchozích hovorů
+= Search incoming phone numbers automatically
+: Automaticky vyhledat čísla příchozích hovorů
+= WireGuard off at home
+: WireGuard doma vypnutý
+= Tailscale off at home
+: Tailscale doma vypnutý
+= Day wallpaper at sunrise
+: Denní tapeta při východu slunce
+= Night wallpaper at sunset
+: Noční tapeta při západu slunce
+
+# -- summaries
+= Lower notification volume and log when the work window starts.
+: Při začátku pracovní doby ztlumí oznámení a zapíše do protokolu.
+= Set a safe media volume when headphones connect.
+: Při připojení sluchátek nastaví bezpečnou hlasitost médií.
+= Dim brightness and log when battery drops under a chosen threshold.
+: Ztlumí jas a zapíše do protokolu, když baterie klesne pod zvolený práh.
+= Run a notification/log pattern when a trusted SSID is detected.
+: Při zjištění důvěryhodného SSID spustí vzor s oznámením a protokolem.
+= Log when the device enters a configured test radius for Location verification.
+: Zapíše do protokolu, když zařízení vstoupí do nastaveného testovacího okruhu pro ověření polohy.
+= Wait after an app opens, then show a reminder notification.
+: Po otevření aplikace počká a pak zobrazí připomínající oznámení.
+= Pattern for a future external trigger that vibrates and raises volume.
+: Vzor pro budoucí externí spouštěč, který zavibruje a zesílí hlasitost.
+= Lower notification volume while a named calendar has a busy event.
+: Ztlumí oznámení, dokud má pojmenovaný kalendář obsazenou událost.
+= Dim screen and lower media volume when a known NFC tag is scanned.
+: Při načtení známého štítku NFC ztlumí obrazovku a sníží hlasitost médií.
+= Search unknown incoming phone numbers using a configurable search engine.
+: Vyhledá neznámá čísla příchozích hovorů pomocí nastavitelného vyhledávače.
+= Open a search for unknown incoming phone numbers as soon as the phone rings.
+: Otevře vyhledávání neznámého čísla příchozího hovoru hned, jak telefon zazvoní.
+= Turn a WireGuard tunnel off on your home Wi-Fi and back on when you leave it.
+: Vypne tunel WireGuard ve vaší domácí Wi-Fi a znovu ho zapne, když z ní odejdete.
+= Disconnect Tailscale on your home Wi-Fi and reconnect when you leave it.
+: Odpojí Tailscale ve vaší domácí Wi-Fi a znovu ho připojí, když z ní odejdete.
+= Switch to your daytime wallpaper when the sun comes up.
+: Při východu slunce přepne na denní tapetu.
+= Switch to your nighttime wallpaper when the sun goes down.
+: Při západu slunce přepne na noční tapetu.
+
+# -- categories
+= Focus
+: Soustředění
+= Media
+: Média
+= Battery
+: Baterie
+= Location-lite
+: Poloha (zjednodušeně)
+= Location
+: Poloha
+= Habits
+: Návyky
+= Safety
+: Bezpečnost
+= Calendar
+: Kalendář
+= Sleep
+: Spánek
+= Calls
+: Hovory
+= Network
+: Síť
+= Display
+: Displej
+
+# -- safety notes
+= Creates a disabled profile. Review Do Not Disturb and volume access before enabling.
+: Vytvoří vypnutý profil. Před zapnutím zkontrolujte přístup k režimu Nerušit a k hlasitosti.
+= Creates a disabled profile and may need Do Not Disturb and volume access.
+: Vytvoří vypnutý profil a může vyžadovat přístup k režimu Nerušit a k hlasitosti.
+= Creates a disabled profile and needs Write Settings access for brightness.
+: Vytvoří vypnutý profil a ke změně jasu vyžaduje přístup „Úprava nastavení systému“.
+= Creates a disabled profile and may need nearby Wi-Fi or location permission.
+: Vytvoří vypnutý profil a může vyžadovat oprávnění Wi-Fi zařízení v okolí nebo Poloha.
+= Creates a disabled profile. Requires foreground/background location permissions and device Location before enabling.
+: Vytvoří vypnutý profil. Před zapnutím vyžaduje oprávnění k poloze v popředí/na pozadí a zapnutou polohu zařízení.
+= Creates a disabled profile and requires Usage Access plus notification permission.
+: Vytvoří vypnutý profil a vyžaduje přístup k údajům o využití a oprávnění k oznámením.
+= Blocked until external trigger intents are exposed safely.
+: Blokováno, dokud nebudou intenty externích spouštěčů bezpečně zpřístupněny.
+= Creates a disabled profile. Requires Calendar access plus Do Not Disturb and volume access before enabling.
+: Vytvoří vypnutý profil. Před zapnutím vyžaduje přístup ke kalendáři a přístup k režimu Nerušit a k hlasitosti.
+= Creates a disabled profile. Requires NFC hardware and Write Settings/volume access before enabling.
+: Vytvoří vypnutý profil. Před zapnutím vyžaduje hardware NFC a přístup „Úprava nastavení systému“ / k hlasitosti.
+= Creates a disabled profile. Needs Phone state, Call log, Contacts and notifications before enabling. The number leaves your phone only when you tap Search. Hidden callers and your contacts are never searched.
+: Vytvoří vypnutý profil. Před zapnutím vyžaduje oprávnění Stav telefonu, Seznam hovorů, Kontakty a oznámení. Číslo opustí telefon jen tehdy, když klepnete na Hledat. Skrytá čísla a vaše kontakty se nikdy nevyhledávají.
+= Creates a disabled profile. Needs Phone state, Call log, Contacts, notifications and Display over other apps before enabling. Every unknown caller's number goes to the search site without asking. Without Display over other apps Android won't open the browser, so the notification stays as the way to search by hand. Hidden callers and your contacts are never searched.
+: Vytvoří vypnutý profil. Před zapnutím vyžaduje oprávnění Stav telefonu, Seznam hovorů, Kontakty, oznámení a „Zobrazení přes ostatní aplikace“. Číslo každého neznámého volajícího se bez ptaní odešle na vyhledávací web. Bez „Zobrazení přes ostatní aplikace“ Android prohlížeč neotevře, takže k ručnímu vyhledání zůstane oznámení. Skrytá čísla a vaše kontakty se nikdy nevyhledávají.
+= Creates a disabled profile. Needs location access to read the Wi-Fi name, WireGuard tunnel control in Setup, and Allow remote control apps turned on in the WireGuard settings. It only changes the VPN as you join or leave that network.
+: Vytvoří vypnutý profil. Vyžaduje přístup k poloze kvůli čtení názvu Wi-Fi, ovládání tunelu WireGuard v Přípravě a zapnutou volbu Allow remote control apps v nastavení WireGuardu. VPN mění jen při připojení k této síti nebo odchodu z ní.
+= Creates a disabled profile. Needs location access to read the Wi-Fi name, and you need to be logged in to Tailscale. It only changes the VPN as you join or leave that network.
+: Vytvoří vypnutý profil. Vyžaduje přístup k poloze kvůli čtení názvu Wi-Fi a musíte být přihlášeni do Tailscale. VPN mění jen při připojení k této síti nebo odchodu z ní.
+= Creates a disabled profile. Before turning it on, open its action and pick the image with Browse, since RuleDeck can't read a typed photo path by itself. Sun times come from the latitude and longitude you enter, so no location access is needed.
+: Vytvoří vypnutý profil. Před zapnutím otevřete jeho akci a vyberte obrázek tlačítkem Procházet, protože RuleDeck sám nedokáže přečíst ručně zadanou cestu k fotografii. Časy slunce se počítají ze zadané zeměpisné šířky a délky, takže přístup k poloze není potřeba.
+
+# -- input labels
+= Start time
+: Čas začátku
+= End time
+: Čas konce
+= Notification volume
+: Hlasitost oznámení
+= Media volume
+: Hlasitost médií
+= Battery threshold
+: Práh baterie
+= Brightness
+: Jas
+= WiFi SSID
+: SSID Wi-Fi
+= Message
+: Zpráva
+= Latitude
+: Zeměpisná šířka
+= Longitude
+: Zeměpisná délka
+= Radius meters
+: Poloměr v metrech
+= Max accuracy meters
+: Max. nepřesnost v metrech
+= Dwell seconds
+: Doba setrvání v sekundách
+= App package
+: Balíček aplikace
+= Delay milliseconds
+: Prodleva v milisekundách
+= Reminder
+: Připomínka
+= Trigger action
+: Akce spouštěče
+= Calendar name
+: Název kalendáře
+= NFC tag ID
+: ID štítku NFC
+= Search URL
+: URL vyhledávání
+= Home Wi-Fi name
+: Název domácí Wi-Fi
+= Tunnel name
+: Název tunelu
+= Day image
+: Denní obrázek
+= Night image
+: Noční obrázek
+
+# -- input hints (HH:mm, 0-100, 0-255 and com.example.app are literal and need no entry)
+= Percent
+: Procenta
+= Exact SSID
+: Přesné SSID
+= Decimal degrees
+: Desetinné stupně
+= Decimal degrees; your town is close enough
+: Desetinné stupně; stačí vaše město
+= Meters
+: Metry
+= 0 disables dwell
+: 0 vypne setrvání
+= 900000 = 15 minutes
+: 900000 = 15 minut
+= Scan a tag and copy its ID from Inspector
+: Načtěte štítek a zkopírujte jeho ID z Inspektoru
+= {number} becomes the caller's number
+: {number} se nahradí číslem volajícího
+= Exactly as WireGuard shows it
+: Přesně tak, jak ho zobrazuje WireGuard
+= Pick it with Browse in the action after installing
+: Po instalaci ho vyberte tlačítkem Procházet v akci
+
+# -- input sections
+= General
+: Obecné
+= Search
+: Hledat
+= NFC
+: NFC
+
+# -- input validation (instantiate() / validationError())
+= Missing blueprint values: %1$s
+: Chybějící hodnoty šablony: %1$s
+= Invalid blueprint values: %1$s
+: Neplatné hodnoty šablony: %1$s
+= %1$s: %2$s
+: %1$s: %2$s
+= enter an Android package name
+: zadejte název balíčku aplikace Android
+= must be at most 32 characters
+: smí mít nejvýše 32 znaků
+= cannot contain control characters
+: nesmí obsahovat řídicí znaky
+= use latitude,longitude
+: použijte zeměpisná šířka,zeměpisná délka
+= choose a positive task id
+: zvolte kladné ID úlohy
+= use a valid variable name
+: použijte platný název proměnné
+= use HH:mm
+: použijte HH:mm
+= must start with https://
+: musí začínat https://
+= must include {number} where the caller's number goes
+: musí obsahovat {number} tam, kam patří číslo volajícího
+= cannot contain spaces
+: nesmí obsahovat mezery
+= must be numeric
+: musí být číslo
+= must be at least %1$s
+: musí být alespoň %1$s
+= must be at most %1$s
+: smí být nejvýše %1$s
+
+# InputValidation.kt
+= Profile name cannot be empty
+: Název profilu nesmí být prázdný
+= Profile name exceeds %1$s characters
+: Název profilu přesahuje %1$s znaků
+= Exit task id must be positive
+: ID úlohy při výstupu musí být kladné
+= Enter task id must not be negative
+: ID úlohy při vstupu nesmí být záporné
+= An enter or exit task must be set
+: Musí být nastavena úloha při vstupu nebo při výstupu
+= Fallback task id must be positive
+: ID záložní úlohy musí být kladné
+= Cooldown must be between 0 and %1$s seconds
+: Prodleva musí být mezi 0 a %1$s sekundami
+= Profile priority must be between %1$s and %2$s
+: Priorita profilu musí být mezi %1$s a %2$s
+= Grace period must be between 0 and %1$s seconds
+: Ochranná lhůta musí být mezi 0 a %1$s sekundami
+= Profile active limit must be between %1$s and %2$s
+: Limit současně aktivních běhů profilu musí být mezi %1$s a %2$s
+= Profile burst limit must be between %1$s and %2$s
+: Limit dávky profilu musí být mezi %1$s a %2$s
+= An expiry date is required for date-limited profiles
+: Profily omezené datem vyžadují datum vypršení
+= Profile must have at least one context
+: Profil musí mít alespoň jeden kontext
+= Task name cannot be empty
+: Název úlohy nesmí být prázdný
+= Task name exceeds %1$s characters
+: Název úlohy přesahuje %1$s znaků
+= Priority must be between 0 and 10
+: Priorita musí být mezi 0 a 10
+= Task must have at least one action
+: Úloha musí mít alespoň jednu akci
+= Action type cannot be empty
+: Typ akce nesmí být prázdný
+= Action label exceeds %1$s characters
+: Popisek akce přesahuje %1$s znaků
+
+# MacroDroidImportPlanner.kt
+= No importable MacroDroid macros were found.
+: Nebyla nalezena žádná importovatelná makra MacroDroidu.
+# constant, kept in the bundle's metadata.warnings; shown by the import review
+= Imported MacroDroid profiles are disabled by default. Review triggers, actions, placeholders, and required permissions before enabling them.
+: Importované profily MacroDroidu jsou ve výchozím stavu vypnuté. Před zapnutím zkontrolujte spouštěče, akce, zástupné kroky a potřebná oprávnění.
+
+# TaskerImportPlanner.kt
+= No importable Tasker tasks, profiles, variables, or scenes were found.
+: Nebyly nalezeny žádné importovatelné úlohy, profily, proměnné ani scény Taskeru.
+# constant, kept in the bundle's metadata.warnings; shown by the import review
+= Imported Tasker profiles are disabled by default; review contexts, actions, and required permissions before enabling them.
+: Importované profily Taskeru jsou ve výchozím stavu vypnuté; před zapnutím zkontrolujte kontexty, akce a potřebná oprávnění.
+
+# SettingsBackup.kt — the categories of the export / import picker (enum Cat, shown via tr(cat.label))
+= Workspace programming — projects · tasks · profiles · scenes · variables
+: Obsah pracovního prostoru — projekty · úlohy · profily · scény · proměnné
+= UI theme (colours · fonts)
+: Motiv rozhraní (barvy · písma)
+= Widgets (templates · bindings)
+: Widgety (šablony · vazby)
+= Bubbles (freeze · flash)
+: Bubliny (zmrazení · blikání)
+= App settings (sort · projects · logs · picker)
+: Nastavení aplikace (řazení · projekty · protokoly · výběr)
+= Share tiles (共有アプリ工房)
+: Dlaždice sdílení (共有アプリ工房)
+= Task icons
+: Ikony úloh
+= 健康 — ratings · notes · 機能訓練 · marked sessions
+: 健康 — hodnocení · poznámky · 機能訓練 · označené záznamy
+= 健康 measurements — every sample, sleep, sync and workout row
+: Měření 健康 — každý záznam měření, spánku, synchronizace a cvičení
+= 健康 base maps — the cutouts 地図 drew, one per area
+: Podkladové mapy 健康 — výřezy nakreslené 地図, jeden pro každou oblast
+= 言語島 — islands · sentences · translations · history · audio
+: 言語島 — ostrovy · věty · překlady · historie · zvuk
+
+# SettingsBackup.kt — export summary and import result lines
+= 1 category
+: 1 kategorie
+= %1$s categories
+: Kategorií: %1$s
+= %1$s: %2$s tasks · %3$s profiles · %4$s scenes · %5$s variables
+: %1$s: úlohy %2$s · profily %3$s · scény %4$s · proměnné %5$s
+= %1$s: %2$s rows
+: %1$s: řádků %2$s
+= %1$s: %2$s keys
+: %1$s: klíčů %2$s
+=  · %1$s files
+:  · souborů %1$s
+=  · %1$s keys
+:  · klíčů %1$s
+= Connections
+: Připojení
+= Airplane mode
+: Režim Letadlo
+= Mobile data
+: Mobilní data
+= Off
+: Vypnuto
+= Unavailable
+: Nedostupné
+= Still working — wait a moment.
+: Ještě se pracuje — chvíli počkejte.
+= Shizuku is not running or has not granted access.
+: Shizuku neběží nebo neudělilo přístup.
+= Switch a SIM on first.
+: Nejprve zapněte SIM.
+= Switch airplane mode off first.
+: Nejprve vypněte režim Letadlo.
+= %1$s kept on.
+: %1$s zůstává zapnuto.
+= %1$s switched back on.
+: %1$s je znovu zapnuto.
+= %1$s could not be switched back on.
+: %1$s se nepodařilo znovu zapnout.
+= %1$s switched on.
+: %1$s zapnuto.
+= %1$s switched off.
+: %1$s vypnuto.
+= %1$s could not be switched on.
+: %1$s se nepodařilo zapnout.
+= %1$s could not be switched off.
+: %1$s se nepodařilo vypnout.
+= Wi-Fi networks
+: Sítě Wi-Fi
+= Bluetooth devices
+: Zařízení Bluetooth
+= Wi-Fi settings
+: Nastavení Wi-Fi
+= Bluetooth settings
+: Nastavení Bluetooth
+= Connected
+: Připojeno
+= No saved networks.
+: Žádné uložené sítě.
+= No paired devices.
+: Žádná spárovaná zařízení.
+= Switch Wi-Fi on first.
+: Nejprve zapněte Wi-Fi.
+= Switch Bluetooth on first.
+: Nejprve zapněte Bluetooth.
+= Already connected to %1$s.
+: K %1$s už jste připojeni.
+= Connecting to %1$s…
+: Připojování k %1$s…
+= Disconnecting from %1$s…
+: Odpojování od %1$s…
+= Connected to %1$s.
+: Připojeno k %1$s.
+= Disconnected from %1$s.
+: Odpojeno od %1$s.
+= Could not connect to %1$s.
+: K %1$s se nepodařilo připojit.
+= Could not disconnect from %1$s.
+: Od %1$s se nepodařilo odpojit.
+= Connect
+: Připojit
+= Disconnect
+: Odpojit
+= Forget this network
+: Zapomenout tuto síť
+= Tap again to forget %1$s.
+: Dalším klepnutím zapomenete %1$s.
+= %1$s forgotten.
+: %1$s zapomenuta.
+= Could not forget %1$s.
+: %1$s se nepodařilo zapomenout.
+= Show password
+: Zobrazit heslo
+= Hide password
+: Skrýt heslo
+= Could not read the password of %1$s.
+: Heslo sítě %1$s se nepodařilo přečíst.
+= This network has no password of its own.
+: Tato síť nemá vlastní heslo.
+= This network is open — it has no password.
+: Tato síť je otevřená — nemá heslo.
+= Password copied.
+: Heslo zkopírováno.
+= Could not copy the password.
+: Heslo se nepodařilo zkopírovat.
+= Scan with another device to join:
+: Pro připojení naskenujte jiným zařízením:
+= In range
+: V dosahu
+= Saved
+: Uloženo
+= Saved, not in range
+: Uloženo, mimo dosah
+= Open
+: Otevřená
+= No networks found.
+: Nenalezeny žádné sítě.
+= Password
+: Heslo
+= A Wi-Fi password has at least 8 characters.
+: Heslo k Wi-Fi má alespoň 8 znaků.
+= This kind of network is set up in the system's Wi-Fi settings.
+: Tento druh sítě se nastavuje v systémovém nastavení Wi-Fi.
+= Could not connect to %1$s — check the password. The network is saved; forget it to type the password again.
+: K %1$s se nepodařilo připojit — zkontrolujte heslo. Síť je uložena; chcete-li heslo zadat znovu, zapomeňte ji.
+= In use: %1$s
+: Používá se: %1$s
+= Use %1$s
+: Použít %1$s
+= Switching %1$s to %2$s…
+: Přepínání %1$s na %2$s…
+= %1$s is on %2$s now.
+: %1$s je nyní na %2$s.
+= %1$s is held on %2$s now.
+: %1$s je nyní připoutána k %2$s.
+= Held on one access point.
+: Připoutáno k jednomu přístupovému bodu.
+= Held on %1$s — the phone does not change the band by itself.
+: Připoutáno k %1$s — telefon pásmo sám nemění.
+= Let the phone choose the band
+: Nechat pásmo zvolit telefon
+= Automatic (prefer 5 GHz)
+: Automaticky (upřednostnit 5 GHz)
+= Automatic: 5 GHz while it is usable, 2.4 GHz only when 5 GHz fades.
+: Automaticky: 5 GHz, dokud je použitelné, 2,4 GHz jen při slábnutí 5 GHz.
+= %1$s: the band is chosen automatically, 5 GHz preferred.
+: %1$s: pásmo se volí automaticky, upřednostňuje se 5 GHz.
+= Now on %1$s.
+: Nyní na %1$s.
+= %1$s: the phone chooses the band again.
+: %1$s: pásmo opět volí telefon.
+= %1$s: the hold was removed — the Wi-Fi fell %2$d times in three minutes. The phone chooses the band again.
+: %1$s: připoutání bylo zrušeno — Wi-Fi během tří minut %2$d× vypadla. Pásmo opět volí telefon.
+= %1$s: the hold was removed — the phone could not stay connected. The phone chooses the band again.
+: %1$s: připoutání bylo zrušeno — telefon nedokázal zůstat připojený. Pásmo opět volí telefon.
+= Could not free %1$s.
+: %1$s se nepodařilo uvolnit.
+= Could not switch %1$s to %2$s.
+: %1$s se nepodařilo přepnout na %2$s.
+= %1$s stays tied to one access point. Forget it and join it again if it will not connect elsewhere.
+: %1$s zůstává připoutána k jednomu přístupovému bodu. Pokud se jinde nepřipojí, zapomeňte ji a připojte se znovu.
+= Available devices
+: Dostupná zařízení
+= Searching…
+: Vyhledávání…
+= Search again
+: Hledat znovu
+= Tap to pair
+: Klepnutím spárujete
+= Could not pair with %1$s.
+: S %1$s se nepodařilo spárovat.
+= Pairing with %1$s — answer the system's prompt.
+: Párování s %1$s — odpovězte na výzvu systému.
+= Open a project, then pick the task to make a shortcut for.
+: Otevřete projekt a pak vyberte úlohu, pro kterou chcete vytvořit zástupce.
+= Engine stoppages
+: Zastavení jádra
+= The engine had stopped
+: Jádro bylo zastaveno
+= Stopped %1$s, started again %2$s.
+: Zastaveno %1$s, znovu spuštěno %2$s.
+= Stopped %1$s; it could not be started again. Open the app.
+: Zastaveno %1$s; nepodařilo se ho znovu spustit. Otevřete aplikaci.
+= It had crashed.
+: Spadlo.
+= The system had ended it.
+: Ukončil ho systém.
+= Nothing ran in between.
+: Mezitím nic neběželo.
+= Diagnostics
+: Diagnostika
+= Diag
+: Diag
+= Nothing is recorded until a switch here is on. The files are plain text in the app's own diag directory.
+: Dokud zde nezapnete přepínač, nic se nezaznamenává. Soubory jsou prostý text ve vlastním adresáři diag aplikace.
+= App health
+: Stav aplikace
+= Crashes and restarts
+: Pády a restarty
+= Each start of the app, how the run before it ended (crash, killed by the system, …), every error the app prints on its way down, and each time the guard had to start the engine again.
+: Každé spuštění aplikace, jak skončil předchozí běh (pád, ukončení systémem, …), každá chyba, kterou aplikace při pádu vypíše, a každé opětovné spuštění jádra hlídačem.
+= Recorded data
+: Zaznamenaná data
+= Counting…
+: Počítání…
+= Stored: nothing yet.
+: Uloženo: zatím nic.
+= Stored: %1$d files, %2$s, %3$s – %4$s.
+: Uloženo: souborů %1$d, %2$s, %3$s – %4$s.
+= Keep for
+: Uchovávat
+= ever
+: navždy
+= %1$d days
+: dnů: %1$d
+= Copies every file into a new dated subdirectory of a directory you pick; /sdcard/tmp is offered first.
+: Zkopíruje všechny soubory do nového podadresáře s datem v adresáři, který vyberete; jako první se nabízí /sdcard/tmp.
+= Hands every file to another app.
+: Předá všechny soubory jiné aplikaci.
+= Purge
+: Vymazat
+= Deletes every recorded file, after a warning that says what will go.
+: Smaže všechny zaznamenané soubory, po varování, které uvede, co zmizí.
+= Delete all diagnostic records?
+: Smazat všechny diagnostické záznamy?
+= %1$d files, %2$s, will be deleted forever:
+: Souborů %1$d, %2$s, bude navždy smazáno:
+= %1$s: %2$d files, %3$s, %4$s – %5$s
+: %1$s: souborů %2$d, %3$s, %4$s – %5$s
+= Delete forever
+: Smazat navždy
+= Could not write to that directory.
+: Do tohoto adresáře se nepodařilo zapisovat.
+= %1$d files copied to %2$s.
+: Souborů zkopírováno do %2$s: %1$d.
+= Diagnostics recording
+: Záznam diagnostiky
+= Recording diagnostics
+: Zaznamenává se diagnostika
+= Mark
+: Značka
+= Turn all off
+: Vypnout vše
+= Mark #%1$d
+: Značka č. %1$d
+= Share
+: Sdílet
+= Cancelling…
+: Ruší se…
+= %1$s left
+: zbývá %1$s
+= %1$d files
+: souborů: %1$d
+= Continue in the background
+: Pokračovat na pozadí
+= %1$d of %2$d files done
+: Hotovo %1$d z %2$d souborů
+= %1$s elapsed
+: uplynulo %1$s
+= average %1$s/s
+: průměr %1$s/s
+= started %1$s
+: zahájeno %1$s
+= Transfers
+: Přenosy
+= Tap to show the transfer again
+: Klepnutím přenos znovu zobrazíte
+= Notifications are off for this app, so the dialog could not be brought back. It stays.
+: Oznámení jsou pro tuto aplikaci vypnutá, takže dialog nebylo možné vrátit. Zůstává zobrazen.

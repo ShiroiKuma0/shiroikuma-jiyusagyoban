@@ -1,5 +1,6 @@
 package com.opentasker.ui.charts
 
+import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.*
 import android.content.Context
 import android.content.Intent
@@ -73,7 +74,7 @@ class BandChartsActivity : ComponentActivity() {
 
     private fun renderFrom(intent: Intent?) {
         val deepLink = intent?.getStringExtra(EXTRA_METRIC)?.takeIf { it.isNotBlank() }
-        language.value = BandLanguage.parse(BandSettings.language(applicationContext))
+        language.value = CzechDisplay.shown(applicationContext, BandSettings.language(applicationContext), CzechDisplay.BAND)
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             // The chart style is derived from the same prefs the rest of the theme reads, so a slider
@@ -159,11 +160,20 @@ class BandChartsActivity : ComponentActivity() {
      * status line, the chart footers) when it builds its state, and those would keep their old
      * language until something else happened to rebuild them.
      */
-    private suspend fun switchLanguage(model: BandDashboardModel): Loc? =
-        when (val outcome = BandLanguageSwitch.switchTo(
+    private suspend fun switchLanguage(model: BandDashboardModel): Loc? {
+        // While the app is in Czech the pill's choice is kept by [CzechDisplay], not in the settings
+        // task: the task's value is the language for when the app is NOT Czech.
+        if (CzechDisplay.appIsCzech()) {
+            val next = BandLanguageSwitch.other(language.value, czech = true)
+            CzechDisplay.choose(applicationContext, CzechDisplay.BAND, next)
+            language.value = next
+            model.refresh()
+            return null
+        }
+        return when (val outcome = BandLanguageSwitch.switchTo(
             appContext = applicationContext,
             db = RuleDeckApp_NoHilt.db,
-            to = BandLanguageSwitch.other(language.value),
+            to = BandLanguageSwitch.other(language.value, czech = false),
         )) {
             is BandLanguageSwitch.Outcome.Switched -> {
                 language.value = outcome.language
@@ -172,6 +182,7 @@ class BandChartsActivity : ComponentActivity() {
             }
             is BandLanguageSwitch.Outcome.Failed -> outcome.reason
         }
+    }
 
     companion object {
         /** Optional: open straight onto one metric instead of the dashboard. */

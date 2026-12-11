@@ -21,7 +21,11 @@ class NameFollowersTest {
                 run("同期"),
                 ActionSpec(type = "notify.show", args = mapOf("tap_task" to "同期", "title" to "同期", "button1_task" to "他")),
             )),
-            Task(id = 3, name = "健康 -- [000]", projectId = 1, actions = listOf(guide("健康", "Run 「同期」. Then 「同期」 again, not 「同期 全部」. `%%Var`"))),
+            Task(id = 3, name = "健康 -- [000]", projectId = 1, actions = listOf(
+                guide("健康", "Run 「同期」. Then 「同期」 again, not 「同期 全部」. `%%Var`").let {
+                    it.copy(args = it.args + ("text_cs" to "Spusťte 「同期」."))
+                },
+            )),
             Task(id = 4, name = "別", projectId = 2, actions = listOf(run("同期"))),
         )
         val out = NameFollowers.taskRenamed(1, 1, "同期", "同期 新", tasks, projectNames = names)
@@ -34,7 +38,8 @@ class NameFollowersTest {
         assertEquals("Run 「同期 新」. Then 「同期 新」 again, not 「同期 全部」. `%%Var`", by.getValue(3).actions[0].args["text"])
         // The name was unique in the workspace, so the neighbour's call meant this task too.
         assertEquals("同期 新", by.getValue(4).actions[0].args["task"])
-        assertEquals(5, out.places)
+        assertEquals("Spusťte 「同期 新」.", by.getValue(3).actions[0].args["text_cs"])
+        assertEquals(6, out.places)
         assertTrue(1L !in by)
     }
 
@@ -70,7 +75,14 @@ class NameFollowersTest {
     @Test
     fun aProjectRenameCarriesItsGuideAlong() {
         val tasks = listOf(
-            Task(id = 1, name = "健康 -- [000]", projectId = 1, actions = listOf(guide("健康", "intro\n{index}\n{fold:info-健康}\n## A\n「同期」"))),
+            Task(
+                id = 1, name = "健康 -- [000]", projectId = 1,
+                actions = listOf(
+                    guide("健康", "intro\n{index}\n{fold:info-健康}\n## A\n「同期」").let {
+                        it.copy(args = it.args + ("text_cs" to "úvod\n{index}\n{fold:info-健康-cs}\n## A\n「同期」"))
+                    },
+                ),
+            ),
             Task(id = 2, name = "開く", projectId = 1, actions = listOf(run("健康 -- [000]"))),
             Task(id = 3, name = "回転 -- [000]", projectId = 2, actions = listOf(guide("回転", "{fold:info-回転}"))),
         )
@@ -80,6 +92,8 @@ class NameFollowersTest {
         assertEquals("体", by.getValue(1).actions[0].args["links"])
         assertEquals("体", by.getValue(1).actions[0].args["title"])
         assertTrue("{fold:info-体}" in by.getValue(1).actions[0].args.getValue("text"))
+        // The Czech text of the same guide keeps its own fold memory, under the new name.
+        assertTrue("{fold:info-体-cs}" in by.getValue(1).actions[0].args.getValue("text_cs"))
         assertEquals("体 -- [000]", by.getValue(2).actions[0].args["task"])
         assertTrue(3L !in by)
     }

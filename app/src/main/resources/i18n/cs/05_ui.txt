@@ -1,0 +1,639 @@
+# 05_ui — ui/screens: ActiveAutomationViewModel … FrameworkIconPickerDialog
+
+# ActiveAutomationViewModel.kt
+= %1$s step %2$s: code %3$s
+: %1$s krok %2$s: kód %3$s
+= %1$s step %2$s: %3$s -> %4$s
+: %1$s krok %2$s: %3$s -> %4$s
+= %1$s step %2$s: %3$s (%4$s)
+: %1$s krok %2$s: %3$s (%4$s)
+= Project created
+: Projekt vytvořen
+= Project updated
+: Projekt aktualizován
+= Project and its items deleted
+: Projekt i jeho položky smazány
+= Project deleted; items moved to Unfiled
+: Projekt smazán; položky přesunuty do Nezařazených
+= Restored “%1$s” with %2$s, %3$s and %4$s
+: Obnoveno „%1$s“ včetně: %2$s, %3$s a %4$s
+= Project reordered
+: Pořadí projektu změněno
+= Projects reordered
+: Pořadí projektů změněno
+= Group “%1$s” deleted
+: Skupina „%1$s“ smazána
+= Error: %1$s
+: Chyba: %1$s
+= Reorder failed
+: Změna pořadí selhala
+= Group reorder failed
+: Změna pořadí skupin selhala
+= %1$s moved
+: Přesunuto: %1$s
+= Deleted %1$s
+: Smazáno: %1$s
+= Deleted %1$s; skipped %2$s used by a profile
+: Smazáno: %1$s; přeskočeno (použito profilem): %2$s
+= Delete failed
+: Mazání selhalo
+= That undo is no longer available
+: Tuto akci už nelze vrátit
+= Undo failed: %1$s
+: Vrácení selhalo: %1$s
+= unknown error
+: neznámá chyba
+= Task created
+: Úloha vytvořena
+= Renamed
+: Přejmenováno
+= Renamed. %1$s places now use the new name.
+: Přejmenováno. Nový název se nyní používá na těchto místech: %1$s.
+= Duplicated %1$s
+: Duplikováno: %1$s
+= %1$s (copy)
+: %1$s (kopie)
+= Pasted %1$s
+: Vloženo: %1$s
+= Task updated
+: Úloha aktualizována
+= Save blocked: this task's stored actions couldn't be read — not overwriting them
+: Uložení zablokováno: uložené akce této úlohy nelze přečíst — nebudou přepsány
+= Task is used by %1$s profile(s). Reassign or delete those profiles first.
+: Úlohu používají profily (%1$s). Nejprve těmto profilům přiřaďte jinou úlohu, nebo je smažte.
+= Task deleted
+: Úloha smazána
+= Task delete failed
+: Smazání úlohy selhalo
+= Scene created
+: Scéna vytvořena
+= Scene updated
+: Scéna aktualizována
+= Scene deleted
+: Scéna smazána
+= Profile created
+: Profil vytvořen
+= Profile updated
+: Profil aktualizován
+= Profile deleted
+: Profil smazán
+= Template installed as a disabled profile
+: Šablona nainstalována jako vypnutý profil
+= %1$s import ready for review
+: Import %1$s je připraven ke kontrole
+= Import preview failed
+: Náhled importu selhal
+= Imported %1$s, %2$s
+: Importováno: %1$s, %2$s
+= Tasker XML import failed
+: Import XML z Taskeru selhal
+= Exported %1$s, %2$s, %3$s
+: Exportováno: %1$s, %2$s, %3$s
+= export failed
+: export selhal
+= Exported nothing
+: Nic nebylo exportováno
+= Exported %1$s
+: Exportováno: %1$s
+= , 
+: , 
+= Export failed
+: Export selhal
+= Import ready to review
+: Import je připraven ke kontrole
+= import preview failed
+: náhled importu selhal
+= Imported %1$s, %2$s, %3$s
+: Importováno: %1$s, %2$s, %3$s
+= import failed
+: import selhal
+= Cleared 1 run log entry
+: Vymazán 1 záznam protokolu spuštění
+= Cleared %1$s run log entries
+: Vymazané záznamy protokolu spuštění: %1$s
+= Run log clear failed
+: Vymazání protokolu spuštění selhalo
+= Run log retention updated; pruned 1 old entry
+: Doba uchování protokolu spuštění aktualizována; odstraněn 1 starý záznam
+= Run log retention updated; pruned %1$s old entries
+: Doba uchování protokolu spuštění aktualizována; odstraněné staré záznamy: %1$s
+= Run log retention updated
+: Doba uchování protokolu spuštění aktualizována
+= Run log retention update failed
+: Aktualizace doby uchování protokolu spuštění selhala
+= Diagnostic report copied to the clipboard.
+: Diagnostická zpráva zkopírována do schránky.
+= Failed to copy the diagnostic report
+: Diagnostickou zprávu nelze zkopírovat
+= Share diagnostic report
+: Sdílet diagnostickou zprávu
+= Failed to share diagnostic report
+: Diagnostickou zprávu nelze sdílet
+= A run is already in flight.
+: Jedno spuštění už probíhá.
+= %1$s succeeded (%2$sms)
+: %1$s: úspěch (%2$sms)
+= %1$s failed (%2$sms)
+: %1$s: selhalo (%2$sms)
+= That held run has already been replayed.
+: Toto pozdržené spuštění už bylo přehráno znovu.
+= That held run no longer carries enough detail to replay.
+: Toto pozdržené spuštění už nenese dost údajů k opakování.
+= %1$s no longer exists.
+: %1$s už neexistuje.
+= Launcher does not support pinned shortcuts
+: Spouštěč aplikací nepodporuje připnuté zástupce
+= Pinning "%1$s" to home screen
+: Připínání „%1$s“ na plochu
+= Failed to pin shortcut
+: Zástupce nelze připnout
+= Edit undone
+: Úprava vrácena
+= No edit history available
+: Žádná historie úprav není k dispozici
+= Undo failed
+: Vrácení selhalo
+= Variable deleted
+: Proměnná smazána
+= Variable could not be deleted
+: Proměnnou nelze smazat
+= Removed 1 dead global
+: Odebrána 1 nepoužívaná globální proměnná
+= Removed %1$s dead globals
+: Odebrané nepoužívané globální proměnné: %1$s
+= Restored %1$s
+: Obnoveno: %1$s
+= Restored %1$s — %2$s had to be renumbered, so check Monitor → Run on start
+: Obnoveno: %1$s — přečíslovat bylo nutné: %2$s, zkontrolujte proto „Monitor“ → „Spustit při startu“
+= Restored group “%1$s” and %2$s
+: Obnovena skupina „%1$s“ a %2$s
+= “%1$s” is gone — nothing to undo into
+: „%1$s“ už neexistuje — není kam vrátit
+= Operation failed
+: Operace selhala
+= 1 task
+: 1 úloha
+= %1$s tasks
+: úlohy (%1$s)
+= 1 profile
+: 1 profil
+= %1$s profiles
+: profily (%1$s)
+= 1 disabled profile
+: 1 vypnutý profil
+= %1$s disabled profiles
+: vypnuté profily (%1$s)
+= 1 scene
+: 1 scéna
+= %1$s scenes
+: scény (%1$s)
+= 1 variable
+: 1 proměnná
+= %1$s variables
+: Proměnné: %1$s
+= 1 template
+: 1 šablona
+= %1$s templates
+: šablony (%1$s)
+= 1 action
+: 1 akce
+= %1$s actions
+: akce (%1$s)
+= 1 context
+: 1 kontext
+= %1$s contexts
+: kontexty (%1$s)
+= 1 item
+: 1 položka
+= %1$s items
+: položky (%1$s)
+
+# ActivityIconPickerDialog.kt
+= App icons
+: Ikony aplikací
+= Loading…
+: Načítání…
+= No activity icons found.
+: Nebyly nalezeny žádné ikony aktivit.
+
+# AppMultiSelectDialog.kt
+= Select apps
+: Vybrat aplikace
+= Tile sizing
+: Velikost dlaždic
+= Icon
+: Ikona
+= Label
+: Popisek
+= ID
+: ID
+= Pad↕
+: Okraj↕
+= Pad↔
+: Okraj↔
+= Bold
+: Tučné
+= System apps
+: Systémové aplikace
+= List preinstalled apps too — gallery, dialer, …
+: Zobrazit i předinstalované aplikace — galerie, telefon, …
+= Search (name or app id)
+: Hledat (název nebo ID aplikace)
+= name, or a full package id to add it
+: název, nebo celé ID balíčku aplikace pro přidání
+= ＋ Add “%1$s”
+: ＋ Přidat „%1$s“
+= No apps to show.
+: Žádné aplikace k zobrazení.
+= Nothing matches “%1$s”.
+: „%1$s“ nic neodpovídá.
+= Search preinstalled system apps too
+: Hledat i v předinstalovaných systémových aplikacích
+= Cancel
+: Zrušit
+= OK (%1$s)
+: OK (%1$s)
+= Selected
+: Vybráno
+
+# AppPickerDialog.kt
+= Pick an app
+: Vybrat aplikaci
+= Search
+: Hledat
+
+# AutomationFlowScreen.kt
+= Collapse flow
+: Sbalit tok
+= Expand flow
+: Rozbalit tok
+
+# ContextEditorDialogs.kt
+= Package name
+: Název balíčku aplikace
+= com.example.app (personal profile only)
+: com.example.app (jen osobní profil)
+= Start HH:mm
+: Začátek HH:mm
+= End HH:mm
+: Konec HH:mm
+= Days
+: Dny
+= Latitude
+: Zeměpisná šířka
+= Longitude
+: Zeměpisná délka
+= Radius meters
+: Poloměr v metrech
+= Max accuracy meters
+: Max. nepřesnost v metrech
+= Dwell seconds
+: Doba setrvání v sekundách
+= Match when outside
+: Platí mimo oblast
+= Fire when away from this place instead of at it (with dwell)
+: Spustit, když jste mimo toto místo, nikoli na něm (s dobou setrvání)
+= State key
+: Klíč stavu
+= Operator
+: Operátor
+= Expected value
+: Očekávaná hodnota
+= Event type
+: Typ události
+= Event state
+: Stav události
+= Fold posture
+: Stav složení
+= for event=fold: folded, semi, unfolded
+: pro event=fold: folded, semi, unfolded
+= Hardware key
+: Hardwarové tlačítko
+= for event=hardware_key: volume_up, volume_down, power
+: pro event=hardware_key: volume_up, volume_down, power
+= Press type
+: Způsob stisknutí
+= for event=hardware_key: short, long
+: pro event=hardware_key: short, long
+= Calendar name
+: Název kalendáře
+= Before minutes
+: Minut předem
+= Package allowlist
+: Povolené balíčky aplikací
+= Broadcast action
+: Akce broadcastu
+= for event=broadcast: com.example.ACTION (comma-separated for several)
+: pro event=broadcast: com.example.ACTION (více oddělte čárkami)
+= NFC tag ID
+: ID štítku NFC
+= Sun offset minutes
+: Posun od slunce v minutách
+= Sun window minutes
+: Okno kolem slunce v minutách
+= Title contains
+: Název obsahuje
+= Optional notification title text
+: Volitelný text názvu oznámení
+= Body contains
+: Text obsahuje
+= Optional notification body text
+: Volitelný text oznámení
+= Any metadata filter
+: Filtr libovolných metadat
+= Optional text/package/action filter
+: Volitelný filtr textu/balíčku/akce
+= Use regex matching
+: Porovnávat regulárním výrazem
+= Plugin package
+: Balíček pluginu
+= Plugin config JSON
+: JSON konfigurace pluginu
+= Description
+: Popis
+= Optional label from plugin config
+: Volitelný popisek z konfigurace pluginu
+= Query timeout ms
+: Časový limit dotazu v ms
+= Matches when an app is detected in the foreground.
+: Platí, když je aplikace zjištěna na popředí.
+= Matches during a clock time window.
+: Platí v zadaném časovém okně.
+= Matches on selected days, presets, or weekday/weekend ranges.
+: Platí ve vybrané dny, podle předvoleb nebo v pracovní dny / o víkendu.
+= Matches near a latitude/longitude radius with optional accuracy and dwell checks.
+: Platí v okruhu kolem zeměpisné šířky/délky, volitelně s kontrolou přesnosti a doby setrvání.
+= Matches a device state such as battery level, charging, headphones, or screen.
+: Platí podle stavu zařízení, například úrovně baterie, nabíjení, sluchátek nebo obrazovky.
+= Matches a one-shot event such as boot, notification, NFC, Bluetooth connect/disconnect, calendar, sun, shake, or Locale plugin queries.
+: Platí při jednorázové události, například spuštění zařízení, oznámení, NFC, připojení/odpojení Bluetooth, kalendáři, slunci, zatřesení nebo dotazech pluginu Locale.
+= Matches when a Locale/Tasker condition plugin reports satisfied. The plugin is polled periodically and its last known state is cached.
+: Platí, když podmínkový plugin Locale/Tasker hlásí splnění. Plugin se pravidelně dotazuje a jeho poslední známý stav se ukládá do mezipaměti.
+
+# ContextInspectorScreen.kt
+= Create a profile before reviewing match explanations.
+: Než budete prohlížet vysvětlení shod, vytvořte profil.
+= Ready
+: Připraveno
+= %1$s attention
+: Vyžaduje pozornost: %1$s
+= Active sources
+: Aktivní zdroje
+= Matching
+: Platí
+= Enabled
+: Zapnuto
+= Refresh
+: Obnovit
+= Source error
+: Chyba zdroje
+= Not matching
+: Neplatí
+= %1$s via %2$s
+: %1$s přes %2$s
+= Match
+: Shoda
+= No match
+: Bez shody
+= Observed %1$s
+: Zjištěno %1$s
+= Latest value
+: Poslední hodnota
+= Warning
+: Varování
+= %1$s background risk: %2$s
+: %1$s – riziko omezení na pozadí: %2$s
+= %1$s Open the Setup tab for OEM-specific steps.
+: %1$s Postup pro konkrétního výrobce najdete na kartě „Příprava“.
+= Context inspector unavailable
+: Inspektor kontextů není k dispozici
+= Runtime context sources have not registered yet. Open Setup to confirm permissions, then refresh after sources begin reporting.
+: Zdroje kontextů se zatím nezaregistrovaly. Otevřete „Příprava“, ověřte oprávnění a poté obnovte, až zdroje začnou hlásit.
+= Usage access is granted for foreground-app context checks.
+: Přístup k údajům o využití je udělen, kontrola aplikace na popředí funguje.
+= Usage access is missing; application contexts cannot report foreground packages.
+: Chybí přístup k údajům o využití; kontexty aplikací nemohou hlásit balíčky na popředí.
+= Clock source is registered and exact alarms are available for scheduled engine ticks.
+: Zdroj času je zaregistrován a pro plánované tiky jádra jsou k dispozici přesné budíky.
+= Clock source is registered; exact alarms are denied so scheduled engine ticks use the inexact fallback.
+: Zdroj času je zaregistrován; přesné budíky jsou zakázány, takže plánované tiky jádra používají nepřesnou náhradu.
+= Battery, charging, screen, headset, and WiFi-related state checks have required runtime access.
+: Kontroly stavu baterie, nabíjení, obrazovky, sluchátek a Wi-Fi mají potřebný přístup.
+= Battery, charging, screen, and headset checks are available; WiFi state may need location or nearby WiFi setup.
+: Kontroly baterie, nabíjení, obrazovky a sluchátek jsou k dispozici; stav Wi-Fi může vyžadovat polohu nebo nastavení zařízení Wi-Fi v okolí.
+= Calendar events can be matched with redacted metadata.
+: Události kalendáře lze porovnávat se skrytými metadaty.
+= Calendar triggers need Calendar access in Setup; sunrise/sunset matching uses configured coordinates.
+: Spouštěče kalendáře potřebují přístup ke kalendáři v „Příprava“; východ a západ slunce se počítá z nastavených souřadnic.
+= Boot, system, notification, NFC, calendar, and sun events are registered. Notification text is kept in-memory for matching and is not written to run logs. %1$s %2$s
+: Události spuštění zařízení, systému, oznámení, NFC, kalendáře a slunce jsou zaregistrovány. Text oznámení se pro porovnání drží jen v paměti a do protokolu spuštění se nezapisuje. %1$s %2$s
+= Boot, system, NFC, calendar, and sun events are registered. Notification events need Notification Access in Setup before Android will bind the listener. %1$s %2$s
+: Události spuštění zařízení, systému, NFC, kalendáře a slunce jsou zaregistrovány. Události oznámení vyžadují přístup k oznámením v „Příprava“, jinak Android posluchač nepřipojí. %1$s %2$s
+= Source setup status is not specialized yet.
+: Stav přípravy tohoto zdroje zatím nemá vlastní zobrazení.
+= just now
+: právě teď
+= %1$ss ago
+: před %1$s s
+= %1$sm ago
+: před %1$s min
+= %1$sh ago
+: před %1$s h
+= Dwell: inside for %1$s of %2$s.
+: Setrvání: uvnitř %1$s z %2$s.
+= Dwell: inside for %1$s.
+: Setrvání: uvnitř %1$s.
+= Dwell: inside; waiting for a stable entry time.
+: Setrvání: uvnitř; čeká se na ustálený čas vstupu.
+= Dwell: latest fix is inside but blocked by accuracy; retained timer at %1$s of %2$s.
+: Setrvání: poslední poloha je uvnitř, ale nemá dostatečnou přesnost; časovač zůstává na %1$s z %2$s.
+= Dwell: latest fix is inside but blocked by accuracy; retained timer at %1$s.
+: Setrvání: poslední poloha je uvnitř, ale nemá dostatečnou přesnost; časovač zůstává na %1$s.
+= Dwell: latest fix is inside but blocked by accuracy.
+: Setrvání: poslední poloha je uvnitř, ale nemá dostatečnou přesnost.
+= Dwell: outside radius; timer reset.
+: Setrvání: mimo okruh; časovač vynulován.
+= Dwell: waiting for valid geofence config and location metadata.
+: Setrvání: čeká se na platné nastavení geografické zóny a metadata polohy.
+= %1$ss
+: %1$s s
+= %1$sm %2$ss
+: %1$s min %2$s s
+= %1$sh %2$sm
+: %1$s h %2$s min
+
+# EditorDialogs.kt
+= A task with this name already exists in this project.
+: Úloha s tímto názvem už v tomto projektu existuje.
+= No album art in that file
+: Tento soubor neobsahuje obal alba
+= Shortcut icon
+: Ikona zástupce
+= Selected icon
+: Vybraná ikona
+= App
+: Aplikace
+= Picture
+: Obrázek
+= Emoji
+: Emodži
+= Audio
+: Zvuk
+= Clear
+: Vymazat
+= Icon pack
+: Balíček ikon
+= System
+: Systém
+= A profile with this name already exists in this project.
+: Profil s tímto názvem už v tomto projektu existuje.
+= Arbitration
+: Řešení souběhu
+= How this profile behaves when it competes with others. Everything here is off by default — a profile left alone runs exactly as before.
+: Jak se profil chová, když soupeří s ostatními. Vše je zde ve výchozím stavu vypnuto — profil, na který nesáhnete, funguje přesně jako dřív.
+= Priority
+: Priorita
+= Whole number between %1$s and %2$s.
+: Celé číslo od %1$s do %2$s.
+= While this profile matches, it suppresses any matching profile with a STRICTLY lower priority — their tasks are skipped and logged, and they run again the moment this one stops matching. Equal priorities never suppress each other, so leaving every profile at 0 keeps them all independent.
+: Dokud tento profil platí, potlačuje každý platný profil s PŘÍSNĚ nižší prioritou — jejich úlohy se přeskočí a zaznamenají a znovu se spustí, jakmile tento profil platit přestane. Stejné priority se nikdy navzájem nepotlačují, takže když necháte všechny profily na 0, zůstanou všechny nezávislé.
+= Grace period (seconds)
+: Ochranná doba (sekundy)
+= Whole number of seconds, 0 to %1$s.
+: Celý počet sekund, 0 až %1$s.
+= The conditions must hold this long before an activation OR a deactivation is accepted — it debounces a flapping trigger. 0 reacts immediately.
+: Podmínky musí platit takto dlouho, než se přijme aktivace NEBO deaktivace — tlumí to kmitající spouštěč. 0 reaguje okamžitě.
+= Lifetime
+: Doba platnosti
+= Always
+: Vždy
+= Runs for as long as it stays enabled.
+: Běží, dokud zůstává zapnutý.
+= Until a date
+: Do data
+= Stops matching at the start of the day you name, and disables itself.
+: Na začátku zadaného dne přestane platit a sám se vypne.
+= Once
+: Jednou
+= Runs a single time, then disables itself. Re-enabling it here arms it again.
+: Spustí se jedinkrát a pak se sám vypne. Opětovným zapnutím zde jej znovu připravíte.
+= Expires on (YYYY-MM-DD)
+: Vyprší dne (YYYY-MM-DD)
+= Enter a real date as YYYY-MM-DD, e.g. 2026-12-31.
+: Zadejte skutečné datum ve tvaru YYYY-MM-DD, např. 2026-12-31.
+= The profile stops matching at 00:00 local time on this day.
+: Profil přestane platit v 00:00 místního času tohoto dne.
+= Max concurrent runs (optional)
+: Max. souběžných běhů (volitelné)
+= %1$s–%2$s, or blank for the engine default.
+: %1$s–%2$s, nebo prázdné pro výchozí hodnotu jádra.
+= Caps how many of this profile's runs may be in flight at once.
+: Omezuje, kolik běhů tohoto profilu může probíhat současně.
+= Burst limit (optional)
+: Limit dávky (volitelné)
+= Caps how many runs this profile may START inside the engine's burst window.
+: Omezuje, kolik běhů smí tento profil SPUSTIT v okně dávky jádra.
+= When a run is refused
+: Když je běh odmítnut
+= Log it
+: Zaznamenat
+= A refused run leaves a skipped entry in the Run Log, saying which limit refused it.
+: Odmítnutý běh zanechá v protokolu spuštění záznam o přeskočení s uvedením limitu, který jej odmítl.
+= Drop it quietly
+: Tiše zahodit
+= No Run Log entry. For a fast trigger whose refusals are noise rather than news.
+: Bez záznamu v protokolu spuštění. Pro rychlý spouštěč, jehož odmítnutí jsou spíš šum než zpráva.
+= Recovery task
+: Úloha obnovy
+= Run when this profile's task fails and nothing in it caught the error. It receives the failure as variables — which task, which action, which message — so it can report or repair. It runs once and never triggers its own recovery.
+: Spustí se, když úloha tohoto profilu selže a nic v ní chybu nezachytilo. Selhání dostane v proměnných — která úloha, která akce, jaká zpráva — aby jej mohla nahlásit nebo napravit. Spustí se jednou a nikdy nespustí vlastní obnovu.
+= None
+: Žádná
+= A failure is logged and left alone.
+: Selhání se zaznamená a dál se neřeší.
+= Task icon
+: Ikona úlohy
+= Done
+: Hotovo
+
+# EmojiPickerDialog.kt
+= Emoji icon
+: Ikona emodži
+= Emoji or characters
+: Emodži nebo znaky
+= Use your keyboard's emoji button, or tap one below.
+: Použijte tlačítko emodži na klávesnici, nebo klepněte na některé níže.
+= Use
+: Použít
+
+# FrameworkIconPickerDialog.kt
+= System icon
+: Systémová ikona
+
+# Shown through tr(variable): context type titles (ContextType.name) — ContextEditorDialogs.kt, ContextInspectorScreen.kt, EditorDialogs.kt
+= Application
+: Aplikace
+= Time
+: Čas
+= Day
+: Den
+= Location
+: Poloha
+= State
+: Stav
+= Event
+: Událost
+= Plugin
+: Plugin
+= application
+: aplikace
+= time
+: čas
+= day
+: den
+= location
+: poloha
+= state
+: stav
+= event
+: událost
+= plugin
+: plugin
+
+# Shown through tr(day): the day buttons of the DAY context — ContextEditorDialogs.kt
+= MON
+: PO
+= TUE
+: ÚT
+= WED
+: ST
+= THU
+: ČT
+= FRI
+: PÁ
+= SAT
+: SO
+= SUN
+: NE
+
+# Shown through tr(source.status.label): ContextSourceStatus — ContextInspectorScreen.kt
+= Active
+: Aktivní
+= Waiting
+: Čeká
+= Needs setup
+: Vyžaduje přípravu
+= Missing
+: Chybí
+= Error
+: Chyba
+
+# Shown through tr(riskLevel): OemBatteryGuidance.RiskLevel — ContextInspectorScreen.kt
+= low
+: nízké
+= medium
+: střední
+= high
+: vysoké
+= severe
+: kritické

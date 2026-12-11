@@ -924,8 +924,8 @@
 : 既知のアドレス
 = blank = the configured one. Marked in the report as the address currently in use
 : 空欄の場合は設定済みのアドレス。レポートでは、現在使用中のアドレスとして印が付きます。
-= blank = the 健康 setting. en-US or ja-JP
-: 空欄の場合は「健康」の設定。en-US または ja-JP
+= blank = the 健康 setting. en-US or ja-JP; while the app is in Czech the windows show Czech
+: 空欄の場合は「健康」の設定。en-US または ja-JP。アプリがチェコ語のときはチェコ語で表示
 = default BANDSCAN_ — writes <prefix>Spin, Phase, Pct, Note and List about four times a second, so a Scene bound to them turns and fills up live. When it finishes, List becomes the full report and Note the verdict, so the same window shows the answer
 : 既定は BANDSCAN_ です。<prefix>Spin、Phase、Pct、Note、List に毎秒4回ほど書き込むため、これらに結び付けたシーンがその場で回転し、埋まっていきます。完了すると、List は完全なレポートに、Note は判定になるので、同じウィンドウに答えが表示されます。
 = Cancel variable
@@ -1000,3 +1000,11 @@
 : 空欄の場合は、ページ内で最も大きい文字。ファイル名にも使われます。
 = blank = mobile, the fast 16 MB model — an article is dozens of recognition passes, and the text is corrected by hand afterwards. server = the accurate 81 MB one. settings = follow the app-wide toggle
 : 空欄の場合は mobile（高速な16 MBモデル）。1つの記事で認識を何十回も行ううえ、文字はあとで手作業で直すためです。server = 高精度の81 MBモデル。settings = アプリ全体の切り替えに従います。
+= Text in Czech
+: チェコ語の本文
+= shown instead of Text when the app's language is Czech; blank = Text
+: アプリの言語がチェコ語のとき、本文の代わりに表示します。空欄なら本文のまま。
+= OK label in Czech
+: チェコ語の OK ラベル
+= used when the app's language is Czech; blank = OK label
+: アプリの言語がチェコ語のときに使います。空欄なら OK ラベルのまま。

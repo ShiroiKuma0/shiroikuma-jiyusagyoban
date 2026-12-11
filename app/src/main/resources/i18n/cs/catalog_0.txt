@@ -1,0 +1,784 @@
+= Notification
+: Oznámení
+= Show Notification
+: Zobrazit oznámení
+= Post a notification with channel, persistence, and replacement controls
+: Zobrazí oznámení s volbou kanálu, trvalosti a nahrazování.
+= Title
+: Nadpis
+= Notification title
+: Nadpis oznámení
+= Message
+: Zpráva
+= Notification body
+: Text oznámení
+= Channel
+: Kanál
+= Persistent
+: Trvalé
+= Tag
+: Štítek
+= Replacement tag (same tag replaces)
+: Štítek pro nahrazení (stejný štítek nahradí předchozí)
+= Notification ID (same ID replaces)
+: ID oznámení (stejné ID nahradí předchozí)
+= Tap task
+: Úloha po klepnutí
+= Button 1 label
+: Popisek tlačítka 1
+= Action button label
+: Popisek akčního tlačítka
+= Button 1 task
+: Úloha tlačítka 1
+= Button 2 label
+: Popisek tlačítka 2
+= Second button label
+: Popisek druhého tlačítka
+= Button 2 task
+: Úloha tlačítka 2
+= Button 3 label
+: Popisek tlačítka 3
+= Third button label
+: Popisek třetího tlačítka
+= Button 3 task
+: Úloha tlačítka 3
+= Cancel Notification
+: Zrušit oznámení
+= Cancel a notification by tag and/or ID
+: Zruší oznámení podle štítku, ID nebo obojího.
+= Notification tag to cancel
+: Štítek oznámení, které se má zrušit
+= Notification ID to cancel
+: ID oznámení, které se má zrušit
+= App
+: Aplikace
+= Variable
+: Proměnná
+= Set Variable
+: Nastavit proměnnou
+= Set a variable to a new value
+: Nastaví proměnné novou hodnotu.
+= Variable name
+: Název proměnné
+= %var name
+: Název ve tvaru %var
+= Value
+: Hodnota
+= Supports %expansion
+: Podporuje %expansion (rozvinutí proměnných)
+= Read Data
+: Načíst data
+= Source text
+: Zdrojový text
+= Format
+: Formát
+= Result variable
+: Proměnná pro výsledek
+= Format Date/Time
+: Formátovat datum a čas
+= Pattern
+: Vzor
+= Time zone
+: Časové pásmo
+= Parse Date/Time
+: Rozebrat datum a čas
+= Text
+: Text
+= Add to Date/Time
+: Přičíst k datu a času
+= Amount
+: Množství
+= Unit
+: Jednotka
+= Regex pattern
+: Vzor regulárního výrazu
+= Replacement
+: Náhrada
+= Split Text
+: Rozdělit text
+= Join Text
+: Spojit text
+= Array variable
+: Proměnná pole
+= Delimiter
+: Oddělovač
+= Substring
+: Podřetězec
+= Start index
+: Počáteční index
+= End index
+: Koncový index
+= Multiple Variables Set
+: Nastavit více proměnných
+= Names
+: Názvy
+= Values
+: Hodnoty
+= Names splitter
+: Oddělovač názvů
+= Values splitter
+: Oddělovač hodnot
+= Keep existing
+: Ponechat stávající
+= Text Length
+: Délka textu
+= Latitude
+: Zeměpisná šířka
+= Longitude
+: Zeměpisná délka
+= Flow
+: Tok
+= Profile Status
+: Stav profilu
+= Profile
+: Profil
+= State
+: Stav
+= Media
+: Média
+= Beep
+: Pípnutí
+= Frequency (Hz)
+: Frekvence (Hz)
+= Duration (ms)
+: Délka (ms)
+= Stream
+: Proud
+= Rewind
+: Přetočit zpět
+= Fast Forward
+: Přetočit vpřed
+= Anchor
+: Kotva
+= Label
+: Popisek
+= Step number
+: Číslo kroku
+= Stop Task
+: Zastavit úlohu
+= Task
+: Úloha
+= Network
+: Síť
+= HTTP Request
+: Požadavek HTTP
+= Method
+: Metoda
+= Query parameters
+: Parametry dotazu
+= Content type
+: Typ obsahu
+= Tasks
+: Úlohy
+= Timeout (seconds)
+: Časový limit (s)
+= Task name
+: Název úlohy
+= Persist Variable
+: Uchovat proměnnou
+= Source variable
+: Zdrojová proměnná
+= Global name
+: Globální název
+= Auto-uppercased from source if omitted
+: Když se vynechá, použije se zdrojový název velkými písmeny.
+= Variable Clear
+: Vymazat proměnnou
+= Variable Split
+: Rozdělit proměnnou
+= Splitter
+: Oddělovač
+= Variable Join
+: Spojit proměnnou
+= Joiner
+: Spojovací řetězec
+= Variable Convert
+: Převést proměnnou
+= Store result in
+: Uložit výsledek do
+= Array Push
+: Přidat do pole
+= Position
+: Pozice
+= Array Pop
+: Vyjmout z pole
+= Array Clear
+: Vymazat pole
+= Array Process
+: Zpracovat pole
+= Type
+: Typ
+= File
+: Soubor
+= From
+: Od
+= To
+: Do
+= System
+: Systém
+= Set Clipboard
+: Nastavit schránku
+= Get Clipboard
+: Načíst schránku
+= Store in
+: Uložit do
+= Set Wallpaper
+: Nastavit tapetu
+= Settings
+: Nastavení
+= Take Screenshot
+: Pořídit snímek obrazovky
+= MIME type
+: Typ MIME
+= Profile name
+: Název profilu
+= Setting name
+: Název nastavení
+= Scenes
+: Scény
+= Variable prefix
+: Předpona proměnných
+= Mode
+: Režim
+= Image
+: Obrázek
+= Script
+: Skript
+= Output variable
+: Výstupní proměnná
+= Screenshots
+: Snímky obrazovky
+= Days
+: Dny
+= Add Calendar Event
+: Přidat událost do kalendáře
+= Add an event to a calendar and put the new event id in %event_id
+: Přidá událost do kalendáře a ID nové události uloží do %event_id.
+= Calendar
+: Kalendář
+= Its name as your calendar app shows it, or its id
+: Jeho název, jak jej ukazuje vaše kalendářová aplikace, nebo jeho ID
+= Start
+: Začátek
+= now, epoch milliseconds, 2026-11-22 or 2026-11-22 09:30
+: now, milisekundy epochy, 2026-11-22 nebo 2026-11-22 09:30
+= End
+: Konec
+= Written like Start. For an all-day event, the last day. Blank uses Duration
+: Zapisuje se stejně jako Začátek. U celodenní události poslední den. Prázdné = použije se Trvání
+= Duration (minutes)
+: Trvání (minuty)
+= 60 by default. All-day events take an End day instead
+: Výchozí je 60. Celodenní události místo toho berou den v poli Konec
+= All day
+: Celý den
+= Description
+: Popis
+= Location
+: Poloha
+= event by default, so the new event id lands in %event_id
+: Výchozí je event, takže ID nové události skončí v %event_id
+= Find Calendar Events
+: Najít události v kalendáři
+= Read the events in a time window into %event_count, %event_titles, %event_starts and more
+: Načte události v časovém okně do %event_count, %event_titles, %event_starts a dalších
+= now by default. Also epoch milliseconds, 2026-11-22 or 2026-11-22 09:30
+: Výchozí je now. Také milisekundy epochy, 2026-11-22 nebo 2026-11-22 09:30
+= A day after From by default, and at most a year after it
+: Výchozí je den po Od, nejvýše rok po něm
+= A name or id to look in. Blank looks in every calendar
+: Název nebo ID kalendáře, v němž hledat. Prázdné = hledá se ve všech kalendářích
+= Most events
+: Nejvýše událostí
+= 10 by default, 50 at most
+: Výchozí 10, nejvýše 50
+= event by default. Titles and locations are kept hidden in the run log
+: Výchozí je event. Názvy a místa zůstávají v Protokolu spuštění skryté
+= Read Setting
+: Načíst nastavení
+= Read one Android setting by name into a variable. Reading needs no access, but Android hides some names from apps.
+: Načte jedno nastavení Androidu podle názvu do proměnné. Čtení nepotřebuje žádný přístup, ale Android některé názvy před aplikacemi skrývá.
+= Table
+: Tabulka
+= Where the setting lives. Most are Secure or Global.
+: Kde je nastavení uloženo. Většina je v Secure nebo Global.
+= location_mode, screen_off_timeout, etc.
+: location_mode, screen_off_timeout atd.
+= Get Location
+: Zjistit polohu
+= Name
+: Název
+= Scene name
+: Název scény
+= Summary
+: Shrnutí
+= Button label
+: Popisek tlačítka
+= Say (Text-to-Speech)
+: Říct (převod textu na řeč)
+= Speak text aloud using the device speaker
+: Přečte text nahlas přes reproduktor zařízení.
+= Text to speak
+: Text k přečtení
+= Wait
+: Čekat
+= Pause task execution for a specified duration
+: Pozastaví provádění úlohy na zadanou dobu.
+= Milliseconds
+: Milisekundy
+= Run Task
+: Spustit úlohu
+= Task id or name
+: ID nebo název úlohy
+= Run the following actions only when the condition is true (close with End If)
+: Následující akce provede, jen když je podmínka splněna (ukončuje se End If).
+= Condition
+: Podmínka
+= Alternate branch executed when the matching If was false
+: Alternativní větev, která se provede, když odpovídající If nebylo splněno.
+= Closes the matching If/Else block
+: Uzavírá odpovídající blok If/Else.
+= Array variable name
+: Název proměnné pole
+= Item variable name
+: Název proměnné položky
+= Closes the matching For Each loop
+: Uzavírá odpovídající smyčku For Each.
+= Stop
+: Zastavit
+= Halt the rest of the task immediately
+: Okamžitě ukončí zbytek úlohy.
+= Launch Intent
+: Spustit intent
+= Intent action
+: Akce intentu
+= MAIN, VIEW, etc.
+: MAIN, VIEW atd.
+= Intent category
+: Kategorie intentu
+= Optional
+: Volitelné
+= Intent flags
+: Příznaky intentu
+= Data URI
+: URI dat
+= default
+: výchozí
+= Plugin
+: Plugin
+= Locale Plugin Setting
+: Nastavení pluginu Locale
+= Dispatch an explicit Locale/Tasker-compatible setting plugin request
+: Odešle explicitní požadavek pluginu nastavení kompatibilnímu s Locale/Tasker.
+= Plugin package
+: Balíček pluginu
+= Bundle JSON
+: JSON balíčku dat (Bundle)
+= Blurb
+: Popis
+= Short user-visible summary
+: Krátké shrnutí viditelné pro uživatele
+= Timeout ms
+: Časový limit (ms)
+= Locale Plugin Condition
+: Podmínka pluginu Locale
+= Query an explicit Locale/Tasker-compatible condition plugin and store its state
+: Explicitně se dotáže pluginu podmínky kompatibilního s Locale/Tasker a uloží jeho stav.
+= Fail unless satisfied
+: Selhat, pokud není splněno
+= Run Termux Script
+: Spustit skript Termux
+= Executable
+: Spustitelný soubor
+= Arguments
+: Argumenty
+= Optional shell-style arguments
+: Volitelné argumenty ve stylu shellu
+= Working directory
+: Pracovní adresář
+= Optional Termux working directory
+: Volitelný pracovní adresář v Termuxu
+= Standard input
+: Standardní vstup
+= Output variable prefix
+: Předpona výstupních proměnných
+= Import
+: Importovat
+= Unsupported MacroDroid Action
+: Nepodporovaná akce MacroDroid
+= Placeholder for a MacroDroid action that could not be safely mapped during import
+: Zástupná položka za akci MacroDroid, kterou se při importu nepodařilo bezpečně převést
+= Import note
+: Poznámka k importu
+= Unsupported Tasker Action
+: Nepodporovaná akce Taskeru
+= Placeholder for a Tasker action that could not be safely mapped during import
+: Zástupná položka za akci Taskeru, kterou se při importu nepodařilo bezpečně převést
+= Tasker action code
+: Kód akce Taskeru
+= Toggle Bluetooth
+: Přepnout Bluetooth
+= Turn Bluetooth on or off
+: Zapne nebo vypne Bluetooth
+= Set Brightness
+: Nastavit jas
+= Set screen brightness level
+: Nastaví úroveň jasu obrazovky
+= Brightness (0-255)
+: Jas (0–255)
+= Set Volume
+: Nastavit hlasitost
+= Adjust volume for a stream
+: Upraví hlasitost jednoho zvukového proudu
+= Store in variable
+: Uložit do proměnné
+= Toggle Airplane Mode
+: Přepnout režim letadlo
+= Turn Airplane mode on or off
+: Zapne nebo vypne režim letadlo
+= Run Shizuku Script
+: Spustit skript Shizuku
+= Script path
+: Cesta ke skriptu
+= Timeout (ms)
+: Časový limit (ms)
+= Toggle Wi-Fi Hotspot
+: Přepnout hotspot Wi-Fi
+= Connect or Disconnect VPN
+: Připojit nebo odpojit VPN
+= VPN app
+: Aplikace VPN
+= Write Setting
+: Zapsat nastavení
+= Change one Android setting by name. Global and Secure need one-time access granted from a computer; System uses Modify system settings.
+: Změní jedno nastavení Androidu podle názvu. Global a Secure vyžadují jednorázově udělený přístup z počítače; System používá oprávnění „Úprava nastavení systému“.
+= Toggle Mobile Data
+: Přepnout mobilní data
+= Turn mobile data on or off
+: Zapne nebo vypne mobilní data
+= Set Screen Timeout
+: Nastavit časový limit obrazovky
+= Set screen sleep timeout duration
+: Nastaví, za jak dlouho obrazovka zhasne
+= 1000, 30000, etc.
+: 1000, 30000 atd.
+= Set Do Not Disturb
+: Nastavit Nerušit
+= Set Ringer Mode
+: Nastavit režim vyzvánění
+= Set device ringer mode
+: Nastaví režim vyzvánění zařízení
+= Set Tile State
+: Nastavit stav dlaždice
+= Update Quick Settings tile state
+: Aktualizuje stav dlaždice Rychlého nastavení
+= Tile label text
+: Text popisku dlaždice
+= Launch App
+: Spustit aplikaci
+= Launch an installed application
+: Spustí nainstalovanou aplikaci
+= Group
+: Skupina
+= Go Home
+: Přejít na plochu
+= Return to launcher home screen
+: Vrátí se na plochu spouštěče aplikací
+= Open URL
+: Otevřít URL
+= Open a URL in the browser
+: Otevře URL v prohlížeči
+= Send SMS
+: Odeslat SMS
+= Send a text message
+: Odešle textovou zprávu
+= Phone number
+: Telefonní číslo
+= Read File
+: Číst soubor
+= Read file contents into a variable
+: Načte obsah souboru do proměnné
+= File path
+: Cesta k souboru
+= Write File
+: Zapsat soubor
+= Write contents to a file (overwrites)
+: Zapíše obsah do souboru (přepíše ho)
+= Content
+: Obsah
+= Append to File
+: Připojit k souboru
+= Append contents to a file
+: Připojí obsah na konec souboru
+= Delete File
+: Smazat soubor
+= Delete a file
+: Smaže soubor
+= List Files
+: Vypsat soubory
+= List directory contents into a variable
+: Vypíše obsah adresáře do proměnné
+= Directory path
+: Cesta k adresáři
+= Filename pattern
+: Vzor názvu souboru
+= Perform an HTTP GET request
+: Provede požadavek HTTP GET
+= Store response in
+: Uložit odpověď do
+= Allow HTTP
+: Povolit HTTP
+= Allow plain HTTP for LAN/private-network hosts only
+: Povolit nešifrované HTTP jen pro hostitele v LAN / soukromé síti
+= Perform an HTTP POST request
+: Provede požadavek HTTP POST
+= Request body
+: Tělo požadavku
+= Ping Host
+: Ping na hostitele
+= Ping a network host
+: Pošle ping na hostitele v síti
+= Host address
+: Adresa hostitele
+= Default: 5 (1-30)
+: Výchozí: 5 (1–30)
+= Stores true/false (default: result)
+: Uloží true/false (výchozí: result)
+= Download File
+: Stáhnout soubor
+= Download a file from URL
+: Stáhne soubor z URL
+= Save to path
+: Uložit do cesty
+= Default: 30 (1-300)
+: Výchozí: 30 (1–300)
+= Size limit (bytes)
+: Limit velikosti (bajty)
+= Default and maximum: 52428800 (50 MB)
+: Výchozí i nejvyšší: 52428800 (50 MB)
+= Send a magic packet to wake a device on the local network
+: Pošle magický paket, který probudí zařízení v místní síti
+= Broadcast IP
+: Vysílací IP adresa
+= Default: 255.255.255.255
+: Výchozí: 255.255.255.255
+= Port
+: Port
+= Default: 9
+: Výchozí: 9
+= Play Sound
+: Přehrát zvuk
+= Play a sound file
+: Přehraje zvukový soubor
+= Sound file path
+: Cesta ke zvukovému souboru
+= Volume (0-100)
+: Hlasitost (0–100)
+= Optional; uses current volume when empty
+: Volitelné; když je prázdné, použije se aktuální hlasitost
+= Stop Sound
+: Zastavit zvuk
+= Pause Sound
+: Pozastavit zvuk
+= Pause playback
+: Pozastaví přehrávání
+= Next Track
+: Další skladba
+= Play next track
+: Přehraje další skladbu
+= Previous Track
+: Předchozí skladba
+= Play previous track
+: Přehraje předchozí skladbu
+= Play/Pause
+: Přehrát/Pozastavit
+= Mute
+: Ztlumit
+= Mute audio
+: Ztlumí zvuk
+= music, ring, notification, alarm, system, call (default: music)
+: music, ring, notification, alarm, system, call (výchozí: music)
+= Vibrate
+: Vibrovat
+= Reboot Device
+: Restartovat zařízení
+= Reboot the device
+: Restartuje zařízení
+= Lock Device
+: Zamknout zařízení
+= Lock the device screen
+: Zamkne obrazovku zařízení
+= Turn Screen Off
+: Vypnout obrazovku
+= Turn off the display
+: Vypne displej
+= Wake Device
+: Probudit zařízení
+= Wake the device (turn on screen)
+: Probudí zařízení (zapne obrazovku)
+= Log Message
+: Zapsat zprávu do protokolu
+= Write message to task log
+: Zapíše zprávu do protokolu úlohy
+= Progress Notification
+: Oznámení s průběhem
+= Post ordered progress feedback with an Android 16 fallback
+: Zobrazí průběh po krocích, se záložním řešením pro Android 16
+= Optional status text
+: Volitelný text stavu
+= Progress
+: Průběh
+= 0 to 100
+: 0 až 100
+= Segments
+: Úseky
+= Optional comma-separated positive lengths
+: Volitelné kladné délky oddělené čárkou
+= quiet, default, or urgent
+: quiet, default nebo urgent
+= Optional replacement tag
+: Volitelný štítek pro nahrazení
+= Optional notification ID
+: Volitelné ID oznámení
+= Lookup Contact
+: Vyhledat kontakt
+= Resolve a contact name, phone number, or email into sensitive variables
+: Převede jméno kontaktu, telefonní číslo nebo e-mail na citlivé proměnné
+= Name, phone, or email
+: Jméno, telefon nebo e-mail
+= Search text; maximum 128 characters
+: Hledaný text; nejvýše 128 znaků
+= Lookup mode
+: Režim vyhledání
+= Picker is the default on Android 17+; permission is for unattended runs
+: Na Androidu 17+ je výchozí výběr; oprávnění je pro běhy bez obsluhy
+= Rule ID
+: ID pravidla
+= Rule name
+: Název pravidla
+= Enabled
+: Zapnuto
+= Grayscale display
+: Obrazovka ve stupních šedi
+= Dim wallpaper
+: Ztlumená tapeta
+= Night mode
+: Noční režim
+= Archive App
+: Archivovat aplikaci
+= Archive an installed application while retaining its user data
+: Archivuje nainstalovanou aplikaci a ponechá její uživatelská data
+= Package name
+: Název balíčku aplikace
+= Unarchive App
+: Obnovit archivovanou aplikaci
+= Request restoration of an archived application
+: Požádá o obnovení archivované aplikace
+= Publish Shortcut
+: Zveřejnit zástupce
+= Create a dynamic or pinned launcher shortcut for a task
+: Vytvoří dynamického nebo připnutého zástupce úlohy ve spouštěči aplikací
+= Shortcut ID
+: ID zástupce
+= Stable ID used to update this shortcut
+: Stálé ID, podle něhož se tento zástupce aktualizuje
+= Task to run when the shortcut is tapped
+: Úloha, která se spustí po klepnutí na zástupce
+= Label shown by the launcher
+: Popisek, který ukazuje spouštěč aplikací
+= Dynamic updates immediately; pinned asks the launcher
+: Dynamický se aktualizuje hned; připnutý vyžaduje svolení spouštěče aplikací
+= Temporary State
+: Dočasný stav
+= Apply a reversible setting and restore it later
+: Použije vratné nastavení a později ho obnoví
+= Setting
+: Nastavení
+= Setting arguments (JSON)
+: Argumenty nastavení (JSON)
+= Example: {"brightness":"80"}
+: Příklad: {"brightness":"80"}
+= Revert key
+: Klíč pro vrácení
+= Duration (seconds)
+: Trvání (sekundy)
+= 1 to 604800 seconds
+: 1 až 604800 sekund
+= Get Keyboard Info
+: Zjistit informace o klávesnici
+= Report current and enabled keyboards
+: Zjistí aktuální a zapnuté klávesnice
+= Output variable base
+: Základ výstupních proměnných
+= Send a bounded JSON event to a Home Assistant webhook with transient retry
+: Odešle omezenou událost JSON na webhook Home Assistant s opakováním při přechodné chybě
+= Webhook URL
+: URL webhooku
+= HTTPS webhook URL; the secret path is redacted from display
+: URL webhooku HTTPS; tajná část cesty se při zobrazení skrývá
+= JSON payload
+: Data JSON
+= Home Assistant message/command
+: Zpráva/příkaz Home Assistant
+= Optional Companion notification message, such as command_broadcast_intent; use with data
+: Volitelná zpráva oznámení aplikace Companion, například command_broadcast_intent; používá se s daty
+= Home Assistant data
+: Data Home Assistant
+= Optional JSON object paired with message; secrets are redacted from display
+: Volitelný objekt JSON ke zprávě; tajné údaje se při zobrazení skrývají
+= Default: 15 (1-30)
+: Výchozí: 15 (1–30)
+= Retries
+: Opakování
+= Transient failures only; default: 2 (0-3)
+: Jen při přechodných chybách; výchozí: 2 (0–3)
+= Retry backoff (ms)
+: Prodleva před opakováním (ms)
+= Initial delay; exponential and capped at 10 seconds (100-5000)
+: Počáteční prodleva; roste exponenciálně, nejvýše 10 sekund (100–5000)
+= MQTT Publish
+: Publikovat MQTT
+= Publish a bounded message to an MQTT 3.1.1 broker using the platform socket/TLS stack
+: Publikuje omezenou zprávu do brokeru MQTT 3.1.1 přes systémové sokety/TLS
+= Broker host
+: Hostitel brokeru
+= Hostname or IP address
+: Název hostitele nebo IP adresa
+= Broker port
+: Port brokeru
+= Default: 8883 with TLS, 1883 without TLS
+: Výchozí: 8883 s TLS, 1883 bez TLS
+= Use TLS
+: Použít TLS
+= Topic
+: Téma
+= Publish topic, without + or # wildcards
+: Téma pro publikování, bez zástupných znaků + a #
+= Payload
+: Obsah zprávy
+= Retain
+: Ponechat
+= Ask the broker to retain the last message
+: Požádá broker, aby si ponechal poslední zprávu
+= Username
+: Uživatelské jméno
+= Optional broker username
+: Volitelné uživatelské jméno pro broker
+= Password
+: Heslo
+= Optional broker password; always redacted
+: Volitelné heslo pro broker; vždy se skrývá
+= Connect, handshake, and acknowledgement timeout (1-30)
+: Časový limit spojení, navázání a potvrzení (1–30)
+= Run a bounded, retryable block and optionally handle its failure with Catch
+: Provede omezený blok s možností opakování a jeho selhání volitelně ošetří v Catch
+= Maximum attempts
+: Nejvyšší počet pokusů
+= Base backoff (ms)
+: Základní prodleva (ms)
+= 0–60000; exponential between retries
+: 0–60000; mezi pokusy roste exponenciálně
+= Handle a failed Try block using FLOW_ERROR_* variables
+: Ošetří selhání bloku Try pomocí proměnných FLOW_ERROR_*
+= Closes the matching Try/Catch block
+: Uzavírá odpovídající blok Try/Catch

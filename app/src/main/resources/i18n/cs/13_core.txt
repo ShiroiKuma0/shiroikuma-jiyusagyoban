@@ -1,0 +1,390 @@
+# 13_core — engine and device code (core/engine/variables … core/templates)
+
+# AutomationFlowGraph.kt
+= no warnings
+: bez varování
+= 1 warning
+: 1 varování
+= %1$s warnings
+: %1$s varování
+= Missing enter task
+: Chybí úloha při vstupu
+= Missing exit task
+: Chybí úloha při výstupu
+
+# AutomationTargetReceiver.kt — InternalTaskRunSource.runLogLabel and DEFAULT_RUN_SOURCE (shown in the run log)
+= Locale plugin
+: Plugin Locale
+= Scene overlay
+: Překryv scény
+= Quick Settings tile
+: Dlaždice Rychlého nastavení
+= App function
+: Funkce aplikace
+= External intent
+: Externí intent
+
+# AutomationReferenceIndex.kt — GlobalFallbackTask.ownerName
+= Global settings
+: Globální nastavení
+
+# HuaweiGnssServer.kt
+= Transferring
+: Přenáší se
+= Refused
+: Odmítnuto
+
+# HuaweiRfcommClient.kt
+= already paired
+: již spárováno
+= requesting
+: žádá se
+= paired
+: spárováno
+= pairing
+: páruje se
+
+# HuaweiSyncRunner.kt
+= Cancelled
+: Zrušeno
+= Waiting for the watch
+: Čeká se na hodinky
+= The watch asked
+: Hodinky požádaly
+= The watch never asked
+: Hodinky nikdy nepožádaly
+= The watch asked again
+: Hodinky požádaly znovu
+= Done
+: Hotovo
+= Waiting for the watch to ask again
+: Čeká se, až hodinky znovu požádají
+= accept on the watch, then on the phone
+: potvrďte na hodinkách, pak v telefonu
+= re-binding — the watch forgot this phone
+: znovu se propojuje — hodinky tento telefon zapomněly
+= Health's reconnect
+: Opětovné připojení Health
+= the watch is still talking — staying on the line
+: hodinky stále komunikují — spojení zůstává otevřené
+
+# PredictedSet.kt
+= Downloading
+: Stahování
+= Downloaded
+: Staženo
+= Reading the orbit products
+: Čtení orbitálních produktů
+= Fitting %1$s
+: Prokládání %1$s
+= Writing GLONASS
+: Zápis GLONASS
+= Building the almanac file
+: Sestavování souboru almanachu
+= Writing
+: Zápis
+= Built
+: Sestaveno
+= Integrating BeiDou
+: Integrace BeiDou
+= Fitting BeiDou
+: Prokládání BeiDou
+= Starting
+: Spouštění
+
+# GnssForecastReminder.kt, HuaweiBondWatch.kt, OnseWarning.kt — CHANNEL_NAME
+= 白い熊 自由作業盤 urgent
+: 白い熊 自由作業盤 naléhavé
+
+# LocationPolicyDisclosures.kt
+= Needed for live Location contexts and WiFi SSID visibility on modern Android. Approximate access can emit lower-precision fixes; background precision cannot exceed the foreground precision the user grants.
+: Potřebné pro živé kontexty polohy a viditelnost SSID Wi-Fi v novějších verzích Androidu. Přibližný přístup může poskytovat méně přesné polohy; přesnost na pozadí nemůže překročit přesnost v popředí, kterou udělíte.
+= Only approximate location is allowed right now. WiFi network names and small geofences need precise location, so tap Request and choose Precise.
+: Momentálně je povolena jen přibližná poloha. Názvy sítí Wi-Fi a malé geografické zóny potřebují přesnou polohu, proto klepněte na Požádat a zvolte Přesná.
+= Android 11+ grants background location from app settings instead of the foreground permission dialog.
+: Android 11 a novější uděluje polohu na pozadí v nastavení aplikace, ne v dialogu oprávnění v popředí.
+= Android 10 can route users from the permission flow to the app's location settings.
+: Android 10 může uživatele z průběhu udělování oprávnění převést do nastavení polohy aplikace.
+= Needed only when geofence automations must keep evaluating after 白い熊 自由作業盤 is no longer visible. %1$s Users can decline and keep using foreground-only automations. Public reliability still needs device verification.
+: Potřebné jen tehdy, když mají automatizace s geografickými zónami pokračovat ve vyhodnocování i poté, co 白い熊 自由作業盤 už není vidět. %1$s Můžete odmítnout a dál používat automatizace jen v popředí. Skutečná spolehlivost stále vyžaduje ověření na zařízení.
+= Location permission is granted, but GPS and network location providers are disabled.
+: Oprávnění k poloze je uděleno, ale poskytovatelé polohy GPS a sítě jsou vypnutí.
+= Live FOSS location source is registered with precise foreground and background location permission.
+: Živý zdroj polohy FOSS je registrován s oprávněním k přesné poloze v popředí i na pozadí.
+= Live FOSS location source is registered with approximate foreground and background location permission. Background precision follows the user's foreground precision choice.
+: Živý zdroj polohy FOSS je registrován s oprávněním k přibližné poloze v popředí i na pozadí. Přesnost na pozadí se řídí volbou přesnosti v popředí.
+= Live FOSS location source can emit while 白い熊 自由作業盤 is running; background location from app settings is still needed for long-running geofence reliability.
+: Živý zdroj polohy FOSS může poskytovat polohu, dokud 白い熊 自由作業盤 běží; pro spolehlivé dlouhodobé geografické zóny je stále potřeba poloha na pozadí z nastavení aplikace.
+= Live FOSS location source can emit approximate fixes while 白い熊 自由作業盤 is running; background location from app settings and precise access are still missing.
+: Živý zdroj polohy FOSS může poskytovat přibližné polohy, dokud 白い熊 自由作業盤 běží; stále chybí poloha na pozadí z nastavení aplikace a přesný přístup.
+= Foreground location permission is missing; live location contexts remain blocked until setup is complete.
+: Chybí oprávnění k poloze v popředí; živé kontexty polohy zůstanou blokované, dokud nebude Příprava dokončena.
+=  Android 14+ location foreground-service use remains gated to these granted location prerequisites.
+:  Na Androidu 14 a novějším zůstává použití služby v popředí pro polohu podmíněno těmito udělenými předpoklady polohy.
+
+# OemBatteryGuidance.kt
+= One UI may put 白い熊 自由作業盤 to sleep. Exclude it from sleeping apps for reliable automation.
+: One UI může 白い熊 自由作業盤 uspat. Pro spolehlivou automatizaci ho vyřaďte z uspávaných aplikací.
+= Settings > Battery and device care > Battery > Background usage limits.
+: Nastavení > Péče o baterii a zařízení > Baterie > Omezení používání na pozadí.
+= Turn off "Put unused apps to sleep" or add 白い熊 自由作業盤 to "Never sleeping apps".
+: Vypněte „Uspat nepoužívané aplikace“ nebo přidejte 白い熊 自由作業盤 do „Aplikace, které se nikdy neuspávají“.
+= Remove 白い熊 自由作業盤 from "Sleeping apps" and "Deep sleeping apps" if listed.
+: Pokud je 白い熊 自由作業盤 v seznamu „Uspané aplikace“ nebo „Aplikace v hlubokém spánku“, odeberte ho odtamtud.
+= Settings > Apps > 白い熊 自由作業盤 > Battery: set to "Unrestricted".
+: Nastavení > Aplikace > 白い熊 自由作業盤 > Baterie: nastavte na „Bez omezení“.
+= MIUI/HyperOS blocks background autostart by default. Grant Autostart or automations will not fire.
+: MIUI/HyperOS ve výchozím stavu blokuje automatické spouštění na pozadí. Povolte Automatické spouštění, jinak se automatizace nespustí.
+= Security > Permissions > Autostart: enable 白い熊 自由作業盤.
+: Zabezpečení > Oprávnění > Automatické spouštění: zapněte 白い熊 自由作業盤.
+= Settings > Apps > 白い熊 自由作業盤 > Battery saver: set to "No restrictions".
+: Nastavení > Aplikace > 白い熊 自由作業盤 > Spořič baterie: nastavte na „Bez omezení“.
+= Recent apps: lock 白い熊 自由作業盤 (pull down on the card) so it is not killed.
+: Nedávné aplikace: zamkněte 白い熊 自由作業盤 (stáhněte kartu dolů), aby nebyl ukončen.
+= Disable "MIUI optimization" only if automations still fail after the above.
+: „Optimalizaci MIUI“ vypněte jen tehdy, když automatizace ani po výše uvedeném nefungují.
+= OxygenOS aggressively manages background apps. Disable optimization and enable auto-launch.
+: OxygenOS agresivně spravuje aplikace na pozadí. Vypněte optimalizaci a zapněte automatické spouštění.
+= Settings > Battery > Battery optimization > 白い熊 自由作業盤: "Don't optimize".
+: Nastavení > Baterie > Optimalizace baterie > 白い熊 自由作業盤: „Neoptimalizovat“.
+= Settings > Apps > Auto-launch / Startup manager: enable 白い熊 自由作業盤 where present.
+: Nastavení > Aplikace > Automatické spouštění / Správce spouštění: zapněte 白い熊 自由作業盤, pokud tam je.
+= Recent apps: lock 白い熊 自由作業盤 so deep optimization does not kill it.
+: Nedávné aplikace: zamkněte 白い熊 自由作業盤, aby ho hloubková optimalizace neukončila.
+= Disable "Advanced optimization" / "Sleep standby optimization" if available.
+: Vypněte „Pokročilou optimalizaci“ / „Optimalizaci pohotovostního režimu ve spánku“, pokud jsou k dispozici.
+= ColorOS startup management blocks background apps. Enable auto-startup and allow background.
+: Správa spouštění v ColorOS blokuje aplikace na pozadí. Zapněte automatické spouštění a povolte běh na pozadí.
+= Settings > App management > 白い熊 自由作業盤 > Allow auto startup.
+: Nastavení > Správa aplikací > 白い熊 自由作業盤 > Povolit automatické spouštění.
+= Settings > Battery > 白い熊 自由作業盤 > Allow background activity / High background power.
+: Nastavení > Baterie > 白い熊 自由作業盤 > Povolit aktivitu na pozadí / Vysoká spotřeba na pozadí.
+= Phone Manager > Privacy permissions > Startup manager: enable 白い熊 自由作業盤.
+: Správce telefonu > Oprávnění ochrany soukromí > Správce spouštění: zapněte 白い熊 自由作業盤.
+= Recent apps: lock 白い熊 自由作業盤 so it is not cleared.
+: Nedávné aplikace: zamkněte 白い熊 自由作業盤, aby nebyl vymazán.
+= Realme UI (ColorOS-based) blocks background autostart. Enable startup and background activity.
+: Realme UI (založené na ColorOS) blokuje automatické spouštění na pozadí. Zapněte spouštění a aktivitu na pozadí.
+= Settings > Battery > 白い熊 自由作業盤 > Allow background activity.
+: Nastavení > Baterie > 白い熊 自由作業盤 > Povolit aktivitu na pozadí.
+= Phone Manager > Startup manager: enable 白い熊 自由作業盤.
+: Správce telefonu > Správce spouštění: zapněte 白い熊 自由作業盤.
+= Recent apps: lock 白い熊 自由作業盤 so it survives memory cleanup.
+: Nedávné aplikace: zamkněte 白い熊 自由作業盤, aby přežil čištění paměti.
+= Vivo blocks background startup by default. Allow auto-start and high background power.
+: Vivo ve výchozím stavu blokuje spouštění na pozadí. Povolte automatické spouštění a vysokou spotřebu na pozadí.
+= Settings > Battery > Background power consumption management: allow 白い熊 自由作業盤.
+: Nastavení > Baterie > Správa spotřeby energie na pozadí: povolte 白い熊 自由作業盤.
+= i Manager > App manager > Autostart manager: enable 白い熊 自由作業盤.
+: i Manager > Správce aplikací > Správce automatického spouštění: zapněte 白い熊 自由作業盤.
+= Settings > Apps > 白い熊 自由作業盤 > Battery: allow background activity.
+: Nastavení > Aplikace > 白い熊 自由作業盤 > Baterie: povolte aktivitu na pozadí.
+= EMUI/MagicOS uses Protected apps and manual app launch. Set 白い熊 自由作業盤 to manage manually.
+: EMUI/MagicOS používá Chráněné aplikace a ruční spouštění aplikací. Nastavte 白い熊 自由作業盤 na ruční správu.
+= Settings > Apps > 白い熊 自由作業盤 > Battery > App launch: turn off "Manage automatically".
+: Nastavení > Aplikace > 白い熊 自由作業盤 > Baterie > Spouštění aplikací: vypněte „Spravovat automaticky“.
+= Enable Auto-launch, Secondary launch, and Run in background manually.
+: Ručně zapněte Automatické spouštění, Sekundární spouštění a Běh na pozadí.
+= Phone Manager > Protected apps: enable 白い熊 自由作業盤 (older EMUI).
+: Správce telefonu > Chráněné aplikace: zapněte 白い熊 自由作業盤 (starší EMUI).
+= Settings > Battery: disable aggressive power-saving modes.
+: Nastavení > Baterie: vypněte agresivní úsporné režimy.
+= Flyme restricts background apps. Allow background running and standby for 白い熊 自由作業盤.
+: Flyme omezuje aplikace na pozadí. Povolte 白い熊 自由作業盤 běh na pozadí a pohotovostní režim.
+= Settings > Apps > 白い熊 自由作業盤 > permissions: allow run in background.
+: Nastavení > Aplikace > 白い熊 自由作業盤 > Oprávnění: povolte běh na pozadí.
+= Phone Manager > Permissions > Background management: allow 白い熊 自由作業盤.
+: Správce telefonu > Oprávnění > Správa na pozadí: povolte 白い熊 自由作業盤.
+= Battery: disable standby intelligent power saving for 白い熊 自由作業盤.
+: Baterie: vypněte pro 白い熊 自由作業盤 inteligentní úsporu energie v pohotovostním režimu.
+= ZenUI Auto-start Manager can block 白い熊 自由作業盤. Allow auto-start and disable cleanup.
+: Správce automatického spouštění v ZenUI může 白い熊 自由作業盤 blokovat. Povolte automatické spouštění a vypněte čištění.
+= Auto-start Manager / Mobile Manager: allow 白い熊 自由作業盤.
+: Správce automatického spouštění / Mobile Manager: povolte 白い熊 自由作業盤.
+= Settings > Battery: disable aggressive cleanup for 白い熊 自由作業盤.
+: Nastavení > Baterie: vypněte pro 白い熊 自由作業盤 agresivní čištění.
+= Settings > Apps > 白い熊 自由作業盤 > Battery: do not optimize.
+: Nastavení > Aplikace > 白い熊 自由作業盤 > Baterie: neoptimalizovat.
+= Stock Android
+: Čistý Android
+= This device follows stock Android battery behavior. The battery-optimization exemption is usually enough.
+: Toto zařízení se s baterií chová jako čistý Android. Obvykle stačí výjimka z optimalizace baterie.
+= Keep the battery-optimization exemption granted above.
+: Ponechte výjimku z optimalizace baterie udělenou výše.
+= Your device
+: Vaše zařízení
+= This OEM is not specifically recognized. Disable battery optimization and look for an autostart toggle.
+: Tohoto výrobce nelze konkrétně rozpoznat. Vypněte optimalizaci baterie a hledejte přepínač automatického spouštění.
+= Look for an "Autostart", "Auto-launch", or "Background activity" toggle in app or battery settings.
+: V nastavení aplikace nebo baterie hledejte přepínač „Automatické spouštění“, „Automatické spuštění“ nebo „Aktivita na pozadí“.
+= Lock 白い熊 自由作業盤 in recent apps so the system does not clear it.
+: Zamkněte 白い熊 自由作業盤 v nedávných aplikacích, aby ho systém nevymazal.
+
+# AndroidAudioHardening.kt
+= Android 17+ allows this only while 白い熊 自由作業盤 is visible, from a while-in-use eligible foreground service, or for alarm-usage audio with exact-alarm access. %1$s
+: Android 17 a novější to povoluje jen tehdy, když je 白い熊 自由作業盤 vidět, ze služby v popředí způsobilé pro režim „při používání“, nebo pro zvuk typu budík s přístupem k přesným budíkům. %1$s
+= Android 17+ allows media-key dispatch only while 白い熊 自由作業盤 is visible or from a while-in-use eligible foreground service. %1$s
+: Android 17 a novější povoluje odesílání mediálních kláves jen tehdy, když je 白い熊 自由作業盤 vidět, nebo ze služby v popředí způsobilé pro režim „při používání“. %1$s
+= Android 17+ allows volume changes only while 白い熊 自由作業盤 is visible, from a while-in-use eligible foreground service, or on the alarm stream with exact-alarm access. %1$s
+: Android 17 a novější povoluje změny hlasitosti jen tehdy, když je 白い熊 自由作業盤 vidět, ze služby v popředí způsobilé pro režim „při používání“, nebo u zvukového proudu budíku s přístupem k přesným budíkům. %1$s
+
+# LocaleConditionEditActivity.kt
+= Application
+: Aplikace
+= Time
+: Čas
+= Day
+: Den
+= Location
+: Poloha
+= Device state
+: Stav zařízení
+= Event
+: Událost
+= Plugin condition
+: Podmínka pluginu
+
+# LocaleConditionTarget.kt
+= Profile active: %1$s
+: Profil aktivní: %1$s
+= Context satisfied: profile %1$s, context %2$s
+: Kontext splněn: profil %1$s, kontext %2$s
+= %1$s %2$s configured value
+: %1$s %2$s nastavená hodnota
+
+# ShizukuPowerBackend.kt
+= Shizuku is not running and no Shizuku manager is installed.
+: Shizuku neběží a není nainstalován žádný správce Shizuku.
+= Shizuku power mode is off. Turn it on here to use elevated actions.
+: Výkonný režim Shizuku je vypnutý. Chcete-li používat akce se zvýšenými oprávněními, zapněte ho zde.
+= Shizuku manager is installed but the service is not running.
+: Správce Shizuku je nainstalován, ale služba neběží.
+= Shizuku is running but RuleDeck needs permission.
+: Shizuku běží, ale RuleDeck potřebuje oprávnění.
+= Shizuku permission is granted, but this build has no privileged user-service transport. Elevated actions cannot run until the transport is available.
+: Oprávnění Shizuku je uděleno, ale tato verze nemá privilegovaný přenos přes uživatelskou službu. Akce se zvýšenými oprávněními nelze spustit, dokud nebude přenos k dispozici.
+= Shizuku is active, permission is granted, and a privileged transport is available.
+: Shizuku je aktivní, oprávnění je uděleno a privilegovaný přenos je k dispozici.
+= This action requires Shizuku permission and its privileged user-service transport.
+: Tato akce vyžaduje oprávnění Shizuku a jeho privilegovaný přenos přes uživatelskou službu.
+# riskByAction
+= Turning it on cuts calls, mobile data and usually Wi-Fi until something turns it back off.
+: Zapnutí přeruší hovory, mobilní data a obvykle i Wi-Fi, dokud to něco zase nevypne.
+= Turning it off stops anything that needs data, including remote access to this phone.
+: Vypnutí zastaví vše, co potřebuje data, včetně vzdáleného přístupu k tomuto telefonu.
+= A display that stays on uses more battery.
+: Displej, který zůstává zapnutý, spotřebuje víc baterie.
+= It saves whatever is on screen to RuleDeck's storage, passwords and messages included.
+: Uloží vše, co je na obrazovce, do úložiště RuleDeck, včetně hesel a zpráv.
+= The phone restarts right away with no warning and unsaved work is lost. A reboot task on a boot trigger can loop.
+: Telefon se restartuje okamžitě bez varování a neuložená práce se ztratí. Úloha s restartem na spouštěči při startu se může zacyklit.
+= The screen goes dark even if someone is using the phone, and it may lock.
+: Obrazovka zhasne, i když telefon někdo používá, a může se zamknout.
+= The screen turns on untouched, showing whatever is on the lock screen and using battery.
+: Obrazovka se rozsvítí bez dotyku, zobrazí vše, co je na zamykací obrazovce, a spotřebovává baterii.
+= Anyone with the saved password can join, and connected devices use your mobile data.
+: Kdokoli s uloženým heslem se může připojit a připojená zařízení spotřebovávají vaše mobilní data.
+
+# SceneValidation.kt
+= Scene dimensions must be positive.
+: Rozměry scény musí být kladné.
+= Scene has no elements.
+: Scéna nemá žádné prvky.
+= %1$s element %2$s
+: %1$s prvek %2$s
+= %1$s has non-positive size.
+: %1$s má nekladnou velikost.
+= %1$s starts outside the scene.
+: %1$s začíná mimo scénu.
+= %1$s extends beyond scene bounds.
+: %1$s přesahuje hranice scény.
+= %1$s references missing tap task %2$s.
+: %1$s odkazuje na chybějící úlohu při klepnutí %2$s.
+= %1$s references missing long-press task %2$s.
+: %1$s odkazuje na chybějící úlohu při dlouhém stisknutí %2$s.
+= slider minimum must be an integer
+: minimum posuvníku musí být celé číslo
+= slider maximum must be an integer
+: maximum posuvníku musí být celé číslo
+= slider value must be an integer
+: hodnota posuvníku musí být celé číslo
+= slider minimum must not exceed maximum
+: minimum posuvníku nesmí překročit maximum
+= slider value must be between minimum and maximum
+: hodnota posuvníku musí být mezi minimem a maximem
+= image source must be a supported content or resource URI
+: zdroj obrázku musí být podporované URI obsahu nebo prostředku
+= image must be marked decorative or have a content description
+: obrázek musí být označen jako dekorativní nebo mít popis obsahu
+
+# TermuxScriptBackend.kt
+= Termux is not installed.
+: Termux není nainstalován.
+= Termux %1$s or newer is required for bounded results.
+: Pro omezené výsledky je vyžadován Termux %1$s nebo novější.
+= Termux 0.109 or newer is required for bounded results.
+: Pro omezené výsledky je vyžadován Termux 0.109 nebo novější.
+= Termux is installed, but RuleDeck lacks RUN_COMMAND permission.
+: Termux je nainstalován, ale RuleDeck nemá oprávnění RUN_COMMAND.
+= Termux is installed and RUN_COMMAND permission is granted.
+: Termux je nainstalován a oprávnění RUN_COMMAND je uděleno.
+= Requires Termux 0.109 or newer with RUN_COMMAND permission.
+: Vyžaduje Termux 0.109 nebo novější s oprávněním RUN_COMMAND.
+
+# GlobalSearch.kt
+= Secret variable
+: Tajná proměnná
+= Global variable
+: Globální proměnná
+= 1 action
+: 1 akce
+= %1$s actions
+: akce (%1$s)
+= %1$s • action %2$s
+: %1$s • akce %2$s
+= Profile • %1$s
+: Profil • %1$s
+= Profile
+: Profil
+= 1 element
+: 1 prvek
+= %1$s elements
+: Prvků: %1$s
+
+# ShareForwardActivity.kt
+= %1$s is no longer installed
+: %1$s už není nainstalována
+= Could not unfreeze %1$s
+: %1$s se nepodařilo rozmrazit
+= Could not copy the shared content
+: Sdílený obsah se nepodařilo zkopírovat
+= %1$s cannot receive this content
+: %1$s nemůže tento obsah přijmout
+= %1$s rejected the shared content — turn on "copy files when forwarding"
+: %1$s odmítla sdílený obsah — zapněte „kopírovat soubory při přeposílání“
+
+# RelayGenerator.kt
+= signature mismatch
+: neshoda podpisu
+
+# RelayInstaller.kt
+= Shizuku unavailable
+: Shizuku není k dispozici
+
+# PrivilegedShell.kt
+= Shizuku is running but has not granted access — allow it and tap again
+: Shizuku běží, ale neudělilo přístup — povolte ho a klepněte znovu
+= Shizuku is not running
+: Shizuku neběží
+= no root (su) on this phone
+: v tomto telefonu není root (su)
+= no answer from su in %1$s s
+: žádná odpověď od su do %1$s s
+
+# OcrScript.kt / ModelSlot.kt — labels (the ModelSlot descriptions are in 08_ui.txt)
+= Latin
+: Latinka
+= Cyrillic
+: Cyrilice
+= Detector
+: Detektor

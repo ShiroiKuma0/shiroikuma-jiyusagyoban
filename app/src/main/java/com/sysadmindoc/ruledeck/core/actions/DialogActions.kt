@@ -279,10 +279,10 @@ class TextDialogAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val outcome = showDialog(ctx, args["timeout"]?.toIntOrNull()) {
             putExtra(DialogActivity.EXTRA_TYPE, DialogActivity.TYPE_TEXT)
-            putExtra(DialogActivity.EXTRA_TITLE, args["title"].orEmpty())
-            putExtra(DialogActivity.EXTRA_TEXT, args["text"].orEmpty())
-            putExtra(DialogActivity.EXTRA_OK, args["ok"].orEmpty())
-            putExtra(DialogActivity.EXTRA_CANCEL, args["cancel"].orEmpty())
+            putExtra(DialogActivity.EXTRA_TITLE, inAppLanguage(args, "title"))
+            putExtra(DialogActivity.EXTRA_TEXT, inAppLanguage(args, "text"))
+            putExtra(DialogActivity.EXTRA_OK, inAppLanguage(args, "ok"))
+            putExtra(DialogActivity.EXTRA_CANCEL, inAppLanguage(args, "cancel"))
             putExtra(
                 DialogActivity.EXTRA_MARKUP,
                 args["markup"]?.trim()?.lowercase() in setOf("true", "1", "yes", "on"),
@@ -453,4 +453,15 @@ class FormDialogAction : Action {
         ctx.logger("Form dialog → $button")
         return ActionResult.Success
     }
+}
+
+/**
+ * [key] in the app's language: `<key>_<language>` (`text_cs`, `ok_cs`) when the dialog carries one for
+ * the language the app is shown in, else [key] itself (白い熊, 2026-12-10). So one dialog serves several
+ * languages and follows the app's language setting — a guide has no language setting of its own.
+ * A blank translation counts as none.
+ */
+internal fun inAppLanguage(args: Map<String, String>, key: String): String {
+    val language = java.util.Locale.getDefault().language
+    return args["${key}_$language"]?.takeIf { it.isNotBlank() } ?: args[key].orEmpty()
 }

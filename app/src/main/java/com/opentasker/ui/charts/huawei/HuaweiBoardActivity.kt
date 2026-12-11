@@ -31,6 +31,7 @@ import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncState
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiWorkoutStore
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.ChartStyle
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
@@ -65,7 +66,7 @@ class HuaweiBoardActivity : ComponentActivity() {
             val chartStyle = remember(themePrefs) { ChartStyle.from(themePrefs) }
             var state by remember {
                 mutableStateOf(
-                    HuaweiBoardState(lang = BandLanguage.parse(HuaweiSettings.language(applicationContext))),
+                    HuaweiBoardState(lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)),
                 )
             }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -213,6 +214,7 @@ class HuaweiBoardActivity : ComponentActivity() {
                     Loc(
                         "The watch did not take that language${why?.let { " — $it" }.orEmpty()}",
                         "時計はその言語を受け付けませんでした${why?.let { "— $it" }.orEmpty()}",
+                        "Hodinky tento jazyk nepřijaly${why?.let { " — $it" }.orEmpty()}",
                     )
                 },
             )

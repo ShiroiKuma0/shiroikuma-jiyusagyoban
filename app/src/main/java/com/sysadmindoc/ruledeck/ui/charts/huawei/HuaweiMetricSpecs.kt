@@ -37,7 +37,7 @@ import com.sysadmindoc.ruledeck.ui.charts.RenderKind
 object HuaweiMetricSpecs {
 
     /** Loc carries no plus operator; caveats are built from a fact and a standing disclaimer. */
-    private fun Loc.then(other: Loc) = Loc(en + other.en, ja + other.ja)
+    private fun Loc.then(other: Loc) = Loc(en + other.en, ja + other.ja, cs + other.cs)
 
     /** Rendered on the dashboard, in the order the cards are drawn — the order is a colour decision. */
     val ALL: List<MetricSpec> by lazy {
@@ -62,13 +62,16 @@ object HuaweiMetricSpecs {
 
         "測定値による調整はまだ行っていません。異常値の除外も傾きの制限も無効で、"
             + "Huawei が返した値をそのまま描いています。",
+
+        "Žádný filtr tohoto řádku zatím není vyladěn: vyřazování odlehlých hodnot i omezení rychlosti změny "
+            + "jsou vypnuté a vykresluje se přesně to, co Huawei vrátil.",
 )
 
     // --- steps ---------------------------------------------------------------------------------
 
     val STEPS = MetricSpec(
         key = HuaweiKeys.STEPS,
-        label = Loc("Steps", "歩数"),
+        label = Loc("Steps", "歩数", "Kroky"),
         unit = "歩",
         color = ChartPalette.STEPS,
         render = RenderKind.BARS,
@@ -96,17 +99,23 @@ object HuaweiMetricSpecs {
                 "Steps counted within that one minute.",
 
                 "その一分間に数えた歩数。",
+
+                "Kroky napočítané během té jedné minuty.",
 ),
             howMeasured = Loc(
                 "The device writes into a per-minute grid. A minute it did not measure has no row at all.",
 
                 "機器が一分ごとの升目に書き込む。測っていない分は行そのものが無い。",
+
+                "Zařízení zapisuje do minutové mřížky. Minuta, kterou nezměřilo, nemá vůbec žádný řádek.",
 ),
             howToRead = Loc(
                 "A minute with no bar means NOT MEASURED, not that you did not walk. "
                     + "This is the opposite of the Hume band.",
 
                 "棒の無い分は「測っていない」であって「歩いていない」ではない。ここが Hume と逆。",
+
+                "Minuta bez sloupce znamená NEZMĚŘENO, ne že jste nechodili. To je opak náramku Hume.",
 ),
             caveat = Loc(
                 "**Absent rows mean the OPPOSITE of the Hume band's.** Hume drops zeros at parse "
@@ -119,6 +128,12 @@ object HuaweiMetricSpecs {
                     + "棒の無い分は「歩いていない」。こちらは記録された 0 を残すので、行が無い分は"
                     + "「測っていない」。一日の合計はどちらでも同じになるが、"
                     + "「動いていた分数」を数えると食い違う。二台を並べるときは 10 分単位でのみ比較すること。",
+
+                "**Chybějící řádky znamenají OPAK než u náramku Hume.** Hume zahazuje nuly už při načítání, "
+                    + "takže minuta bez sloupce znamená, že jste nechodili. Huawei zaznamenanou nulu "
+                    + "ponechává, takže chybějící minuta znamená, že neměřil. Denní součet vyjde stejně tak "
+                    + "i tak; počet aktivních minut ne. Obě zařízení se porovnávají jen po desetiminutových "
+                    + "úsecích, nikdy po minutách.",
 ),
         ),
     )
@@ -127,7 +142,7 @@ object HuaweiMetricSpecs {
 
     val HEART_RATE = MetricSpec(
         key = HuaweiKeys.HEART_RATE,
-        label = Loc("Heart Rate", "心拍"),
+        label = Loc("Heart Rate", "心拍", "Tepová frekvence"),
         unit = "bpm",
         color = ChartPalette.HEART_RATE,
         render = RenderKind.LINE,
@@ -151,16 +166,21 @@ object HuaweiMetricSpecs {
         info = MetricInfo(
             whatItIs = Loc( "Heart rate as Huawei measured it.",
 "Huawei が測った心拍数。",
+                "Tepová frekvence, jak ji změřil Huawei.",
 ),
             howMeasured = Loc(
                 "Written into the per-minute grid, in whatever minutes it managed a reading.",
 
                 "一分ごとの升目に、測れた分だけ書き込まれる。",
+
+                "Zapisuje se do minutové mřížky, v těch minutách, kdy se měření podařilo.",
 ),
             howToRead = Loc(
                 "No band ladder is drawn: this device's own distribution has not been measured yet.",
 
                 "帯の目安は付けていない。この機種の分布をまだ測っていないため。",
+
+                "Žebříček pásem se nekreslí: vlastní rozložení hodnot tohoto zařízení ještě nebylo změřeno.",
 ),
             caveat = Loc(
                 "**Same unit as the Hume band's heart rate; not the same thing.** Hume's series "
@@ -171,6 +191,11 @@ object HuaweiMetricSpecs {
                 "**Hume の心拍と同じ単位だが、同じものではない。** Hume の系列は二種類が混ざっており、"
                     + "そのうち定期測定は手首が動くと脈を見失う。こちらが一種類なのか二種類なのかも"
                     + "まだ分かっていない。二台の値を平均してはいけない。\n\n",
+
+                "**Stejná jednotka jako tepová frekvence náramku Hume; ne totéž.** Série Hume obsahuje dvě "
+                    + "populace, z nichž jedna při pohybu zápěstí ztrácí pulz. Zda je ta od Huawei jedna "
+                    + "populace, nebo dvě, zatím nebylo zjištěno. Měření obou zařízení se nikdy neprůměrují "
+                    + "dohromady.\n\n",
 ).then(NOT_TUNED),
         ),
     )
@@ -179,7 +204,7 @@ object HuaweiMetricSpecs {
 
     val SPO2 = MetricSpec(
         key = HuaweiKeys.SPO2,
-        label = Loc("Blood Oxygen", "血中酸素"),
+        label = Loc("Blood Oxygen", "血中酸素", "Okysličení krve"),
         unit = "%",
         color = ChartPalette.SPO2,
         render = RenderKind.LINE,
@@ -203,11 +228,14 @@ object HuaweiMetricSpecs {
         info = MetricInfo(
             whatItIs = Loc( "Peripheral blood oxygen saturation.",
 "血中酸素飽和度。",
+                "Periferní saturace krve kyslíkem.",
 ),
             howMeasured = Loc(
                 "Whether Huawei measures it only at night or opportunistically is not yet known.",
 
                 "夜間だけなのか、随時なのかは未確認。",
+
+                "Zda ji Huawei měří jen v noci, nebo příležitostně, zatím není známo.",
 ),
             howToRead = Loc(
                 "No band ladder: drawing one on blood oxygen is a clinical claim, and it has to be "
@@ -215,6 +243,9 @@ object HuaweiMetricSpecs {
 
                 "帯の目安は付けていない。血中酸素に目安を引くのは臨床上の主張であり、"
                     + "この機種の値で裏を取ってからにする。",
+
+                "Žádný žebříček pásem: nakreslit ho u okysličení krve je klinické tvrzení a musí se nejdřív "
+                    + "opřít o vlastní čísla tohoto zařízení.",
 ),
             caveat = NOT_TUNED,
         ),
@@ -224,7 +255,7 @@ object HuaweiMetricSpecs {
 
     val RESTING_HEART_RATE = MetricSpec(
         key = HuaweiKeys.RESTING_HR,
-        label = Loc("Resting Heart Rate", "安静時心拍"),
+        label = Loc("Resting Heart Rate", "安静時心拍", "Klidová tepová frekvence"),
         unit = "bpm",
         color = ChartPalette.RESTING_HEART_RATE,
         render = RenderKind.LINE,
@@ -247,11 +278,16 @@ object HuaweiMetricSpecs {
                 "Resting heart rate as the device reports it — a metric the Hume band never had.",
 
                 "機器が出す安静時心拍。Hume には無かった指標。",
+
+                "Klidová tepová frekvence, jak ji hlásí zařízení — veličina, kterou náramek Hume nikdy "
+                    + "neměl.",
 ),
             howMeasured = Loc(
                 "Computed inside the device by a method it does not disclose.",
 
                 "機器内部での算出。方法は公開されていない。",
+
+                "Počítá se uvnitř zařízení metodou, kterou nezveřejňuje.",
 ),
             howToRead = Loc(
                 "Expected to move very little within a day. A sudden step is more likely the device "
@@ -259,6 +295,9 @@ object HuaweiMetricSpecs {
 
                 "一日の中でほとんど動かないはずの値。急に変わったら、体調よりも先に"
                     + "「機器が計算し直しただけ」を疑うこと。",
+
+                "Během dne by se měla měnit jen velmi málo. Náhlý skok je spíš přepočet v zařízení než změna "
+                    + "v těle.",
 ),
             caveat = Loc(
                 "**It is not yet established whether this is a step function or an instantaneous "
@@ -267,6 +306,9 @@ object HuaweiMetricSpecs {
 
                 "**これが階段状の値なのか、その都度の測定値なのかを、まだ確認していない。**"
                     + "階段状だった場合、点と点の間の曲線は描かれてはいるが測られてはいない。\n\n",
+
+                "**Zatím není zjištěno, zda jde o schodovitou funkci, nebo o okamžité měření.** Pokud skáče "
+                    + "po schodech, křivka mezi dvěma body je nakreslená, ale ne naměřená.\n\n",
 ).then(NOT_TUNED),
         ),
     )
@@ -275,7 +317,7 @@ object HuaweiMetricSpecs {
 
     val SKIN_TEMPERATURE = MetricSpec(
         key = HuaweiKeys.SKIN_TEMP,
-        label = Loc("Skin Temperature", "皮膚温"),
+        label = Loc("Skin Temperature", "皮膚温", "Teplota kůže"),
         unit = "°C",
         color = ChartPalette.TEMPERATURE,
         render = RenderKind.LINE,
@@ -302,6 +344,7 @@ object HuaweiMetricSpecs {
             whatItIs = Loc(
                 "The temperature of the skin under the watch — not body (core) temperature.",
                 "時計の下の皮膚の温度。体温（深部体温）ではない。",
+                "Teplota kůže pod hodinkami — ne tělesná (jádrová) teplota.",
             ),
             howMeasured = Loc(
                 "By the HUAWEI WATCH D3, once a minute while continuous skin temperature is switched on in "
@@ -310,6 +353,9 @@ object HuaweiMetricSpecs {
                 "HUAWEI WATCH D3 が、連続皮膚温を入れている間（時計計測設定）一分ごとに測る。時計の"
                     + "アプリで手動で測っても一件加わる。Band 11 Pro にはこのセンサーが無かったので、"
                     + "記録は 2026-10-17 から。",
+                "Měří HUAWEI WATCH D3, jednou za minutu, je-li v úloze nastavení senzorů zapnuté nepřetržité "
+                    + "měření teploty kůže. Ruční měření ve vlastní aplikaci hodinek přidá jedno měření. "
+                    + "Band 11 Pro takový senzor neměl, takže série začíná 2026-10-17.",
             ),
             howToRead = Loc(
                 "Skin temperature follows the room, clothing and activity as much as the body, so a "
@@ -319,6 +365,9 @@ object HuaweiMetricSpecs {
                 "皮膚温は体だけでなく部屋・衣服・動きにも左右されるので、一点の値にはあまり意味が無い。"
                     + "意味があるのは夜 — 同じ時間帯を夜ごとに比べること。いつもより明らかに温かい夜は、"
                     + "時計の信号の中で体調の崩れを最も早く示す兆しとされる。",
+                "Teplota kůže sleduje místnost, oblečení a aktivitu stejně jako tělo, takže jediná hodnota "
+                    + "vypovídá málo. Informaci nese NOC: tytéž hodiny porovnané noc po noci. Noc zřetelně "
+                    + "teplejší než obvykle je mezi signály hodinek nejlépe doloženou časnou známkou nemoci.",
             ),
             caveat = Loc(
                 "**Which minutes are worn and which are not is not yet known**: the watch does not mark "
@@ -326,6 +375,9 @@ object HuaweiMetricSpecs {
                     + "A per-night baseline needs a couple of weeks of nights before it means anything.\n\n",
                 "**着けていない分を見分ける手段はまだ無い。** 時計は外した分に印を付けないので、"
                     + "充電中の値もほかと同じに描かれる。夜ごとの基準線には、二週間ほどの夜が要る。\n\n",
+                "**Které minuty jsou nošené a které ne, zatím není známo**: hodinky minutu mimo zápěstí "
+                    + "neoznačují, takže měření pořízené na nabíječce se vykreslí jako každé jiné. Výchozí "
+                    + "úroveň pro jednotlivé noci potřebuje několik týdnů nocí, než začne něco znamenat.\n\n",
             ).then(NOT_TUNED),
         ),
     )
@@ -334,7 +386,7 @@ object HuaweiMetricSpecs {
 
     val ARTERIAL_STIFFNESS = MetricSpec(
         key = HuaweiKeys.PWV,
-        label = Loc("Arterial Stiffness", "動脈硬化度"),
+        label = Loc("Arterial Stiffness", "動脈硬化度", "Tuhost tepen"),
         unit = "m/s",
         color = ChartPalette.HRV,
         // One reading per measurement, taken by hand: a capsule per hour shows each as a mark
@@ -360,6 +412,8 @@ object HuaweiMetricSpecs {
                     + "arteries carry it faster, so a higher number means stiffer vessels.",
                 "脈波伝播速度（PWV）。脈が動脈を伝わる速さ。血管が硬いほど速く伝わるので、値が高いほど"
                     + "硬い。",
+                "Rychlost pulzní vlny (PWV): jak rychle se pulz šíří tepnami. Tužšími tepnami se šíří "
+                    + "rychleji, takže vyšší číslo znamená tužší cévy.",
             ),
             howMeasured = Loc(
                 "On the HUAWEI WATCH D3, in its arterial-stiffness app, sitting still with a finger on "
@@ -367,6 +421,9 @@ object HuaweiMetricSpecs {
                     + "bands are below 8 m/s (normal), 8–10, and 10 or more.",
                 "HUAWEI WATCH D3 の動脈硬化度のアプリで、座って時計に指を当てて測る。一回の測定が一点。"
                     + "時計は等級も付ける — Huawei 自身の区分は 8 m/s 未満（正常）、8〜10、10 以上。",
+                "Na hodinkách HUAWEI WATCH D3, v jejich aplikaci pro tuhost tepen, vsedě v klidu s prstem na "
+                    + "hodinkách. Každé měření je jeden bod. Hodinky ho také zařadí do stupně — vlastní "
+                    + "pásma Huawei jsou pod 8 m/s (normální), 8–10 a 10 a více.",
             ),
             howToRead = Loc(
                 "PWV rises slowly with age and with blood pressure; what matters is the trend over "
@@ -374,6 +431,8 @@ object HuaweiMetricSpecs {
                     + "point, not a verdict.",
                 "PWV は年齢とともに、また血圧とともにゆっくり上がる。大事なのは何か月かの傾向で、"
                     + "同じ時間帯に同じやり方で測ること。一回の値は判定ではなく一つの点。",
+                "PWV pomalu roste s věkem a s krevním tlakem; podstatný je vývoj v průběhu měsíců, měřený "
+                    + "stejně ve stejnou denní dobu. Jedno měření je datový bod, ne verdikt.",
             ),
             caveat = Loc(
                 "Huawei's grading bands — 8 and 10 m/s — are the dashed lines, and the bars are coloured "
@@ -381,15 +440,17 @@ object HuaweiMetricSpecs {
                     + "checked against anything here.\n\n",
                 "Huawei の区分（8 m/s と 10 m/s）を破線で示し、棒はその間の健康指数の採点で塗っている。"
                     + "Huawei のものであって、こちらで確かめてはいない。\n\n",
+                "Pásma stupňů Huawei — 8 a 10 m/s — jsou přerušované čáry a sloupce jsou mezi nimi zbarveny "
+                    + "podle škály indexu zdraví. Jsou to pásma Huawei a zde nebyla s ničím porovnána.\n\n",
             ).then(NOT_TUNED),
         ),
     )
 
     // --- raw device units ------------------------------------------------------------------------
 
-    private fun rawUnits(key: String, en: String, ja: String) = MetricSpec(
+    private fun rawUnits(key: String, en: String, ja: String, cs: String) = MetricSpec(
         key = key,
-        label = Loc("$en (raw device units)", "$ja（生の端末単位）"),
+        label = Loc("$en (raw device units)", "$ja（生の端末単位）", "$cs (nezpracované jednotky zařízení)"),
         unit = "",
         color = ChartPalette.UNKNOWN,
         render = RenderKind.LINE,
@@ -414,14 +475,19 @@ object HuaweiMetricSpecs {
                 "A raw number the device returns. Its unit is unknown.",
 
                 "機器が返す生の数値。単位は不明。",
+
+                "Surové číslo, které zařízení vrací. Jeho jednotka není známa.",
 ),
             howMeasured = Loc( "Uncalibrated.",
 "未較正。",
+                "Nekalibrováno.",
 ),
             howToRead = Loc(
                 "Nothing has been converted, so this is not a quantity that can be read as-is.",
 
                 "換算していないので、そのまま読める量ではない。",
+
+                "Nic nebylo převedeno, takže nejde o veličinu, kterou lze číst tak, jak je.",
 ),
             caveat = Loc(
                 "**Not kilocalories and not metres.** The conversion factor is unknown, so these are "
@@ -434,12 +500,18 @@ object HuaweiMetricSpecs {
                     + "「カロリー」「距離」として出すことはしない。既知の距離を歩いて Hume の値と"
                     + "突き合わせれば係数が出るはずで、出たらここに書いて表側に昇格させる。"
                     + "出なければ、生のまま置いておく。",
+
+                "**Nejsou to kilokalorie ani metry.** Převodní koeficient není znám, proto se záměrně "
+                    + "neuvádějí jako kalorie ani vzdálenost. Projitím známé vzdálenosti a regresí proti "
+                    + "hodnotám náramku Hume by se koeficient měl dát zjistit; pokud vyjde, zapíše se sem a "
+                    + "řádek se povýší. Pokud ne, zůstanou tyto hodnoty natrvalo surové, což je přijatelný "
+                    + "výsledek.",
 ),
         ),
     )
 
-    val CALORIES = rawUnits(HuaweiKeys.CALORIES, "Calories", "カロリー")
-    val DISTANCE = rawUnits(HuaweiKeys.DISTANCE, "Distance", "距離")
+    val CALORIES = rawUnits(HuaweiKeys.CALORIES, "Calories", "カロリー", "Kalorie")
+    val DISTANCE = rawUnits(HuaweiKeys.DISTANCE, "Distance", "距離", "Vzdálenost")
 
     /**
      * A row for a feature bit we have not decoded, synthesised rather than hand-written.
@@ -456,8 +528,9 @@ object HuaweiMetricSpecs {
             HuaweiKeys.qualify(storageKey),
             "Unknown field 0x$bit",
             "未知のフィールド 0x$bit",
+            "Neznámé pole 0x$bit",
         ).copy(
-            label = Loc("Unknown field 0x$bit", "未知のフィールド 0x$bit"),
+            label = Loc("Unknown field 0x$bit", "未知のフィールド 0x$bit", "Neznámé pole 0x$bit"),
             render = RenderKind.LINE,
         )
     }

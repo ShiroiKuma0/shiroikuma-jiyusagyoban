@@ -438,7 +438,7 @@ private fun SleepBreakdown(session: SleepSession) {
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    if (lang == BandLanguage.EN) "${minutes}m" else "${minutes}分",
+                    when (lang) { BandLanguage.EN -> "${minutes}m"; BandLanguage.CS -> "$minutes min"; BandLanguage.JA -> "${minutes}分" },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     color = sectionInk,
@@ -465,7 +465,11 @@ private fun SleepBreakdown(session: SleepSession) {
                 modifier = Modifier.weight(1f),
             )
             Text(
-                if (lang == BandLanguage.EN) "${session.totalMinutes}m" else "${session.totalMinutes}分",
+                when (lang) {
+                    BandLanguage.EN -> "${session.totalMinutes}m"
+                    BandLanguage.CS -> "${session.totalMinutes} min"
+                    BandLanguage.JA -> "${session.totalMinutes}分"
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = sectionInk,

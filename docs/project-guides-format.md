@@ -101,3 +101,13 @@ A task written 「exact task name」 in a body line can be tapped: the app asks 
 it, and the guide stays open underneath. Only tasks become links — of the guide's own project, or of
 exactly one project anywhere. Headings and text in `code` are never links. Write the name exactly, and
 quote it at every step that says to run it.
+
+## A guide in Czech too
+
+A project whose guide also has `.scratch/info/cs/<project>.md` (健康, since 2026-12-10) is written
+twice, and **both files change together**. The Czech file follows the English one section by section
+and line by line: the same headings in the same order, the same lists, every 「name」 and every
+`code` unchanged, Czech prose in vykání („Spusťte…“), Czech quotation marks „…“. Its fold line is
+`{fold:info-<project>-cs}` (each language remembers its own open sections). The terms are those of
+the app's Czech translation (úloha, profil, scéna, proměnná, adresář — never „složka“).
+

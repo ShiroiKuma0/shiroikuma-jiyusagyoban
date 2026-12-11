@@ -70,11 +70,11 @@ object BpGrade {
     }
 
     val LABELS = listOf(
-        Loc("Optimal < 120/80", "至適 120/80 未満"),
-        Loc("Normal 120–129/80–84", "正常 120–129/80–84"),
-        Loc("High-normal 130–139/85–89", "正常高値 130–139/85–89"),
-        Loc("High 140–159/90–99", "高血圧 140–159/90–99"),
-        Loc("High 160/100 or more", "高血圧 160/100 以上"),
+        Loc("Optimal < 120/80", "至適 120/80 未満", "Optimální < 120/80"),
+        Loc("Normal 120–129/80–84", "正常 120–129/80–84", "Normální 120–129/80–84"),
+        Loc("High-normal 130–139/85–89", "正常高値 130–139/85–89", "Vysoký normální 130–139/85–89"),
+        Loc("High 140–159/90–99", "高血圧 140–159/90–99", "Vysoký 140–159/90–99"),
+        Loc("High 160/100 or more", "高血圧 160/100 以上", "Vysoký 160/100 a více"),
     )
 }
 
@@ -262,7 +262,7 @@ fun BpReadingBars(
                     if (i == readings.lastIndex || days[i + 1] != days[i]) {
                         val d = days[i]
                         val firstOfMonth = dayStartIndex == 0 || days[dayStartIndex - 1].month != d.month
-                        val text = if (firstOfMonth) monthDay(d, lang.tag.startsWith("ja")) else d.dayOfMonth.toString()
+                        val text = if (firstOfMonth) monthDay(d, lang.tag) else d.dayOfMonth.toString()
                         val t = measurer.measure(text, TextStyle(fontSize = 12.sp,
                             fontWeight = if (firstOfMonth) FontWeight.Bold else FontWeight.Normal))
                         val mid = (dayStart + cx) / 2
@@ -278,6 +278,8 @@ fun BpReadingBars(
     }
 }
 
-internal fun monthDay(d: LocalDate, ja: Boolean): String =
-    if (ja) "${d.monthValue}/${d.dayOfMonth}" else
-        d.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH) + " " + d.dayOfMonth
+internal fun monthDay(d: LocalDate, tag: String): String = when {
+    tag.startsWith("ja") -> "${d.monthValue}/${d.dayOfMonth}"
+    tag.startsWith("cs") -> "${d.dayOfMonth}. ${d.monthValue}."
+    else -> d.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH) + " " + d.dayOfMonth
+}

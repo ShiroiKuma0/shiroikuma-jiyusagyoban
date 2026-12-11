@@ -40,42 +40,44 @@ import java.util.Locale
  * end. A Band 11 Pro walk has no altitude stream and no zones, and simply shows fewer cards.
  */
 object WalkMetricsText {
-    val pace = Loc("Pace", "ペース")
-    val avg = Loc("avg", "平均")
-    val fastest = Loc("fastest", "最速")
-    val zones = Loc("Heart-rate zones", "心拍ゾーン")
+    val pace = Loc("Pace", "ペース", "Tempo")
+    val avg = Loc("avg", "平均", "průměr")
+    val fastest = Loc("fastest", "最速", "nejrychlejší")
+    val zones = Loc("Heart-rate zones", "心拍ゾーン", "Zóny tepové frekvence")
     val zoneNames = listOf(
-        Loc("Warm-up", "ウォームアップ"),
-        Loc("Fat-burning", "脂肪燃焼"),
-        Loc("Aerobic", "有酸素"),
-        Loc("Anaerobic", "無酸素"),
-        Loc("Extreme", "最大"),
+        Loc("Warm-up", "ウォームアップ", "Zahřívání"),
+        Loc("Fat-burning", "脂肪燃焼", "Spalování tuků"),
+        Loc("Aerobic", "有酸素", "Aerobní"),
+        Loc("Anaerobic", "無酸素", "Anaerobní"),
+        Loc("Extreme", "最大", "Extrémní"),
     )
     val zonesNote = Loc(
         "The watch's own minutes in each zone, as it counted them.",
         "各ゾーンにいた時間。時計自身が数えた値。",
+        "Minuty v jednotlivých zónách, jak je napočítaly samy hodinky.",
     )
-    val altitude = Loc("Altitude", "高度")
-    val maxAlt = Loc("max", "最高")
-    val minAlt = Loc("min", "最低")
-    val gain = Loc("gain", "上り")
-    val descent = Loc("descent", "下り")
-    val cadence = Loc("Cadence", "ピッチ")
-    val stepsMin = Loc("steps/min", "歩/分")
-    val max = Loc("max", "最大")
-    val steps = Loc("steps", "歩")
-    val stride = Loc("avg stride", "平均歩幅")
-    val energy = Loc("Energy", "消費エネルギー")
-    val total = Loc("total", "合計")
-    val active = Loc("active", "活動")
-    val training = Loc("Training", "トレーニング")
-    val load = Loc("Training load", "トレーニング負荷")
-    val aerobic = Loc("aerobic", "有酸素")
-    val anaerobic = Loc("anaerobic", "無酸素")
-    val recoveryTime = Loc("Recovery time", "回復時間")
+    val altitude = Loc("Altitude", "高度", "Nadmořská výška")
+    val maxAlt = Loc("max", "最高", "max.")
+    val minAlt = Loc("min", "最低", "min.")
+    val gain = Loc("gain", "上り", "stoupání")
+    val descent = Loc("descent", "下り", "klesání")
+    val cadence = Loc("Cadence", "ピッチ", "Kadence")
+    val stepsMin = Loc("steps/min", "歩/分", "kroků/min")
+    val max = Loc("max", "最大", "max.")
+    val steps = Loc("steps", "歩", "kroky")
+    val stride = Loc("avg stride", "平均歩幅", "prům. délka kroku")
+    val energy = Loc("Energy", "消費エネルギー", "Energie")
+    val total = Loc("total", "合計", "celkem")
+    val active = Loc("active", "活動", "aktivní")
+    val training = Loc("Training", "トレーニング", "Trénink")
+    val load = Loc("Training load", "トレーニング負荷", "Tréninková zátěž")
+    val aerobic = Loc("aerobic", "有酸素", "aerobní")
+    val anaerobic = Loc("anaerobic", "無酸素", "anaerobní")
+    val recoveryTime = Loc("Recovery time", "回復時間", "Doba zotavení")
     val recoveryNote = Loc(
         "The watch's estimate of the time needed to recover from this exercise.",
         "この運動から回復するのに要する時間の、時計による見積もり。",
+        "Odhad hodinek, kolik času je potřeba na zotavení po tomto cvičení.",
     )
 }
 

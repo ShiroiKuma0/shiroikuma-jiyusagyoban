@@ -34,9 +34,15 @@ object NameFollowerStore {
         // The open sections of the guide are remembered under the project's name; they follow too.
         if (oldName != newName) runCatching {
             val folds = context.applicationContext.getSharedPreferences("markup_folds", Context.MODE_PRIVATE)
-            folds.getStringSet("info-$oldName", null)?.let { open ->
-                folds.edit().putStringSet("info-$newName", HashSet(open)).remove("info-$oldName").apply()
-            }
+            // One key per language of the guide: `info-<project>` and `info-<project>-cs`.
+            val edit = folds.edit()
+            folds.all.keys.filter { it == "info-$oldName" || (it.startsWith("info-$oldName-") && it.length == "info-$oldName-".length + 2) }
+                .forEach { key ->
+                    folds.getStringSet(key, null)?.let { open ->
+                        edit.putStringSet("info-$newName" + key.removePrefix("info-$oldName"), HashSet(open)).remove(key)
+                    }
+                }
+            edit.apply()
         }
         return places
     }

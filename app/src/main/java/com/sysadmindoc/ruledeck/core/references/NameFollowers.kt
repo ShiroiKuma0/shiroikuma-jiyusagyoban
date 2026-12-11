@@ -74,11 +74,18 @@ object NameFollowers {
                         if (holdsTaskName(action.type, key) && value.trim() == oldName) { places++; newName } else value
                     }
                 }
-                val textKey = when (action.type) { "dialog.text" -> "text"; "var.set" -> "value"; else -> null }
-                val text = textKey?.let { args[it] }
-                if (quotesFollow && text != null && quotedOld in text) {
-                    places += text.split(quotedOld).size - 1
-                    args = args + (textKey to text.replace(quotedOld, quotedNew))
+                // A dialog's text in every language it carries: `text`, and `text_cs` beside it.
+                val textKeys = when (action.type) {
+                    "dialog.text" -> args.keys.filter { it == "text" || it.startsWith("text_") && it != "text_scale" }
+                    "var.set" -> listOf("value")
+                    else -> emptyList()
+                }
+                for (textKey in textKeys) {
+                    val text = args[textKey] ?: continue
+                    if (quotesFollow && quotedOld in text) {
+                        places += text.split(quotedOld).size - 1
+                        args = args + (textKey to text.replace(quotedOld, quotedNew))
+                    }
                 }
                 if (args == action.args) action else action.copy(args = args)
             }
@@ -103,7 +110,8 @@ object NameFollowers {
     /**
      * The project [projectId] was called [oldName] and is now [newName]: its guide task takes the
      * new name, and every guide that named the project — in `links`, in its title, in the name its
-     * folds are remembered under — names it anew. References to the guide task follow as in
+     * folds are remembered under (one per language: `info-<project>`, `info-<project>-cs`) — names it
+     * anew. References to the guide task follow as in
      * [taskRenamed].
      */
     fun projectRenamed(
@@ -127,8 +135,11 @@ object NameFollowers {
                 if (action.type != "dialog.text" || !links.equals(oldName, ignoreCase = true)) return@map action
                 var args = action.args + ("links" to newName)
                 if (args["title"]?.trim() == oldName) args = args + ("title" to newName)
-                args["text"]?.let { text ->
-                    args = args + ("text" to text.replace("{fold:info-$oldName}", "{fold:info-$newName}"))
+                // `{fold:info-<project>}` in `text`, and `{fold:info-<project>-cs}` in `text_cs`.
+                val fold = Regex("""\{fold:info-${Regex.escape(oldName)}(-[a-z][a-z])?\}""")
+                for (key in args.keys.filter { it == "text" || it.startsWith("text_") && it != "text_scale" }) {
+                    val text = args.getValue(key)
+                    args = args + (key to text.replace(fold) { "{fold:info-$newName${it.groupValues[1]}}" })
                 }
                 places++
                 action.copy(args = args)

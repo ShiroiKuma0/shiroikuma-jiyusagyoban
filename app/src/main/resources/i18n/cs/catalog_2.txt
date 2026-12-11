@@ -1,0 +1,1088 @@
+= Figures
+: Obrázky
+= blank = embed the photographs as data URIs, so the file stands alone. none = leave a placeholder instead
+: prázdné = vložit fotografie jako datová URI, aby byl soubor soběstačný. none = místo nich ponechat zástupný prvek
+= Figure width (px)
+: Šířka obrázků (px)
+= default 1600 — wider figures are scaled down before they are inlined
+: výchozí 1600 — širší obrázky se před vložením zmenší
+= Figure quality
+: Kvalita obrázků
+= default 82, coerced 40..100. JPEG quality for the inlined photographs
+: výchozí 82, omezeno na 40..100. Kvalita JPEG vkládaných fotografií
+= Ignore at the top (px)
+: Ignorovat nahoře (px)
+= default 0. The status bar is detected and dropped on its own; this is for anything else
+: výchozí 0. Stavový řádek se rozpozná a odstraní automaticky; toto je pro cokoli jiného
+= Ignore at the bottom (px)
+: Ignorovat dole (px)
+= default 0 — useful for an app's own "read next" cards at the end of the last page
+: výchozí 0 — hodí se pro vlastní karty aplikace „čtěte dále“ na konci poslední stránky
+= default ART — writes <prefix>_File, _Title, _Blocks, _Figures, _Chars, _Pages, _Ms, and _Phase/_Pct while it runs
+: výchozí ART — zapisuje <prefix>_File, _Title, _Blocks, _Figures, _Chars, _Pages, _Ms a během běhu _Phase/_Pct
+= Open the 記事変換 window
+: Otevřít okno 記事変換
+= true = open the window instead of converting silently: add pages with +, reorder them, pick the model, watch the three progress bars and stop it with 中止. Any screenshots above are queued in it. What it reads goes to 記事編集 to be checked, and is written only when 保存 is pressed there
+: true = místo tichého převodu otevřít okno: stránky přidáte tlačítkem +, změníte jejich pořadí, zvolíte model, sledujete tři ukazatele průběhu a zastavíte převod tlačítkem 中止. Případné snímky obrazovky uvedené výše se v něm zařadí do fronty. Co přečte, jde ke kontrole do 記事編集 a zapíše se teprve tehdy, když tam stisknete 保存
+= Open the 記事編集 window
+: Otevřít okno 記事編集
+= true = open the editor on its own: the article above its screenshots, tap a line on the image to put the caret in it, correct it, drop what you do not want, then 保存. Its menu opens an HTML and the images
+: true = otevřít samotný editor: článek nad svými snímky obrazovky; klepnutím na řádek v obrázku do něj umístíte kurzor, opravíte ho, odstraníte, co nechcete, a pak 保存. Jeho nabídka otevírá HTML a obrázky
+= Article to edit
+: Článek k úpravě
+= with "Open the 記事編集 window" on: the .html to load. Blank opens it empty, to be filled from its own menu
+: při zapnutém „Otevřít okno 記事編集“: soubor .html k načtení. Prázdné otevře editor prázdný, k naplnění z jeho vlastní nabídky
+= Find Huawei watches
+: Najít hodinky Huawei
+= List the Huawei watches and bands near this phone with their Bluetooth addresses — for setting up a new watch. Only a watch on its pairing screen is found (a new one, or one released through its own Settings → Disconnect); watches already paired with this phone are listed too. Changes nothing.
+: Vypíše hodinky a náramky Huawei v blízkosti tohoto telefonu s jejich adresami Bluetooth — pro nastavení nových hodinek. Najdou se jen hodinky s otevřenou obrazovkou párování (nové, nebo uvolněné v jejich vlastním Nastavení → Odpojit); vypíší se i hodinky již spárované s tímto telefonem. Nic nemění.
+= Store the list in
+: Uložit seznam do
+= default HUAWEI_Found — one line per device: address, name, paired (1/0), tab-separated; the number of lines goes to <name>_count
+: výchozí HUAWEI_Found — jeden řádek na zařízení: adresa, název, spárováno (1/0), oddělené tabulátorem; počet řádků jde do <name>_count
+= Search for (seconds)
+: Hledat po dobu (s)
+= default 12, which is how long the system's own search runs; 4–30
+: výchozí 12, tak dlouho běží vlastní hledání systému; 4–30
+= Unpair Huawei watch
+: Zrušit spárování hodinek Huawei
+= Forget the watch on this phone — clears the HiChain bind and the Bluetooth pairing, so the next pairing is a clean first bind. RELEASE IT ON THE WATCH FIRST (its Settings → Disconnect): on the Band 11 Pro, doing this while it still thought this phone was its companion deadlocked it, and the only way out was a factory reset, which wipes the device's own stored history. The watch's address is kept — it is public
+: Zapomene hodinky v tomto telefonu — smaže vazbu HiChain a spárování Bluetooth, takže další párování je čisté první navázání. NEJDŘÍV JE UVOLNĚTE NA HODINKÁCH (jejich Nastavení → Odpojit): u Band 11 Pro to provedené v době, kdy ještě považoval tento telefon za svůj protějšek, ho zablokovalo a jedinou cestou ven bylo obnovení továrního nastavení, které smaže historii uloženou v zařízení. Adresa hodinek se ponechá — je veřejná
+= Watch address
+: Adresa hodinek
+= blank = the watch's known address
+: prázdné = známá adresa hodinek
+= default HUAWEI_ — writes <prefix>Bound and <prefix>Summary
+: výchozí HUAWEI_ — zapisuje <prefix>Bound a <prefix>Summary
+= Store the result in
+: Uložit výsledek do
+= a variable name to receive the one-line result
+: název proměnné, do které se uloží jednořádkový výsledek
+= Huawei watch language
+: Jazyk hodinek Huawei
+= Set the language shown ON THE WATCH, and its unit system. The Band 11 Pro had no language item in its own Settings — the paired phone owns the setting and pushes it — so short of a factory reset this was the only way to change it there. An unsupported language is not an error: the Band 11 Pro fell back to English. Re-asserted on every pairing once set, because any companion the device meets can push its own language over it
+: Nastaví jazyk zobrazovaný NA HODINKÁCH a jejich soustavu jednotek. Band 11 Pro neměl ve vlastním Nastavení položku jazyka — nastavení patří spárovanému telefonu, který ho do zařízení posílá — takže kromě obnovení továrního nastavení to byl jediný způsob, jak jazyk změnit. Nepodporovaný jazyk není chyba: Band 11 Pro se vrátil k angličtině. Jakmile je jazyk nastaven, posílá se znovu při každém párování, protože každý protějšek, se kterým se zařízení setká, ho může přepsat svým jazykem
+= a language tag like ja-JP or en-US. Blank = the last one the watch accepted
+: jazykový kód jako ja-JP nebo en-US. Prázdné = poslední, který hodinky přijaly
+= Units
+: Jednotky
+= metric (default) or imperial — both go in one frame, so this is always sent
+: metric (výchozí) nebo imperial — obojí jde v jednom rámci, takže se posílá vždy
+= default HUAWEI_ — writes <prefix>BandLocale and <prefix>Summary
+: výchozí HUAWEI_ — zapisuje <prefix>BandLocale a <prefix>Summary
+= a variable name to receive the one-line result, or the reason it failed
+: název proměnné, do které se uloží jednořádkový výsledek nebo důvod selhání
+= Pull Huawei watch files
+: Stáhnout soubory z hodinek Huawei
+= Fetch the watch's sequence_data and rrisqi_data.bin over the file-transfer service and write them to disk without interpreting them — this is where sleep and the per-beat RR intervals live, neither of which the ordinary sync can reach. sequence_data is a container and which stream id holds sleep is not yet known, so each id is tried in turn and the ones holding nothing are reported as such. Diagnostic: it reads, and changes nothing on the watch
+: Stáhne z hodinek sequence_data a rrisqi_data.bin přes službu přenosu souborů a zapíše je na disk bez interpretace — právě tam je spánek a RR intervaly jednotlivých úderů, k nimž se běžná synchronizace nedostane. sequence_data je kontejner a dosud není známo, které ID proudu obsahuje spánek, proto se jednotlivá ID zkoušejí postupně a ta, ve kterých nic není, se tak i ohlásí. Diagnostika: jen čte a na hodinkách nic nemění
+= How far back
+: Jak daleko zpět
+= days of history to ask for, 1–30. Default 3
+: počet dní historie k vyžádání, 1–30. Výchozí 3
+= sequence_data stream ids
+: ID proudů sequence_data
+= comma-separated. Default 700004,700013,700021 — the three Huawei Health was captured asking for
+: oddělené čárkou. Výchozí 700004,700013,700021 — tři, o které podle zachyceného provozu žádala Huawei Health
+= Leave between pulls (minutes)
+: Odstup mezi stahováními (min)
+= default 10; 0 disables. The Band 11 Pro's file channel degraded under repeated use — a pull six minutes after two large ones returned 8 blocks where a rested one returned 60 — so a pull inside the window is refused with the time remaining rather than attempted
+: výchozí 10; 0 vypne. Souborový kanál Band 11 Pro se při opakovaném použití zhoršoval — stažení šest minut po dvou velkých vrátilo 8 bloků, kdežto po odpočinku 60 — proto se stažení v této lhůtě nezkouší, ale odmítne se s uvedením zbývajícího času
+= Ignore the gap
+: Ignorovat odstup
+= pull now regardless. The window is a judgement from one morning's evidence, not a measurement, so it must never be a wall
+: stáhnout hned bez ohledu na odstup. Lhůta je odhad z pozorování jednoho rána, ne měření, takže nesmí být nikdy nepřekročitelnou zdí
+= Write the files to
+: Zapsat soubory do
+= a directory. Default /sdcard/tmp
+: adresář. Výchozí /sdcard/tmp
+= default HUAWEI_ — writes <prefix>Files and <prefix>Summary
+: výchozí HUAWEI_ — zapisuje <prefix>Files a <prefix>Summary
+= a variable name to receive the per-file summary
+: název proměnné, do které se uloží souhrn po souborech
+= Huawei watch clock
+: Čas hodinek Huawei
+= Move the watch's clock, so a watch face can be looked at as it renders at some other hour. Not destructive: every session pushes the phone's time anyway, so the next connection puts it back — and this action with no arguments does that deliberately. A jump that crosses midnight can disturb the watch's daily counters, so prefer the smallest move that answers the question. Tick 「Ask first」 and it opens a window with a calendar, a draggable dial and a switch for the phone's own time, which is the version worth keeping on a tile: one task that sets any time and resets
+: Posune čas hodinek, abyste viděli, jak se ciferník vykresluje v jinou hodinu. Nic to nepoškodí: každá relace stejně posílá čas telefonu, takže příští připojení ho vrátí — a tato akce bez argumentů to udělá záměrně. Skok přes půlnoc může narušit denní počítadla hodinek, proto volte nejmenší posun, který stačí. Zaškrtněte „Nejdřív se zeptat“ a otevře se okno s kalendářem, číselníkem k tažení a přepínačem pro vlastní čas telefonu; tuto verzi se vyplatí mít na dlaždici: jedna úloha, která nastaví jakýkoli čas i ho vrátí
+= Set to
+: Nastavit na
+= HH:MM today, YYYY-MM-DD HH:MM, a date on its own for midnight, or 'now'/blank to restore the phone's time
+: HH:MM dnes, YYYY-MM-DD HH:MM, samotné datum pro půlnoc, nebo 'now'/prázdné pro návrat k času telefonu
+= Ask first
+: Nejdřív se zeptat
+= open the picker window instead of setting anything — the date, the dial, and a switch for the phone's time
+: místo nastavení otevřít okno výběru — datum, číselník a přepínač pro čas telefonu
+= default HUAWEI_
+: výchozí HUAWEI_
+= Install Huawei watch face
+: Nainstalovat ciferník hodinek Huawei
+= Push a captured watch face onto the watch. Faces are captured from Huawei Health's own upload — Health downloads them encrypted, decrypts, uploads and deletes, so the file that goes over the air exists nowhere on disk. This installs faces you already own, letting you rotate between them without re-pairing to the other phone; it cannot obtain new ones. The device verifies a SHA-256, so a truncated file is refused rather than installed broken
+: Nahraje do hodinek zachycený ciferník. Ciferníky se zachytávají při nahrávání samotnou Huawei Health — Health je stáhne zašifrované, dešifruje, nahraje a smaže, takže soubor posílaný vzduchem neexistuje nikde na disku. Tato akce instaluje ciferníky, které už vlastníte, takže je můžete střídat bez nového párování s druhým telefonem; nové získat nedokáže. Zařízení ověřuje SHA-256, takže zkrácený soubor se odmítne, místo aby se nainstaloval poškozený
+= Face file
+: Soubor ciferníku
+= path to a captured face, e.g. /sdcard/〇/faces/7185695173_2.1.1.bin
+: cesta k zachycenému ciferníku, např. /sdcard/〇/faces/7185695173_2.1.1.bin
+= Or browse a directory
+: Nebo procházet adresář
+= a directory of face ZIPs — opens the picker instead of installing. Blank = install the file above
+: adresář se soubory ZIP ciferníků — místo instalace otevře výběr. Prázdné = nainstalovat soubor výše
+= Remove only
+: Jen odebrat
+= <assetId>_<version> to delete from the watch, installing nothing. Making room is its own job — everything else here needs a face to send
+: <assetId>_<version> ke smazání z hodinek, nic se neinstaluje. Uvolnění místa je samostatná práce — vše ostatní zde potřebuje ciferník k odeslání
+= Remove first
+: Nejdřív odebrat
+= <assetId>_<version> to delete from the watch before installing, in the same session. Needed when the watch is full, and when reinstalling a face it already holds — otherwise the install is short-circuited to an activate and no bytes move
+: <assetId>_<version> ke smazání z hodinek před instalací, v téže relaci. Je potřeba, když jsou hodinky plné, a při přeinstalaci ciferníku, který už v nich je — jinak se instalace zkrátí na pouhou aktivaci a nepřenese se ani bajt
+= Store record
+: Záznam obchodu
+= default store = the signed <name>.json beside the face, as Health sends it. none / empty / unsigned (this file's own hash, no signature) are for probing the Watch D3, which refuses any face whose signed record does not match it (100014)
+: výchozí store = podepsaný <name>.json vedle ciferníku, tak jak ho posílá Health. none / empty / unsigned (vlastní hash tohoto souboru, bez podpisu) slouží ke zkoumání Watch D3, které odmítnou každý ciferník, jehož podepsaný záznam k němu nesedí (100014)
+= Install mode
+: Režim instalace
+= tag 3 of the announcement, default 1. Health sends 1 to the Band and 5 to the Watch D3; 2 is DELETE — never use it here
+: tag 3 oznámení, výchozí 1. Health posílá 1 do náramku Band a 5 do Watch D3; 2 je DELETE — zde ji nikdy nepoužívejte
+= default HUAWEI_ — writes <prefix>FaceSent while it runs and <prefix>Summary at the end
+: výchozí HUAWEI_ — během běhu zapisuje <prefix>FaceSent a na konci <prefix>Summary
+= Huawei watch recording settings
+: Nastavení záznamu hodinek Huawei
+= Decide what the watch actually measures. A fresh Band 11 Pro had continuous heart rate, automatic SpO₂, sleep breathing awareness and stress all switched OFF, and a device that is not recording looks exactly like one that cannot — this is the only way to set them without handing the watch back to Huawei Health. Each switch is sent separately, so one refusal does not hide the others. Leave a field blank to leave that setting alone; blank is NOT off
+: Určuje, co hodinky skutečně měří. Nový Band 11 Pro měl nepřetržitou tepovou frekvenci, automatické SpO₂, sledování dýchání ve spánku i stres VYPNUTÉ a zařízení, které nezaznamenává, vypadá přesně jako zařízení, které to neumí — toto je jediný způsob, jak je nastavit, aniž byste hodinky vrátili do Huawei Health. Každý přepínač se posílá zvlášť, takže jedno odmítnutí nezakryje ostatní. Chcete-li nastavení ponechat, nechte pole prázdné; prázdné NEZNAMENÁ vypnuto
+= truSleep
+: truSleep
+= on / off / blank to leave alone
+: on / off / prázdné = beze změny
+= Continuous heart rate
+: Nepřetržitá tepová frekvence
+= on / off / blank. OFF on a fresh Band 11 Pro — this is why heart rate can be missing
+: on / off / prázdné. Na novém Band 11 Pro VYPNUTO — proto může tepová frekvence chybět
+= Automatic SpO₂
+: Automatické SpO₂
+= on / off / blank. Also off on a fresh Band 11 Pro
+: on / off / prázdné. Na novém Band 11 Pro rovněž vypnuto
+= Sleep breathing awareness
+: Sledování dýchání ve spánku
+= on / off / blank. The respiratory channel during sleep — off on a fresh Band 11 Pro
+: on / off / prázdné. Dechový kanál během spánku — na novém Band 11 Pro vypnuto
+= Emotions / stress
+: Emoce / stres
+= on / off / blank. Real RR-derived stress, unlike the Hume band's device-state index
+: on / off / prázdné. Skutečný stres odvozený z RR intervalů, na rozdíl od indexu stavu zařízení u náramku Hume
+= Skin temperature (Watch D3)
+: Teplota kůže (Watch D3)
+= on / off / blank. Continuous skin temperature — the D3 only; ignored for the Band
+: on / off / prázdné. Nepřetržitá teplota kůže — jen D3; u náramku Band se ignoruje
+= Arrhythmia detection (Watch D3)
+: Detekce arytmie (Watch D3)
+= on / off / blank. Automatic pulse-wave arrhythmia analysis — the D3 only
+: on / off / prázdné. Automatická analýza arytmie z pulzní vlny — jen D3
+= Arrhythmia alerts (Watch D3)
+: Upozornění na arytmii (Watch D3)
+= on / off / blank — the D3 only
+: on / off / prázdné — jen D3
+= Activate ECG (Watch D3)
+: Aktivovat EKG (Watch D3)
+= on = activate the watch's ECG app (needed once, e.g. after a reset). Blank leaves it; there is no deactivate
+: on = aktivovat aplikaci EKG v hodinkách (potřeba jednou, např. po resetu). Prázdné ponechá beze změny; deaktivace neexistuje
+= Activate arterial stiffness (Watch D3)
+: Aktivovat měření tuhosti tepen (Watch D3)
+= on = activate the watch's arterial-stiffness app (once). Blank leaves it
+: on = aktivovat aplikaci tuhosti tepen v hodinkách (jednou). Prázdné ponechá beze změny
+= High heart-rate alert
+: Upozornění na vysokou tepovou frekvenci
+= a bpm threshold to enable (Health uses 120), or off
+: práh v tepech/min, který upozornění zapne (Health používá 120), nebo off
+= Low heart-rate alert
+: Upozornění na nízkou tepovou frekvenci
+= a bpm threshold to enable (Health uses 40), or off
+: práh v tepech/min, který upozornění zapne (Health používá 40), nebo off
+= Low SpO₂ alert
+: Upozornění na nízké SpO₂
+= a percentage to enable (Health uses 90), or off
+: procento, které upozornění zapne (Health používá 90), nebo off
+= a variable name to receive the per-setting result
+: název proměnné, do které se uloží výsledek po jednotlivých nastaveních
+= Tap by label
+: Klepnout podle popisku
+= Press a control in another app by the words on it, using the accessibility service
+: Stiskne ovládací prvek v jiné aplikaci podle textu na něm, pomocí služby přístupnosti
+= Label(s)
+: Popisky
+= comma-separated alternatives — give the label in every language the phone might be in, e.g. ビデオ,Video
+: alternativy oddělené čárkou — uveďte popisek v každém jazyce, na který může být telefon nastaven, např. ビデオ,Video
+= Only in this app
+: Jen v této aplikaci
+= package name, e.g. com.huawei.camera — leave empty to search whatever is in front
+: název balíčku, např. com.huawei.camera — prázdné = hledat v tom, co je v popředí
+= Wait for it (ms)
+: Čekat na prvek (ms)
+= default 3000. The control often appears a moment after the app does
+: výchozí 3000. Ovládací prvek se často objeví chvíli po aplikaci
+= Store what was clicked in
+: Uložit stisknutý prvek do
+= the label actually matched, or empty when nothing did
+: popisek, který se skutečně shodoval, nebo prázdné, když žádný
+= Skip text fields
+: Přeskočit textová pole
+= on: never press a text field whose content matches — after typing a name into a search box, the box holds the same words as the result
+: on: nikdy nestisknout textové pole, jehož obsah se shoduje — po napsání názvu do vyhledávacího pole obsahuje pole stejná slova jako výsledek
+= Type into field
+: Napsat do pole
+= Put text into a text field of the app in front (a search box), using the accessibility service
+: Vloží text do textového pole aplikace v popředí (vyhledávacího pole) pomocí služby přístupnosti
+= what to type — Japanese works, e.g. %label
+: co napsat — funguje i japonština, např. %label
+= package name — leave empty for whatever is in front
+: název balíčku — prázdné = to, co je v popředí
+= Wait for the field (ms)
+: Čekat na pole (ms)
+= default 3000
+: výchozí 3000
+= Ask Claude
+: Zeptat se Claude
+= Send a prompt to Anthropic's Claude and keep the answer in a variable
+: Pošle výzvu Claude od Anthropic a odpověď uloží do proměnné
+= Anthropic API key
+: Klíč API Anthropic
+= sk-ant-… — usually a variable set in the project's 01 settings task
+: sk-ant-… — obvykle proměnná nastavená v úloze nastavení 01 daného projektu
+= the question; or give a file below
+: otázka; nebo níže zadejte soubor
+= Prompt from file
+: Výzva ze souboru
+= absolute path, read when Prompt is empty
+: absolutní cesta, čte se, když je Výzva prázdná
+= System prompt
+: Systémová výzva
+= who Claude is and how to answer
+: kým Claude je a jak má odpovídat
+= default claude-opus-5-5
+: výchozí claude-opus-5-5
+= Effort
+: Úsilí
+= low / medium / high / xhigh / max — default high
+: low / medium / high / xhigh / max — výchozí high
+= Max tokens
+: Max. tokenů
+= default 16000
+: výchozí 16000
+= Answer as JSON matching
+: Odpovědět jako JSON podle schématu
+= a JSON Schema object; every object in it needs "additionalProperties": false
+: objekt JSON Schema; každý objekt v něm potřebuje "additionalProperties": false
+= Fall back if declined
+: Při odmítnutí použít náhradní model
+= on by default: a request a safety classifier declines is re-run on Anthropic's recommended fallback model
+: ve výchozím stavu zapnuto: požadavek, který odmítne bezpečnostní klasifikátor, se znovu spustí na náhradním modelu doporučeném společností Anthropic
+= default claude — also writes _stop, _model, _tokens, _error
+: výchozí claude — zapisuje také _stop, _model, _tokens, _error
+= 言語島: write sentences
+: 言語島: psát věty
+= Open 言語島's sentence entry; its 「訳して音声を作る」 button starts translation and voicing
+: Otevře zadávání vět 言語島; jeho tlačítko 「訳して音声を作る」 spustí překlad a namluvení
+= 言語島: walk capture
+: 言語島: nahrávání na procházce
+= Eyes-free sentence capture for 物理鍵: mode toggles capture mode (start buzz / three buzzes off), sentence starts or saves one sentence (one buzz / two buzzes). Clips go to 白い熊 kxkb for review
+: Nahrávání vět bez pohledu na obrazovku pro 物理鍵: mode přepíná režim nahrávání (spuštění jedno zavibrování / vypnutí tři), sentence spustí nebo uloží jednu větu (jedno / dvě zavibrování). Nahrávky jdou ke kontrole do 白い熊 kxkb
+= What the press does
+: Co stisk udělá
+= mode = vol-down triple (toggle capture mode); sentence = vol-down single (start / save)
+: mode = trojí stisk snížení hlasitosti (přepnout režim nahrávání); sentence = jednoduchý stisk snížení hlasitosti (spustit / uložit)
+= Variable for the outcome
+: Proměnná pro výsledek
+= optional — a one-line result, e.g. saved <uuid>
+: volitelné — jednořádkový výsledek, např. saved <uuid>
+= 言語島: file captured sentences
+: 言語島: zařadit nahrané věty
+= Open 言語島's 未分類 page — sentences reviewed in kxkb, each with Claude's proposed island; change one or many, then すべて確定
+: Otevře stránku 未分類 v 言語島 — věty zkontrolované v kxkb, každá s ostrovem navrženým Claude; změňte jednu nebo více a pak すべて確定
+= 言語島: listen
+: 言語島: poslech
+= Open 言語島's player — Listen, Shadow or Recall, over the lock screen, a tapped word looked up in 白い熊の辞書
+: Otevře přehrávač 言語島 — Listen, Shadow nebo Recall, přes zamykací obrazovku; klepnuté slovo se vyhledá v 白い熊の辞書
+= Open on
+: Otevřít v režimu
+= optional — the mode the picker starts on (default listen)
+: volitelné — režim, ve kterém výběr začne (výchozí listen)
+= 言語島: board
+: 言語島: nástěnka
+= Open 言語島's board — every 言語島 task as a picture tile; long-press and drag to reorder
+: Otevře nástěnku 言語島 — každá úloha 言語島 jako dlaždice s obrázkem; podržením a přetažením změníte pořadí
+= 言語島: statistics
+: 言語島: statistiky
+= Open 言語島's statistics — the listening calendar, time of day, per-island progress, what is due
+: Otevře statistiky 言語島 — kalendář poslechu, denní dobu, postup po ostrovech a co je na řadě
+= 言語島: import
+: 言語島: import
+= Open 言語島's import window — paste a 「言語島 取込」 text of terms, examples and sentences, check the preview, file and voice it
+: Otevře okno importu 言語島 — vložte text 「言語島 取込」 s výrazy, příklady a větami, zkontrolujte náhled, zařaďte a namluvte
+= 言語島: vocabulary
+: 言語島: slovní zásoba
+= Open 言語島's vocabulary reference — 白い熊's own terms by island, Japanese→English and back, searchable, with examples and 辞書's entry
+: Otevře přehled slovní zásoby 言語島 — vlastní výrazy 白い熊 po ostrovech, japonsko-anglicky i naopak, s vyhledáváním, příklady a heslem z 辞書
+= 言語島: edit islands
+: 言語島: upravit ostrovy
+= Open 言語島's island editor — reorder, move, delete, edit English or Japanese, set a word's reading
+: Otevře editor ostrovů 言語島 — změna pořadí, přesun, mazání, úprava angličtiny či japonštiny, nastavení čtení slova
+= 言語島: translate and voice
+: 言語島: přeložit a namluvit
+= Translate 言語島's new sentences with Claude, have 白い熊 音声 voice them, and tidy the directories
+: Přeloží nové věty 言語島 pomocí Claude, nechá je namluvit 白い熊 音声 a uklidí adresáře
+= Wait until done
+: Čekat na dokončení
+= on by default; off starts it in the background
+: ve výchozím stavu zapnuto; vypnuto spustí akci na pozadí
+= Show the progress window
+: Zobrazit okno průběhu
+= on by default: the steps as they happen, and the outcome with a Close button
+: ve výchozím stavu zapnuto: jednotlivé kroky, jak probíhají, a výsledek s tlačítkem Zavřít
+= default gengoshima — writes the summary and _translated, _voiced, _failed
+: výchozí gengoshima — zapisuje souhrn a _translated, _voiced, _failed
+= 言語島: sync everything with 暗記
+: 言語島: synchronizovat vše s 暗記
+= The usual run, ending in a FULL sync with 白い熊 暗記 — every sentence sent, 言語島 notes no sentence owns any more deleted
+: Obvyklý běh zakončený ÚPLNOU synchronizací s 白い熊 暗記 — odešlou se všechny věty a smažou se poznámky 言語島, které už nepatří žádné větě
+= on by default
+: ve výchozím stavu zapnuto
+= default gengoshima
+: výchozí gengoshima
+= 言語島: take the islands from 暗記
+: 言語島: převzít ostrovy z 暗記
+= Once: the Language Islands notes in 白い熊 暗記 become 言語島 islands and sentences, are voiced afresh, and are handed back adopted — review history kept
+: Jednorázově: poznámky Language Islands v 白い熊 暗記 se stanou ostrovy a větami 言語島, nově se namluví a vrátí se jako převzaté — historie opakování zůstane zachována
+= Voice sentences with 白い熊 音声
+: Namluvit věty pomocí 白い熊 音声
+= Have 白い熊 音声 read Japanese sentences aloud into OGG files, one per line, and report how long it took
+: Nechá 白い熊 音声 přečíst japonské věty nahlas do souborů OGG, jeden na řádek, a ohlásí, jak dlouho to trvalo
+= Sentences
+: Věty
+= one per line; what VOICEVOX reads — write a word in katakana to force its reading
+: jedna na řádek; to, co čte VOICEVOX — slovo napište katakanou, chcete-li vynutit jeho čtení
+= absolute path; the files are <prefix>001.ogg, <prefix>002.ogg, …
+: absolutní cesta; soubory jsou <prefix>001.ogg, <prefix>002.ogg, …
+= File name prefix
+: Předpona názvu souboru
+= Voice (style id)
+: Hlas (ID stylu)
+= default 31 — No.7 / 読み聞かせ
+: výchozí 31 — No.7 / 読み聞かせ
+= Speed
+: Rychlost
+= default 1.15
+: výchozí 1.15
+= Pitch
+: Výška hlasu
+= −0.15…+0.15, default 0
+: −0.15…+0.15, výchozí 0
+= Intonation
+: Intonace
+= default 1.0
+: výchozí 1.0
+= Silence before (s)
+: Ticho před (s)
+= default 0.1
+: výchozí 0.1
+= Silence after (s)
+: Ticho po (s)
+= Opus bitrate (kbps)
+: Datový tok Opus (kbps)
+= default 32
+: výchozí 32
+= Automation token
+: Automatizační token
+= only if 白い熊 音声 asks for one
+: jen pokud o něj 白い熊 音声 žádá
+= Give up after this much silence (s)
+: Vzdát po takto dlouhém tichu (s)
+= default 90 — the longest wait between two replies; the first also loads the voice
+: výchozí 90 — nejdelší čekání mezi dvěma odpověďmi; při první se také načítá hlas
+= default onse — writes onse_result, onse_ok, onse_files, onse_durations, onse_errors, onse_wake_ms, onse_first_ms, onse_elapsed_ms
+: výchozí onse — zapisuje onse_result, onse_ok, onse_files, onse_durations, onse_errors, onse_wake_ms, onse_first_ms, onse_elapsed_ms
+= Watch for a newer almanac
+: Hlídat novější almanach
+= Check periodically whether a newer almanac has been published, and say so — for when a set had to be built on a stale one
+: Pravidelně kontroluje, zda nevyšel novější almanach, a dá vědět — pro případ, kdy se sada musela sestavit ze zastaralého
+= The vintage to beat
+: Vydání, které má být překonáno
+= ISO date of the almanac the set was built on — %HUAWEI_PgnssAlmanacHave, written by the build
+: datum ISO almanachu, ze kterého byla sada sestavena — %HUAWEI_PgnssAlmanacHave, zapisuje ho sestavení
+= Run this when one appears
+: Až se objeví, spustit
+= task name for the notification's tap; default 衛星 生成 -- [727]
+: název úlohy pro klepnutí na oznámení; výchozí 衛星 生成 -- [727]
+= Stop watching
+: Přestat hlídat
+= cancel a watch that is running
+: zrušit běžící hlídání
+= Huawei watch GNSS
+: GNSS hodinek Huawei
+= Serve the watch its satellite assistance data, so a GPS fix takes seconds instead of minutes
+: Poskytne hodinkám asistenční data satelitů, takže určení polohy GPS trvá sekundy místo minut
+= Directory holding the files
+: Adresář se soubory
+= the watch asks by NAME, so the files must be called HW_AGNSS_RTCM_33 and HW_PGNSS_* — put them there with an http.get task
+: hodinky žádají podle NÁZVU, takže se soubory musí jmenovat HW_AGNSS_RTCM_33 a HW_PGNSS_* — umístěte je tam úlohou s http.get
+= Which files to offer
+: Které soubory nabídnout
+= comma-separated names. Default: all seven. Serving only HW_AGNSS_RTCM_33 is legitimate — it is the one that expires in hours
+: názvy oddělené čárkou. Výchozí: všech sedm. Poskytovat jen HW_AGNSS_RTCM_33 je v pořádku — právě ten vyprší za několik hodin
+= Seed the app's store from
+: Naplnit úložiště aplikace z
+= one-off: copies files from this directory into the app's own storage. adb push cannot reach internal storage, and the predicted-ephemeris files cannot be downloaded, so this is their way in
+: jednorázově: zkopíruje soubory z tohoto adresáře do vlastního úložiště aplikace. adb push se do interního úložiště nedostane a soubory předpovězených efemerid nelze stáhnout, takže toto je jejich cesta dovnitř
+= set it to 1 to call the wait off — for a long watch left running in the background
+: nastavte na 1, chcete-li čekání odvolat — pro dlouhé hlídání ponechané běžet na pozadí
+= Seconds to wait for the watch to ask
+: Sekundy čekání na žádost hodinek
+= default 20. The watch asks on its own when its data is stale
+: výchozí 20. Hodinky si samy řeknou, když mají zastaralá data
+= Send the ready signal anyway
+: Přesto poslat signál připravenosti
+= on by default. The Band 11 Pro opened the transfer 24 ms after this signal, so it may be the whole trigger
+: ve výchozím stavu zapnuto. Band 11 Pro otevřel přenos 24 ms po tomto signálu, takže to může být celý spouštěč
+= Drive the four-step panel
+: Řídit čtyřkrokový panel
+= off by default. On, this reports into <prefix>PgnssSteps as steps 3 and 4 — the second half of a run whose first half was the predicted-ephemeris action, so one panel follows the whole flow
+: ve výchozím stavu vypnuto. Zapnuto hlásí do <prefix>PgnssSteps jako kroky 3 a 4 — druhá polovina běhu, jehož první polovinou byla akce předpovězených efemerid, takže jeden panel sleduje celý postup
+= Refuse a set with less than this left
+: Odmítnout sadu, které zbývá méně než
+= hours. What the caller asserts about the set it is handing over: a run that has just BUILT one holds 72, so a smaller number means the build did not happen and the store still has yesterday's. Empty = no bar (only a wholly expired set is refused)
+: hodiny. Co volající tvrdí o sadě, kterou předává: běh, který ji právě SESTAVIL, má 72, takže menší číslo znamená, že sestavení neproběhlo a v úložišti je stále včerejší sada. Prázdné = bez limitu (odmítne se jen zcela prošlá sada)
+= Hand over an old set on purpose
+: Záměrně předat starou sadu
+= off by default: while a failed build is standing, nothing is handed over, because the watch must not be given the previous set as though it were new. 衛星 再送 is the deliberate exception
+: ve výchozím stavu vypnuto: dokud trvá neúspěšné sestavení, nic se nepředá, protože hodinky nesmí dostat předchozí sadu, jako by byla nová. 衛星 再送 je záměrná výjimka
+= defaults to the paired watch
+: výchozí jsou spárované hodinky
+= Store the summary in
+: Uložit souhrn do
+= Huawei watch predicted ephemeris
+: Předpovězené efemeridy hodinek Huawei
+= Build the watch's 72-hour satellite forecast on the phone and put it where the GNSS action serves from. Huawei's own endpoint for this needs a credential issued to Health, so the set is made here instead — from free orbit products, about 25 MB downloaded fresh every run and several minutes of arithmetic
+: Sestaví v telefonu 72hodinovou předpověď satelitů pro hodinky a uloží ji tam, odkud ji akce GNSS poskytuje. Vlastní koncový bod Huawei k tomu potřebuje přihlašovací údaje vydané pro Health, proto se sada vytváří zde — z volně dostupných orbitálních produktů, při každém běhu se znovu stáhne asi 25 MB a následuje několik minut výpočtů
+= Directory to write the set into
+: Adresář pro zápis sady
+= default gnss — the SAME directory the Huawei watch GNSS action reads. Six files land here: HW_PGNSS_GPS, _BDS, _GLONASS, _GALILEO, _QZS and _EXTRA
+: výchozí gnss — TENTÝŽ adresář, ze kterého čte akce GNSS hodinek Huawei. Vznikne v něm šest souborů: HW_PGNSS_GPS, _BDS, _GLONASS, _GALILEO, _QZS a _EXTRA
+= Scratch directory
+: Pracovní adresář
+= where the downloads land. Default: the app's cache. Emptied at the end of every run, successful or not — a kept orbit product is a WRONG orbit product a day later
+: kam se ukládají stažené soubory. Výchozí: mezipaměť aplikace. Vyprázdní se na konci každého běhu, úspěšného i neúspěšného — ponechaný orbitální produkt je o den později CHYBNÝ orbitální produkt
+= set it to 1 to stop the build — it is minutes of work and needs a way out that is not force-stopping the app
+: nastavte na 1, chcete-li sestavení zastavit — trvá několik minut a potřebuje jiný způsob ukončení než vynucené zastavení aplikace
+= Also copy the set to
+: Sadu také zkopírovat do
+= empty = do not copy. Give it a directory such as /sdcard/tmp and the six files land there under a datetime stamp, with a built.txt naming the window they carry — which is what scripts/pgnss-grade.py needs to grade the orbits
+: prázdné = nekopírovat. Zadejte adresář jako /sdcard/tmp a šest souborů se tam uloží s časovým razítkem spolu se souborem built.txt, který uvádí období, jež pokrývají — to potřebuje scripts/pgnss-grade.py k hodnocení drah
+= Run it anyway
+: Přesto spustit
+= off by default. Without it the build is refused below 20 % battery: it is several minutes of every core. Charging is never required
+: ve výchozím stavu vypnuto. Bez toho se sestavení pod 20 % baterie odmítne: jde o několik minut plného zatížení všech jader. Nabíjení nikdy není podmínkou
+= default HUAWEI_ — writes <prefix>PgnssSteps, PgnssPhase, PgnssDetail, PgnssCount, PgnssPct, PgnssElapsed, PgnssEta, PgnssLog, PgnssResult and PgnssFailed
+: výchozí HUAWEI_ — zapisuje <prefix>PgnssSteps, PgnssPhase, PgnssDetail, PgnssCount, PgnssPct, PgnssElapsed, PgnssEta, PgnssLog, PgnssResult a PgnssFailed
+= Huawei watch weather
+: Počasí na hodinkách Huawei
+= Put weather on the watch's screen. The Band 11 Pro never fetched anything — it displayed whatever the phone last pushed — so any task that can obtain a temperature can drive this, with no Huawei account. Condition icons are deliberately not sent: one capture cannot pin their codes, and a confidently wrong icon is worse than none
+: Zobrazí počasí na obrazovce hodinek. Band 11 Pro nikdy nic sám nestahoval — zobrazoval to, co mu telefon naposledy poslal — takže to může řídit jakákoli úloha, která zjistí teplotu, bez účtu Huawei. Ikony počasí se záměrně neposílají: jeden záznam nestačí k určení jejich kódů a sebejistě chybná ikona je horší než žádná
+= Place name
+: Název místa
+= shown on the watch, plain ASCII
+: zobrazí se na hodinkách, jen ASCII
+= Temperature °C
+: Teplota °C
+= required
+: povinné
+= Humidity %
+: Vlhkost %
+= optional
+: volitelné
+= High °C
+: Maximum °C
+= Low °C
+: Minimum °C
+= optional; sent with longitude as the phone's position
+: volitelné; posílá se spolu se zeměpisnou délkou jako poloha telefonu
+= Replay these exact bytes
+: Znovu poslat přesně tyto bajty
+= diagnostic. Hex for the whole 0x0F/0x01 payload, sent verbatim instead of the fields above — the way to test Health's captured frame without guessing which of five differences matters
+: diagnostika. Šestnáctkový zápis celé datové části 0x0F/0x01, poslaný doslovně místo polí výše — způsob, jak vyzkoušet rámec zachycený z Health, aniž byste hádali, který z pěti rozdílů je podstatný
+= Send the weather-on first
+: Nejdřív poslat zapnutí počasí
+= diagnostic. 0x0F/0x0C {129:{2:01}} — the ON half of the switch, which Health sends at pairing and we never send at all
+: diagnostika. 0x0F/0x0C {129:{2:01}} — ZAPÍNACÍ polovina přepínače, kterou Health posílá při párování a my ji neposíláme vůbec
+= UV index
+: UV index
+= 0–11. Shown on the Band 11 Pro's own UV page
+: 0–11. Zobrazuje se na vlastní stránce UV náramku Band 11 Pro
+= Wind speed (km/h)
+: Rychlost větru (km/h)
+= the Band 11 Pro worked the Beaufort level out from this itself
+: Band 11 Pro si z ní sám vypočítal stupeň Beaufortovy stupnice
+= First hourly entry (epoch seconds)
+: První hodinová položka (sekundy epochy)
+= from the source's own alignment. Defaults to flooring the clock to the hour, which is wrong in a half-hour time zone
+: podle zarovnání samotného zdroje. Výchozí je zaokrouhlení času dolů na celou hodinu, což je v časovém pásmu s posunem o půl hodiny chybně
+= Hourly UV index
+: Hodinový UV index
+= comma-separated, same hours as `hourly`. The Band 11 Pro's "Highest level" was the maximum of these. An EMPTY element is a gap and keeps its position — the hour is filled by carrying the last real reading
+: oddělené čárkou, stejné hodiny jako `hourly`. „Highest level“ na Band 11 Pro bylo maximum z těchto hodnot. PRÁZDNÝ prvek je mezera a drží svou pozici — hodina se vyplní poslední skutečně naměřenou hodnotou
+= Hourly conditions
+: Hodinové počasí
+= comma-separated words (clear, partly_cloudy, rain, snow, …), same hours as `hourly`
+: slova oddělená čárkou (clear, partly_cloudy, rain, snow, …), stejné hodiny jako `hourly`
+= Hourly apparent temperature (°C)
+: Hodinová pocitová teplota (°C)
+= comma-separated, same hours as `hourly`. Defaults to the plain temperature
+: oddělené čárkou, stejné hodiny jako `hourly`. Výchozí je běžná teplota
+= Daily highs (°C)
+: Denní maxima (°C)
+= comma-separated, FIRST = today. The Band 11 Pro refused a forecast with fewer than 8 days, so a shorter list is stretched by repeating the last one
+: oddělené čárkou, PRVNÍ = dnes. Band 11 Pro odmítl předpověď na méně než 8 dní, takže kratší seznam se prodlouží opakováním poslední hodnoty
+= Daily lows (°C)
+: Denní minima (°C)
+= comma-separated, same days as `daily_high`
+: oddělené čárkou, stejné dny jako `daily_high`
+= Daily conditions
+: Denní počasí
+= comma-separated words, same days as `daily_high`
+: slova oddělená čárkou, stejné dny jako `daily_high`
+= Hourly temperatures (°C)
+: Hodinové teploty (°C)
+= comma-separated, FIRST = the hour we are in. The Band 11 Pro refused a forecast that is not exactly 24 hours, so a shorter list is stretched by repeating the last value — which is a flat line, not a forecast. Give it 24 when the source has them
+: oddělené čárkou, PRVNÍ = hodina, ve které jsme. Band 11 Pro odmítl předpověď, která nepokrývá přesně 24 hodin, takže kratší seznam se prodlouží opakováním poslední hodnoty — což je rovná čára, ne předpověď. Má-li je zdroj, zadejte jich 24
+= one per ';', each high/low or high/low/condition, FIRST = today
+: jeden den na každý ';', vždy high/low nebo high/low/condition, PRVNÍ = dnes
+= Health's three reads first
+: Nejdřív tři čtení jako Health
+= diagnostic. Sends 0x0F/0x02, 0x06 and 0x0A ahead of the push, where Health sends them. The forecast was never once applied by the Band 11 Pro; this is the remaining difference in the sequence
+: diagnostika. Před odesláním pošle 0x0F/0x02, 0x06 a 0x0A tam, kde je posílá Health. Band 11 Pro předpověď ani jednou nepoužil; toto je poslední zbývající rozdíl v posloupnosti
+= Read the watch back afterwards
+: Potom zpětně přečíst hodinky
+= diagnostic. Asks 0x0F/0x02, 0x06 and 0x0A with tag 1 zero-length (the READ form) and reports the answers, in the hope of an oracle that does not need eyes on the watch
+: diagnostika. Dotáže se na 0x0F/0x02, 0x06 a 0x0A s tagem 1 nulové délky (forma ČTENÍ) a ohlásí odpovědi, v naději na ověření, které nevyžaduje dívat se na hodinky
+= Huawei watch workouts
+: Cvičení z hodinek Huawei
+= Read the workouts the watch recorded — walks with their GPS tracks, and strength sessions, which have none. A workout is not part of the ordinary sync: it is an object the device numbered, with its own summary, its own heart rate stream (every five seconds on the Band 11 Pro) and the recovery curve it takes afterwards. Two things about a track file's decoding are unproven, so the raw bytes are always kept beside the GPX
+: Přečte cvičení zaznamenaná hodinkami — procházky s trasami GPS a silové tréninky, které žádnou nemají. Cvičení není součástí běžné synchronizace: je to objekt očíslovaný zařízením, s vlastním souhrnem, vlastním průběhem tepové frekvence (u Band 11 Pro každých pět sekund) a křivkou zotavení, kterou měří potom. Dvě věci v dekódování souboru trasy nejsou ověřené, proto se surové bajty vždy uchovají vedle GPX
+= 白い熊 地図 token
+: Token 白い熊 地図
+= from 地図 → Export / Import. Kept once given, because the window's Send button runs long after this action has finished
+: z 地図 → Export / Import. Po zadání se uchová, protože tlačítko Odeslat v okně běží dlouho po skončení této akce
+= Or open the window
+: Nebo otevřít okno
+= a directory of workouts — opens the grid instead of asking the watch. Blank = ask the watch for new ones
+: adresář cvičení — místo dotazu na hodinky otevře mřížku. Prázdné = zeptat se hodinek na nová
+= Which workouts
+: Která cvičení
+= strength = 「重量挙げ」, the lifting sessions. Blank = 「運動」, the walks. The watch is always asked for the whole window either way; this decides what the window shows
+: strength = 「重量挙げ」, silové tréninky. Prázdné = 「運動」, procházky. Hodinky se v obou případech vždy ptají na celé období; toto určuje, co okno zobrazí
+= How far back (days)
+: Jak daleko zpět (dny)
+= default 7, coerced to 1..30. The Band 11 Pro discarded older tracks, so a long window mostly costs round trips
+: výchozí 7, omezeno na 1..30. Band 11 Pro starší trasy zahazoval, takže dlouhé období většinou jen přidá výměny zpráv
+= Keep walks in
+: Ukládat procházky do
+= one directory per walk, holding the route as GPX, the raw bytes off the watch, and the map 地図 draws. The raw file is kept because a format understood slightly wrongly can only be corrected by re-reading it — which has already happened once
+: jeden adresář na procházku, obsahuje trasu jako GPX, surové bajty z hodinek a mapu, kterou vykreslí 地図. Surový soubor se uchovává, protože mírně chybně pochopený formát lze opravit jen jeho opětovným přečtením — což se už jednou stalo
+= default HUAWEI_ — writes <prefix>Workouts, <prefix>Tracks, <prefix>Lifts, <prefix>Gpx (the newest track's path) and <prefix>Summary
+: výchozí HUAWEI_ — zapisuje <prefix>Workouts, <prefix>Tracks, <prefix>Lifts, <prefix>Gpx (cesta k nejnovější trase) a <prefix>Summary
+= Compare the two bands
+: Porovnat oba náramky
+= Put the HUAWEI Band 11 Pro and the Hume band side by side — one metric per card, both on one shared time axis and one shared scale. The two are never averaged together: the only figure derived from both is a signed difference, and a minute only one band recorded is counted as such rather than hidden
+: Postaví HUAWEI Band 11 Pro a náramek Hume vedle sebe — jedna metrika na kartu, obě na společné časové ose a společném měřítku. Obě se nikdy neprůměrují: jediný údaj odvozený z obou je rozdíl se znaménkem a minuta, kterou zaznamenal jen jeden náramek, se jako taková započítá, ne skryje
+= Window (minutes)
+: Období (min)
+= default 1440, a day. The window every card shares — one axis for all of them
+: výchozí 1440, jeden den. Období společné všem kartám — jedna osa pro všechny
+= Probe Huawei watch
+: Prozkoumat hodinky Huawei
+= Ask the watch what it actually supports and write the answer to a file — its service census, its command census, and which fitness count commands respond. Diagnostic: it reads and counts, and changes nothing on the watch. Run it again after a firmware update
+: Zeptá se hodinek, co skutečně podporují, a odpověď zapíše do souboru — soupis služeb, soupis příkazů a které příkazy počtů fitness odpovídají. Diagnostika: jen čte a počítá, na hodinkách nic nemění. Po aktualizaci firmwaru ji spusťte znovu
+= Write the report to
+: Zapsat zprávu do
+= blank = /sdcard/tmp/huawei-probe_<millis>.txt. The path is also left in %HUAWEI_ProbeFile
+: prázdné = /sdcard/tmp/huawei-probe_<millis>.txt. Cesta se také uloží do %HUAWEI_ProbeFile
+= Store the path in
+: Uložit cestu do
+= a variable name to receive the report's path, or the reason it failed
+: název proměnné, do které se uloží cesta ke zprávě nebo důvod selhání
+= Full capability census
+: Úplný soupis schopností
+= default off. Asks the device about EVERY service id 0x01-0xFF, every command of each supported service and the expand bitmap — reads only, the same three questions Health asks on every connect — then stops. Saved per device and written beside the report as <out>_capabilities.json. For a new device (the Watch D3): the ordinary census only asks about the Band's 46 services
+: ve výchozím stavu vypnuto. Zeptá se zařízení na KAŽDÉ ID služby 0x01-0xFF, každý příkaz každé podporované služby a rozšiřující bitmapu — jen čtení, tytéž tři otázky, které Health klade při každém připojení — a skončí. Ukládá se pro každé zařízení zvlášť a zapíše se vedle zprávy jako <out>_capabilities.json. Pro nové zařízení (Watch D3): běžný soupis se ptá jen na 46 služeb náramku Band
+= Also probe unknown commands
+: Prozkoumat i neznámé příkazy
+= default off. Sends a count-shaped payload to fitness commands whose meaning is unknown — on the Band 11 Pro five of them ACCEPTED it and returned nothing, so this may set something on the watch. Only turn it on deliberately
+: ve výchozím stavu vypnuto. Pošle datovou část ve tvaru dotazu na počet příkazům fitness, jejichž význam není znám — na Band 11 Pro ji pět z nich PŘIJALO a nic nevrátilo, takže to může na hodinkách něco nastavit. Zapínejte jen záměrně
+= Warm-up before listening
+: Zahřátí před nasloucháním
+= diagnostic. Comma-separated from 0107,0105,0102,0103,0137,1a05 — or `all`. These are the six commands Huawei Health sends on EVERY reconnect and our routine session sends none of; the Band 11 Pro's first unsolicited frame arrived 104 ms after the last of them. None writes a setting, a clock or any wizard state
+: diagnostika. Oddělené čárkou z 0107,0105,0102,0103,0137,1a05 — nebo `all`. To je šest příkazů, které Huawei Health posílá při KAŽDÉM opětovném připojení a naše běžná relace žádný z nich; první nevyžádaný rámec od Band 11 Pro přišel 104 ms po posledním z nich. Žádný nezapisuje nastavení, čas ani stav průvodce
+= Listen for unprompted frames (seconds)
+: Naslouchat nevyžádaným rámcům (s)
+= blank = off. Sends nothing and records everything the watch says on its own — the session already queues those frames and nothing has ever read them. A device wanting satellite assistance data asks its companion for it, and the request names the service that serves it. Entirely passive
+: prázdné = vypnuto. Nic neposílá a zaznamenává vše, co hodinky řeknou samy od sebe — relace tyto rámce už řadí do fronty a nikdy je nic nečetlo. Zařízení, které chce asistenční data satelitů, o ně požádá svůj protějšek a žádost uvádí službu, která je poskytuje. Zcela pasivní
+= Also sweep the weather commands
+: Projít i příkazy počasí
+= default off. Knocks on 0x0F/0x02..0x09 with EMPTY payloads — the Band 11 Pro's census said it answered nine commands there and we use two. An empty payload is normally refused outright, which is the safest shape to probe with, but these are still unknown commands on the watch. Only turn it on deliberately
+: ve výchozím stavu vypnuto. Zaklepe na 0x0F/0x02..0x09 s PRÁZDNÝMI datovými částmi — podle soupisu Band 11 Pro tam odpovídá na devět příkazů a my používáme dva. Prázdná datová část se obvykle rovnou odmítne, což je nejbezpečnější tvar ke zkoumání, ale pro hodinky jsou to stále neznámé příkazy. Zapínejte jen záměrně
+= Show Huawei Charts
+: Zobrazit grafy Huawei
+= Open 健康（Huawei） in its own fullscreen window — the Huawei steps, heart rate, blood oxygen and resting heart rate (the HUAWEI Band 11 Pro until 2026-10-17, the HUAWEI WATCH D3 since), plus the coverage card that measures how much it actually recorded. Separate from the Hume band's 健康 window; the two data sets are never pooled
+: Otevře 健康（Huawei） ve vlastním okně přes celou obrazovku — kroky, tepovou frekvenci, okysličení krve a klidovou tepovou frekvenci z Huawei (do 2026-10-17 HUAWEI Band 11 Pro, od té doby HUAWEI WATCH D3) a kartu pokrytí, která měří, kolik toho skutečně zaznamenalo. Odděleno od okna 健康 náramku Hume; obě sady dat se nikdy nespojují
+= Only this metric
+: Jen tato metrika
+= blank = the dashboard. One of: steps, hr, spo2, resting_hr
+: prázdné = přehled. Jedna z: steps, hr, spo2, resting_hr
+= Display language
+: Jazyk zobrazení
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Held separately from the Hume window's setting, so switching one does not switch the other. Blank keeps whatever was set last
+: en-US nebo ja-JP (když je aplikace v češtině, okna se zobrazí česky). Ukládá se odděleně od nastavení okna Hume, takže přepnutí jednoho nepřepne druhé. Prázdné ponechá naposledy nastavený
+= Huawei watch board
+: Přehled hodinek Huawei
+= Open 健康 -- [727], the one page the whole watch is driven from: sixteen cards — sync, the report, walks, satellites, weather, watch faces, the settings and the diagnostics — each a picture over a button, in the order the watch is actually used. Tapping a card runs its task and closes the board, so it never covers the window it just opened; sync alone opens a dialog here, with the full backfill and the sync state beside it
+: Otevře 健康 -- [727], jedinou stránku, ze které se ovládají celé hodinky: šestnáct karet — synchronizace, zpráva, procházky, satelity, počasí, ciferníky, nastavení a diagnostika — každá s obrázkem nad tlačítkem, v pořadí, v jakém se hodinky skutečně používají. Klepnutí na kartu spustí její úlohu a zavře přehled, takže nikdy nezakryje okno, které právě otevřela; jen synchronizace zde otevře dialog s úplným doplněním historie a stavem synchronizace vedle
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）, and the board's own language pill rewrites it in 健康の設定 rather than behind its back. Blank keeps whatever was set last
+: en-US nebo ja-JP (když je aplikace v češtině, okna se zobrazí česky). Sdílí nastavení s 健康（Huawei） a vlastní tlačítko jazyka v přehledu ho přepisuje v 健康の設定, ne potají. Prázdné ponechá naposledy nastavený
+= Pair Huawei watch
+: Spárovat hodinky Huawei
+= Claim the Huawei watch for this phone — the Bluetooth pairing, the HiChain bind and the full configuration set in one run, because the Band 11 Pro gave a new companion only seconds before abandoning its flow. No Huawei account and no Huawei software. Two confirmations are needed: one on the watch (on the Band 11 Pro a plain yes/no, never a six-digit code), then Android's own dialog on the phone
+: Přivlastní hodinky Huawei tomuto telefonu — spárování Bluetooth, vazbu HiChain a celou konfigurační sadu v jednom běhu, protože Band 11 Pro dal novému protějšku jen několik sekund, než postup opustil. Bez účtu Huawei a bez softwaru Huawei. Jsou potřeba dvě potvrzení: jedno na hodinkách (na Band 11 Pro prosté ano/ne, nikdy šestimístný kód), pak vlastní dialog Androidu v telefonu
+= blank = the watch's known address. It is a PUBLIC address (on the Band 11 Pro it survived a factory reset), so there is nothing to scan for
+: prázdné = známá adresa hodinek. Je to VEŘEJNÁ adresa (na Band 11 Pro přečkala obnovení továrního nastavení), takže není co vyhledávat
+= Huawei account ID
+: ID účtu Huawei
+= %Huawei_AccountId from 健康の設定. Private: stored only in the app's own settings, never exported. Blank keeps the stored one; with none stored the account steps are skipped
+: %Huawei_AccountId z 健康の設定. Soukromé: ukládá se jen ve vlastním nastavení aplikace, nikdy se neexportuje. Prázdné ponechá uložené; když žádné uložené není, kroky s účtem se přeskočí
+= Device name
+: Název zařízení
+= e.g. HUAWEI Band 11 Pro-90F — the device expects to be told its own name during provisioning. Blank keeps whatever is stored
+: např. HUAWEI Band 11 Pro-90F — zařízení očekává, že se při zřizování dozví svůj vlastní název. Prázdné ponechá uložený
+= Make it the active device
+: Nastavit jako aktivní zařízení
+= true = once paired, every Huawei task without its own address talks to this device. Default false, so pairing a second device (the Watch D3) leaves the Band syncing as before; each device keeps its own bind either way
+: true = po spárování komunikuje s tímto zařízením každá úloha Huawei bez vlastní adresy. Výchozí false, takže spárování druhého zařízení (Watch D3) nechá náramek Band synchronizovat jako dosud; každé zařízení si v obou případech ponechá vlastní vazbu
+= Time limit (seconds)
+: Časový limit (s)
+= default 180, and it covers the two human confirmations — generous by design. Two more minutes are allowed on top for the pairing itself
+: výchozí 180 a zahrnuje obě lidská potvrzení — záměrně velkorysý. Na samotné spárování jsou navíc povoleny další dvě minuty
+= Stay connected after, at most (seconds)
+: Poté zůstat připojeno nejvýše (s)
+= default 45, and it is a CAP rather than a wait: the watch is answered until it goes quiet, which on the Band 11 Pro was usually 20-30 s. The Band kept asking questions after the configuration set — the first arrived about four seconds later — and a companion that hung up during that exchange was treated as no companion at all, so the Band dropped back to its out-of-box screen even though every command succeeded
+: výchozí 45 a jde o STROP, ne o čekání: hodinkám se odpovídá, dokud neutichnou, což u Band 11 Pro obvykle trvalo 20-30 s. Band se po konfigurační sadě dál ptal — první otázka přišla asi o čtyři sekundy později — a protějšek, který během té výměny zavěsil, byl považován, jako by žádný nebyl, takže se Band vrátil na úvodní obrazovku, přestože každý příkaz uspěl
+= default HUAWEI_ — writes <prefix>Phase (live: pairing, connecting, handshake, device, configuring, serving), Ok, Summary, Bound, Address
+: výchozí HUAWEI_ — zapisuje <prefix>Phase (průběžně: pairing, connecting, handshake, device, configuring, serving), Ok, Summary, Bound, Address
+= a variable name to receive the one-line result, success or failure
+: název proměnné, do které se uloží jednořádkový výsledek, úspěch i selhání
+= Sync Huawei watch
+: Synchronizovat hodinky Huawei
+= Pull the Huawei watch's stored history into its own tables, over Bluetooth Classic. Kept entirely separate from the Hume band's data — the two are compared side by side, never pooled. The watch must be paired first; the first sync also binds it, which needs no Huawei account
+: Stáhne historii uloženou v hodinkách Huawei do jejich vlastních tabulek přes Bluetooth Classic. Drží se zcela odděleně od dat náramku Hume — obojí se porovnává vedle sebe, nikdy se nespojuje. Hodinky musí být nejdřív spárované; první synchronizace je také naváže, k čemuž není potřeba účet Huawei
+= blank or auto = continue from the last successful sync with the configured overlap. all = walk back as far as the cap allows, which is also how the watch's buffer depth gets measured. Or an epoch-seconds instant
+: prázdné nebo auto = pokračovat od poslední úspěšné synchronizace s nastaveným překryvem. all = jít zpět tak daleko, jak strop dovolí, čímž se také měří hloubka vyrovnávací paměti hodinek. Nebo okamžik v sekundách epochy
+= blank = the address from 健康の設定. A PUBLIC address, so unlike the Hume band there is nothing to scan for
+: prázdné = adresa z 健康の設定. VEŘEJNÁ adresa, takže na rozdíl od náramku Hume není co vyhledávat
+= default HUAWEI_ — writes <prefix>Phase, Pct, Records, Inserted, Ok, Summary, SyncId, LastSuccess, AgeHours, BatteryPct, BatteryAgeHours, Firmware, ObservedDepthHours, MissingCount, SyncCount
+: výchozí HUAWEI_ — zapisuje <prefix>Phase, Pct, Records, Inserted, Ok, Summary, SyncId, LastSuccess, AgeHours, BatteryPct, BatteryAgeHours, Firmware, ObservedDepthHours, MissingCount, SyncCount
+= blank = the value from 健康の設定 (180), coerced to 10..1800. Wider than the Hume band's range because this device is fetched record by record, so a busy day is simply more round trips
+: prázdné = hodnota z 健康の設定 (180), omezeno na 10..1800. Širší než rozsah náramku Hume, protože toto zařízení se čte záznam po záznamu, takže rušný den znamená prostě více výměn zpráv
+= Record cap per window
+: Strop záznamů na období
+= default 4096 — a runaway guard, not a target
+: výchozí 4096 — pojistka proti zacyklení, ne cíl
+= Always look back (hours)
+: Vždy jít zpět (h)
+= default 26 — the floor every sync covers regardless of when the last one finished. Without it a record the watch closes late falls outside every later window and the gap never heals
+: výchozí 26 — minimum, které každá synchronizace pokryje bez ohledu na to, kdy skončila ta předchozí. Bez něj záznam, který hodinky uzavřou pozdě, vypadne ze všech pozdějších období a mezera se nikdy nezacelí
+= Show Band Charts
+: Zobrazit grafy náramku
+= Open 健康 in its own fullscreen window — the band's heart rate, HRV, SpO2, temperature and stress as smooth charts. Put a launcher shortcut on the task that runs this and the icon opens straight onto the data
+: Otevře 健康 ve vlastním okně přes celou obrazovku — tepovou frekvenci, HRV, SpO2, teplotu a stres z náramku jako plynulé grafy. Dejte na úlohu, která toto spouští, zástupce na plochu, a ikona otevře rovnou data
+= blank = the dashboard. One of: hr, hrv, spo2, temp, stress, steps_min, bp, sleep, index
+: prázdné = přehled. Jedna z: hr, hrv, spo2, temp, stress, steps_min, bp, sleep, index
+= Initial span (minutes)
+: Počáteční rozsah (min)
+= blank = 24 hours. e.g. 360 for six hours, 60 for one
+: prázdné = 24 hodin. Např. 360 pro šest hodin, 60 pro jednu
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last; the default is en-US
+: en-US nebo ja-JP (když je aplikace v češtině, okna se zobrazí česky). Prázdné ponechá naposledy nastavený; výchozí je en-US
+= A setting that isn't there is stored as empty, as in Tasker.
+: Nastavení, které neexistuje, se uloží jako prázdné, stejně jako v Taskeru.
+= Put the device's current position into variables. Uses Android's own LocationManager (no Play Services); accepts a recent cached fix rather than waking GPS for a phone that has not moved
+: Uloží aktuální polohu zařízení do proměnných. Používá vlastní LocationManager Androidu (bez Play Services); u telefonu, který se nepohnul, přijme nedávnou polohu z mezipaměti, místo aby budil GPS
+= default LOC_ — writes <prefix>Lat, Lon, Acc, AgeMs, Provider, Ok
+: výchozí LOC_ — zapisuje <prefix>Lat, Lon, Acc, AgeMs, Provider, Ok
+= Accept a fix this old (ms)
+: Přijmout takto starou polohu (ms)
+= default 120000 — a cached fix this fresh is used as-is, costing no GPS time
+: výchozí 120000 — poloha z mezipaměti takto čerstvá se použije, jak je, bez spotřeby času GPS
+= Wait for a fresh fix (ms)
+: Čekat na novou polohu (ms)
+= default 20000 — on timeout it falls back to the newest stale fix rather than failing
+: výchozí 20000 — při vypršení se místo selhání použije nejnovější zastaralá poloha
+= Accuracy wanted (m)
+: Požadovaná přesnost (m)
+= blank = any fix. A cached fix worse than this is not used, and the wait goes on until one this good arrives; on timeout the best one seen is still written — check <prefix>Acc
+: prázdné = jakákoli poloha. Poloha z mezipaměti horší než toto se nepoužije a čeká se, dokud nepřijde takto přesná; při vypršení se přesto zapíše nejlepší získaná — zkontrolujte <prefix>Acc
+= Hide the coordinates
+: Skrýt souřadnice
+= Lat and Lon are stored as sensitive: never shown in the run log, left out of exports, and anything built from them is hidden too. Leave off when a task puts the position into a file name or a link
+: Lat a Lon se ukládají jako citlivé: nikdy se nezobrazí v protokolu spuštění, vynechají se z exportů a skryje se i vše, co se z nich sestaví. Nechte vypnuté, když úloha vkládá polohu do názvu souboru nebo do odkazu
+= Speed Test
+: Test rychlosti
+= Measure download/upload throughput over a chosen transport. Pins its own network, so a mobile test runs with WiFi still connected — WiFi never has to be switched off
+: Změří propustnost stahování/odesílání přes zvolený přenos. Připne si vlastní síť, takže mobilní test běží i s připojenou Wi-Fi — Wi-Fi není nikdy třeba vypínat
+= Transport
+: Přenos
+= cellular = the SIM carrying data; auto = current default route
+: cellular = SIM přenášející data; auto = aktuální výchozí trasa
+= Direction
+: Směr
+= default: both
+: výchozí: both
+= Seconds per leg
+: Sekundy na směr
+= default 10 — the CLOCK is the limiter, as in Ookla; the size cap is only a runaway guard
+: výchozí 10 — omezením je ČAS, jako u Ookla; strop velikosti je jen pojistka proti zacyklení
+= Max MB per leg
+: Max. MB na směr
+= default 4000 — a runaway guard, not a target. Set it low only if you want to cap data; a cap that binds first ends the leg mid-ramp and under-reports
+: výchozí 4000 — pojistka proti zacyklení, ne cíl. Nastavte nízko, jen pokud chcete omezit data; strop, který zasáhne dřív, ukončí směr uprostřed náběhu a hlásí nižší hodnotu
+= Parallel streams
+: Paralelní proudy
+= default 8 — one TCP stream is capped by window/RTT and under-reports a fast link; several fill the pipe the way real use does
+: výchozí 8 — jeden proud TCP je omezen oknem/RTT a rychlé spojení podhodnotí; několik jich vytíží linku tak jako skutečné používání
+= default SPD_ — live progress lands in %SPD_Cur, %SPD_Avg, %SPD_Peak, %SPD_Pct, %SPD_Phase; results in %SPD_DownAvg, %SPD_UpAvg, %SPD_DownPeak, %SPD_UpPeak, %SPD_DownMs
+: výchozí SPD_ — průběžný stav jde do %SPD_Cur, %SPD_Avg, %SPD_Peak, %SPD_Pct, %SPD_Phase; výsledky do %SPD_DownAvg, %SPD_UpAvg, %SPD_DownPeak, %SPD_UpPeak, %SPD_DownMs
+= Ignore first (ms)
+: Ignorovat začátek (ms)
+= default 2000 — TCP slow-start is excluded from the reported average; the un-excluded figure is kept in %SPD_DownRaw
+: výchozí 2000 — pomalý start TCP se z hlášeného průměru vylučuje; hodnota bez vyloučení se uchová v %SPD_DownRaw
+= Download URL
+: Adresa URL pro stahování
+= default: speed.cloudflare.com (anycast — routing already picks the nearest PoP), with reachability fallbacks
+: výchozí: speed.cloudflare.com (anycast — směrování už vybere nejbližší PoP), se záložními cíli pro případ nedostupnosti
+= Upload URL
+: Adresa URL pro odesílání
+= default: speed.cloudflare.com
+: výchozí: speed.cloudflare.com
+= Cancel Speed Test
+: Zrušit test rychlosti
+= Abort a running speed test immediately. The calling task still restores WiFi and the data SIM — this only stops the transfer
+: Okamžitě přeruší běžící test rychlosti. Volající úloha i tak obnoví Wi-Fi a datovou SIM — toto zastaví jen přenos
+= Set Data SIM
+: Nastavit datovou SIM
+= Point mobile data at a SIM slot (0 = SIM1, 1 = SIM2). Needs Shizuku — the switch goes through a privileged telephony call
+: Nasměruje mobilní data na slot SIM (0 = SIM1, 1 = SIM2). Vyžaduje Shizuku — přepnutí probíhá privilegovaným voláním telefonie
+= SIM slot
+: Slot SIM
+= 0 = SIM1, 1 = SIM2 — addressed by slot because subscription ids change on every re-insertion
+: 0 = SIM1, 1 = SIM2 — adresováno slotem, protože ID předplatného se mění při každém novém vložení
+= Settle (ms)
+: Ustálení (ms)
+= default 3000 — wait for the modem to attach before measuring, or the first samples time the handover
+: výchozí 3000 — před měřením počkat, až se modem připojí, jinak první vzorky měří přepínání
+= Store previous slot in
+: Uložit předchozí slot do
+= variable (default: SIM_Previous) — use it to restore the original SIM afterwards
+: proměnná (výchozí: SIM_Previous) — použijte ji k pozdějšímu obnovení původní SIM
+= Read SIMs
+: Číst SIM
+= Publish the active SIM slots — carrier name, subscription id, and which slot currently carries data
+: Zveřejní aktivní sloty SIM — název operátora, ID předplatného a který slot právě přenáší data
+= default SIM_ — writes %SIM_Count, %SIM_0Name, %SIM_0Sub, %SIM_1Name, %SIM_1Sub, %SIM_DataSlot
+: výchozí SIM_ — zapisuje %SIM_Count, %SIM_0Name, %SIM_0Sub, %SIM_1Name, %SIM_1Sub, %SIM_DataSlot
+= SIM Status
+: Stav SIM
+= Read one SIM slot's state: SIM present, operator, service state, signal and roaming
+: Přečte stav jednoho slotu SIM: přítomnost SIM, operátora, stav služby, signál a roaming
+= 0 = SIM1, 1 = SIM2
+: 0 = SIM1, 1 = SIM2
+= default sim — writes %sim_present, %sim_state, %sim_operator, %sim_service (in_service / out_of_service / emergency_only / power_off), %sim_dbm, %sim_level (0–4), %sim_roaming, %sim_sub, %sim_number (empty when the card does not carry it), %sim_name (the SIM's name), %sim_enabled (false = switched off in the SIM settings)
+: výchozí sim — zapisuje %sim_present, %sim_state, %sim_operator, %sim_service (in_service / out_of_service / emergency_only / power_off), %sim_dbm, %sim_level (0–4), %sim_roaming, %sim_sub, %sim_number (prázdné, když ho karta nenese), %sim_name (název SIM), %sim_enabled (false = vypnuto v nastavení SIM)
+= Run USSD
+: Spustit USSD
+= Send a USSD code from a SIM slot and store the network's answer — call forwarding (*#21#), credit, any operator code
+: Odešle kód USSD ze slotu SIM a uloží odpověď sítě — přesměrování hovorů (*#21#), kredit, jakýkoli kód operátora
+= USSD code
+: Kód USSD
+= *#21#
+: *#21#
+= default ussd — the network's answer text
+: výchozí ussd — text odpovědi sítě
+= default 30, max 55
+: výchozí 30, max. 55
+= Install Package
+: Nainstalovat balíček aplikace
+= Install or update an APK from a file — silently where Android allows it (an update of this app, or of an app this app installed before). An update of this app restarts it and then runs the report task
+: Nainstaluje nebo aktualizuje APK ze souboru — tiše tam, kde to Android dovolí (aktualizace této aplikace nebo aplikace, kterou tato aplikace dříve nainstalovala). Aktualizace této aplikace ji restartuje a pak spustí úlohu s hlášením výsledku
+= APK file
+: Soubor APK
+= File name for the kept copy
+: Název souboru uchované kopie
+= default: the file's own name
+: výchozí: vlastní název souboru
+= Keep a copy in
+: Uchovat kopii v
+= default /sdcard/tmp; - keeps none. An existing file is never overwritten
+: výchozí /sdcard/tmp; - neuchová žádnou. Existující soubor se nikdy nepřepíše
+= Reinstall the same build
+: Přeinstalovat stejné sestavení
+= off: a build that is already installed is refused
+: vypnuto: sestavení, které už je nainstalované, se odmítne
+= Route
+: Cesta
+= auto: on a rooted phone another app is installed through root, with no confirmation; session: never use root. Writes %pi_route
+: auto: na rootovaném telefonu se jiná aplikace instaluje přes root, bez potvrzení; session: nikdy nepoužít root. Zapisuje %pi_route
+= Start the app afterwards
+: Poté aplikaci spustit
+= an update stops the app it replaces; writes %pi_started (true/false) and %pi_start_message. Not for this app, which restarts by itself
+: aktualizace zastaví aplikaci, kterou nahrazuje; zapisuje %pi_started (true/false) a %pi_start_message. Neplatí pro tuto aplikaci, která se restartuje sama
+= Task to run after a self-update
+: Úloha spuštěná po vlastní aktualizaci
+= runs once this app has restarted; gets every param:<name> argument and the result variables as locals
+: spustí se, jakmile se tato aplikace restartuje; dostane každý argument param:<name> a výsledné proměnné jako místní
+= default pi — writes %pi_ok (true/false), %pi_message, %pi_package, %pi_label, %pi_version, %pi_old_version, %pi_self, %pi_kept
+: výchozí pi — zapisuje %pi_ok (true/false), %pi_message, %pi_package, %pi_label, %pi_version, %pi_old_version, %pi_self, %pi_kept
+= default 180, max 280
+: výchozí 180, max. 280
+= Import Bundle
+: Importovat balíček
+= Import an RuleDeck bundle file: projects merged by name, same-name items overwritten in place. Overwritten profiles keep their on/off state; new profiles arrive off
+: Importuje soubor balíčku RuleDeck: projekty se slučují podle názvu, položky se stejným názvem se přepíší na místě. Přepsané profily si ponechají stav zapnuto/vypnuto; nové profily přicházejí vypnuté
+= Bundle file (JSON)
+: Soubor balíčku (JSON)
+= Switch the bundle's profiles on
+: Zapnout profily z balíčku
+= every profile the bundle carries, each under the checks its own switch runs; off: a new profile stays off
+: každý profil, který balíček obsahuje, po kontrolách, které provádí jeho vlastní přepínač; vypnuto: nový profil zůstane vypnutý
+= default wi — writes %wi_ok, %wi_message, %wi_tasks, %wi_profiles, %wi_scenes, %wi_variables, %wi_projects, %wi_warnings, %wi_new_profiles, %wi_profile_report (● on, ○ off, ✗ refused), %wi_refused
+: výchozí wi — zapisuje %wi_ok, %wi_message, %wi_tasks, %wi_profiles, %wi_scenes, %wi_variables, %wi_projects, %wi_warnings, %wi_new_profiles, %wi_profile_report (● zapnuto, ○ vypnuto, ✗ odmítnuto), %wi_refused
+= App Version
+: Verze aplikace
+= Which build of an app is installed: version, when it was last updated, and which app installed it
+: Které sestavení aplikace je nainstalované: verze, kdy byla naposledy aktualizována a která aplikace ji nainstalovala
+= package name, or the app's name
+: název balíčku nebo název aplikace
+= default pk — writes %pk_ok, %pk_message, %pk_package, %pk_label, %pk_version, %pk_code, %pk_updated, %pk_installer
+: výchozí pk — zapisuje %pk_ok, %pk_message, %pk_package, %pk_label, %pk_version, %pk_code, %pk_updated, %pk_installer
+= List Workspace
+: Vypsat pracovní prostor
+= This workspace's projects, profiles or tasks as text, split into pages short enough to send as messages
+: Projekty, profily nebo úlohy tohoto pracovního prostoru jako text, rozdělený na stránky dost krátké na odeslání ve zprávách
+= What to list
+: Co vypsat
+= Narrow to
+: Zúžit na
+= project · word · project word · word @ project · @ project
+: projekt · slovo · projekt slovo · slovo @ projekt · @ projekt
+= First line
+: První řádek
+= put at the top of the first page
+: vloží se na začátek první stránky
+= Page size (characters)
+: Velikost stránky (znaky)
+= default 1500
+: výchozí 1500
+= default wl — writes %wl_ok, %wl_message, %wl_count, %wl_pages and the array %wl_page
+: výchozí wl — zapisuje %wl_ok, %wl_message, %wl_count, %wl_pages a pole %wl_page
+= Find in Workspace
+: Najít v pracovním prostoru
+= The one task or profile a typed name means. A name that occurs twice is refused with the projects it occurs in
+: Ta jediná úloha nebo profil, které zadaný název označuje. Název, který se vyskytuje dvakrát, se odmítne s uvedením projektů, ve kterých je
+= What to find
+: Co najít
+= name, or name @ project
+: název, nebo název @ projekt
+= default wf — writes %wf_ok, %wf_message, %wf_id, %wf_name, %wf_project, %wf_enabled
+: výchozí wf — zapisuje %wf_ok, %wf_message, %wf_id, %wf_name, %wf_project, %wf_enabled
+= Switch Profile
+: Přepnout profil
+= Profile Status for a typed name: the profile may be given as name @ project, and the outcome comes back in variables
+: Stav profilu pro zadaný název: profil lze zadat jako název @ projekt a výsledek se vrátí v proměnných
+= default wp — writes %wp_ok, %wp_message, %wp_name, %wp_project, %wp_was, %wp_now
+: výchozí wp — zapisuje %wp_ok, %wp_message, %wp_name, %wp_project, %wp_was, %wp_now
+= Call Provider
+: Zavolat poskytovatele
+= Call another app's content provider method (e.g. 白い熊 GNU Jami's or 白い熊 メッセージ's bridge methods) and spread its answer into variables
+: Zavolá metodu poskytovatele obsahu jiné aplikace (např. metody mostu 白い熊 GNU Jami nebo 白い熊 メッセージ) a rozloží její odpověď do proměnných
+= Provider authority
+: Autorita poskytovatele
+= shiroikuma.jami.automation
+: shiroikuma.jami.automation
+= bridge_send_text
+: bridge_send_text
+= Argument
+: Argument
+= optional String argument
+: volitelný argument typu String
+= Extra 1 key
+: Klíč extra 1
+= account
+: account
+= Extra 1 value
+: Hodnota extra 1
+= the account id
+: ID účtu
+= Extra 1 type
+: Typ extra 1
+= blank = String; array = a String[] of |-separated items
+: prázdné = String; array = String[] z položek oddělených |
+= Extra 2 key
+: Klíč extra 2
+= conversation
+: conversation
+= Extra 2 value
+: Hodnota extra 2
+= the conversation id
+: ID konverzace
+= Extra 2 type
+: Typ extra 2
+= Extra 3 key
+: Klíč extra 3
+= text
+: text
+= Extra 3 value
+: Hodnota extra 3
+= the message
+: zpráva
+= Extra 3 type
+: Typ extra 3
+= Extra 4 key
+: Klíč extra 4
+= Extra 4 value
+: Hodnota extra 4
+= Extra 4 type
+: Typ extra 4
+= Extra 5 key
+: Klíč extra 5
+= Extra 5 value
+: Hodnota extra 5
+= Extra 5 type
+: Typ extra 5
+= Extra 6 key
+: Klíč extra 6
+= Extra 6 value
+: Hodnota extra 6
+= Extra 6 type
+: Typ extra 6
+= Extra 7 key
+: Klíč extra 7
+= Extra 7 value
+: Hodnota extra 7
+= Extra 7 type
+: Typ extra 7
+= Extra 8 key
+: Klíč extra 8
+= Extra 8 value
+: Hodnota extra 8
+= Extra 8 type
+: Typ extra 8
+= Lend files / URIs
+: Zapůjčit soubory / URI
+= content:// URIs or local file paths, |-separated; read access is granted to the provider's app for this call
+: URI content:// nebo místní cesty k souborům oddělené |; aplikace poskytovatele dostane pro toto volání přístup ke čtení
+= Extra carrying the lent URI(s)
+: Extra nesoucí zapůjčená URI
+= default uri (Messēji: part_uris)
+: výchozí uri (Messēji: part_uris)
+= Send them as a String[]
+: Poslat jako String[]
+= on for Messēji's part_uris even with one picture; several URIs always go as a String[]
+: zapnuto pro part_uris aplikace Messēji i s jediným obrázkem; více URI jde vždy jako String[]
+= Keep Awake
+: Nenechat usnout
+= Keep the CPU awake until this run ends, so that waits and time limits run in real time while the phone sleeps
+: Nenechá procesor usnout, dokud tento běh neskončí, takže čekání a časové limity běží v reálném čase, i když telefon spí
+= Seconds at most
+: Nejvýše sekund
+= default 300, at most 3600 — asking again replaces the limit; 0 lets the phone sleep again at once
+: výchozí 300, nejvýše 3600 — nové zadání limit nahradí; 0 nechá telefon hned znovu usnout
+= Run a shell command through Shizuku or as root, and keep its output. Root mode needs the switch “Allow tasks to run commands as root” on this phone
+: Spustí příkaz shellu přes Shizuku nebo jako root a uchová jeho výstup. Režim root vyžaduje v tomto telefonu zapnutý přepínač „Povolit úlohám spouštět příkazy jako root“
+= Run as
+: Spustit jako
+= shizuku (default) — the Android shell user, through Shizuku; root — through su on a rooted phone
+: shizuku (výchozí) — uživatel shell Androidu, přes Shizuku; root — přes su na rootovaném telefonu
+= Seconds to wait
+: Sekundy čekání
+= root only: default 50, at most 600 — start long-running work detached (nohup … >/dev/null 2>&1 &)
+: jen root: výchozí 50, nejvýše 600 — dlouho běžící práci spouštějte odpojeně (nohup … >/dev/null 2>&1 &)
+= Ask Termux to run an approved script from ~/.termux/tasker and keep its output
+: Požádá Termux o spuštění schváleného skriptu z ~/.termux/tasker a uchová jeho výstup
+= Run Termux Shell
+: Spustit shell Termuxu
+= Run a command line inside Termux, as Termux, and keep its output. Needs the switch “Allow tasks to run commands in Termux” on this phone
+: Spustí příkazový řádek uvnitř Termuxu, jako Termux, a uchová jeho výstup. Vyžaduje v tomto telefonu zapnutý přepínač „Povolit úlohám spouštět příkazy v Termuxu“
+= as typed at Termux's prompt — its programs are found without a path, and a script may lie anywhere
+: tak, jak byste ho napsali do výzvy Termuxu — jeho programy se najdou bez cesty a skript může ležet kdekoli
+= Read ~/.profile first
+: Nejdřív načíst ~/.profile
+= takes PATH and everything else from Termux's ~/.profile; off = Termux's default environment
+: převezme PATH a vše ostatní z ~/.profile Termuxu; vypnuto = výchozí prostředí Termuxu
+= default Termux's home
+: výchozí domovský adresář Termuxu
+= default 50, at most 600 — start long-running work detached (nohup … >/dev/null 2>&1 &)
+: výchozí 50, nejvýše 600 — dlouho běžící práci spouštějte odpojeně (nohup … >/dev/null 2>&1 &)
+= Run in a command window
+: Spustit v příkazovém okně
+= runs it in a terminal session of Termux, brought to the front, so that it can be watched
+: spustí to v terminálové relaci Termuxu, přenesené do popředí, aby to bylo možné sledovat
+= shows the command, what it prints and how it ended in a window over the screen, until the window is closed
+: zobrazí příkaz, jeho výstup a způsob ukončení v okně přes obrazovku, dokud okno nezavřete
+= Do not flash the output
+: Nezobrazovat výstup jako hlášení
+= off = what the command printed, and its errors, are flashed when it ends
+: vypnuto = výstup příkazu a jeho chyby se po skončení zobrazí jako hlášení
+= off = what the command printed, and its errors, are flashed when it ends — never while the command window is shown
+: vypnuto = výstup příkazu a jeho chyby se po skončení zobrazí jako hlášení — nikdy, když je zobrazeno příkazové okno
+= shows the command, what it prints as it prints it, and how it ended in a window over the screen, until the window is closed
+: zobrazí příkaz, jeho výstup průběžně, jak vzniká, a způsob ukončení v okně přes obrazovku, dokud okno nezavřete
+= Full screen in Termux
+: Celá obrazovka v Termuxu
+= with the command window on: run in a terminal session of Termux instead of our window
+: při zapnutém příkazovém okně: spustit v terminálové relaci Termuxu místo v našem okně
+= Off: Termux runs the command unseen, and our window shows what it prints while it runs.
+: Vypnuto: Termux spustí příkaz skrytě a naše okno zobrazuje jeho výstup, dokud běží.
+= Our window only displays. A command that asks for something — a password, a yes or no — cannot be answered there and waits until its time limit; switch this on for such a command.
+: Naše okno jen zobrazuje. Příkaz, který se na něco ptá — heslo, ano či ne — tam nemůže dostat odpověď a čeká až do časového limitu; pro takový příkaz tento přepínač zapněte.
+= On: the command runs in a terminal session of Termux, which comes to the front and can be typed into. The session stays open until Enter is pressed there.
+: Zapnuto: příkaz běží v terminálové relaci Termuxu, která přejde do popředí a lze do ní psát. Relace zůstane otevřená, dokud v ní nestisknete Enter.
+= This switch does nothing while “Run in a command window” is off.
+: Tento přepínač nic nedělá, dokud je „Spustit v příkazovém okně“ vypnuté.
+= Set Task Alarm
+: Nastavit budík úlohy
+= Run a task at one moment, by an exact alarm that wakes a sleeping phone at the second and survives a restart of the app and a reboot
+: Spustí úlohu v jednom okamžiku pomocí přesného budíku, který probudí spící telefon na sekundu přesně a přečká restart aplikace i restart telefonu
+= Task to run
+: Úloha ke spuštění
+= Its project
+: Její projekt
+= only when the task's name alone is not unique
+: jen když samotný název úlohy není jednoznačný
+= Alarm name
+: Název budíku
+= default: the task's name — setting a name again replaces its alarm
+: výchozí: název úlohy — nové nastavení se stejným názvem nahradí jeho budík
+= Moment (epoch milliseconds)
+: Okamžik (milisekundy epochy)
+= what Add to Date/Time writes; a moment already past runs the task within the minute
+: to, co zapisuje „Přičíst k datu/času“; okamžik, který už uplynul, spustí úlohu do minuty
+= Or: seconds from now
+: Nebo: sekundy od teď
+= used when the moment is empty
+: použije se, když je okamžik prázdný
+= Variable for the moment
+: Proměnná pro okamžik
+= optional — receives the moment in epoch milliseconds
+: volitelné — dostane okamžik v milisekundách epochy
+= Cancel Task Alarm
+: Zrušit budík úlohy
+= Forget the task alarm set under a name. Nothing waiting under it is not an error
+: Zapomene budík úlohy nastavený pod daným názvem. Když pod ním nic nečeká, není to chyba
+= optional — true when an alarm was waiting, false otherwise
+: volitelné — true, když budík čekal, jinak false
+= Runs a task at one moment by an exact alarm of its own, which wakes a sleeping phone and survives a restart.
+: Spustí úlohu v jednom okamžiku vlastním přesným budíkem, který probudí spící telefon a přečká restart.
+= Forgets a task alarm set under a key.
+: Zapomene budík úlohy nastavený pod daným klíčem.

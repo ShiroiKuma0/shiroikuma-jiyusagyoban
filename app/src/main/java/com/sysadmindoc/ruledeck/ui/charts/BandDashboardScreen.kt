@@ -254,12 +254,13 @@ internal fun SyncHeader(
 
             state.status?.takeIf { it.lostSec > 0 }?.let {
                 Text(
-                    if (lang == BandLanguage.EN) {
-                        BandText.lostWarning.en
-                            .format(it.lostSec / 3600.0, BandText.streams(it.lostStreams, lang))
-                    } else {
+                    // Japanese puts the streams first; English and Czech put the hours first.
+                    if (lang == BandLanguage.JA) {
                         BandText.lostWarning.ja
                             .format(BandText.streams(it.lostStreams, lang), it.lostSec / 3600.0)
+                    } else {
+                        BandText.lostWarning[lang]
+                            .format(it.lostSec / 3600.0, BandText.streams(it.lostStreams, lang))
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = ChartPalette.BAND_CRITICAL,

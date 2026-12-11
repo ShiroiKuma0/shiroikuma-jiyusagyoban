@@ -78,7 +78,7 @@ object BandMonths {
      * rather than inventing an era name.
      */
     fun yearLabel(ym: YearMonth, lang: BandLanguage): String {
-        if (lang == BandLanguage.EN) return ym.year.toString()
+        if (lang != BandLanguage.JA) return ym.year.toString()
         return runCatching {
             val jd = JapaneseDate.from(ym.atDay(1))
             val era = (jd.era as JapaneseEra).getDisplayName(TextStyle.FULL, Locale.JAPAN)
@@ -87,13 +87,13 @@ object BandMonths {
         }.getOrElse { "${ym.year}年" }
     }
 
-    /** `八月` / `August`. */
-    fun monthLabel(ym: YearMonth, lang: BandLanguage): String =
-        if (lang == BandLanguage.EN) {
-            ym.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-        } else {
-            kanjiNumber(ym.monthValue) + "月"
-        }
+    /** `八月` / `August` / `Srpen` (the nominative, as a heading takes it). */
+    fun monthLabel(ym: YearMonth, lang: BandLanguage): String = when (lang) {
+        BandLanguage.EN -> ym.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+        BandLanguage.CS -> ym.month.getDisplayName(TextStyle.FULL_STANDALONE, CZECH)
+            .replaceFirstChar { it.titlecase(CZECH) }
+        BandLanguage.JA -> kanjiNumber(ym.monthValue) + "月"
+    }
 
     /** The month a `yyyyMMdd` key falls in, or null when the key is not a date. */
     fun ofDateKey(key: Long): YearMonth? = runCatching {

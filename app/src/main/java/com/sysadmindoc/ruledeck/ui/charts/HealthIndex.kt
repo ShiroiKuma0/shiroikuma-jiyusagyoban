@@ -144,12 +144,12 @@ object HealthIndex {
 
     /** The word for a 0–100, or an em dash when there is nothing to band. */
     fun bandOf(score: Int?): Loc = when (score?.let(::step)) {
-        null -> Loc("—", "—")
-        1 -> Loc("Excellent", "とても良い")
-        2 -> Loc("Good", "良い")
-        3 -> Loc("Standard", "標準")
-        4 -> Loc("Low", "低い")
-        else -> Loc("Very low", "とても低い")
+        null -> Loc("—", "—", "—")
+        1 -> Loc("Excellent", "とても良い", "Výborné")
+        2 -> Loc("Good", "良い", "Dobré")
+        3 -> Loc("Standard", "標準", "Standardní")
+        4 -> Loc("Low", "低い", "Nízké")
+        else -> Loc("Very low", "とても低い", "Velmi nízké")
     }
 
     /**
@@ -329,52 +329,85 @@ object HealthIndex {
     fun compute(inputs: HealthIndexInputs): HealthIndexResult {
         val components = listOf(
             component(
-                "resting_hr", Loc("Resting heart rate", "安静時心拍"), inputs.restingHr, "bpm",
+                "resting_hr", Loc(
+                    "Resting heart rate",
+                    "安静時心拍",
+                    "Klidová tepová frekvence",
+                ), inputs.restingHr, "bpm",
                 W_RESTING_HR,
                 Loc(
                     "Jensen's decades: below 50 bpm = 85–100 · 50s 70–85 · 60s 55–70 · 70s 40–55 · 80s 0–40",
                     "Jensen の10拍区分：50 bpm 未満 = 85〜100 ／ 50台 70〜85 ／ 60台 55〜70 ／ 70台 40〜55 ／ 80台 0〜40",
+                    "Jensenovy desítky: pod 50 tepů/min = 85–100 · 50–59 70–85 · 60–69 55–70 · 70–79 40–55 " +
+                        "· 80–89 0–40",
                 ),
-                Loc("no heart rate during sleep", "睡眠中の心拍がありません"),
+                Loc("no heart rate during sleep", "睡眠中の心拍がありません", "žádná tepová frekvence během spánku"),
                 grade = RecoveryReference::lowestHrStep,
             ) { restingHrScore(it) },
             component(
-                "stability", Loc("Heart-rate stability", "心拍安定性"), inputs.hrIqr, "bpm",
+                "stability", Loc(
+                    "Heart-rate stability",
+                    "心拍安定性",
+                    "Stabilita tepové frekvence",
+                ), inputs.hrIqr, "bpm",
                 W_STABILITY,
                 Loc(
                     "inter-quartile range 4 bpm or below = 100 · 25 bpm = 0",
                     "四分位範囲 4 bpm 以下 = 100 ／ 25 bpm = 0",
+                    "mezikvartilové rozpětí 4 tepy/min nebo méně = 100 · 25 tepů/min = 0",
                 ),
-                Loc("not enough heart rate during sleep", "睡眠中の心拍が足りません"),
+                Loc(
+                    "not enough heart rate during sleep",
+                    "睡眠中の心拍が足りません",
+                    "málo údajů o tepové frekvenci během spánku",
+                ),
             ) { ramp(it, best = IQR_BEST, worst = IQR_WORST) },
             component(
-                "spo2", Loc("Blood oxygen", "血中酸素"), inputs.spo2Low, "%", W_SPO2,
+                "spo2", Loc("Blood oxygen", "血中酸素", "Okysličení krve"), inputs.spo2Low, "%", W_SPO2,
                 Loc(
                     "96 % or above = 85–100 · 95 % 70–85 · 93–94 % 55–70 · 90–92 % 40–55 · below 90 % 0–40",
                     "96 % 以上 = 85〜100 ／ 95 % 70〜85 ／ 93〜94 % 55〜70 ／ 90〜92 % 40〜55 ／ 90 % 未満 0〜40",
+                    "96 % a více = 85–100 · 95 % 70–85 · 93–94 % 55–70 · 90–92 % 40–55 · pod 90 % 0–40",
                 ),
-                Loc("no blood-oxygen readings", "血中酸素の測定がありません"),
+                Loc("no blood-oxygen readings", "血中酸素の測定がありません", "žádná měření okysličení krve"),
                 grade = RecoveryReference::spo2Step,
             ) { spo2Score(it) },
             sleepComponent(inputs),
             component(
-                "steps", Loc("Steps", "歩数"), inputs.steps, "歩", W_STEPS,
+                "steps", Loc("Steps", "歩数", "Kroky"), inputs.steps, "歩", W_STEPS,
                 Loc(
                     "7 500 steps or above = 100 · 3 000 = 0 (no bonus above 7 500)",
                     "7,500 歩以上 = 100 ／ 3,000 歩 = 0（7,500 歩を超えても加点なし）",
+                    "7 500 kroků a více = 100 · 3 000 = 0 (nad 7 500 žádný bonus)",
                 ),
-                Loc("no step records", "歩数の記録がありません"),
+                Loc("no step records", "歩数の記録がありません", "žádné záznamy kroků"),
             ) { stepsScore(it) },
             bloodPressureComponent(inputs),
             component(
-                "hrv", Loc("HRV (RMSSD)", "心拍変動（RMSSD）"), inputs.hrvMs, "ms", W_HRV,
-                Loc("45 ms or above = 100 · 15 ms = 0", "45 ms 以上 = 100 ／ 15 ms = 0"),
-                Loc("no beat-to-beat intervals last night", "昨夜の拍間隔がありません"),
+                "hrv", Loc("HRV (RMSSD)", "心拍変動（RMSSD）", "HRV (RMSSD)"), inputs.hrvMs, "ms", W_HRV,
+                Loc(
+                    "45 ms or above = 100 · 15 ms = 0",
+                    "45 ms 以上 = 100 ／ 15 ms = 0",
+                    "45 ms a více = 100 · 15 ms = 0",
+                ),
+                Loc(
+                    "no beat-to-beat intervals last night",
+                    "昨夜の拍間隔がありません",
+                    "za minulou noc žádné intervaly mezi údery",
+                ),
             ) { hrvScore(it) },
             component(
-                "pwv", Loc("Arterial stiffness", "動脈硬化度"), inputs.pwv, "m/s", W_PWV,
-                Loc("below 8 m/s = 100 · 10 m/s = 0 (Huawei's bands)", "8 m/s 未満 = 100 ／ 10 m/s = 0（Huawei の区分）"),
-                Loc("no measurement in the last 30 days", "過去 30 日に測定がありません"),
+                "pwv", Loc("Arterial stiffness", "動脈硬化度", "Tuhost tepen"), inputs.pwv, "m/s", W_PWV,
+                Loc(
+                    "below 8 m/s = 100 · 10 m/s = 0 (Huawei's bands)",
+                    "8 m/s 未満 = 100 ／ 10 m/s = 0（Huawei の区分）",
+                    "pod 8 m/s = 100 · 10 m/s = 0 (pásma Huawei)",
+                ),
+                Loc(
+                    "no measurement in the last 30 days",
+                    "過去 30 日に測定がありません",
+                    "žádné měření za posledních 30 dní",
+                ),
             ) { pwvScore(it) },
         )
 
@@ -404,15 +437,19 @@ object HealthIndex {
         val minutes = inputs.sleepMinutes
         if (minutes == null) {
             return IndexComponent(
-                "sleep", Loc("Sleep", "睡眠"), null, "min", null, W_SLEEP,
-                SLEEP_SCALE, Loc("no recent sleep record", "直近の睡眠記録がありません"),
+                "sleep", Loc("Sleep", "睡眠", "Spánek"), null, "min", null, W_SLEEP,
+                SLEEP_SCALE, Loc("no recent sleep record", "直近の睡眠記録がありません", "žádný nedávný záznam spánku"),
             )
         }
         // Duration alone since 2026-10-25, through the NSF ladder: the deep+REM blend made this
         // component disagree with the night table's sleep column for the same night, and the
         // restorative share is graded on its own, against 白い熊's own nights, where it is shown.
         return IndexComponent(
-            "sleep", Loc("Sleep", "睡眠"), minutes.toDouble(), "min", sleepScore(minutes.toDouble()), W_SLEEP,
+            "sleep", Loc(
+                "Sleep",
+                "睡眠",
+                "Spánek",
+            ), minutes.toDouble(), "min", sleepScore(minutes.toDouble()), W_SLEEP,
             SLEEP_SCALE, step = RecoveryReference.sleepStep(minutes.toDouble()),
         )
     }
@@ -421,15 +458,21 @@ object HealthIndex {
     private fun bloodPressureComponent(inputs: HealthIndexInputs): IndexComponent {
         val sys = inputs.bpSystolic
         val dia = inputs.bpDiastolic
-        val label = Loc("Blood pressure", "血圧")
+        val label = Loc("Blood pressure", "血圧", "Krevní tlak")
         val scale = Loc(
             "ESH: below 120/80 = 85–100 · 120–129/80–84 70–85 · 130–139/85–89 55–70 · 140–159/90–99 40–55 · 160/100 or more 0–40, the worse of the two counting",
             "ESH：120/80 未満 = 85〜100 ／ 120〜129/80〜84 70〜85 ／ 130〜139/85〜89 55〜70 ／ 140〜159/90〜99 40〜55 ／ 160/100 以上 0〜40。上と下の悪い方で採点",
+            "ESH: pod 120/80 = 85–100 · 120–129/80–84 70–85 · 130–139/85–89 55–70 · 140–159/90–99 40–55 · " +
+                "160/100 a více 0–40, počítá se horší z obou hodnot",
         )
         if (sys == null || dia == null) {
             return IndexComponent(
                 "blood_pressure", label, null, "mmHg", null, W_BLOOD_PRESSURE, scale,
-                Loc("no cuff reading in the last 7 days", "過去 7 日に血圧の測定がありません"),
+                Loc(
+                    "no cuff reading in the last 7 days",
+                    "過去 7 日に血圧の測定がありません",
+                    "žádné měření manžetou za posledních 7 dní",
+                ),
             )
         }
         return IndexComponent(
@@ -465,5 +508,6 @@ object HealthIndex {
     private val SLEEP_SCALE = Loc(
         "NSF / AASM: 7–9 h = 85–100 · 9–10 h 70–85 · 6–7 h 55–70 · 5–6 h and 10–11 h 40–55 · beyond 0–40",
         "NSF・AASM：7〜9 時間 = 85〜100 ／ 9〜10 時間 70〜85 ／ 6〜7 時間 55〜70 ／ 5〜6 時間と 10〜11 時間 40〜55 ／ それ以外 0〜40",
+        "NSF / AASM: 7–9 h = 85–100 · 9–10 h 70–85 · 6–7 h 55–70 · 5–6 h a 10–11 h 40–55 · jinak 0–40",
     )
 }

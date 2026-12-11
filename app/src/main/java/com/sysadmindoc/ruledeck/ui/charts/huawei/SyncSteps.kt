@@ -16,7 +16,7 @@ internal object SyncSteps {
         "counting", "reading", "writing", "sleep", "dictionary", "ecg",
     )
     val WORKOUTS = listOf("starting", "connecting", "handshake", "device", "listing", "workouts")
-    val STEP_OF = com.sysadmindoc.ruledeck.ui.charts.Loc("step %d / %d", "段階 %d / %d")
+    val STEP_OF = com.sysadmindoc.ruledeck.ui.charts.Loc("step %d / %d", "段階 %d / %d", "krok %d / %d")
 
     /** The run's place in [steps], 0–1, and the step it is on (1-based); null for a phase not in it. */
     fun overall(steps: List<String>, phase: String, percent: Int?): Pair<Float, Int>? {

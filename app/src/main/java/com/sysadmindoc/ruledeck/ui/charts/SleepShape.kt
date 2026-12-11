@@ -241,12 +241,12 @@ object SleepShape {
     fun rowOf(code: Char): Int = ROWS.indexOf(code).takeIf { it >= 0 } ?: ROWS.size
 
     fun labelOf(code: Char): Loc = when (code) {
-        '1' -> Loc("Deep", "深い")
-        '2' -> Loc("Light", "浅い")
-        '3' -> Loc("REM", "REM")
-        '5' -> Loc("Awake", "覚醒")
-        UNSTAGED -> Loc("Asleep, unstaged", "睡眠（段階なし）")
-        else -> Loc("Unknown", "不明")
+        '1' -> Loc("Deep", "深い", "Hluboký")
+        '2' -> Loc("Light", "浅い", "Lehký")
+        '3' -> Loc("REM", "REM", "REM")
+        '5' -> Loc("Awake", "覚醒", "Bdění")
+        UNSTAGED -> Loc("Asleep, unstaged", "睡眠（段階なし）", "Spánek bez fáze")
+        else -> Loc("Unknown", "不明", "Neznámé")
     }
 
     /**

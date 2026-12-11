@@ -636,14 +636,14 @@
 : 空欄＝ダッシュボード。次のいずれか：steps、hr、spo2、resting_hr
 = Display language
 : 表示言語
-= en-US or ja-JP. Held separately from the Hume window's setting, so switching one does not switch the other. Blank keeps whatever was set last
-: en-US または ja-JP。Humeのウィンドウの設定とは別に保持されるので、片方を切り替えてももう片方は変わりません。空欄の場合は前回の設定のままです。
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Held separately from the Hume window's setting, so switching one does not switch the other. Blank keeps whatever was set last
+: en-US または ja-JP（アプリがチェコ語のときはチェコ語で表示）。Humeのウィンドウの設定とは別に保持されるので、片方を切り替えてももう片方は変わりません。空欄の場合は前回の設定のままです。
 = Huawei watch board
 : Huaweiウォッチのボード
 = Open 健康 -- [727], the one page the whole watch is driven from: sixteen cards — sync, the report, walks, satellites, weather, watch faces, the settings and the diagnostics — each a picture over a button, in the order the watch is actually used. Tapping a card runs its task and closes the board, so it never covers the window it just opened; sync alone opens a dialog here, with the full backfill and the sync state beside it
 : 健康 -- [727] を開きます。ウォッチのすべてを操作する1枚のページで、16枚のカード（同期、レポート、ウォーキング、衛星、天気、文字盤、設定、診断）が並びます。どれもボタンの上に絵があり、ウォッチを実際に使う順に並んでいます。カードをタップするとそのタスクを実行してボードを閉じるので、開いたばかりのウィンドウを覆うことはありません。同期だけはここでダイアログを開き、完全な埋め戻しと同期の状態を並べて表示します。
-= en-US or ja-JP. Shares the setting with 健康（Huawei）, and the board's own 日本語／英語 pill rewrites it in 健康の設定 rather than behind its back. Blank keeps whatever was set last
-: en-US または ja-JP。健康（Huawei）と設定を共有し、ボード自身の「日本語／英語」ピルは、陰でこっそり変えるのではなく「健康の設定」の値を書き換えます。空欄の場合は前回の設定のままです。
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）, and the board's own language pill rewrites it in 健康の設定 rather than behind its back. Blank keeps whatever was set last
+: en-US または ja-JP（アプリがチェコ語のときはチェコ語で表示）。健康（Huawei）と設定を共有し、ボード自身の言語ピルは、陰でこっそり変えるのではなく「健康の設定」の値を書き換えます。空欄の場合は前回の設定のままです。
 = Pair Huawei watch
 : Huaweiウォッチをペアリング
 = Claim the Huawei watch for this phone — the Bluetooth pairing, the HiChain bind and the full configuration set in one run, because the Band 11 Pro gave a new companion only seconds before abandoning its flow. No Huawei account and no Huawei software. Two confirmations are needed: one on the watch (on the Band 11 Pro a plain yes/no, never a six-digit code), then Android's own dialog on the phone
@@ -704,8 +704,8 @@
 : 最初の表示範囲（分）
 = blank = 24 hours. e.g. 360 for six hours, 60 for one
 : 空欄＝24時間。例：6時間なら360、1時間なら60
-= en-US or ja-JP. Blank keeps whatever was set last; the default is en-US
-: en-US または ja-JP。空欄の場合は前回の設定のままです。既定は en-US です。
+= en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last; the default is en-US
+: en-US または ja-JP（アプリがチェコ語のときはチェコ語で表示）。空欄の場合は前回の設定のままです。既定は en-US です。
 = A setting that isn't there is stored as empty, as in Tasker.
 : 存在しない設定は、Taskerと同じく空として保存されます。
 = Put the device's current position into variables. Uses Android's own LocationManager (no Play Services); accepts a recent cached fix rather than waking GPS for a phone that has not moved

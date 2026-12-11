@@ -43,11 +43,21 @@ object BandLanguageSwitch {
 
     private const val VAR_SET = "var.set"
 
-    /** There are two languages, so "switch" needs no argument. */
-    fun other(lang: BandLanguage): BandLanguage = when (lang) {
-        BandLanguage.EN -> BandLanguage.JA
-        BandLanguage.JA -> BandLanguage.EN
-    }
+    /**
+     * The pill's next language. While the app is in Czech ([czech]) the cycle is Czech → Japanese →
+     * English → Czech; otherwise Czech is not in the rotation and the pill switches English ↔
+     * Japanese, as it always did (白い熊, 2026-12-10). See [CzechDisplay].
+     */
+    fun other(lang: BandLanguage, czech: Boolean = CzechDisplay.appIsCzech()): BandLanguage =
+        if (czech) {
+            when (lang) {
+                BandLanguage.CS -> BandLanguage.JA
+                BandLanguage.JA -> BandLanguage.EN
+                BandLanguage.EN -> BandLanguage.CS
+            }
+        } else {
+            if (lang == BandLanguage.JA) BandLanguage.EN else BandLanguage.JA
+        }
 
     /** Does this action set [variable]? */
     fun setsVariable(action: ActionSpec, variable: String): Boolean =
@@ -133,11 +143,14 @@ object BandLanguageSwitch {
                 Loc(
                     "No task sets %$variable — expected $SETTINGS_TASK.",
                     "%$variable を設定するタスクがありません。$SETTINGS_TASK のはずです。",
+                    "Žádná úloha nenastavuje %$variable — měla by to být $SETTINGS_TASK.",
                 )
             } else {
                 Loc(
                     "${candidates.size} tasks set %$variable — cannot tell which is the setting.",
                     "%$variable を設定するタスクが ${candidates.size} 個あります。どれが設定か判断できません。",
+                    "Proměnnou %$variable nastavuje více úloh (${candidates.size}) — nelze určit, která z " +
+                        "nich je nastavení.",
                 )
             },
         )
@@ -164,12 +177,17 @@ object BandLanguageSwitch {
                     Loc(
                         "${task.name} did not finish${why?.let { " — $it" }.orEmpty()}",
                         "${task.name} が完了しませんでした${why?.let { "— $it" }.orEmpty()}",
+                        "Úloha ${task.name} nebyla dokončena${why?.let { " — $it" }.orEmpty()}",
                     ),
                 )
             }
         } catch (e: Exception) {
             val why = e.message ?: e.javaClass.simpleName
-            Outcome.Failed(Loc("Could not switch language — $why", "言語を切り替えられませんでした — $why"))
+            Outcome.Failed(Loc(
+                "Could not switch language — $why",
+                "言語を切り替えられませんでした — $why",
+                "Jazyk se nepodařilo přepnout — $why",
+            ))
         }
     }
 }

@@ -54,15 +54,19 @@ import java.time.format.DateTimeFormatter
  * poorly).
  */
 object HuaweiPwaText {
-    val title = Loc("Pulse-Wave Arrhythmia", "脈波の不整脈")
-    val headline = Loc("%d in 7 days", "7 日で %d 回")
-    val normal = Loc("no abnormality", "異常なし")
-    val abnormal = Loc("not normal", "異常あり")
-    val counts = Loc("no abnormality %d · not normal %d · last %s", "異常なし %d · 異常あり %d · 最新 %s")
-    val lastWeek = Loc("Last 7 days", "直近 7 日")
-    val byDay = Loc("Every check", "全件")
-    val dayLine = Loc("%d checks", "%d 回")
-    val code = Loc("result %d", "結果 %d")
+    val title = Loc("Pulse-Wave Arrhythmia", "脈波の不整脈", "Arytmie podle pulzní vlny")
+    val headline = Loc("%d in 7 days", "7 日で %d 回", "%d za 7 dní")
+    val normal = Loc("no abnormality", "異常なし", "bez abnormalit")
+    val abnormal = Loc("not normal", "異常あり", "není v normě")
+    val counts = Loc(
+        "no abnormality %d · not normal %d · last %s",
+        "異常なし %d · 異常あり %d · 最新 %s",
+        "bez abnormalit %d · není v normě %d · naposledy %s",
+    )
+    val lastWeek = Loc("Last 7 days", "直近 7 日", "Posledních 7 dní")
+    val byDay = Loc("Every check", "全件", "Všechny kontroly")
+    val dayLine = Loc("%d checks", "%d 回", "kontroly: %d")
+    val code = Loc("result %d", "結果 %d", "výsledek %d")
     val what = Loc(
         "The HUAWEI WATCH D3 looks at your pulse with its green light, at intervals — about "
             + "every ten minutes on the night of 2026-10-17 (Health's Automatic arrhythmia detection), and judges each look "
@@ -70,6 +74,10 @@ object HuaweiPwaText {
         "HUAWEI WATCH D3 が緑の光で脈を見る。2026-10-17 の夜はおよそ十分おきに（Health の"
             + "「不整脈の自動検出」）。一回ごとに時計が判定する — 規則正しいか、心房細動などの"
             + "不整脈が疑われるか。",
+        "HUAWEI WATCH D3 sleduje zeleným světlem v intervalech váš pulz — v noci na 2026-10-17 přibližně "
+            + "každých deset minut (automatická detekce arytmie v aplikaci Health) — a každé měření "
+            + "vyhodnotí přímo na hodinkách: pravidelný rytmus, nebo podezření na arytmii, například "
+            + "fibrilaci síní.",
     )
     val how = Loc(
         "The bars count the checks of each day, as on the watch; an outlined part is checks that "
@@ -77,6 +85,9 @@ object HuaweiPwaText {
             + "day. Nothing is averaged or left out.",
         "棒は一日ごとの回数で、時計と同じ。枠だけの部分が異常ありの回数で、数を上に添える。下に"
             + "全件を時刻で、日ごとに。平均も省略もしない。",
+        "Sloupce počítají kontroly každého dne, stejně jako hodinky; obrysem vyznačená část jsou kontroly, "
+            + "které nebyly v normě, s jejich počtem nad ní. Níže je každá kontrola podle času, seskupená po "
+            + "dnech. Nic se neprůměruje ani nevynechává.",
     )
     val caveat = Loc(
         "**The verdict is the watch's.** A pulse check is not an ECG: a suspected arrhythmia is a "
@@ -87,6 +98,11 @@ object HuaweiPwaText {
         "**判定は時計のもの。** 脈の確認は心電図ではない。不整脈の疑いは、時計で心電図を取り医師に"
             + "かかる理由であって、診断ではない。結果の欄はこれまで全件 0 で、時計の「異常なし」と"
             + "一致する。ほかの値の意味はまだ分からないので、0 以外は数字を添えて「異常あり」と出す。",
+        "**Verdikt vynášejí hodinky.** Kontrola pulzu není EKG: podezření na arytmii je důvodem nahrát EKG "
+            + "na hodinkách a navštívit lékaře, nikoli diagnózou. Pole výsledku má zatím u každé kontroly "
+            + "hodnotu 0, což odpovídá hlášení hodinek „žádné abnormality“; co znamenají ostatní hodnoty, "
+            + "zatím není známo, proto se každý nenulový výsledek zobrazí jako „není v normě“ i se svým "
+            + "číslem.",
     )
 }
 
@@ -215,12 +231,11 @@ fun HuaweiArrhythmiaDetailScreen(
         item("info") {
             SectionCard(accent = PWA_COLOR) {
                 SectionTitle(HuaweiPwaText.title[lang], PWA_COLOR)
-                val ja = lang.tag.startsWith("ja")
-                InfoHeading(if (ja) "これは何か" else "What it is")
+                InfoHeading(Loc("What it is", "これは何か", "Co to je")[lang])
                 InfoBody(HuaweiPwaText.what[lang])
-                InfoHeading(if (ja) "どう描いているか" else "How it is drawn")
+                InfoHeading(Loc("How it is drawn", "どう描いているか", "Jak je to vykresleno")[lang])
                 InfoBody(HuaweiPwaText.how[lang])
-                InfoHeading(if (ja) "分かっていないこと" else "What we do not know")
+                InfoHeading(Loc("What we do not know", "分かっていないこと", "Co nevíme")[lang])
                 InfoBody(HuaweiPwaText.caveat[lang])
             }
         }

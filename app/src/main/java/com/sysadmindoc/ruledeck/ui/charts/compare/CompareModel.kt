@@ -58,7 +58,7 @@ object CompareModel {
      */
     val ROWS = listOf(
         Row(
-            title = Loc("Steps", "歩数"),
+            title = Loc("Steps", "歩数", "Kroky"),
             huaweiKey = HuaweiKeys.STEPS,
             humeKey = BandMetric.STEPS_MINUTE,
             quantity = Quantity.EXTENSIVE,
@@ -69,7 +69,7 @@ object CompareModel {
             threshold = 5.0,
         ),
         Row(
-            title = Loc("Heart Rate", "心拍"),
+            title = Loc("Heart Rate", "心拍", "Tepová frekvence"),
             huaweiKey = HuaweiKeys.HEART_RATE,
             humeKey = BandMetric.HEART_RATE,
             quantity = Quantity.INTENSIVE,
@@ -82,7 +82,7 @@ object CompareModel {
             threshold = 5.0,
         ),
         Row(
-            title = Loc("Blood Oxygen", "血中酸素"),
+            title = Loc("Blood Oxygen", "血中酸素", "Okysličení krve"),
             huaweiKey = HuaweiKeys.SPO2,
             humeKey = BandMetric.SPO2,
             quantity = Quantity.INTENSIVE,

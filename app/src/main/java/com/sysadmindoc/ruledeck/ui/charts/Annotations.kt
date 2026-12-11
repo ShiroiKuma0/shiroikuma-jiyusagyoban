@@ -89,56 +89,78 @@ import com.sysadmindoc.ruledeck.ui.theme.UiRoles
  * difference of shape and not of hue.
  */
 object AnnotationText {
-    val note = Loc("Note", "覚え書き")
-    val noteAdd = Loc("Add a note", "覚え書きを付ける")
-    val noteBlankDeletes = Loc("Saving it empty deletes the note.", "空のまま保存すると消えます。")
-    val save = Loc("Save", "保存")
-    val cancel = Loc("Cancel", "取消")
-    val weightAdd = Loc("Record weight", "体重を記録")
-    val weightTitle = Loc("Body weight — %s", "体重 — %s")
-    val weightField = Loc("Weight in kg", "体重（kg）")
+    val note = Loc("Note", "覚え書き", "Poznámka")
+    val noteAdd = Loc("Add a note", "覚え書きを付ける", "Přidat poznámku")
+    val noteBlankDeletes = Loc(
+        "Saving it empty deletes the note.",
+        "空のまま保存すると消えます。",
+        "Uložením prázdné poznámky ji smažete.",
+    )
+    val save = Loc("Save", "保存", "Uložit")
+    val cancel = Loc("Cancel", "取消", "Zrušit")
+    val weightAdd = Loc("Record weight", "体重を記録", "Zapsat hmotnost")
+    val weightTitle = Loc("Body weight — %s", "体重 — %s", "Tělesná hmotnost — %s")
+    val weightField = Loc("Weight in kg", "体重（kg）", "Hmotnost v kg")
     val weightHint = Loc(
         "Saved at the date and time above — tap a digit to overwrite it. Saving it empty withdraws this weighing.",
         "上の日付と時刻で記録。数字を押すと上書きできる。空のまま保存するとこの記録を取り消す。",
+        "Uloží se k datu a času nahoře — klepnutím na číslici ji přepíšete. Uložením prázdného pole toto " +
+            "vážení odvoláte.",
     )
-    val weightInvalid = Loc("A weight in kg, e.g. 134.2", "kg の数値で、例 134.2")
-    val weightWhenInvalid = Loc("A real date and time, not in the future.", "正しい日付と時刻で、未来は不可。")
-    val asleepAdd = Loc("Fell asleep at…", "就寝時刻を直す")
-    val asleepAt = Loc("Fell asleep %s", "就寝 %s")
-    val asleepTitle = Loc("Fell asleep — night to %s", "就寝時刻 — %s の朝までの夜")
+    val weightInvalid = Loc("A weight in kg, e.g. 134.2", "kg の数値で、例 134.2", "Hmotnost v kg, např. 134,2")
+    val weightWhenInvalid = Loc(
+        "A real date and time, not in the future.",
+        "正しい日付と時刻で、未来は不可。",
+        "Skutečné datum a čas, ne v budoucnosti.",
+    )
+    val asleepAdd = Loc("Fell asleep at…", "就寝時刻を直す", "Čas usnutí…")
+    val asleepAt = Loc("Fell asleep %s", "就寝 %s", "Usnutí %s")
+    val asleepTitle = Loc("Fell asleep — night to %s", "就寝時刻 — %s の朝までの夜", "Usnutí — noc do %s")
     val asleepHint = Loc(
         "When you really fell asleep, where the watch started the night late or early — tap a digit to " +
             "overwrite it. Time before the watch's own start counts as sleep with no stage: in the night's " +
             "length and asleep minutes, never in deep, REM or their share.",
         "時計が夜を遅く（または早く）始めたときの、本当の就寝時刻。数字を押すと上書きできる。時計の開始より前の時間は" +
             "段階なしの睡眠として、夜の長さと睡眠時間には入り、深い睡眠・REM・その割合には入らない。",
+            "Kdy jste skutečně usnuli, pokud hodinky začaly noc pozdě nebo brzy — klepnutím na číslici čas " +
+                "přepíšete. Čas před začátkem podle hodinek se počítá jako spánek bez fáze: do délky noci " +
+                "a minut spánku, nikdy do hlubokého spánku, REM ani jejich podílu.",
     )
     val asleepInvalid = Loc(
         "A real date and time, before the night ended and at most 18 hours before it.",
         "正しい日付と時刻で、夜の終わりより前、18 時間以内。",
+        "Skutečné datum a čas, před koncem noci a nejvýše 18 hodin před ním.",
     )
-    val asleepWithdraw = Loc("Back to the watch's", "時計の時刻に戻す")
-    val wokeAdd = Loc("Woke at…", "起床時刻を直す")
-    val wokeAt = Loc("Woke %s", "起床 %s")
-    val wokeTitle = Loc("Woke — night to %s", "起床時刻 — %s の朝までの夜")
+    val asleepWithdraw = Loc("Back to the watch's", "時計の時刻に戻す", "Zpět na čas hodinek")
+    val wokeAdd = Loc("Woke at…", "起床時刻を直す", "Čas probuzení…")
+    val wokeAt = Loc("Woke %s", "起床 %s", "Probuzení %s")
+    val wokeTitle = Loc("Woke — night to %s", "起床時刻 — %s の朝までの夜", "Probuzení — noc do %s")
     val wokeHint = Loc(
         "When you really woke, where the watch ended the night early or late — tap a digit to overwrite " +
             "it. Time after the watch's own end counts as sleep with no stage: in the night's length and " +
             "asleep minutes, never in deep, REM or their share.",
         "時計が夜を早く（または遅く）終えたときの、本当の起床時刻。数字を押すと上書きできる。時計の終了より後の時間は" +
             "段階なしの睡眠として、夜の長さと睡眠時間には入り、深い睡眠・REM・その割合には入らない。",
+            "Kdy jste se skutečně probudili, pokud hodinky ukončily noc brzy nebo pozdě — klepnutím na " +
+                "číslici čas přepíšete. Čas po konci podle hodinek se počítá jako spánek bez fáze: do " +
+                "délky noci a minut spánku, nikdy do hlubokého spánku, REM ani jejich podílu.",
     )
     val wokeInvalid = Loc(
         "A real time on this night's morning, after the night began, at most 18 hours after it, not in the future.",
         "この夜の朝の正しい時刻で、夜の始まりより後、18 時間以内、未来は不可。",
+        "Skutečný čas ráno po této noci, po začátku noci, nejvýše 18 hodin po něm, ne v budoucnosti.",
     )
     /** The card that holds a walk's own answers, as opposed to the band's measurements of it. */
-    val own = Loc("Your own record", "自分の記録")
-    val stops = Loc("Stops", "休憩")
-    val stopsAsk = Loc("How many stops?", "何回休みましたか。")
-    val stopsClear = Loc("Tap the number on file to withdraw it.", "記録した数字をもう一度押すと取り消せます。")
-    val exportHeart = Loc("Heart rate as JSON", "心拍を JSON で")
-    val exportGpx = Loc("Track as GPX", "経路を GPX で")
+    val own = Loc("Your own record", "自分の記録", "Váš vlastní záznam")
+    val stops = Loc("Stops", "休憩", "Zastávky")
+    val stopsAsk = Loc("How many stops?", "何回休みましたか。", "Kolik zastávek?")
+    val stopsClear = Loc(
+        "Tap the number on file to withdraw it.",
+        "記録した数字をもう一度押すと取り消せます。",
+        "Klepnutím na zapsané číslo ho odvoláte.",
+    )
+    val exportHeart = Loc("Heart rate as JSON", "心拍を JSON で", "Tepová frekvence jako JSON")
+    val exportGpx = Loc("Track as GPX", "経路を GPX で", "Trasa jako GPX")
 }
 
 /**

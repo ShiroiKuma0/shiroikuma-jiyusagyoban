@@ -3554,6 +3554,7 @@ private fun languageFlag(country: String): Int = when (country.uppercase()) {
     "JP" -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_jp
     "US" -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_us
     "CN" -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_cn
+    "CZ" -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_cz
     else -> com.sysadmindoc.ruledeck.R.drawable.sk_flag_globe
 }
 

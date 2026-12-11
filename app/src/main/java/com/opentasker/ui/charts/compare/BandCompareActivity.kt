@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.ChartStyle
 import com.sysadmindoc.ruledeck.ui.charts.ChartViewport
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
@@ -58,7 +59,7 @@ class BandCompareActivity : ComponentActivity() {
 
     private fun renderFrom(intent: Intent?) {
         val spanMinutes = intent?.getIntExtra(EXTRA_SPAN_MINUTES, 0)?.takeIf { it > 0 } ?: (24 * 60)
-        val lang = BandLanguage.parse(HuaweiSettings.language(applicationContext))
+        val lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             val chartStyle = remember(themePrefs) { ChartStyle.from(themePrefs) }

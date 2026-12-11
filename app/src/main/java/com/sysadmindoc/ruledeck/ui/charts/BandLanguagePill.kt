@@ -24,7 +24,7 @@ import com.sysadmindoc.ruledeck.ui.theme.UiRole
 import com.sysadmindoc.ruledeck.ui.theme.role
 
 /**
- * The 日本語／英語 pill — one definition, worn by every page of the report.
+ * The 日本語／英語 pill (日本語／英語／チェコ語 while the app is in Czech) — one definition, worn by every page of the report.
  *
  * It started on the dashboard alone and 白い熊 then asked for it on 運動と回復 and on each individual
  * report page too (2026-08-20). Four hosts is exactly the number at which a copied chip starts
@@ -100,7 +100,7 @@ fun LanguagePill(
             }
             .padding(horizontal = 12.dp, vertical = 5.dp),
     ) {
-        Text(LANGUAGE_PILL, style = MaterialTheme.typography.labelMedium, color = ink)
+        Text(if (CzechDisplay.appIsCzech()) LANGUAGE_PILL_CZECH else LANGUAGE_PILL, style = MaterialTheme.typography.labelMedium, color = ink)
     }
 }
 
@@ -125,7 +125,9 @@ fun LanguageSwitchFailure(state: LanguageSwitchState, modifier: Modifier = Modif
 }
 
 /**
- * Deliberately not a [Loc]: the label is the same in both languages, because it names both. Putting
- * it in the string table would invite a "translation" of a string that has nothing to translate.
+ * Deliberately not a [Loc]: the label is the same in every language, because it names them all.
+ * Putting it in the string table would invite a "translation" of a string that has nothing to
+ * translate. Czech is in the rotation only while the app itself is in Czech ([CzechDisplay]).
  */
 private const val LANGUAGE_PILL = "日本語／英語"
+private const val LANGUAGE_PILL_CZECH = "日本語／英語／チェコ語"

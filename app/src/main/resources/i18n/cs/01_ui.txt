@@ -1,0 +1,30 @@
+# 01_ui — app/, automation/, progress/, scenes/, ui/charts (first part)
+
+# SceneActivity.kt — the labels a scene element shows when its own label is left empty
+= Button
+: Tlačítko
+= Slider
+: Posuvník
+= Text
+: Text
+= Checkbox
+: Zaškrtávací pole
+= Toggle
+: Přepínač
+= Select
+: Výběr
+= Image
+: Obrázek
+
+# WiFiNetworkMonitor.kt — why a connected network has no name. Kept in English in the state store
+# (the monitor publishes it); translated where the reason is shown.
+= Android only shows the Wi-Fi name to apps with precise location access. Open Setup and allow precise location.
+: Android ukazuje název Wi-Fi jen aplikacím s přístupem k přesné poloze. Otevřete Přípravu a povolte přesnou polohu.
+= Android hides the Wi-Fi name while Location is turned off. Turn Location on to match a network by name.
+: Když je poloha vypnutá, Android název Wi-Fi skrývá. Chcete-li síť porovnávat podle názvu, zapněte polohu.
+= Android hides the Wi-Fi name from apps in the background. Open Setup and allow location all the time.
+: Android aplikacím na pozadí název Wi-Fi neukazuje. Otevřete Přípravu a povolte přístup k poloze vždy.
+= Android did not report a name for this Wi-Fi network.
+: Android pro tuto síť Wi-Fi nesdělil žádný název.
+= RuleDeck asks Android for the Wi-Fi name only while an enabled profile compares it.
+: RuleDeck se Androidu ptá na název Wi-Fi jen tehdy, když ho porovnává zapnutý profil.

@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.BodyText
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.NoteText
@@ -93,7 +94,7 @@ class HuaweiBandClockActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val lang = BandLanguage.parse(HuaweiSettings.language(applicationContext))
+        val lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs = themePrefs) {

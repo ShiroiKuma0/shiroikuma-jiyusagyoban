@@ -544,7 +544,7 @@ class BandDashboardModel(
             if (gaps > 0) append(" · " + BandText.gaps[lang].format(gaps))
             if (noReading > 0) append(" · " + BandText.noReadingCount[lang].format(noReading))
         }
-        return Loc(render(BandLanguage.EN), render(BandLanguage.JA))
+        return Loc(render(BandLanguage.EN), render(BandLanguage.JA), render(BandLanguage.CS))
     }
 
     /**
@@ -577,6 +577,7 @@ class BandDashboardModel(
             subtitle = Loc(
                 "${ok.size} read OK · ${failed.size} read failed",
                 "測定成功 ${ok.size} 件 ／ 測定失敗 ${failed.size} 件",
+                "úspěšná měření: ${ok.size} · neúspěšná měření: ${failed.size}",
             ),
         )
     }
@@ -606,7 +607,7 @@ class BandDashboardModel(
 
     private suspend fun loadSleep(zone: ZoneId): SleepChart {
         val rows = db.bandSleepDao().recent(SLEEP_SEGMENTS)
-        if (rows.isEmpty()) return SleepChart(emptyList(), null, Loc("—", "—"))
+        if (rows.isEmpty()) return SleepChart(emptyList(), null, Loc("—", "—", "—"))
         val inputs = rows.mapNotNull { row ->
             val start = BandLocalTimes.toEpochMs(row.startLocalTs, zone) ?: return@mapNotNull null
             SleepSegmentInput(start, row.minutes, row.stages)
@@ -625,8 +626,9 @@ class BandDashboardModel(
                 Loc(
                     BandText.sleepDuration.en.format(it.totalMinutes / 60, it.totalMinutes % 60),
                     BandText.sleepDuration.ja.format(it.totalMinutes / 60, it.totalMinutes % 60),
+                    BandText.sleepDuration.cs.format(it.totalMinutes / 60, it.totalMinutes % 60),
                 )
-            } ?: Loc("—", "—"),
+            } ?: Loc("—", "—", "—"),
         )
     }
 

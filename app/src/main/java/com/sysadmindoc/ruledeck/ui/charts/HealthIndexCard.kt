@@ -112,7 +112,7 @@ fun HealthIndexCard(
         if (index.partial) {
             NoteText(
                 BandText.indexPartialNote[lang].format(
-                    index.missing.joinToString(if (lang == BandLanguage.EN) ", " else "・") { it[lang] },
+                    index.missing.joinToString(if (lang == BandLanguage.JA) "・" else ", ") { it[lang] },
                 ),
             )
         }
@@ -295,6 +295,7 @@ fun HealthIndexDetail(index: HealthIndexResult) {
             Loc(
                 "This index is not a reproduction of Hume's Health Score.",
                 "この指数は Hume の Health Score の再現ではありません。",
+                "Tento index není reprodukcí skóre Health Score od Hume.",
             )[lang],
         )
         InfoBody(
@@ -322,9 +323,22 @@ fun HealthIndexDetail(index: HealthIndexResult) {
                     "検証できず、外れようもない数字は測定ではないので、作りませんでした。\n\n" +
                     "代わりにこれは、区切りも重みも全部この画面に書いてある指数です。" +
                     "納得できなければ数字を変えられます。隠された式にはそれができません。",
+                    "Skóre 0–900 od Hume se skládá z klidové tepové frekvence, HRV, stability tepové " +
+                        "frekvence, okysličení krve a spánku — všechno to tato aplikace měří. Váha " +
+                        "jednotlivých údajů ale zveřejněna není a přimíchávají se do něj i údaje o složení " +
+                        "těla z jejich Body Podu. Jejich číslo proto nelze zreprodukovat.\n\n" +
+                        "„Metabolic Momentum“, „Life Added 1.9 days“ a „Pace of Aging 0.5×“ na téže " +
+                        "obrazovce zacházejí ještě dál. Vlastní materiály výrobce popisují údaj o " +
+                        "přidaných dnech života jako odhad založený na modelu, nikoli jako výsledek " +
+                        "kontrolované klinické studie, a pro biologický věk z nositelného zařízení " +
+                        "neexistuje žádný ustálený klinický standard. Číslo, které nelze ověřit a které se " +
+                        "nemůže mýlit, není měření, a proto nic z toho vytvořeno nebylo.\n\n" +
+                        "Místo toho je tohle index, jehož každá hranice a každá váha je napsána přímo na " +
+                        "této obrazovce. Pokud s některou nesouhlasíte, můžete ji změnit. Skrytý vzorec to " +
+                        "neumožňuje.",
             )[lang])
 
-        InfoHeading(Loc("How to read it", "この数字の読み方")[lang])
+        InfoHeading(Loc("How to read it", "この数字の読み方", "Jak to číst")[lang])
         InfoBody(
             Loc(
                 "Each component is scored 0–100 against the breakpoints printed below it, and the " +
@@ -344,6 +358,13 @@ fun HealthIndexDetail(index: HealthIndexResult) {
                     "「いちばん新しい一回の測定」ではありません。ばらつく数値の一回分は" +
                     "ほとんど何も語らないからです。\n\n" +
                     "85 以上でとても良い、70〜84 で良い、55〜69 で標準、40〜54 で低い。",
+                    "Každá položka se boduje 0–100 podle hranic uvedených pod ní a index je jejich vážený " +
+                        "průměr. Hranice jsou STEJNÉ jako stupnice pásem každé metriky, takže karta " +
+                        "ukazující „Standardní“ a její položka zde si nikdy nemohou odporovat.\n\n" +
+                        "Položka shrnuje OBDOBÍ — medián nebo percentil za poslední den či poslední noc —, " +
+                        "zatímco velké číslo na kartě je medián téhož období. Ani jedno není jediné " +
+                        "nejnovější měření, protože jedno měření zašuměné řady vypovídá velmi málo.\n\n" +
+                        "85 a více je Výborné, 70–84 Dobré, 55–69 Standardní, 40–54 Nízké.",
             )[lang])
 
         InfoHeading(BandText.indexTargets[lang])
@@ -381,6 +402,25 @@ fun HealthIndexDetail(index: HealthIndexResult) {
                     "心拍変動の項目はありません。このバンドが心拍変動と称している値は変動の測定ではなく" +
                     "（「バンド状態指数」のカードを参照）、代わりに何かを入れることもしませんでした。" +
                     "この通信規約には自律神経の状態を測る項目が他にないからです。",
+                    "Tři z pěti položek můžete skutečně ovlivnit a dohromady tvoří téměř tři čtvrtiny " +
+                        "indexu.\n\n" +
+                        "Kroky mají 20 %: 3 000 za den nedá nic, 7 500 dá plný počet bodů a další chůze už " +
+                        "body nepřidává. Jsou to stejné hranice jako vodítko na kartě kroků. Kroky jsou " +
+                        "zde jediné CHOVÁNÍ — ostatní čtyři ukazují, co dělalo vaše tělo, a v daný den je " +
+                        "většinou neovlivníte —, takže dlouhá procházka může toto číslo zvednout, i když " +
+                        "se fyziologicky nic nezměnilo. Je to záměr a stojí za to na něj pamatovat, když " +
+                        "čtete nárůst.\n\n" +
+                        "Klidová tepová frekvence má 26 % a s aerobní kondicí během týdnů klesá — 50 " +
+                        "tepů/min dává plný počet bodů, 85 nic. Spánek má 26 % a chce 7–9 hodin se zdravým " +
+                        "podílem hlubokého spánku a REM; více než devět hodin dává body NIŽŠÍ, ne " +
+                        "vyšší.\n\n" +
+                        "Stabilitu tepové frekvence (11 %) a okysličení krve (17 %) den ode dne většinou " +
+                        "neovlivníte — jsou tu proto, že trvalý pokles kterékoli z nich stojí za " +
+                        "povšimnutí, ne proto, že by byly cílem.\n\n" +
+                        "Položka HRV zde není. Údaj, který tento náramek označuje jako HRV, není měřením " +
+                        "variability — viz kartu Index stavu náramku — a nic jiného za něj dosazeno " +
+                        "nebylo, protože žádný jiný údaj v tomto protokolu tonus autonomního nervstva " +
+                        "neměří.",
             )[lang])
 
         // Each component's own arithmetic, at the same weight as the prose above it — this is the

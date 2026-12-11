@@ -68,31 +68,33 @@ import java.time.format.DateTimeFormatter
  * poorly; see ChartPalette).
  */
 object HuaweiD3Text {
-    val bloodPressure = Loc("Blood Pressure", "血圧")
-    val bpReadings = Loc("Readings", "測定一覧")
-    val bpExport = Loc("Export", "書き出し")
-    val bpExportGo = Loc("Write the file", "ファイルに書き出す")
-    val bpExportFailed = Loc("Could not write the file.", "ファイルを書けなかった。")
-    val bpNewestFirst = Loc("Newest first", "新しい順")
-    val bpOldestFirst = Loc("Oldest first", "古い順")
+    val bloodPressure = Loc("Blood Pressure", "血圧", "Krevní tlak")
+    val bpReadings = Loc("Readings", "測定一覧", "Měření")
+    val bpExport = Loc("Export", "書き出し", "Export")
+    val bpExportGo = Loc("Write the file", "ファイルに書き出す", "Zapsat soubor")
+    val bpExportFailed = Loc("Could not write the file.", "ファイルを書けなかった。", "Soubor se nepodařilo zapsat.")
+    val bpNewestFirst = Loc("Newest first", "新しい順", "Nejnovější první")
+    val bpOldestFirst = Loc("Oldest first", "古い順", "Nejstarší první")
     fun bpFormat(f: HuaweiBpExport.Format): Loc = when (f) {
-        HuaweiBpExport.Format.PLAIN -> Loc("Plain", "簡潔")
-        HuaweiBpExport.Format.CLINICAL -> Loc("Clinical", "医療向け")
-        HuaweiBpExport.Format.CSV -> Loc("CSV", "CSV")
+        HuaweiBpExport.Format.PLAIN -> Loc("Plain", "簡潔", "Jednoduchý")
+        HuaweiBpExport.Format.CLINICAL -> Loc("Clinical", "医療向け", "Klinický")
+        HuaweiBpExport.Format.CSV -> Loc("CSV", "CSV", "CSV")
     }
-    val pulse = Loc("pulse", "脈拍")
-    val ecg = Loc("ECG", "心電図")
-    val ecgRecordings = Loc("%d recordings", "%d 件")
-    val meanHr = Loc("mean %d bpm", "平均 %d bpm")
-    val seconds = Loc("%d s", "%d 秒")
-    val sinus = Loc("Sinus rhythm", "洞調律")
-    val inconclusive = Loc("Inconclusive", "判定不能")
-    val otherVerdict = Loc("Watch verdict 0x%02X", "時計の判定 0x%02X")
+    val pulse = Loc("pulse", "脈拍", "pulz")
+    val ecg = Loc("ECG", "心電図", "EKG")
+    val ecgRecordings = Loc("%d recordings", "%d 件", "záznamy: %d")
+    val meanHr = Loc("mean %d bpm", "平均 %d bpm", "průměr %d tepů/min")
+    val seconds = Loc("%d s", "%d 秒", "%d s")
+    val sinus = Loc("Sinus rhythm", "洞調律", "Sinusový rytmus")
+    val inconclusive = Loc("Inconclusive", "判定不能", "Neprůkazné")
+    val otherVerdict = Loc("Watch verdict 0x%02X", "時計の判定 0x%02X", "Verdikt hodinek 0x%02X")
     val bpWhat = Loc(
         "Blood pressure measured by the HUAWEI WATCH D3's own cuff, on the wrist: the systolic "
             + "(upper) and diastolic (lower) pressure of one reading, and the pulse the cuff counted.",
         "HUAWEI WATCH D3 の手首のカフで測った血圧。一回の測定の収縮期（上）と拡張期（下）、"
             + "そしてカフが数えた脈拍。",
+        "Krevní tlak měřený vlastní manžetou hodinek HUAWEI WATCH D3 na zápěstí: systolický (horní) a "
+            + "diastolický (dolní) tlak jednoho měření a tep, který manžeta napočítala.",
     )
     val bpHow = Loc(
         "Each bar is one reading: its top is the systolic, its foot the diastolic, both written "
@@ -106,6 +108,12 @@ object HuaweiD3Text {
             + "置き、軸には日を、月はその月の最初の測定の下に書く。縦軸は 60〜170 mmHg に固定し、"
             + "週が変わっても棒の意味が同じになるようにしている。破線は高血圧の始まる 140 と 90。"
             + "平均はしない — 下の一覧に全件。",
+        "Každý sloupec je jedno měření: jeho vrchol je systolický tlak, jeho pata diastolický, oba vepsané "
+            + "do vlastní poloviny, a každá polovina je vyplněna stupněm svého čísla — 1 až 5 podle "
+            + "evropských kategorií (ESH) — takže měření, jehož dva tlaky se liší, ukazuje oba. Sloupce "
+            + "jednoho dne stojí u sebe; osa uvádí den a pod prvním měřením měsíc. Stupnice je pevně 60–170 "
+            + "mmHg, aby sloupec znamenal totéž týden co týden; přerušované čáry jsou 140 a 90, kde začíná "
+            + "vysoký tlak. Nic se neprůměruje — seznam níže uvádí každé měření.",
     )
     val bpRead = Loc(
         "For reference, the European (ESH) office categories: optimal below 120/80, normal "
@@ -116,6 +124,10 @@ object HuaweiD3Text {
             + "正常高値 130–139/85–89、140/90 以上が高血圧。手首の値は姿勢に左右される — 時計を"
             + "心臓の高さに、座って腕を置き、五分静かにしてから。同じ時間帯に同じやり方で測った値どうしを"
             + "比べること。",
+        "Pro srovnání evropské (ESH) kategorie pro měření v ordinaci: optimální pod 120/80, normální "
+            + "120–129/80–84, vysoký normální 130–139/85–89 a 140/90 a více je vysoký. Měření na zápěstí "
+            + "závisí na poloze: hodinky ve výši srdce, vsedě, paže opřená, po pěti minutách klidu. "
+            + "Porovnávejte měření pořízená stejným způsobem ve stejnou denní dobu.",
     )
     val bpCaveat = Loc(
         "**Only the D3 measures blood pressure here.** The Band 11 Pro had no cuff, and the Hume "
@@ -125,6 +137,10 @@ object HuaweiD3Text {
         "**ここで血圧を測るのは D3 だけ。** Band 11 Pro にはカフが無く、Hume の値は 120/70 から "
             + "±10 mmHg を出ない推定値だったので、どちらもつないでいない。時計の 24 時間測定（ABPM）は"
             + "まだ試しておらず、同じ形で届くかは未確認。",
+        "**Krevní tlak zde měří jen D3.** Band 11 Pro manžetu neměl a hodnoty náramku Hume byly oříznutý "
+            + "odhad, který se od 120/70 nikdy nevzdálil o víc než ±10 mmHg, takže se nenapojuje ani jeden. "
+            + "ABPM (24hodinový režim hodinek) zatím nebylo spuštěno; zda jeho měření dorazí stejnou cestou, "
+            + "se teprve uvidí.",
     )
     val ecgWhat = Loc(
         "A single-lead ECG recorded by the HUAWEI WATCH D3: 30 seconds with a finger on the "
@@ -132,6 +148,9 @@ object HuaweiD3Text {
             + "like paper strips.",
         "HUAWEI WATCH D3 で記録した一誘導の心電図。時計に指を当てて 30 秒、解析は時計そのものが"
             + "行う。一件ずつ全体を、紙の記録のように 5 秒ずつの行で描く。",
+        "Jednosvodové EKG zaznamenané hodinkami HUAWEI WATCH D3: 30 sekund s prstem na hodinkách, "
+            + "vyhodnoceno přímo v hodinkách. Každý záznam je vykreslen celý, v 5sekundových řádcích jako "
+            + "papírové pásky.",
     )
     val ecgCaveat = Loc(
         "**The verdict is the watch's, not ours.** The trace is drawn as stored, auto-scaled per "
@@ -141,12 +160,15 @@ object HuaweiD3Text {
         "**判定は時計のもので、こちらのものではない。** 波形は保存されたまま、一件ごとに自動で"
             + "縮尺を合わせて描くので、高さは mm/mV ではなく、診断には使えない。判定不能はたいてい、"
             + "指が動いたか電極に乗っていなかったということ。",
+        "**Verdikt vynášejí hodinky, ne my.** Křivka je vykreslena tak, jak je uložena, s automatickým "
+            + "měřítkem pro každý záznam, takže její výška není v milimetrech na milivolt a není určena k "
+            + "diagnóze. Neprůkazný verdikt obvykle znamená, že se prst pohnul nebo neležel na elektrodě.",
     )
 
     fun verdict(code: Int): Loc = when (code) {
         HuaweiEcg.VERDICT_SINUS -> sinus
         HuaweiEcg.VERDICT_INCONCLUSIVE -> inconclusive
-        else -> Loc(otherVerdict.en.format(code), otherVerdict.ja.format(code))
+        else -> Loc(otherVerdict.en.format(code), otherVerdict.ja.format(code), otherVerdict.cs.format(code))
     }
 }
 
@@ -234,14 +256,13 @@ fun HuaweiBloodPressureDetailScreen(
         item("info") {
             SectionCard(accent = accent) {
                 SectionTitle(HuaweiD3Text.bloodPressure[lang], accent)
-                val ja = lang.tag.startsWith("ja")
-                InfoHeading(if (ja) "これは何か" else "What it is")
+                InfoHeading(Loc("What it is", "これは何か", "Co to je")[lang])
                 InfoBody(HuaweiD3Text.bpWhat[lang])
-                InfoHeading(if (ja) "どう描いているか" else "How it is drawn")
+                InfoHeading(Loc("How it is drawn", "どう描いているか", "Jak je to vykresleno")[lang])
                 InfoBody(HuaweiD3Text.bpHow[lang])
-                InfoHeading(if (ja) "どう読むか" else "How to read it")
+                InfoHeading(Loc("How to read it", "どう読むか", "Jak to číst")[lang])
                 InfoBody(HuaweiD3Text.bpRead[lang])
-                InfoHeading(if (ja) "分かっていないこと" else "What we do not know")
+                InfoHeading(Loc("What we do not know", "分かっていないこと", "Co nevíme")[lang])
                 InfoBody(HuaweiD3Text.bpCaveat[lang])
             }
         }
@@ -371,10 +392,9 @@ fun HuaweiEcgDetailScreen(
         item("info") {
             SectionCard(accent = ECG_COLOR) {
                 SectionTitle(HuaweiD3Text.ecg[lang], ECG_COLOR)
-                val ja = lang.tag.startsWith("ja")
-                InfoHeading(if (ja) "これは何か" else "What it is")
+                InfoHeading(Loc("What it is", "これは何か", "Co to je")[lang])
                 InfoBody(HuaweiD3Text.ecgWhat[lang])
-                InfoHeading(if (ja) "分かっていないこと" else "What we do not know")
+                InfoHeading(Loc("What we do not know", "分かっていないこと", "Co nevíme")[lang])
                 InfoBody(HuaweiD3Text.ecgCaveat[lang])
             }
         }

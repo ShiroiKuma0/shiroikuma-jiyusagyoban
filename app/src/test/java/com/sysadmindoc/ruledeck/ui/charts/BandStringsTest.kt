@@ -52,10 +52,21 @@ class BandStringsTest {
     }
 
     @Test
-    fun `no displayed string is blank in either language`() {
+    fun `no displayed string is blank in any language`() {
         everyLoc().forEach { (name, loc) ->
             assertTrue("$name is blank in English", loc.en.isNotBlank())
             assertTrue("$name is blank in Japanese", loc.ja.isNotBlank())
+            assertTrue("$name is blank in Czech", loc.cs.isNotBlank())
+        }
+    }
+
+    /** A CJK character in the Czech slot means the Japanese was pasted instead of translated. */
+    @Test
+    fun `the Czech slot contains no Japanese`() {
+        val kana = Regex("[\\u3040-\\u30ff]")
+        everyLoc().forEach { (name, loc) ->
+            if (kana.containsMatchIn(loc.en)) return@forEach
+            assertFalse("$name holds Japanese in its Czech slot: ${loc.cs.take(40)}", kana.containsMatchIn(loc.cs))
         }
     }
 
@@ -92,13 +103,17 @@ class BandStringsTest {
         assertEquals(BandLanguage.EN, BandLanguage.DEFAULT)
         assertEquals("en-US", BandLanguage.EN.tag)
         assertEquals("ja-JP", BandLanguage.JA.tag)
+        assertEquals("cs-CZ", BandLanguage.CS.tag)
+        assertEquals(BandLanguage.CS, BandLanguage.parse("cs-CZ"))
+        assertEquals(BandLanguage.CS, BandLanguage.parse("cs"))
     }
 
     @Test
     fun `indexing a Loc picks the matching side`() {
-        val l = Loc("Heart Rate", "心拍")
+        val l = Loc("Heart Rate", "心拍", "Tepová frekvence")
         assertEquals("Heart Rate", l[BandLanguage.EN])
         assertEquals("心拍", l[BandLanguage.JA])
+        assertEquals("Tepová frekvence", l[BandLanguage.CS])
         assertNotEquals(l[BandLanguage.EN], l[BandLanguage.JA])
     }
 

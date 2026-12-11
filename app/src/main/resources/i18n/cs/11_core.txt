@@ -1,0 +1,356 @@
+# 11_core — engine code (core/actions … core/capabilities)
+
+# BuiltInActions.kt
+= Notification
+: Oznámení
+= Progress
+: Průběh
+# notification channel names (NotificationChannels table, shown through tr(channelDef.name))
+= 白い熊 自由作業盤 quiet
+: 白い熊 自由作業盤 tiché
+= 白い熊 自由作業盤 actions
+: 白い熊 自由作業盤 akce
+= 白い熊 自由作業盤 urgent
+: 白い熊 自由作業盤 naléhavé
+= 白い熊 自由作業盤 top
+: 白い熊 自由作業盤 nejvyšší
+
+# CopyLauncherShortcutAction.kt
+= Copy for 貼り付け
+: Kopírovat pro 貼り付け
+
+# PickFreezeBubblesAction.kt
+= Freeze bubbles
+: Bubliny zmrazení
+
+# MakeLauncherTasksAction.kt
+= Select apps
+: Vybrat aplikace
+
+# SettingsActions.kt — the flash of bluetooth.audio
+= NOT CONNECTED — Bluetooth is off
+: NEPŘIPOJENO — Bluetooth je vypnutý
+= %1$s FAILED — Bluetooth is off
+: %1$s SELHALO — Bluetooth je vypnutý
+= CONNECTED
+: PŘIPOJENO
+= NOT CONNECTED
+: NEPŘIPOJENO
+= DISCONNECTED
+: ODPOJENO
+= already CONNECTED
+: již PŘIPOJENO
+= not connected — nothing to do
+: nepřipojeno — není co dělat
+= connect FAILED — not paired with this phone
+: připojení SELHALO — není spárováno s tímto telefonem
+= %1$s FAILED — %2$s
+: %1$s SELHALO — %2$s
+= %1$s asked — no change after %2$s s
+: %1$s vyžádáno — ani po %2$s s žádná změna
+
+# ActionCapabilities.kt — the reasons the action editor shows (capability.reason); the table is
+# built once, so the texts stay English there and are looked up where they are shown.
+= Ready
+: Připraveno
+= Unknown actions are not classified and cannot be added, imported, or enabled.
+: Neznámé akce nejsou zařazeny a nelze je přidat, importovat ani zapnout.
+= This build does not know this action — it may come from a newer version. Re-export the bundle from a build that has it, or remove the action.
+: Tato verze aplikace tuto akci nezná — může pocházet z novější verze. Exportujte balíček znovu z verze, která ji má, nebo akci odeberte.
+= Requires notification permission on Android 13+.
+: Na Androidu 13 a novějším vyžaduje oprávnění k oznámením.
+= Cancels a posted notification by tag and/or ID. Requires notification permission on Android 13+.
+: Zruší zobrazené oznámení podle značky nebo ID (či obojího). Na Androidu 13 a novějším vyžaduje oprávnění k oznámením.
+= Cancels another app's notifications by package. Requires notification-access (listener) permission.
+: Zruší oznámení jiné aplikace podle balíčku aplikace. Vyžaduje oprávnění přístupu k oznámením (posluchač).
+= Opens another app's notification as a tap would. Requires notification-access (listener) permission.
+: Otevře oznámení jiné aplikace, jako by se na něj klepnulo. Vyžaduje oprávnění přístupu k oznámením (posluchač).
+= Requires an installed Locale-compatible plugin; requests are dispatched only to an explicit package.
+: Vyžaduje nainstalovaný plugin kompatibilní s Locale; požadavky se odesílají jen výslovně určenému balíčku aplikace.
+= Requires an installed Locale-compatible condition plugin; queries are explicit ordered broadcasts with timeout handling.
+: Vyžaduje nainstalovaný podmínkový plugin kompatibilní s Locale; dotazy jsou výslovně adresované uspořádané broadcasty s ošetřením časového limitu.
+= Checks or connects paired earphones / a headset — needs the Nearby devices (Bluetooth) permission.
+: Zkontroluje nebo připojí spárovaná sluchátka / náhlavní soupravu — vyžaduje oprávnění Zařízení v okolí (Bluetooth).
+= Requires Write Settings special access.
+: Vyžaduje zvláštní přístup „Úprava nastavení systému“.
+= Global and Secure need WRITE_SECURE_SETTINGS, granted once over ADB; System uses Write Settings.
+: Global a Secure vyžadují WRITE_SECURE_SETTINGS, udělené jednou přes ADB; System používá „Úprava nastavení systému“.
+= May be blocked by Do Not Disturb policy access.
+: Může být blokováno přístupem k zásadám režimu Nerušit.
+= Requires Do Not Disturb access.
+: Vyžaduje přístup k režimu Nerušit.
+= May require Do Not Disturb access on some devices when switching to silent mode.
+: Na některých zařízeních může při přepnutí do tichého režimu vyžadovat přístup k režimu Nerušit.
+= Uses camera flashlight.
+: Používá svítilnu fotoaparátu.
+= Always-on display is a protected secure setting, and not every build honours it.
+: Always-on display je chráněné zabezpečené nastavení a ne každá verze systému ho respektuje.
+= Always-on display is a protected secure setting — requires Shizuku, and not every build honours it.
+: Always-on display je chráněné zabezpečené nastavení — vyžaduje Shizuku a ne každá verze systému ho respektuje.
+= Requires WireGuard or Tailscale. WireGuard also needs its control permission and Allow remote control apps turned on.
+: Vyžaduje WireGuard nebo Tailscale. WireGuard navíc potřebuje své oprávnění k ovládání a zapnutou volbu Allow remote control apps.
+= Requires location access, and Nearby Wi-Fi devices on Android 13+. Android rate-limits scans, so results may be a cached scan.
+: Vyžaduje přístup k poloze a na Androidu 13 a novějším i Wi-Fi zařízení v okolí. Android omezuje četnost vyhledávání, takže výsledek může pocházet z uloženého vyhledávání.
+= Lists nearby access points into variables — needs Location, and Nearby Wi-Fi devices on Android 13+. Android rate-limits scans, so the result may be a cached one.
+: Vypíše přístupové body v okolí do proměnných — vyžaduje Polohu a na Androidu 13 a novějším i Wi-Fi zařízení v okolí. Android omezuje četnost vyhledávání, takže výsledek může být uložený z dřívějška.
+= Needs location access only when latitude or longitude is left blank.
+: Přístup k poloze potřebuje jen tehdy, když zeměpisná šířka nebo délka zůstane prázdná.
+= Needs the Calendar editing row in Setup, and a calendar that takes new events.
+: Vyžaduje řádek „Úpravy kalendáře“ v Přípravě a kalendář, který přijímá nové události.
+= Needs the Calendar access row in Setup.
+: Vyžaduje řádek „Přístup ke kalendáři“ v Přípravě.
+= Plays audio from a file path or content URI; a file outside the app's own directories needs All files access.
+: Přehraje zvuk z cesty k souboru nebo z URI obsahu; soubor mimo vlastní adresáře aplikace vyžaduje přístup ke všem souborům.
+= Plays a generated tone.
+: Přehraje vygenerovaný tón.
+= Stop playback via media key dispatch.
+: Zastaví přehrávání odesláním mediální klávesy.
+= Pause playback via media key dispatch.
+: Pozastaví přehrávání odesláním mediální klávesy.
+= Toggle play/pause via media key dispatch.
+: Přepne přehrávání/pozastavení odesláním mediální klávesy.
+= Toggle play and pause via media key dispatch.
+: Přepne mezi přehráváním a pozastavením odesláním mediální klávesy.
+= Next track via media key dispatch.
+: Další skladba odesláním mediální klávesy.
+= Previous track via media key dispatch.
+: Předchozí skladba odesláním mediální klávesy.
+= Resume playback via media key dispatch.
+: Obnoví přehrávání odesláním mediální klávesy.
+= Rewind via media key dispatch.
+: Přetočí zpět odesláním mediální klávesy.
+= Fast forward via media key dispatch.
+: Přetočí vpřed odesláním mediální klávesy.
+= Mutes a stream. May be blocked by Do Not Disturb policy.
+: Ztlumí zvukový proud. Může být blokováno zásadami režimu Nerušit.
+= Uses Android TTS engine to speak text aloud.
+: Přečte text nahlas pomocí převodníku textu na řeč (TTS) systému Android.
+= Reboot requires privileged device-owner or system app access. Shizuku elevated mode is active.
+: Restart vyžaduje privilegovaný přístup vlastníka zařízení nebo systémové aplikace. Zvýšený režim Shizuku je aktivní.
+= Reboot requires privileged device-owner or system app access. Optional elevated backend is not active.
+: Restart vyžaduje privilegovaný přístup vlastníka zařízení nebo systémové aplikace. Volitelný zvýšený backend není aktivní.
+= Reboot requires privileged device-owner or system app access. This action requires Shizuku permission and its privileged user-service transport. The phone restarts right away with no warning and unsaved work is lost. A reboot task on a boot trigger can loop.
+: Restart vyžaduje privilegovaný přístup vlastníka zařízení nebo systémové aplikace. Tato akce vyžaduje oprávnění Shizuku a jeho privilegovaný přenos přes uživatelskou službu. Telefon se restartuje okamžitě bez varování a neuložená práce se ztratí. Úloha s restartem na spouštěči při startu se může zacyklit.
+= Powers off the device through Shizuku — install and start Shizuku, then grant this app access.
+: Vypne zařízení přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Requires the Lock screen device admin, activated from Setup.
+: Vyžaduje správce zařízení „Zamknout obrazovku“, aktivovaného v Přípravě.
+= Quick Settings tile updates are not functional yet; per-task tiles are a planned feature.
+: Aktualizace dlaždic Rychlého nastavení zatím nefungují; dlaždice pro jednotlivé úlohy jsou plánovaná funkce.
+= Applies 応用管理's four freeze gates: force-stop and pm disable-user over Shizuku, suspend and hide through 白い熊 雫's device-policy delegation.
+: Uplatní čtyři brány zmrazení z 応用管理: vynucené zastavení a pm disable-user přes Shizuku, pozastavení a skrytí přes delegování zásad zařízení z 白い熊 雫.
+= Clears every freeze gate: the device-policy hide first, then the shell suspension, the device-policy suspension, and pm disable-user.
+: Zruší všechny brány zmrazení: nejprve skrytí přes zásady zařízení, pak pozastavení přes shell, pozastavení přes zásady zařízení a pm disable-user.
+= Shizuku access and an approved script hash are required.
+: Vyžaduje přístup k Shizuku a schválený hash skriptu.
+= Termux script dispatch ready when Termux and Termux:Tasker are installed.
+: Spouštění skriptů Termux je připraveno, když jsou nainstalovány Termux a Termux:Tasker.
+= Requires Termux 0.109 or newer with RUN_COMMAND permission.
+: Vyžaduje Termux 0.109 nebo novější s oprávněním RUN_COMMAND.
+= Custom colours, border and position need "display over other apps"; without it the flash falls back to a plain toast.
+: Vlastní barvy, okraj a umístění vyžadují „Zobrazení přes ostatní aplikace“; bez něj se hlášení zobrazí jen jako obyčejný toast.
+= The flash bubbles render only with "display over other apps" and only while the Desktop launcher is foreground.
+: Bubliny blikání se vykreslují jen se „Zobrazením přes ostatní aplikace“ a jen tehdy, když je spouštěč aplikací Plocha v popředí.
+= The kill-all icon renders only with "display over other apps" and only while the Desktop launcher is foreground.
+: Ikona „vypnout vše“ se vykresluje jen se „Zobrazením přes ostatní aplikace“ a jen tehdy, když je spouštěč aplikací Plocha v popředí.
+= The freeze bubbles render only with "display over other apps" and only while the Desktop launcher is foreground. The bubble is queued either way — it is the drawing that waits.
+: Bubliny zmrazení se vykreslují jen se „Zobrazením přes ostatní aplikace“ a jen tehdy, když je spouštěč aplikací Plocha v popředí. Bublina se zařadí do fronty v každém případě — čeká jen vykreslení.
+= Silent only with Shizuku — shell holds the privileged permission the framework reserves for setting a live wallpaper. Without it the system preview opens for a confirming tap.
+: Bez potvrzení jen se Shizuku — shell má privilegované oprávnění, které si systém vyhrazuje pro nastavení živé tapety. Bez něj se otevře systémový náhled, kde je třeba klepnutím potvrdit.
+= Records where the OCR weight files are. Needs no permission beyond being able to read the directory.
+: Zaznamená, kde jsou soubory vah OCR. Kromě možnosti číst adresář nepotřebuje žádné oprávnění.
+= Reads the text in an image entirely on-device (PP-OCRv5); no permissions and no network. The image must be somewhere this app can read.
+: Přečte text v obrázku zcela v zařízení (PP-OCRv5); bez oprávnění a bez sítě. Obrázek musí být někde, kde ho tato aplikace může číst.
+= Reads a scrolling screenshot into an HTML article, entirely on-device. No network. Needs to read the screenshots and write into the output directory.
+: Převede posouvaný snímek obrazovky na HTML článek, zcela v zařízení. Bez sítě. Musí číst snímky obrazovky a zapisovat do výstupního adresáře.
+= Reads battery / charging / WiFi / airplane into variables; no permissions needed.
+: Načte stav baterie / nabíjení / Wi-Fi / režimu Letadlo do proměnných; nevyžaduje žádná oprávnění.
+= Android 10+ blocks clipboard reads unless the app is focused; may return empty from the background.
+: Android 10 a novější blokuje čtení schránky, pokud aplikace nemá fokus; na pozadí může vrátit prázdnou hodnotu.
+= Android 11+ package visibility limits the result to apps this app can see.
+: Viditelnost balíčků v Androidu 11 a novějším omezuje výsledek na aplikace, které tato aplikace vidí.
+= Enable 白い熊 自由作業盤 as a Device Admin (Permissions screen) so it can lock and require the PIN/password.
+: Zapněte 白い熊 自由作業盤 jako správce zařízení (obrazovka Oprávnění), aby mohl zamknout zařízení a vyžadovat PIN/heslo.
+= Reads the scenes already stored on this device to list their gesture bindings; shows nothing and needs no permission.
+: Přečte scény uložené v tomto zařízení a vypíše jejich přiřazení gest; nic nezobrazuje a nevyžaduje žádné oprávnění.
+= Reads the profiles already stored on this device to list what the physical keys are mapped to; shows nothing and needs no permission.
+: Přečte profily uložené v tomto zařízení a vypíše, k čemu jsou přiřazena fyzická tlačítka; nic nezobrazuje a nevyžaduje žádné oprávnění.
+= Needs the Phone (CALL_PHONE) permission to dial directly; otherwise opens the dialer.
+: K přímému vytáčení potřebuje oprávnění Telefon (CALL_PHONE); jinak otevře vytáčení.
+= Requires Write Settings special access; only the System namespace is writable without Shizuku.
+: Vyžaduje zvláštní přístup „Úprava nastavení systému“; bez Shizuku lze zapisovat jen do jmenného prostoru System.
+= Requires Write Settings special access plus the adb-granted CHANGE_CONFIGURATION permission (pm grant … android.permission.CHANGE_CONFIGURATION).
+: Vyžaduje zvláštní přístup „Úprava nastavení systému“ a navíc oprávnění CHANGE_CONFIGURATION udělené přes adb (pm grant … android.permission.CHANGE_CONFIGURATION).
+= Shows over other apps; from a background trigger it needs the "display over other apps" permission. Always works when run from the app.
+: Zobrazí se přes ostatní aplikace; při spuštění spouštěčem na pozadí potřebuje oprávnění „Zobrazení přes ostatní aplikace“. Při spuštění z aplikace funguje vždy.
+= Enable the 白い熊 自由作業盤 accessibility service in Android settings.
+: Zapněte službu přístupnosti 白い熊 自由作業盤 v nastavení Androidu.
+= Requires Shizuku installed, started, and access granted to this app.
+: Vyžaduje nainstalované a spuštěné Shizuku s přístupem uděleným této aplikaci.
+= Switches the SIM that carries mobile data — requires Shizuku installed, started, and access granted to this app.
+: Přepne SIM, přes kterou jdou mobilní data — vyžaduje nainstalované a spuštěné Shizuku s přístupem uděleným této aplikaci.
+= Reads the active SIM slots and which one carries data.
+: Načte aktivní sloty SIM a který z nich přenáší data.
+= Needs the Phone (READ_PHONE_STATE) permission to read a SIM slot's service state and signal.
+: Ke čtení stavu služby a signálu slotu SIM potřebuje oprávnění Telefon (READ_PHONE_STATE).
+= Needs the Phone (CALL_PHONE) permission to send a USSD code from a SIM slot.
+: K odeslání kódu USSD ze slotu SIM potřebuje oprávnění Telefon (CALL_PHONE).
+= Needs “Install unknown apps” allowed for this app. Silent on Android 12+ for an update of this app itself, and for another app from the second install on; otherwise the accessibility service presses the confirmation.
+: Vyžaduje, aby měla tato aplikace povolenou „Instalaci neznámých aplikací“. Na Androidu 12 a novějším probíhá bez potvrzení u aktualizace této aplikace samotné a u jiné aplikace od druhé instalace dál; jinak potvrzení stiskne služba přístupnosti.
+= Imports an RuleDeck bundle file into this workspace, overwriting same-name items in place.
+: Importuje soubor balíčku RuleDeck do tohoto pracovního prostoru a položky se stejným názvem přepíše na místě.
+= Reads which build of an installed app is on this phone.
+: Zjistí, která verze nainstalované aplikace je v tomto telefonu.
+= Lists this workspace's projects, profiles or tasks as text.
+: Vypíše projekty, profily nebo úlohy tohoto pracovního prostoru jako text.
+= Finds the one task or profile a name means, given as name or name @ project.
+: Najde jedinou úlohu nebo profil, které název označuje, zadaný jako název nebo název @ projekt.
+= Switches one of this app's profiles, given as name or name @ project, and reports the outcome.
+: Přepne jeden z profilů této aplikace, zadaný jako název nebo název @ projekt, a oznámí výsledek.
+= Calls another app's content provider; that app decides whether to answer us.
+: Zavolá poskytovatele obsahu jiné aplikace; zda odpoví, rozhoduje ta aplikace.
+= Copies a content URI another app has lent us into a local file.
+: Zkopíruje URI obsahu, které nám zapůjčila jiná aplikace, do místního souboru.
+= Opens the 健康 window on data already stored on this device. Needs no permission.
+: Otevře okno 健康 s daty, která jsou v tomto zařízení již uložena. Nevyžaduje žádné oprávnění.
+= Opens the 健康（Huawei） window on data already stored on this device. Needs no permission.
+: Otevře okno 健康（Huawei） s daty, která jsou v tomto zařízení již uložena. Nevyžaduje žádné oprávnění.
+= Opens 健康 -- [727], the board every other band window is reached from. Needs no permission.
+: Otevře 健康 -- [727], přehled, ze kterého se dostanete do všech ostatních oken náramku. Nevyžaduje žádné oprávnění.
+= Reads the Hume Band's stored health history over Bluetooth — needs the Nearby devices (Bluetooth) permission.
+: Přečte historii zdravotních dat uloženou v náramku Hume Band přes Bluetooth — vyžaduje oprávnění Zařízení v okolí (Bluetooth).
+= Reads the HUAWEI Band 11 Pro's stored health history over Bluetooth Classic RFCOMM — the band must be paired first, and it needs the Nearby devices (Bluetooth) permission.
+: Přečte historii zdravotních dat uloženou v HUAWEI Band 11 Pro přes Bluetooth Classic RFCOMM — náramek musí být nejprve spárován a vyžaduje oprávnění Zařízení v okolí (Bluetooth).
+= Lists the HUAWEI watches and bands near this phone with their Bluetooth addresses, for setting up a new watch — needs the Nearby devices (Bluetooth) permission. It searches and reads the system's list of paired devices; it changes nothing.
+: Vypíše hodinky a náramky HUAWEI v blízkosti tohoto telefonu s jejich adresami Bluetooth, pro nastavení nových hodinek — vyžaduje oprávnění Zařízení v okolí (Bluetooth). Vyhledává a čte systémový seznam spárovaných zařízení; nic nemění.
+= Forgets the HUAWEI band on this phone — clears our bind and the Bluetooth pairing. Needs the Nearby devices (Bluetooth) permission. Release the band on the band FIRST, or it deadlocks and only a factory reset recovers it.
+: Zapomene náramek HUAWEI v tomto telefonu — zruší naše propojení i spárování Bluetooth. Vyžaduje oprávnění Zařízení v okolí (Bluetooth). NEJPRVE uvolněte náramek na náramku samotném, jinak se zablokuje a obnoví ho jen tovární reset.
+= Sets the language and unit system shown on the paired HUAWEI band — needs the Nearby devices (Bluetooth) permission. It changes only what the band displays; no health data is read or written.
+: Nastaví jazyk a systém jednotek zobrazovaný na spárovaném náramku HUAWEI — vyžaduje oprávnění Zařízení v okolí (Bluetooth). Mění jen to, co náramek zobrazuje; žádná zdravotní data se nečtou ani nezapisují.
+= Fetches the paired HUAWEI band's sleep and RR-interval files and writes them to disk — needs the Nearby devices (Bluetooth) permission. It reads the band and changes nothing on it.
+: Stáhne ze spárovaného náramku HUAWEI soubory spánku a RR intervalů a zapíše je na disk — vyžaduje oprávnění Zařízení v okolí (Bluetooth). Náramek jen čte a nic v něm nemění.
+= Moves the paired HUAWEI band's own clock — needs the Nearby devices (Bluetooth) permission. For looking at a watch face as it renders at another hour; the next connection restores the phone's time by itself.
+: Posune vlastní hodiny spárovaného náramku HUAWEI — vyžaduje oprávnění Zařízení v okolí (Bluetooth). Slouží k prohlédnutí ciferníku tak, jak se vykresluje v jinou hodinu; při příštím připojení se čas telefonu obnoví sám.
+= Installs a previously captured watch face on the paired HUAWEI band — needs the Nearby devices (Bluetooth) permission. It writes to the band, and the band verifies a digest before accepting.
+: Nainstaluje dříve zachycený ciferník do spárovaného náramku HUAWEI — vyžaduje oprávnění Zařízení v okolí (Bluetooth). Zapisuje do náramku a náramek před přijetím ověří otisk (digest).
+= Changes what the paired HUAWEI band records — continuous heart rate, SpO₂, truSleep and their alerts. Needs the Nearby devices (Bluetooth) permission.
+: Změní, co spárovaný náramek HUAWEI zaznamenává — nepřetržitou tepovou frekvenci, SpO₂, truSleep a jejich upozornění. Vyžaduje oprávnění Zařízení v okolí (Bluetooth).
+= Pushes weather to the paired HUAWEI band's display — needs the Nearby devices (Bluetooth) permission. It sends only what the task supplies; nothing is fetched from the network.
+: Odešle počasí na displej spárovaného náramku HUAWEI — vyžaduje oprávnění Zařízení v okolí (Bluetooth). Odesílá jen to, co dodá úloha; ze sítě se nic nestahuje.
+= Gives the paired HUAWEI band the satellite assistance data it cannot fetch itself, so a GPS fix takes seconds instead of minutes of cold search. Needs the Nearby devices (Bluetooth) permission. It serves files already on disk — it never fetches the URL the band asks for, which would make this app the band's general HTTP client.
+: Předá spárovanému náramku HUAWEI satelitní pomocná data, která si sám stáhnout nedokáže, takže určení polohy GPS trvá sekundy místo minut studeného hledání. Vyžaduje oprávnění Zařízení v okolí (Bluetooth). Poskytuje soubory, které už jsou na disku — nikdy nestahuje URL, o které náramek žádá, protože tím by se tato aplikace stala obecným HTTP klientem náramku.
+= Sends a prompt to Anthropic's Claude and keeps the answer in a variable — needs an Anthropic API key, which the task supplies.
+: Odešle výzvu modelu Claude od Anthropic a odpověď uloží do proměnné — vyžaduje klíč API Anthropic, který dodá úloha.
+= 言語島 walk capture: records one spoken sentence per press pair (16 kHz WAV) for 白い熊 kxkb to transcribe and review — needs the Microphone permission.
+: Záznam z procházky pro 言語島: nahraje jednu vyslovenou větu na každou dvojici stisknutí (WAV 16 kHz), kterou 白い熊 kxkb přepíše a zkontroluje — vyžaduje oprávnění Mikrofon.
+= Opens 言語島's board: every 言語島 task as a picture tile, drag-reorderable.
+: Otevře nástěnku 言語島: každá úloha 言語島 jako obrázková dlaždice, pořadí lze měnit přetažením.
+= Opens 言語島's 未分類 page: sentences handed in by kxkb, each with Claude's proposed island, filed with one tap.
+: Otevře stránku 未分類 v 言語島: věty předané z kxkb, každá s ostrovem navrženým Claudem, zařazené jedním klepnutím.
+= Opens 言語島's sentence entry: write English sentences into topic islands; its 「訳して音声を作る」 button starts their translation and voicing.
+: Otevře zadávání vět 言語島: pište anglické věty do tematických ostrovů; jeho tlačítko 「訳して音声を作る」 spustí jejich překlad a namluvení.
+= Translates 言語島's new sentences with Claude and has 白い熊 音声 voice them into OGG files — needs an Anthropic API key and 白い熊 音声 installed.
+: Přeloží nové věty 言語島 pomocí Claude a nechá je 白い熊 音声 namluvit do souborů OGG — vyžaduje klíč API Anthropic a nainstalovaný 白い熊 音声.
+= Runs 言語島's generation and then sends every sentence to 白い熊 暗記, deleting 言語島 notes no sentence owns — needs 白い熊 暗記 installed.
+: Spustí generování 言語島 a poté odešle všechny věty do 白い熊 暗記, přičemž smaže poznámky 言語島, které nepatří žádné větě — vyžaduje nainstalovaný 白い熊 暗記.
+= Takes the Language Islands notes in 白い熊 暗記 into 言語島 once, voices them afresh and hands them back adopted — needs 白い熊 暗記, an Anthropic API key and 白い熊 音声.
+: Jednou převezme poznámky Language Islands z 白い熊 暗記 do 言語島, nově je namluví a vrátí je jako převzaté — vyžaduje 白い熊 暗記, klíč API Anthropic a 白い熊 音声.
+= Opens 言語島's player: islands played sentence by sentence (Listen, Shadow, Recall), furigana on screen, a tapped word looked up in 白い熊の辞書.
+: Otevře přehrávač 言語島: ostrovy přehrávané větu po větě (Listen, Shadow, Recall), furigana na obrazovce, klepnuté slovo se vyhledá v 白い熊の辞書.
+= Opens 言語島's import window: a pasted 「言語島 取込」 text of terms, examples and sentences is previewed, filed into its islands and handed to the usual run.
+: Otevře okno importu 言語島: vložený text 「言語島 取込」 s výrazy, příklady a větami se zobrazí v náhledu, zařadí do svých ostrovů a předá běžnému běhu.
+= Opens 言語島's vocabulary reference: 白い熊's own terms by island, in both directions, searchable, each with its example sentences and 白い熊の辞書's entry.
+: Otevře slovníček 言語島: vlastní výrazy 白い熊 podle ostrovů, v obou směrech, s vyhledáváním, každý s příkladovými větami a heslem z 白い熊の辞書.
+= Opens 言語島's statistics: the listening calendar, time of day, per-island progress and which islands are due.
+: Otevře statistiky 言語島: kalendář poslechu, denní dobu, postup podle ostrovů a které ostrovy jsou na řadě.
+= Opens 言語島's island editor: reorder, move and delete sentences, edit their English or Japanese, set a word's reading.
+: Otevře editor ostrovů 言語島: měňte pořadí vět, přesouvejte a mažte je, upravujte jejich angličtinu či japonštinu, nastavte čtení slova.
+= Has 白い熊 音声 voice Japanese sentences into OGG files at the paths given — needs 白い熊 音声 installed with All-Files access, and Shizuku so it may start its render service from the background.
+: Nechá 白い熊 音声 namluvit japonské věty do souborů OGG na zadaných cestách — vyžaduje nainstalovaný 白い熊 音声 s přístupem ke všem souborům a Shizuku, aby mohl spustit svou službu vykreslování na pozadí.
+= Asks the Galileo almanac's publisher, every half hour in the background, whether something newer than the file a set was built on has appeared — and posts a notification when it has. It reads one small public file per check, touches no device, and stops by itself after a day.
+: Každou půlhodinu se na pozadí ptá vydavatele almanachu Galileo, zda se objevilo něco novějšího než soubor, ze kterého byla sada sestavena — a když ano, zobrazí oznámení. Při každé kontrole přečte jeden malý veřejný soubor, nesahá na žádné zařízení a po jednom dni se sám zastaví.
+= Builds the band's 72-hour predicted-ephemeris set on the phone from free public orbit products, and writes it into the directory the GNSS action serves from. It downloads about 25 MB every run — there is deliberately no cache, because a kept orbit product is a wrong one a day later — and then spends several minutes of every core on the fit. It touches no device and reads nothing personal.
+: Sestaví v telefonu 72hodinovou sadu předpovězených efemerid pro náramek z volně dostupných veřejných orbitálních produktů a zapíše ji do adresáře, ze kterého akce GNSS poskytuje data. Při každém běhu stáhne asi 25 MB — mezipaměť záměrně není, protože uschovaný orbitální produkt je o den později chybný — a pak několik minut vytíží všechna jádra výpočtem proložení. Nesahá na žádné zařízení a nečte nic osobního.
+= Presses a control in another app by the words written on it, using the accessibility service. It reads the on-screen labels of whatever app is in front — which is what makes it work over the lock screen, where a screenshot comes back blank.
+: Stiskne ovládací prvek v jiné aplikaci podle slov, která jsou na něm napsána, pomocí služby přístupnosti. Čte popisky na obrazovce aplikace, která je zrovna v popředí — díky tomu funguje i přes zamykací obrazovku, kde snímek obrazovky vyjde prázdný.
+= Puts text into a text field of the app in front — a search box — using the accessibility service. Types Japanese too, which the shell's key input cannot.
+: Vloží text do textového pole aplikace v popředí — například do vyhledávání — pomocí služby přístupnosti. Napíše i japonštinu, což vstup kláves přes shell nedokáže.
+= Reads the walks the band recorded and downloads their GPS tracks, writing a .gpx and the raw file to a directory — needs the Nearby devices (Bluetooth) permission. It reads from the band only; nothing is sent anywhere.
+: Přečte procházky zaznamenané náramkem a stáhne jejich GPS trasy, přičemž do adresáře zapíše soubor .gpx a původní soubor — vyžaduje oprávnění Zařízení v okolí (Bluetooth). Z náramku jen čte; nikam se nic neodesílá.
+= Opens a window putting the two bands side by side. It reads what has already been synced and touches no device.
+: Otevře okno, ve kterém jsou oba náramky vedle sebe. Čte to, co už bylo synchronizováno, a nesahá na žádné zařízení.
+= Asks the paired HUAWEI band which services and commands it supports, and writes the answer to a file. The census and the known count queries only read; the optional unknown-command sweep may set something on the band and is off by default. Needs the Nearby devices (Bluetooth) permission.
+: Zeptá se spárovaného náramku HUAWEI, které služby a příkazy podporuje, a odpověď zapíše do souboru. Soupis a dotazy na známé počty jen čtou; volitelné procházení neznámých příkazů může v náramku něco nastavit a ve výchozím stavu je vypnuté. Vyžaduje oprávnění Zařízení v okolí (Bluetooth).
+= Pairs the HUAWEI Band 11 Pro with this phone and provisions it — needs the Nearby devices (Bluetooth) permission, and two confirmations that cannot be automated: one on the band, one on the phone.
+: Spáruje HUAWEI Band 11 Pro s tímto telefonem a připraví ho k provozu — vyžaduje oprávnění Zařízení v okolí (Bluetooth) a dvě potvrzení, která nelze automatizovat: jedno na náramku, jedno v telefonu.
+= Listens for nearby Bluetooth devices to find the band's address — needs the Nearby devices (Bluetooth) permission.
+: Naslouchá zařízením Bluetooth v okolí, aby našel adresu náramku — vyžaduje oprávnění Zařízení v okolí (Bluetooth).
+= Reads the device's position into variables — needs the Location permission.
+: Načte polohu zařízení do proměnných — vyžaduje oprávnění Poloha.
+= Aborts a running speed test immediately.
+: Okamžitě přeruší probíhající test rychlosti.
+= Measures download/upload throughput over a chosen transport (mobile or WiFi), time-boxed and byte-capped.
+: Změří propustnost stahování/nahrávání přes zvolené připojení (mobilní nebo Wi-Fi), s omezením času i objemu dat.
+= Records the microphone — needs the Microphone (RECORD_AUDIO) permission.
+: Nahrává z mikrofonu — vyžaduje oprávnění Mikrofon (RECORD_AUDIO).
+= Imported Tasker action could not be mapped to a supported 白い熊 自由作業盤 action.
+: Importovanou akci Taskeru nebylo možné převést na podporovanou akci 白い熊 自由作業盤.
+= Imported MacroDroid action could not be mapped to a supported 白い熊 自由作業盤 action.
+: Importovanou akci MacroDroidu nebylo možné převést na podporovanou akci 白い熊 自由作業盤.
+= Android 13+ blocks direct Bluetooth enable/disable for normal apps.
+: Android 13 a novější běžným aplikacím nedovolí Bluetooth přímo zapnout/vypnout.
+= Requires Bluetooth permission.
+: Vyžaduje oprávnění Bluetooth.
+= Requires SMS permission; Play builds omit SMS actions for policy compliance.
+: Vyžaduje oprávnění SMS; verze pro Play kvůli souladu se zásadami akce SMS vynechávají.
+= SMS action is unavailable in this distribution because SMS and phone-state permissions are omitted for Play policy compliance.
+: Akce SMS není v této distribuci k dispozici, protože oprávnění SMS a stavu telefonu jsou kvůli souladu se zásadami Play vynechána.
+= The Wi-Fi hotspot action needs Android 11 or newer.
+: Akce Wi-Fi hotspotu vyžaduje Android 11 nebo novější.
+# shizukuCapability("<feature>") — the sentence as it is composed
+= WiFi toggle on Android 10+ runs through Shizuku — install and start Shizuku, then grant this app access.
+: Přepínání Wi-Fi na Androidu 10 a novějším probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Reboot runs through Shizuku — install and start Shizuku, then grant this app access.
+: Restart probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Airplane mode runs through Shizuku — install and start Shizuku, then grant this app access.
+: Režim Letadlo probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Mobile data runs through Shizuku — install and start Shizuku, then grant this app access.
+: Mobilní data probíhají přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Wi-Fi hotspot runs through Shizuku — install and start Shizuku, then grant this app access.
+: Wi-Fi hotspot probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Screenshot runs through Shizuku — install and start Shizuku, then grant this app access.
+: Snímek obrazovky probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Window mode runs through Shizuku — install and start Shizuku, then grant this app access.
+: Režim okna probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Location mode runs through Shizuku — install and start Shizuku, then grant this app access.
+: Režim polohy probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Set keyboard runs through Shizuku — install and start Shizuku, then grant this app access.
+: Nastavení klávesnice probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Screen wake (KEYCODE_WAKEUP) runs through Shizuku — install and start Shizuku, then grant this app access.
+: Probuzení obrazovky (KEYCODE_WAKEUP) probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Generate + install per-app share relays runs through Shizuku — install and start Shizuku, then grant this app access.
+: Vygenerování a instalace přeposílačů sdílení pro jednotlivé aplikace probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Create launcher tasks runs through Shizuku — install and start Shizuku, then grant this app access.
+: Vytvoření spouštěcích úloh probíhá přes Shizuku — nainstalujte a spusťte Shizuku a pak této aplikaci udělte přístup.
+= Keeps the CPU awake until this run ends, so its waits and time limits run in real time on a sleeping phone.
+: Udrží procesor vzhůru až do konce tohoto běhu, takže jeho čekání a časové limity běží ve skutečném čase i na uspaném telefonu.
+= Needs Shizuku installed, started and granted — or, in root mode, root allowed to this app by the root manager and the switch “Allow tasks to run commands as root” on.
+: Vyžaduje nainstalované, spuštěné a povolené Shizuku — nebo v režimu root root povolený této aplikaci správcem rootu a zapnutý přepínač „Povolit úlohám spouštět příkazy jako root“.
+= Needs Termux, “Run commands in Termux environment” granted to this app, and allow-external-apps switched on in Termux.
+: Vyžaduje Termux, oprávnění „Run commands in Termux environment“ udělené této aplikaci a zapnuté allow-external-apps v Termuxu.
+= — ended, exit code %1$s —
+: — ukončeno, návratový kód %1$s —
+= More about this switch
+: Více o tomto přepínači
+= Opens a reverse ssh tunnel to a computer and keeps it open; the computer must have this phone's tunnel key in its authorized keys.
+: Otevře reverzní tunel ssh k počítači a udržuje ho otevřený; počítač musí mít klíč tunelu tohoto telefonu v authorized keys.
+= Closes the reverse ssh tunnel; it stays closed until it is opened again.
+: Zavře reverzní tunel ssh; zůstane zavřený, dokud se znovu neotevře.
+= Makes the reverse ssh tunnel dial again at once.
+: Přiměje reverzní tunel ssh, aby se okamžitě znovu připojil.
+= Reads the state of the reverse ssh tunnel.
+: Přečte stav reverzního tunelu ssh.
+= Reads this phone's public tunnel key.
+: Přečte veřejný klíč tunelu tohoto telefonu.
+= Reads the notes of what came through the reverse ssh tunnel.
+: Přečte záznamy o tom, co prošlo reverzním tunelem ssh.

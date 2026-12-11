@@ -173,9 +173,9 @@ object HuaweiSyncSession {
                     percent = if (reading) p.percent else null,
                     count = listOfNotNull(
                         p.windowCount.takeIf { n -> n > 1 && p.windowIndex > 0 }
-                            ?.let { n -> Loc("window %d / %d", "窓 %d / %d")[lang].format(p.windowIndex, n) },
-                        if (reading) Loc("record %d / %d", "記録 %d / %d")[lang].format(p.recordIndex, p.recordCount) else null,
-                        p.samples.takeIf { n -> n > 0 }?.let { n -> Loc("%d samples", "標本 %d")[lang].format(n) },
+                            ?.let { n -> Loc("window %d / %d", "窓 %d / %d", "okno %d / %d")[lang].format(p.windowIndex, n) },
+                        if (reading) Loc("record %d / %d", "記録 %d / %d", "záznam %d / %d")[lang].format(p.recordIndex, p.recordCount) else null,
+                        p.samples.takeIf { n -> n > 0 }?.let { n -> Loc("%d samples", "標本 %d", "vzorky: %d")[lang].format(n) },
                     ).joinToString(" · "),
                 )
             }
@@ -241,14 +241,16 @@ object HuaweiSyncSession {
         val g = PersistentGlobalScope.snapshotAll()
         val lang = lang(context)
         val last = g["HUAWEI_LastSuccess"].orEmpty()
-        if (last.isBlank()) return Loc("No sync has ever succeeded.", "一度も同期に成功していません。")[lang]
+        if (last.isBlank()) {
+            return Loc("No sync has ever succeeded.", "一度も同期に成功していません。", "Synchronizace se dosud nikdy nezdařila.")[lang]
+        }
         return listOfNotNull(
-            Loc("Last success %s", "最後の成功 %s")[lang].format(last),
-            g["HUAWEI_AgeHours"]?.takeIf { it.isNotBlank() }?.let { Loc("%s h ago", "%s 時間前")[lang].format(it) },
+            Loc("Last success %s", "最後の成功 %s", "Naposledy úspěšně %s")[lang].format(last),
+            g["HUAWEI_AgeHours"]?.takeIf { it.isNotBlank() }?.let { Loc("%s h ago", "%s 時間前", "před %s h")[lang].format(it) },
             g["Huawei_WarnAfterHours"]?.takeIf { it.isNotBlank() && !it.startsWith("%") }
-                ?.let { Loc("warns after %s h", "警告 %s 時間後")[lang].format(it) },
-            g["HUAWEI_BatteryPct"]?.takeIf { it.isNotBlank() }?.let { Loc("battery %s %%", "電池 %s %%")[lang].format(it) },
-            g["HUAWEI_SyncCount"]?.takeIf { it.isNotBlank() }?.let { Loc("%s syncs", "同期 %s 回")[lang].format(it) },
+                ?.let { Loc("warns after %s h", "警告 %s 時間後", "varuje po %s h")[lang].format(it) },
+            g["HUAWEI_BatteryPct"]?.takeIf { it.isNotBlank() }?.let { Loc("battery %s %%", "電池 %s %%", "baterie %s %%")[lang].format(it) },
+            g["HUAWEI_SyncCount"]?.takeIf { it.isNotBlank() }?.let { Loc("%s syncs", "同期 %s 回", "synchronizace: %s")[lang].format(it) },
         ).joinToString(" · ")
     }
 
@@ -331,12 +333,17 @@ object HuaweiSyncSession {
     private val CUT_LINE = Loc(
         "BLUETOOTH LINK CUT (Broken pipe) — %s. Restarting the sync in %d s (try %d).",
         "BLUETOOTH 接続切断（Broken pipe）— %s。%d 秒後に同期をやり直します（%d 回目）。",
+        "SPOJENÍ BLUETOOTH PŘERUŠENO (Broken pipe) — %s. Synchronizace se znovu spustí za %d s (pokus %d).",
     )
-    private val CUT_ALL = Loc("nothing was read", "何も読めませんでした")
-    private val CUT_LOST = Loc("not read: %s", "読めなかったもの: %s")
-    private val CANCELLED = Loc("Cancelled.", "中止しました。")
-    private val NOTE_RUNNING = Loc("健康: sync running", "健康: 同期中")
-    private val NOTE_DONE = Loc("健康: sync finished", "健康: 同期が終わりました")
-    private val NOTE_TAP = Loc("Tap to watch it.", "押すと進み具合を表示します。")
-    private val NOTE_CUTS = Loc("Bluetooth link cut %d× — restarted.", "Bluetooth 接続が %d 回切れ、やり直しました。")
+    private val CUT_ALL = Loc("nothing was read", "何も読めませんでした", "nic se nenačetlo")
+    private val CUT_LOST = Loc("not read: %s", "読めなかったもの: %s", "nenačteno: %s")
+    private val CANCELLED = Loc("Cancelled.", "中止しました。", "Zrušeno.")
+    private val NOTE_RUNNING = Loc("健康: sync running", "健康: 同期中", "健康: synchronizace běží")
+    private val NOTE_DONE = Loc("健康: sync finished", "健康: 同期が終わりました", "健康: synchronizace dokončena")
+    private val NOTE_TAP = Loc("Tap to watch it.", "押すと進み具合を表示します。", "Klepnutím zobrazíte průběh.")
+    private val NOTE_CUTS = Loc(
+        "Bluetooth link cut %d× — restarted.",
+        "Bluetooth 接続が %d 回切れ、やり直しました。",
+        "Spojení Bluetooth přerušeno %d× — spuštěno znovu.",
+    )
 }

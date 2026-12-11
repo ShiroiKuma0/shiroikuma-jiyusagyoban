@@ -1,0 +1,607 @@
+# 09_ui — ui/screens (Variables, Widget templates), ui/theme (ThemeStore, UiRoles)
+
+# VariablesScreen.kt
+= Search variables
+: Hledat proměnné
+= Search
+: Hledat
+= No global variables set
+: Nejsou nastaveny žádné globální proměnné
+= No matches
+: Žádné shody
+= Updated %1$s
+: Aktualizováno: %1$s
+= %1$s shown
+: Zobrazeno: %1$s
+= Saved
+: Uloženo
+= Info
+: Informace
+# The two scope headings of the list (group keys in the code, translated where the heading is drawn)
+= Global
+: Globální
+= Project-global
+: Globální v projektu
+= %1$s (%2$s)
+: %1$s (%2$s)
+= Collapse %1$s
+: Sbalit %1$s
+= Expand %1$s
+: Rozbalit %1$s
+= Clean up dead globals
+: Uklidit nepoužívané globální proměnné
+= Clean up dead globals (%1$s)
+: Uklidit nepoužívané globální proměnné (%1$s)
+= Collapse cleanup
+: Sbalit úklid
+= Expand cleanup
+: Rozbalit úklid
+= Shadow-copies (dup of a project-global)
+: Stínové kopie (duplikát globální proměnné projektu)
+= Orphans (referenced nowhere)
+: Osiřelé (nikde neodkazované)
+= Dangling project-globals (dead project)
+: Visící globální proměnné projektu (neexistující projekt)
+= Proper globals (in use)
+: Řádné globální proměnné (používané)
+= delete
+: smazat
+= keep
+: ponechat
+= project #%1$s
+: projekt č. %1$s
+= ✗ proj #%1$s
+: ✗ projekt č. %1$s
+= Delete 1 dead global
+: Smazat 1 nepoužívanou globální proměnnou
+= Delete %1$s dead globals
+: Smazat nepoužívané globální proměnné (%1$s)
+= Nothing to clean
+: Není co uklízet
+= Delete 1 dead global?
+: Smazat 1 nepoužívanou globální proměnnou?
+= Delete %1$s dead globals?
+: Smazat nepoužívané globální proměnné (%1$s)?
+= %1$s shadow-copies + %2$s orphans + %3$s dangling (dead-project) globals. %4$s proper globals stay; every live project copy is untouched.
+: Stínové kopie: %1$s + osiřelé: %2$s + visící (neexistující projekt): %3$s. Řádné globální proměnné (%4$s) zůstanou; žádné kopie v existujících projektech se to nedotkne.
+= Delete
+: Smazat
+= Cancel
+: Zrušit
+= Collapse variable
+: Sbalit proměnnou
+= Expand variable
+: Rozbalit proměnnou
+= super-global
+: superglobální
+= project-global
+: globální v projektu
+= Edit variable
+: Upravit proměnnou
+= Delete variable
+: Smazat proměnnou
+
+# WidgetTemplatesScreen.kt
+= No templates yet. Create one, design it in the editor, then point a Set Widget action at it by name.
+: Zatím žádné šablony. Vytvořte šablonu, navrhněte ji v editoru a pak na ni podle názvu nasměrujte akci „Nastavit widget“.
+= Collapse template
+: Sbalit šablonu
+= Expand template
+: Rozbalit šablonu
+= Edit template
+: Upravit šablonu
+= Copy layout JSON
+: Kopírovat JSON rozvržení
+= Delete template
+: Smazat šablonu
+= New template
+: Nová šablona
+= Template name
+: Název šablony
+= A template with that name already exists.
+: Šablona s tímto názvem už existuje.
+= Design
+: Navrhnout
+
+# ThemeStore.kt — the two built-in entries of the font picker
+= System default
+: Výchozí systémové
+= Monospace
+: Neproporcionální
+
+# UiRoles.kt — RoleSection titles (the page that draws them wraps section.title)
+= Text
+: Text
+= Buttons
+: Tlačítka
+= Dialogs
+: Dialogy
+= Switches
+: Přepínače
+= Check boxes and radio buttons
+: Zaškrtávací políčka a přepínací tlačítka
+= Menus
+: Nabídky
+= Lists and pickers
+: Seznamy a výběry
+= This page
+: Tato stránka
+= Bars and tabs
+: Lišty a karty
+= Scenes
+: Scény
+= Widgets and notifications
+: Widgety a oznámení
+= Progress panel
+: Panel průběhu
+= 「健康」 screens
+: Obrazovky 「健康」
+= 「言語島」 screens
+: Obrazovky 「言語島」
+= Screens — shared entries
+: Obrazovky — společné položky
+
+# UiRoles.kt — UiRole labels and notes (the page wraps role.label and role.note)
+# ---- text
+= Explanations
+: Vysvětlivky
+= The description under a setting, and the rule at its left
+: Popis pod nastavením a svislá čára vlevo od něj
+= Section headings
+: Nadpisy oddílů
+= The heading of a section on a settings page
+: Nadpis oddílu na stránce nastavení
+
+# ---- buttons
+= Main button · frame
+: Hlavní tlačítko · rámeček
+= The thick frame of a block's main action
+: Silný rámeček hlavní akce bloku
+= Main button · label
+: Hlavní tlačítko · popisek
+= The bold label of a block's main action
+: Tučný popisek hlavní akce bloku
+= Button · frame
+: Tlačítko · rámeček
+= The thin frame of every other action
+: Tenký rámeček všech ostatních akcí
+= Button · label
+: Tlačítko · popisek
+= The label of every other action
+: Popisek všech ostatních akcí
+= Frame and label of an action that deletes, and the icon of such a menu row
+: Rámeček a popisek akce, která maže, a ikona takového řádku nabídky
+= Floating button · ring
+: Plovoucí tlačítko · kroužek
+= The ring of the round + button
+: Kroužek kulatého tlačítka +
+= Floating button · glyph
+: Plovoucí tlačítko · symbol
+= The + inside the round button
+: Znak + uvnitř kulatého tlačítka
+= Floating button · ground
+: Plovoucí tlačítko · podklad
+= What shows inside the ring
+: Co je vidět uvnitř kroužku
+
+# ---- dialogs
+= Dialog · ground
+: Dialog · podklad
+= The panel of every dialog
+: Panel každého dialogu
+= Dialog · frame
+: Dialog · rámeček
+= The line round every dialog
+: Čára kolem každého dialogu
+= Dialog · title
+: Dialog · nadpis
+= A dialog's heading
+: Nadpis dialogu
+= Dialog · text
+: Dialog · text
+= A dialog's own text
+: Vlastní text dialogu
+= Dialog · icon
+: Dialog · ikona
+= The icon above a dialog's title
+: Ikona nad nadpisem dialogu
+
+# ---- switches
+= On · outline
+: Zapnuto · obrys
+= The outline of a switch that is on
+: Obrys zapnutého přepínače
+= On · dot
+: Zapnuto · tečka
+= The dot of a switch that is on
+: Tečka zapnutého přepínače
+= Off · outline
+: Vypnuto · obrys
+= The outline of a switch that is off — an opaque darker yellow, not a faded one
+: Obrys vypnutého přepínače — neprůhledná tmavší žlutá, ne vybledlá
+= Off · dot
+: Vypnuto · tečka
+= The dot of a switch that is off
+: Tečka vypnutého přepínače
+
+# ---- selection marks
+= Check box · chosen
+: Zaškrtávací políčko · vybrané
+= The box of a chosen entry
+: Políčko vybrané položky
+= Check box · mark
+: Zaškrtávací políčko · značka
+= The tick inside a chosen box
+: Zaškrtnutí uvnitř vybraného políčka
+= Check box · not chosen
+: Zaškrtávací políčko · nevybrané
+= The empty box
+: Prázdné políčko
+= Radio button · chosen
+: Přepínací tlačítko · vybrané
+= The chosen one of a group
+: Vybrané ve skupině
+= Radio button · not chosen
+: Přepínací tlačítko · nevybrané
+= The others of a group
+: Ostatní ve skupině
+
+# ---- menus
+= Menu · ground
+: Nabídka · podklad
+= The panel of a popup menu
+: Panel vyskakovací nabídky
+= Menu · frame
+: Nabídka · rámeček
+= The line round a popup menu
+: Čára kolem vyskakovací nabídky
+= Menu row · frame
+: Řádek nabídky · rámeček
+= The pill of an action row
+: Tlačítko řádku akce
+= Menu row · label
+: Řádek nabídky · popisek
+= The words of a menu row
+: Text řádku nabídky
+= Menu · divider
+: Nabídka · oddělovač
+= The line between two groups of rows
+: Čára mezi dvěma skupinami řádků
+= Icon · run, start, connect
+: Ikona · spustit, zahájit, připojit
+= Rows that run or start something, place a call, load
+: Řádky, které něco spouštějí nebo zahajují, volají, načítají
+= Icon · write, edit
+: Ikona · psát, upravit
+= Rows that write, rename, edit or reply
+: Řádky, které píší, přejmenovávají, upravují nebo odpovídají
+= Icon · person, group, project
+: Ikona · osoba, skupina, projekt
+= Rows about a person, a group or a project
+: Řádky týkající se osoby, skupiny nebo projektu
+= Icon · copy, share, export
+: Ikona · kopírovat, sdílet, exportovat
+= Rows that copy, move, share, export or import
+: Řádky, které kopírují, přesouvají, sdílejí, exportují nebo importují
+= Icon · view, open, settings
+: Ikona · zobrazit, otevřít, nastavení
+= Rows that view or open a page, or lead to settings
+: Řádky, které zobrazují nebo otevírají stránku nebo vedou do nastavení
+= Icon · stop, disable, leave
+: Ikona · zastavit, vypnout, odejít
+= Rows that stop, disable, block, close or leave
+: Řádky, které zastavují, vypínají, blokují, zavírají nebo odcházejí
+
+# ---- lists and pickers
+= List · divider
+: Seznam · oddělovač
+= The line between two groups of a list or a picker
+: Čára mezi dvěma skupinami seznamu nebo výběru
+= Picker row · frame
+: Řádek výběru · rámeček
+= The frame of a row in a picker
+: Rámeček řádku ve výběru
+= List · label
+: Seznam · popisek
+= The first line of a list row
+: První řádek položky seznamu
+= List · second line
+: Seznam · druhý řádek
+= The second line of a list row
+: Druhý řádek položky seznamu
+= List · chosen mark
+: Seznam · značka výběru
+= The ✓ beside the chosen entry of a choice list
+: Znak ✓ vedle vybrané položky v seznamu voleb
+= Badge · ground
+: Odznak · podklad
+= The ground of a badge in a form or a list when it is given no colour
+: Podklad odznaku ve formuláři nebo seznamu, když nemá zadanou barvu
+= Warning
+: Varování
+= A warning tag or note: needs setup, unsupported, a conflict
+: Varovný štítek nebo poznámka: vyžaduje přípravu, nepodporováno, konflikt
+
+# ---- this page
+= Section divider
+: Oddělovač oddílů
+= The thin line above each section
+: Tenká čára nad každým oddílem
+= Index chip · frame
+: Čip rejstříku · rámeček
+= The chips of the index at the top
+: Čipy rejstříku nahoře
+= Index chip · label
+: Čip rejstříku · popisek
+= The words on the index chips
+: Text na čipech rejstříku
+= Setting · label
+: Nastavení · popisek
+= The bold label of a setting
+: Tučný popisek nastavení
+= Setting · value
+: Nastavení · hodnota
+= The value shown at a setting's right
+: Hodnota zobrazená vpravo od nastavení
+= Section icon · the base
+: Ikona oddílu · základ
+= Sections about what the app is, and its settings
+: Oddíly o tom, co aplikace je, a o jejím nastavení
+= Section icon · controls
+: Ikona oddílu · ovládací prvky
+= Sections about what you operate: buttons, switches, marks
+: Oddíly o tom, co ovládáte: tlačítka, přepínače, značky
+= Section icon · words
+: Ikona oddílu · slova
+= Sections about what is written and read: text, fonts, editors
+: Oddíly o tom, co se píše a čte: text, písma, editory
+= Section icon · the frame
+: Ikona oddílu · kostra
+= Sections about the frame and its boxes: lists, bars, borders
+: Oddíly o kostře a jejích rámečcích: seznamy, lišty, okraje
+= Section icon · reaching out
+: Ikona oddílu · oslovení
+= Sections where the app asks, offers or hands over: dialogs, menus, export
+: Oddíly, kde se aplikace ptá, nabízí nebo předává: dialogy, nabídky, export
+= Section icon · warning
+: Ikona oddílu · varování
+= Sections that reset or wipe
+: Oddíly, které obnovují výchozí stav nebo mažou
+= Section icon · a brief flash
+: Ikona oddílu · krátké hlášení
+= The one section about what flashes up and goes
+: Jediný oddíl o tom, co se krátce objeví a zmizí
+
+# ---- bars and tabs
+= Tabs · ink
+: Karty · barva
+= Lines and labels of the paper tabs
+: Čáry a popisky papírových karet
+= Tabs · ground
+: Karty · podklad
+= The paper of the tabs
+: Papír karet
+= Top bar · title
+: Horní lišta · nadpis
+= The title in the top bar
+: Nadpis v horní liště
+= Top bar · icons
+: Horní lišta · ikony
+= The glyph buttons of the top bar
+: Tlačítka se symboly v horní liště
+
+# ---- scenes
+= Scene · text
+: Scéna · text
+= Text of a scene element that sets no colour of its own
+: Text prvku scény, který nemá vlastní barvu
+= Scene · ground
+: Scéna · podklad
+= The ground of a scene that sets none
+: Podklad scény, která žádný nezadává
+= Scene · element ground
+: Scéna · podklad prvku
+= The ground of an element that sets none
+: Podklad prvku, který žádný nezadává
+= Scene · button frame
+: Scéna · rámeček tlačítka
+= The pill of a scene button that sets no colour
+: Tlačítko scény, které nezadává barvu
+= Scene · button label
+: Scéna · popisek tlačítka
+= The label of a scene button that sets no colour
+: Popisek tlačítka scény, které nezadává barvu
+= Scene · border
+: Scéna · okraj
+= The border of a scene or an element that asks for one and names no colour
+: Okraj scény nebo prvku, který okraj chce, ale neuvádí barvu
+= Scene · slider fill
+: Scéna · výplň posuvníku
+= The filled part of a slider that sets no colour
+: Vyplněná část posuvníku, který nezadává barvu
+= Scene · note
+: Scéna · poznámka
+= The note shown for an element the overlay cannot draw
+: Poznámka zobrazená místo prvku, který překryv nedokáže vykreslit
+
+# ---- widgets and notifications
+= Notification · accent
+: Oznámení · zvýrazňující barva
+= The colour Android gives this app's notifications
+: Barva, kterou Android dává oznámením této aplikace
+= Task widget · ground
+: Widget úlohy · podklad
+= The ground of the home-screen task widget
+: Podklad widgetu úlohy na ploše
+= Task widget · frame
+: Widget úlohy · rámeček
+= The frame of the home-screen task widget
+: Rámeček widgetu úlohy na ploše
+= Task widget · text
+: Widget úlohy · text
+= The task's name on the widget
+: Název úlohy na widgetu
+= Task widget · second line
+: Widget úlohy · druhý řádek
+= The smaller line on the widget
+: Menší řádek na widgetu
+= Task widget · icon
+: Widget úlohy · ikona
+= The run icon on the widget
+: Ikona spuštění na widgetu
+
+# ---- the progress panel
+= Panel · ground
+: Panel · podklad
+= The ground of the progress panel
+: Podklad panelu průběhu
+= Panel · frame
+: Panel · rámeček
+= The frame of the progress panel
+: Rámeček panelu průběhu
+= Panel · title
+: Panel · nadpis
+= The heading of the progress panel
+: Nadpis panelu průběhu
+= Panel · text
+: Panel · text
+= Lines of the progress panel
+: Řádky panelu průběhu
+= Panel · active row
+: Panel · aktivní řádek
+= The wash behind the row that is running, drawn at one fifth strength
+: Jemný podklad za právě běžícím řádkem, kreslený s pětinovou sytostí
+= Panel · failure
+: Panel · selhání
+= A line of the panel that reports a failure
+: Řádek panelu hlásící selhání
+
+# ---- 健康
+= Annotation · ink
+: Anotace · barva
+= Frame and words of everything 白い熊 wrote on a chart: notes, marks, sessions
+: Rámeček a text všeho, co 白い熊 napsal do grafu: poznámky, značky, záznamy
+= Annotation · ground
+: Anotace · podklad
+= The ground an annotation brings with it, so that it reads on any colour
+: Podklad, který si anotace nese s sebou, aby byla čitelná na jakékoli barvě
+= The explanation ink of the health screens — a soft cyan, apart from every series colour
+: Barva vysvětlivek na obrazovkách 健康 — jemná azurová, odlišná od všech barev řad
+= Tracks and quiet grids
+: Dráhy a nenápadné mřížky
+= The empty track behind a bar and the quiet grid of a card, drawn faintly
+: Prázdná dráha za sloupcem a nenápadná mřížka karty, kreslené slabě
+
+# ---- 言語島
+= Language chip · ground
+: Čip jazyka · podklad
+= The filled chip that marks the second language, and a count badge
+: Vyplněný čip označující druhý jazyk a odznak s počtem
+= Language chip · label
+: Čip jazyka · popisek
+= The letters on that chip
+: Písmena na tomto čipu
+= Board tile · frame
+: Dlaždice nástěnky · rámeček
+= The frame of an ordinary tile on the board; a wide tile takes the accent
+: Rámeček běžné dlaždice na nástěnce; široká dlaždice dostane zvýrazňující barvu
+
+# ---- screens: the Material scheme entries
+= Primary
+: Primární
+= Accent of upstream's screens: icons, marks, highlighted text
+: Zvýrazňující barva obrazovek převzatých z RuleDeck: ikony, značky, zvýrazněný text
+= On primary
+: Na primární
+= What is drawn on a primary-coloured ground
+: Co se kreslí na podklad v primární barvě
+= Primary container
+: Primární kontejner
+= A panel that stands for the accent
+: Panel zastupující zvýrazňující barvu
+= On primary container
+: Na primárním kontejneru
+= What is drawn on such a panel
+: Co se kreslí na takový panel
+= Secondary
+: Sekundární
+= The second accent of upstream's screens
+: Druhá zvýrazňující barva obrazovek převzatých z RuleDeck
+= On secondary
+: Na sekundární
+= What is drawn on a secondary-coloured ground
+: Co se kreslí na podklad v sekundární barvě
+= Secondary container
+: Sekundární kontejner
+= A panel that stands for the second accent
+: Panel zastupující druhou zvýrazňující barvu
+= On secondary container
+: Na sekundárním kontejneru
+= Tertiary
+: Terciární
+= The third accent of upstream's screens
+: Třetí zvýrazňující barva obrazovek převzatých z RuleDeck
+= On tertiary
+: Na terciární
+= What is drawn on a tertiary-coloured ground
+: Co se kreslí na podklad v terciární barvě
+= Tertiary container
+: Terciární kontejner
+= A panel that stands for the third accent
+: Panel zastupující třetí zvýrazňující barvu
+= On tertiary container
+: Na terciárním kontejneru
+= Error
+: Chyba
+= Errors and failures on upstream's screens
+: Chyby a selhání na obrazovkách převzatých z RuleDeck
+=[role] On error
+: Na chybové
+= What is drawn on an error-coloured ground
+: Co se kreslí na podklad v barvě chyby
+= Error container
+: Chybový kontejner
+= A panel that reports an error
+: Panel hlásící chybu
+= On error container
+: Na chybovém kontejneru
+= On background
+: Na pozadí
+= Text drawn straight on the background
+: Text kreslený přímo na pozadí
+= On surface
+: Na ploše
+= Text on cards and panels
+: Text na kartách a panelech
+= Surface variant
+: Varianta plochy
+= The ground of chips, fields and quiet panels
+: Podklad čipů, polí a nenápadných panelů
+= On surface variant
+: Na variantě plochy
+= Second lines, hints and icon tints of upstream's screens
+: Druhé řádky, nápovědy a tónování ikon na obrazovkách převzatých z RuleDeck
+= Raised panels
+: Vyvýšené panely
+= The ground of popups, sheets and other raised panels
+: Podklad vyskakovacích oken, panelů a dalších vyvýšených prvků
+= Inverse surface
+: Inverzní plocha
+= The ground of a snackbar
+: Podklad krátké zprávy dole (snackbar)
+= Inverse on surface
+: Inverzní na ploše
+= Text on a snackbar
+: Text krátké zprávy dole (snackbar)
+= Outline
+: Obrys
+= Frames of fields and cards
+: Rámečky polí a karet
+= Outline variant
+: Varianta obrysu
+= Quiet dividers and frames
+: Nenápadné oddělovače a rámečky
+= Scrim
+: Ztmavení
+= The shade behind a dialog
+: Stín za dialogem

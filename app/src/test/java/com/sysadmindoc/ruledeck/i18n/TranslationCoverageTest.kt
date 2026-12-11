@@ -18,8 +18,17 @@ import kotlin.io.path.readText
  * 白い熊, 2026-11-23: every string gets a full Japanese translation, and the key sets are compared
  * before a build is called done. Upstream's resources are compared file by file; the fork's own
  * text, which is translated by its English literal ([tr]), is compared literal by literal.
+ *
+ * Czech joined on 2026-12-10 and is held to the same checks: each language is one subclass.
  */
-class JapaneseTranslationTest {
+abstract class TranslationCoverageTest(
+    /** The table directory, `i18n/<language>`, and the language [Translations] is forced to. */
+    private val language: String,
+    /** The resource directory, `values-<qualifier>`. */
+    private val resourceDir: String,
+    /** Words a translation must not use, with the reason shown when one does. */
+    private val forbidden: Map<String, String>,
+) {
     private val moduleRoot: Path = listOf(Path.of("."), Path.of("app")).first { Files.isDirectory(it.resolve("src/main")) }
     private val placeholder = Regex("""%(?:\d+\$)?(?:\.\d+)?[sdfxXc]|%%""")
 
@@ -54,11 +63,11 @@ class JapaneseTranslationTest {
     }
 
     @Test
-    fun everyResourceKeyHasItsJapanese() {
+    fun everyResourceKeyHasItsTranslation() {
         listOf("strings.xml", "action_catalog_strings.xml", "dynamic_surface_strings.xml").forEach { file ->
             val english = resourceKeys("values", file)
-            val japanese = resourceKeys("values-ja", file)
-            assertEquals("$file: keys missing from values-ja", emptySet<String>(), english.keys - japanese.keys)
+            val japanese = resourceKeys(resourceDir, file)
+            assertEquals("$file: keys missing from $resourceDir", emptySet<String>(), english.keys - japanese.keys)
             val broken = english.keys.filter { key ->
                 placeholder.findAll(english.getValue(key)).map { it.value }.sorted().toList() !=
                     placeholder.findAll(japanese.getValue(key)).map { it.value }.sorted().toList()
@@ -69,7 +78,7 @@ class JapaneseTranslationTest {
 
     @Test
     fun theTablesAreWellFormedAndListed() {
-        val dir = moduleRoot.resolve("src/main/resources/i18n/ja")
+        val dir = moduleRoot.resolve("src/main/resources/i18n/$language")
         val listed = dir.resolve("index.txt").readText().lines().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         val present = Files.list(dir).use { files -> files.map { it.name }.filter { it != "index.txt" }.toList().toSet() }
         assertEquals("index.txt must list every table", present, listed)
@@ -81,7 +90,9 @@ class JapaneseTranslationTest {
                 if (placeholder.findAll(english).map { it.value }.sorted().toList() !=
                     placeholder.findAll(value).map { it.value }.sorted().toList()
                 ) problems += "$name: placeholders differ for “$key”"
-                if ("フォルダ" in value) problems += "$name: フォルダ in “$key” — a directory is ディレクトリ"
+                forbidden.forEach { (word, why) ->
+                    if (word in value.lowercase()) problems += "$name: $word in “$key” — $why"
+                }
                 val other = seen.put(key, value)
                 if (other != null && other != value) problems += "$name: “$key” has two translations"
             }
@@ -91,8 +102,8 @@ class JapaneseTranslationTest {
 
     /** Every literal handed to tr() / trc() in the sources has an entry. */
     @Test
-    fun everyTranslatedLiteralHasItsJapanese() {
-        val table = Translations.table("ja")
+    fun everyTranslatedLiteralHasItsTranslation() {
+        val table = Translations.table(language)
         val literal = """"((?:[^"\\]|\\.)*)""""
         val plain = Regex("""\btr\(\s*$literal""")
         val withContext = Regex("""\btrc\(\s*$literal\s*,\s*$literal""")
@@ -115,9 +126,9 @@ class JapaneseTranslationTest {
 
     /** The tables that are shown through tr(variable): the action catalogue and the colour roles. */
     @Test
-    fun theCatalogueAndTheRolesHaveTheirJapanese() {
+    fun theCatalogueAndTheRolesHaveTheirTranslation() {
         registerActionMetadata()
-        val table = Translations.table("ja")
+        val table = Translations.table(language)
         val texts = LinkedHashSet<String>()
         ActionMetadataRegistry.all().forEach { action ->
             texts += action.name; texts += action.description; texts += action.category
@@ -125,11 +136,17 @@ class JapaneseTranslationTest {
         }
         RoleSection.entries.forEach { texts += it.title }
         UiRole.entries.forEach { texts += it.label; texts += it.note }
-        // A text with no letter of the Latin alphabet (a value, a name already Japanese) needs none.
+        // A text with no letter of the Latin alphabet (a value, a name in Japanese) needs none.
         val missing = texts.filter { text -> text.any { it in 'a'..'z' || it in 'A'..'Z' } && text !in table && "role|$text" !in table }
         assertEquals(emptyList<String>(), missing)
     }
+}
 
+class JapaneseTranslationTest : TranslationCoverageTest(
+    language = "ja",
+    resourceDir = "values-ja",
+    forbidden = mapOf("フォルダ" to "a directory is ディレクトリ"),
+) {
     @Test
     fun englishShowsTheLiteralAndJapaneseItsTranslation() {
         Translations.forcedLanguage = "en"
@@ -137,5 +154,18 @@ class JapaneseTranslationTest {
         Translations.forcedLanguage = "ja"
         assertEquals("セクションの順番をリセット", tr("Reset section order"))
         assertTrue(tr("No such text anywhere") == "No such text anywhere")
+    }
+}
+
+class CzechTranslationTest : TranslationCoverageTest(
+    language = "cs",
+    resourceDir = "values-cs",
+    forbidden = mapOf("složk" to "a directory is „adresář“"),
+) {
+    @Test
+    fun czechShowsItsTranslation() {
+        Translations.forcedLanguage = "cs"
+        assertTrue(tr("Reset section order") != "Reset section order")
+        assertEquals("No such text anywhere", tr("No such text anywhere"))
     }
 }

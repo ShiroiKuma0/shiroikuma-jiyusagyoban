@@ -1,0 +1,124 @@
+# 03_ui — health-chart screens (ui/charts/huawei) and shared components (ui/components)
+
+# HuaweiSyncSession.kt
+= 健康 sync
+: Synchronizace 健康
+
+# HuaweiWalksActivity.kt
+= this walk has no usable points
+: tato procházka nemá žádné použitelné body
+= failed
+: selhalo
+
+# ColorPicker.kt
+= Color
+: Barva
+= Apply
+: Použít
+= Default
+: Výchozí
+= Cancel
+: Zrušit
+
+# ItemNoteSection.kt
+= Add note
+: Přidat poznámku
+= Note
+: Poznámka
+= Collapse note
+: Sbalit poznámku
+= Expand note
+: Rozbalit poznámku
+= Tap to add a note.
+: Klepnutím přidáte poznámku.
+= What does this do?
+: Co to dělá?
+= Save
+: Uložit
+
+# MultiSelect.kt
+= Clear selection
+: Zrušit výběr
+= %1$s selected
+: Vybráno: %1$s
+=[count-noun] %1$s %2$s
+: %2$s: %1$s
+= Select all
+: Vybrat vše
+= Copy / cut / clone / paste
+: Kopírovat / vyjmout / duplikovat / vložit
+= Clone
+: Duplikovat
+= Copy
+: Kopírovat
+= Cut
+: Vyjmout
+= Paste
+: Vložit
+= Move selected to project
+: Přesunout vybrané do projektu
+= Delete selected
+: Smazat vybrané
+= Delete %1$s %2$s?
+: Smazat %2$s (%1$s)?
+= This permanently removes the selected %1$s.
+: Tím trvale smažete vybrané položky: %1$s.
+= Delete
+: Smazat
+= Selected
+: Vybráno
+= Not selected
+: Nevybráno
+# The nouns callers pass to SelectionBar / ConfirmDeleteSelected (singular, and with the plural “s”)
+= task
+: úloha
+= tasks
+: úlohy
+= profile
+: profil
+= profiles
+: profily
+= scene
+: scéna
+= scenes
+: scény
+= group
+: skupina
+= groups
+: skupiny
+
+# GroupedList.kt
+= Drag to reorder; tap for group options
+: Přetažením změníte pořadí, klepnutím otevřete možnosti skupiny
+= Move into group…
+: Přesunout do skupiny…
+= Move out of group
+: Vyjmout ze skupiny
+= Collapse group
+: Sbalit skupinu
+= Expand group
+: Rozbalit skupinu
+= Group actions
+: Akce skupiny
+= New subgroup
+: Nová podskupina
+= Rename group
+: Přejmenovat skupinu
+= Delete group
+: Smazat skupinu
+= New subgroup in “%1$s”
+: Nová podskupina ve skupině „%1$s“
+= Subgroup name
+: Název podskupiny
+= Create
+: Vytvořit
+= Drop here to remove from group
+: Pusťte sem pro vyjmutí ze skupiny
+= Ungrouped
+: Bez skupiny
+= Move into group
+: Přesunout do skupiny
+= New group name
+: Název nové skupiny
+= New group
+: Nová skupina

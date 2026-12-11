@@ -257,10 +257,10 @@ fun DayGrid(
     val cells: List<DayGridCell?> = List(firstDow - 1) { null } + days
 
     val lang = LocalBandLanguage.current
-    val heads = if (lang == BandLanguage.EN) {
-        listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-    } else {
-        listOf("月", "火", "水", "木", "金", "土", "日")
+    val heads = when (lang) {
+        BandLanguage.EN -> listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+        BandLanguage.CS -> listOf("Po", "Út", "St", "Čt", "Pá", "So", "Ne")
+        BandLanguage.JA -> listOf("月", "火", "水", "木", "金", "土", "日")
     }
 
     // The rows are a fixed window that SCROLLS, not a list that grows: the register reaches a month

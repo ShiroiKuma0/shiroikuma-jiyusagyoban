@@ -54,6 +54,9 @@ object NightScore {
                     "risk, but it is a state of the day rather than of the night just slept, and one " +
                     "reading a morning is noisy — so a small share.",
                 "朝の血圧。心血管の最大の修正可能リスクだが、眠った夜より日中の状態を表し、朝一回の測定はばらつく。だから小さめ。",
+                    "Ranní měření manžetou. Krevní tlak je největší ovlivnitelné kardiovaskulární riziko, " +
+                        "ale vypovídá spíš o stavu dne než o právě prospané noci a jedno ranní měření je " +
+                        "zašuměné — proto malý podíl.",
             ),
             RecoveryMarker.BP_SYSTOLIC,
         ),
@@ -64,6 +67,10 @@ object NightScore {
                     "earliest signs of an oncoming illness in the wearable studies (TemPredict and " +
                     "others), which is why it weighs more than its sensor's precision would suggest.",
                 "自分の夜と比べた皮膚温。数十分の一度の上昇は、ウェアラブル研究（TemPredict など）で体調不良の最も早い兆しの一つ。だからセンサーの精度以上に重く。",
+                    "Teplota kůže vůči vašim vlastním nocím. Vzestup o několik desetin stupně je ve " +
+                        "studiích nositelné elektroniky (TemPredict a další) jedním z nejčasnějších " +
+                        "příznaků nastupující nemoci, a proto váží víc, než by naznačovala přesnost " +
+                        "senzoru.",
             ),
             RecoveryMarker.TEMPERATURE,
         ),
@@ -74,6 +81,9 @@ object NightScore {
                     "the best-evidenced overnight sign of strain, late training, alcohol and " +
                     "illness (Leota et al. 2025, over 4 million person-nights). The heaviest weight.",
                 "平常と比べた夜間心拍。数える三指標の一つで、負荷・遅い運動・飲酒・体調不良の最も根拠ある夜の兆し（Leota ほか 2025、400 万夜超）。最も重い。",
+                    "Noční tepová frekvence vůči vašemu obvyklému stavu — jeden ze tří započítávaných " +
+                        "ukazatelů a nejlépe podložený noční příznak zátěže, pozdního tréninku, alkoholu a " +
+                        "nemoci (Leota et al. 2025, přes 4 miliony nocí). Nejvyšší váha.",
             ),
             RecoveryMarker.NOCTURNAL_HR,
         ),
@@ -84,6 +94,9 @@ object NightScore {
                     "missed, but it is one night's evening, within-person only, and moves with " +
                     "what the evening was — so a small share.",
                 "床に就いた最初の一時間。2026-09-12 の不調を他の全指標が見逃す中で捉えたが、自分比のみで夜の過ごし方に左右される。だから小さめ。",
+                    "První hodina v posteli. Zachytila epizodu z 2026-09-12, kterou všechny započítávané " +
+                        "ukazatele přehlédly, ale jde o večer jedné noci, jen ve srovnání se sebou samým, " +
+                        "a mění se podle toho, jaký byl večer — proto malý podíl.",
             ),
             RecoveryMarker.BEDTIME_HR,
         ),
@@ -94,6 +107,9 @@ object NightScore {
                     "the curve beside it, and on your own data it lagged the illness rather than " +
                     "led it — the smallest heart-rate share.",
                 "夜の心拍の振れ幅。隣の曲線とほぼ同じ情報で、自分のデータでは不調に先行せず遅れた。心拍系で最小。",
+                    "Jak daleko se tepová frekvence během noci pohnula. Z velké části stejná informace " +
+                        "jako křivka vedle a na vašich datech nemoc spíš následovala, než předcházela — " +
+                        "nejmenší podíl mezi ukazateli tepové frekvence.",
             ),
             RecoveryMarker.HR_SWING,
         ),
@@ -104,6 +120,9 @@ object NightScore {
                     "night (non-dipping) is a recognised adverse sign, and the curve is the cell " +
                     "that shows it — a real share.",
                 "平常と比べた夜の下降。夜に下がらない心拍（ノンディッパー）は知られた悪い兆しで、曲線がそれを示す。相応に。",
+                    "Noční pokles vůči vašemu obvyklému. Tepová frekvence, která v noci neklesá " +
+                        "(non-dipping), je uznávaný nepříznivý příznak a křivka je buňka, která ho ukazuje " +
+                        "— skutečný podíl.",
             ),
             RecoveryMarker.HR_SWING,
         ),
@@ -114,6 +133,9 @@ object NightScore {
                     "of anything in this row, and it is what a watch measures best — tied for the " +
                     "heaviest weight.",
                 "睡眠時間、NSF・AASM の段階で。この行で最も文献が厚く、時計が最もよく測れる量。最も重い一つ。",
+                    "Doba spánku podle stupnice NSF / AASM. O délce spánku existuje nejrozsáhlejší " +
+                        "literatura ze všeho v tomto řádku a hodinky ji měří nejlépe — dělí se o nejvyšší " +
+                        "váhu.",
             ),
             RecoveryMarker.SLEEP,
         ),
@@ -124,6 +146,9 @@ object NightScore {
                     "weakly (κ ≈ 0.20–0.53), and this band's \"deep\" runs at twice the literature's " +
                     "N3 — so it is kept in, barely.",
                 "深い睡眠の分数。手首の睡眠段階判定と終夜睡眠ポリグラフの一致は弱く（κ ≈ 0.20〜0.53）、このバンドの「深い」は文献の N3 の倍。だからごくわずか。",
+                    "Minuty hlubokého spánku. Určování fází náramkem na zápěstí se s polysomnografií " +
+                        "shoduje jen slabě (κ ≈ 0,20–0,53) a „hluboký“ spánek tohoto náramku dosahuje " +
+                        "dvojnásobku N3 z literatury — proto je zahrnut jen tak tak.",
             ),
             RecoveryMarker.DEEP,
         ),
@@ -133,6 +158,8 @@ object NightScore {
                 "Deep + REM as a share of the night. The same staging weakness as deep, a little " +
                     "steadier as a share — a small weight.",
                 "深い睡眠＋レム睡眠の割合。深い睡眠と同じ判定の弱さだが、割合の方が少し安定。小さめ。",
+                    "Hluboký spánek + REM jako podíl noci. Stejná slabina určování fází jako u hlubokého " +
+                        "spánku, jako podíl o něco stabilnější — malá váha.",
             ),
             RecoveryMarker.DEEP_REM,
         ),
@@ -143,6 +170,9 @@ object NightScore {
                     "it overlaps the nocturnal rate heavily — counting both fully would weigh one " +
                     "thing twice.",
                 "夜の最低心拍、Jensen の 10 拍区分で。良い体力の指標だが夜間心拍と大きく重なる。両方を全量で数えると同じものを二度量ることになる。",
+                    "Nejnižší tepová frekvence noci podle Jensenových desítek. Dobrý ukazatel kondice, ale " +
+                        "silně se překrývá s noční frekvencí — plné započítání obou by vážilo jednu věc " +
+                        "dvakrát.",
             ),
             RecoveryMarker.LOWEST_HR,
         ),
@@ -153,6 +183,9 @@ object NightScore {
                     "recovery signal in the literature and here it is a real measurement, checked " +
                     "against the beats — a large share.",
                 "時計の拍間隔から計算した RMSSD。夜間 HRV は文献で最も使われる回復指標で、ここでは拍と照合した実測。大きめ。",
+                    "RMSSD z vlastních intervalů mezi údery z hodinek. Noční HRV je v literatuře " +
+                        "nejpoužívanější signál zotavení a zde jde o skutečné měření ověřené proti úderům " +
+                        "— velký podíl.",
             ),
             RecoveryMarker.HRV,
         ),
@@ -163,6 +196,9 @@ object NightScore {
                     "wearable studies; here it is estimated from the beat series, not measured — " +
                     "a moderate share.",
                 "自分の夜と比べた呼吸数。上昇はウェアラブル研究で体調不良の早い兆し。ここでは拍の系列からの推定で実測ではない。中程度。",
+                    "Dechová frekvence vůči vašim vlastním nocím. Vzestup je ve studiích nositelné " +
+                        "elektroniky časným příznakem nemoci; zde se odhaduje z řady úderů, neměří se — " +
+                        "střední podíl.",
             ),
             RecoveryMarker.RESPIRATION,
         ),
@@ -172,6 +208,9 @@ object NightScore {
                 "Blood oxygen on the clinical ranges. A wrist oximeter's error is about twice the " +
                     "swing it measures, so a low reading is worth a look and little more — a small share.",
                 "臨床区分での血中酸素。手首の酸素計の誤差は測る振れ幅の約二倍。低い値は気に留める程度。小さめ。",
+                    "Okysličení krve podle klinických rozmezí. Chyba oxymetru na zápěstí je asi " +
+                        "dvojnásobkem výkyvu, který měří, takže nízká hodnota stojí za pohled a o moc víc " +
+                        "ne — malý podíl.",
             ),
             RecoveryMarker.SPO2,
         ),
@@ -182,6 +221,9 @@ object NightScore {
                     "night: under 20 min, 20–40, 40–60, 60–90, over 90. Getting up in pain and catching " +
                     "up on sleep later is a bad night however long the total (白い熊, 2026-11-08).",
                 "入眠後の覚醒時間（WASO）— 途切れた夜の標準的な指標。20 分未満・20〜40・40〜60・60〜90・90 分超。痛みで起き、後で寝足した夜は、合計が長くても悪い夜（白い熊、2026-11-08）。",
+                    "Doba bdění po prvním usnutí (WASO) — standardní míra přerušované noci: pod 20 min, " +
+                        "20–40, 40–60, 60–90, přes 90. Vstát kvůli bolesti a spánek později dohnat je " +
+                        "špatná noc, ať je celková délka jakkoli dlouhá (白い熊, 2026-11-08).",
             ),
             RecoveryMarker.SLEEP,
         ),
@@ -193,6 +235,10 @@ object NightScore {
                     "was the score being wrong (白い熊, 2026-11-08). The fit at the top of this page " +
                     "is computed WITHOUT it, so it still says how well the measurements alone track you.",
                 "目覚め、自分でつける 1〜5。最も重い。セルは体を測り、評価は朝の実際。4 と付けた朝の青の点数は点数の誤り（白い熊、2026-11-08）。上の相関はこれを除いて計算するので、測定だけがどれだけ合うかを示し続ける。",
+                    "Jak jste se probudili, vaše vlastní 1–5. Nejvyšší váha: buňky měří tělo, hodnocení " +
+                        "říká, jaké ráno skutečně je, a modré skóre v ráno ohodnocené 4 bylo chybou skóre " +
+                        "(白い熊, 2026-11-08). Shoda nahoře na této stránce se počítá BEZ něj, takže stále " +
+                        "ukazuje, jak dobře vás sledují samotná měření.",
             ),
             RecoveryMarker.FELT,
         ),

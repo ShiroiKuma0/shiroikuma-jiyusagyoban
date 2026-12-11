@@ -200,55 +200,57 @@ data class HuaweiBoardState(
  * the board stays the sixteen things worth their own picture (白い熊, 2026-08-28).
  */
 val BOARD_TILES = listOf(
-    BoardTile("sync", "同期（Huawei） -- [727]", Loc("Sync", "同期")),
-    BoardTile("report", "健康（Huawei） -- [727]", Loc("Report", "健康")),
+    BoardTile("sync", "同期（Huawei） -- [727]", Loc("Sync", "同期", "Synchronizace")),
+    BoardTile("report", "健康（Huawei） -- [727]", Loc("Report", "健康", "Zpráva")),
     // Between the report and the walks, where 白い熊 put it: the three "look at what was recorded"
     // cards sit together, and lifting is nearer the report than the walks are — it has no route,
     // so what it holds is the same heart rate and energy the report is made of.
-    BoardTile("lift", "重量挙げ（Huawei） -- [727]", Loc("Lifting", "重量挙げ")),
-    BoardTile("rehab", "機能訓練（Huawei） -- [727]", Loc("Rehab", "機能訓練")),
-    BoardTile("walks", "運動（Huawei） -- [727]", Loc("Walks", "運動")),
-    BoardTile("faces", "時計文字盤（Huawei） -- [727]", Loc("Watch faces", "文字盤")),
+    BoardTile("lift", "重量挙げ（Huawei） -- [727]", Loc("Lifting", "重量挙げ", "Posilování")),
+    BoardTile("rehab", "機能訓練（Huawei） -- [727]", Loc("Rehab", "機能訓練", "Rehabilitace")),
+    BoardTile("walks", "運動（Huawei） -- [727]", Loc("Walks", "運動", "Procházky")),
+    BoardTile("faces", "時計文字盤（Huawei） -- [727]", Loc("Watch faces", "文字盤", "Ciferníky")),
     // Beside the faces, because it is what a face is looked at WITH: a face can only be judged at
     // the hour it draws, and some hours come round slowly. The card opens the same window as the
     // task — calendar, dial, 丁度 and 半, and a switch that hands the band the phone's time back.
     // Nothing here is destructive: every connection announces the phone's time anyway.
-    BoardTile("clock", "時 合わせる -- [727]", Loc("Watch time", "時 合わせる")),
-    BoardTile("sat", "衛星予測（Huawei） -- [727]", Loc("Satellites", "衛星"),
+    BoardTile("clock", "時 合わせる -- [727]", Loc("Watch time", "時 合わせる", "Čas hodinek")),
+    BoardTile("sat", "衛星予測（Huawei） -- [727]", Loc("Satellites", "衛星", "Satelity"),
         reopenTask = "衛星予測 開"),
     // Beside the predicted set, because they are the two halves of the same job and 白い熊 reaches
     // for them at different moments: 衛星 loads three days of orbits ahead of time, 即時 hands the
     // band the small broadcast file at the moment a fix is actually wanted.
-    BoardTile("satnow", "衛星送信（Huawei） -- [727]", Loc("Fix now", "即時")),
-    BoardTile("weather", "天気送信（Huawei） -- [727]", Loc("Weather", "天気")),
-    BoardTile("place", "天気地点（Huawei） -- [727]", Loc("Location", "地点")),
-    BoardTile("source", "天気提供元（Huawei） -- [727]", Loc("Weather source", "提供元")),
-    BoardTile("sensors", "時計計測設定（Huawei） -- [727]", Loc("Sensors", "計測設定")),
-    BoardTile("lang", "時計 日本語 -- [727]", Loc("Language", "言語")),
-    BoardTile("settings", "健康の設定 -- [727][01]", Loc("Settings", "設定")),
-    BoardTile("pair", "時計接続（D3） -- [727]", Loc("Pair", "接続")),
-    BoardTile("unpair", "時計解除（Huawei） -- [727]", Loc("Unpair", "解除")),
-    BoardTile("probe", "時計診断（Huawei） -- [727]", Loc("Probe", "診断")),
-    BoardTile("census", "時計棚卸し（Huawei） -- [727]", Loc("Census", "棚卸し")),
-    BoardTile("files", "時計書類（Huawei） -- [727]", Loc("Raw files", "書類")),
+    BoardTile("satnow", "衛星送信（Huawei） -- [727]", Loc("Fix now", "即時", "Poloha teď")),
+    BoardTile("weather", "天気送信（Huawei） -- [727]", Loc("Weather", "天気", "Počasí")),
+    BoardTile("place", "天気地点（Huawei） -- [727]", Loc("Location", "地点", "Místo")),
+    BoardTile("source", "天気提供元（Huawei） -- [727]", Loc("Weather source", "提供元", "Zdroj počasí")),
+    BoardTile("sensors", "時計計測設定（Huawei） -- [727]", Loc("Sensors", "計測設定", "Senzory")),
+    BoardTile("lang", "時計 日本語 -- [727]", Loc("Language", "言語", "Jazyk")),
+    BoardTile("settings", "健康の設定 -- [727][01]", Loc("Settings", "設定", "Nastavení")),
+    BoardTile("pair", "時計接続（D3） -- [727]", Loc("Pair", "接続", "Spárovat")),
+    BoardTile("unpair", "時計解除（Huawei） -- [727]", Loc("Unpair", "解除", "Zrušit párování")),
+    BoardTile("probe", "時計診断（Huawei） -- [727]", Loc("Probe", "診断", "Diagnostika")),
+    BoardTile("census", "時計棚卸し（Huawei） -- [727]", Loc("Census", "棚卸し", "Inventura")),
+    BoardTile("files", "時計書類（Huawei） -- [727]", Loc("Raw files", "書類", "Surové soubory")),
 )
 
-private val BOARD_REOPEN = Loc("Show", "画面")
-private val BOARD_TITLE = Loc("Health — HUAWEI WATCH D3", "健康 — HUAWEI WATCH D3")
-private val SYNC_TITLE = Loc("Sync", "同期")
-private val SYNC_OK = Loc("OK", "OK")
-private val SYNC_CLOSE = Loc("Close", "閉じる")
-private val SYNC_HIDE = Loc("Hide", "隠す")
-private val SYNC_CANCEL = Loc("Cancel", "中止")
-private val SYNC_NORMAL = Loc("Sync", "同期")
-private val SYNC_WORKOUTS = Loc("Walks, lifting, rehab", "運動・重量挙げ・機能訓練")
-private val SYNC_FULL = Loc("Full sync", "全部同期")
-private val SYNC_STATE = Loc("Sync state", "同期状態")
+private val BOARD_REOPEN = Loc("Show", "画面", "Zobrazit")
+private val BOARD_TITLE = Loc("Health — HUAWEI WATCH D3", "健康 — HUAWEI WATCH D3", "Zdraví — HUAWEI WATCH D3")
+private val SYNC_TITLE = Loc("Sync", "同期", "Synchronizace")
+private val SYNC_OK = Loc("OK", "OK", "OK")
+private val SYNC_CLOSE = Loc("Close", "閉じる", "Zavřít")
+private val SYNC_HIDE = Loc("Hide", "隠す", "Skrýt")
+private val SYNC_CANCEL = Loc("Cancel", "中止", "Zrušit")
+private val SYNC_NORMAL = Loc("Sync", "同期", "Synchronizovat")
+private val SYNC_WORKOUTS =
+    Loc("Walks, lifting, rehab", "運動・重量挙げ・機能訓練", "Procházky, posilování, rehabilitace")
+private val SYNC_FULL = Loc("Full sync", "全部同期", "Úplná synchronizace")
+private val SYNC_STATE = Loc("Sync state", "同期状態", "Stav synchronizace")
 private val SYNC_IDLE = Loc(
     "Nothing runs until you press a button.",
     "ボタンを押すまで何も始まりません。",
+    "Dokud nestisknete tlačítko, nic se nespustí.",
 )
-private val SYNC_SECONDS = Loc("%d s", "%d 秒")
+private val SYNC_SECONDS = Loc("%d s", "%d 秒", "%d s")
 
 /**
  * The link cut mid-sync. On this phone that has been Bluetooth itself crashing (`com.android.bluetooth`,
@@ -258,6 +260,7 @@ private val SYNC_ALARM_INK = androidx.compose.ui.graphics.Color(0xFFFF3B30)
 private val SYNC_CUTS = Loc(
     "The Bluetooth link was cut %d× during this run (Broken pipe). The sync restarts by itself.",
     "この実行中に Bluetooth 接続が %d 回切れました（Broken pipe）。同期は自動で再開します。",
+    "Během tohoto běhu se spojení Bluetooth %d× přerušilo (Broken pipe). Synchronizace se znovu spustí sama.",
 )
 
 /** What each button does — behind its ⓘ, because the names alone did not say (白い熊, 2026-11-03). */
@@ -268,6 +271,9 @@ private val SYNC_INFO = mapOf(
             "satellite data the watch asks for. Tens of seconds.",
         "ふだんの同期：前回成功してから今までの記録と、ここ数晩の睡眠・心拍の系列・血圧・皮膚温・" +
             "心電図、それに時計が求める衛星データ。数十秒かかります。",
+        "Každodenní synchronizace: záznamy hodinek od poslední úspěšné synchronizace a k tomu spánek " +
+            "několika posledních nocí, série tepů, krevní tlak, teplota kůže, EKG a satelitní data, o " +
+            "která si hodinky řeknou. Desítky sekund.",
     ),
     SyncJob.WORKOUTS to Loc(
         "The workouts the watch recorded in the last 30 days — walks with their GPS tracks, lifting " +
@@ -275,6 +281,9 @@ private val SYNC_INFO = mapOf(
             "bring them. Already-stored workouts are refreshed, never doubled.",
         "時計が記録したここ 30 日の運動 — 散歩は GPS の経路ごと、重量挙げと機能訓練は心拍ごと。" +
             "ふだんの同期では取れない別の取り込みです。保存済みのものは上書きされ、二重にはなりません。",
+        "Cvičení, která hodinky zaznamenaly za posledních 30 dní — procházky s trasami GPS, posilování a " +
+            "rehabilitace s tepovou frekvencí. Samostatné stahování: každodenní synchronizace je " +
+            "nepřináší. Již uložená cvičení se obnoví, nikdy nezdvojí.",
     ),
     SyncJob.FULL to Loc(
         "Everything the watch still holds, walked back in 24-hour windows — not only what is new " +
@@ -283,6 +292,10 @@ private val SYNC_INFO = mapOf(
         "時計がまだ持っている履歴を全部、24 時間ずつ遡って取り込みます — 前回からの分だけではありません。" +
             "グラフに空白があるときに。同期の後で閉じた記録はふだんの同期では二度と要求されないためです。" +
             "何度走らせても安全。数分かかります。",
+        "Vše, co hodinky ještě uchovávají, prochází zpětně po 24hodinových oknech — nejen to, co přibylo " +
+            "od poslední synchronizace. Použijte ji, když grafy ukazují mezery: o záznamy uzavřené až po " +
+            "synchronizaci si každodenní synchronizace už nikdy neřekne. Lze bezpečně opakovat. Trvá " +
+            "minuty.",
     ),
     SyncJob.STATE to Loc(
         "Does not touch the watch. Checks whether syncing is keeping up: when the last success was, " +
@@ -290,9 +303,12 @@ private val SYNC_INFO = mapOf(
             "can reach back to. Raises or clears the 「同期できていません」 notification.",
         "時計には触れません。同期が追いついているかを確かめます — 最後の成功はいつか、その間隔が" +
             "警告のしきい値や時計が遡れる深さを超えていないか。「同期できていません」の通知を出すか消します。",
+        "Hodinek se nedotýká. Ověří, zda synchronizace stíhá: kdy proběhla naposledy úspěšně a zda je " +
+            "odstup delší než práh varování nebo než historie, kam hodinky sahají zpět. Vyvolá nebo zruší " +
+            "oznámení 「同期できていません」.",
     ),
 )
-private val LANG_TITLE = Loc("Watch language", "時計の言語")
+private val LANG_TITLE = Loc("Watch language", "時計の言語", "Jazyk hodinek")
 
 /** Said plainly, because it is a weaker claim than the band's own answer and must read as one. */
 /**
@@ -306,21 +322,25 @@ private val LANG_TITLE = Loc("Watch language", "時計の言語")
 private val LANG_FROM_US = Loc(
     "This phone last set:",
     "この端末が最後に設定した言語：",
+    "Tento telefon naposledy nastavil:",
 )
 /** Stated once, plainly, so the line above is never mistaken for the band's own answer. */
 private val LANG_NO_READ = Loc(
     "The watch has no way to report its language over this link, so this phone's record is all there is.",
     "時計にはこの接続で言語を答える手段がありません — 分かるのはこの端末の記録だけです。",
+    "Hodinky nemají přes toto spojení jak ohlásit svůj jazyk, takže záznam tohoto telefonu je vše, co máme.",
 )
 private val LANG_TOLD = Loc(
     "Sent. Look at the watch to see it.",
     "送信しました。時計を見て確認してください。",
+    "Odesláno. Podívejte se na hodinky.",
 )
 private val LANG_UNKNOWN = Loc(
     "This phone has never set the watch's language.",
     "この端末はまだ一度も時計の言語を設定していません。",
+    "Tento telefon jazyk hodinek ještě nikdy nenastavil.",
 )
-private val LANG_SWITCH = Loc("Switch to", "切り替え：")
+private val LANG_SWITCH = Loc("Switch to", "切り替え：", "Přepnout na")
 /**
  * Both languages, always, side by side (白い熊, 2026-08-29).
  *
@@ -330,8 +350,8 @@ private val LANG_SWITCH = Loc("Switch to", "切り替え：")
  * Offering both removes the dependency altogether: whatever the band is actually showing, the button
  * for the language 白い熊 wants is on screen and does the right thing.
  */
-private val LANG_PICK = Loc("Set the watch to:", "時計の言語を：")
-private val LANG_SWITCHING = Loc("Switching…", "切り替えています…")
+private val LANG_PICK = Loc("Set the watch to:", "時計の言語を：", "Nastavit hodinky na:")
+private val LANG_SWITCHING = Loc("Switching…", "切り替えています…", "Přepínání…")
 
 val SYNC_FULL_TASK = "同期（Huawei） ⇨ 全部 -- [727]"
 val SYNC_STATE_TASK = "同期状態（Huawei） -- [727]"
@@ -559,8 +579,8 @@ private fun LanguageDialog(
 
 /** A BCP-47 tag as something to read. An unrecognised one is shown as itself, not guessed at. */
 private fun nameOfLocale(tag: String, ui: BandLanguage): String = when {
-    tag.equals(BandLanguage.JA.tag, ignoreCase = true) -> Loc("Japanese", "日本語")[ui]
-    tag.equals(BandLanguage.EN.tag, ignoreCase = true) -> Loc("English", "英語")[ui]
+    tag.equals(BandLanguage.JA.tag, ignoreCase = true) -> Loc("Japanese", "日本語", "japonština")[ui]
+    tag.equals(BandLanguage.EN.tag, ignoreCase = true) -> Loc("English", "英語", "angličtina")[ui]
     else -> tag
 }
 

@@ -76,8 +76,8 @@ data class ValueBarsScale(
             lo = 40.0, hi = 90.0, guides = emptyList(), gridStep = 5.0, decimals = 0,
             grade = { Grade.ladder(RecoveryMarker.RESTING_HR, it) ?: 3 },
             legend = listOf(
-                Loc("below 50 bpm", "50 bpm 未満"), Loc("50–59", "50–59"), Loc("60–69", "60–69"),
-                Loc("70–79", "70–79"), Loc("80 or more", "80 以上"),
+                Loc("below 50 bpm", "50 bpm 未満", "pod 50 tepů/min"), Loc("50–59", "50–59", "50–59"),
+                Loc("60–69", "60–69", "60–69"), Loc("70–79", "70–79", "70–79"), Loc("80 or more", "80 以上", "80 a více"),
             ),
         )
 
@@ -90,8 +90,11 @@ data class ValueBarsScale(
             lo = 32.0, hi = 34.0, guides = emptyList(), gridStep = 0.5, decimals = 1,
             grade = { 3 },
             legend = listOf(
-                Loc("well below usual", "平常よりかなり低い"), Loc("below usual", "平常より低い"),
-                Loc("usual", "平常"), Loc("above usual", "平常より高い"), Loc("well above usual", "平常よりかなり高い"),
+                Loc("well below usual", "平常よりかなり低い", "výrazně pod obvyklým"),
+                Loc("below usual", "平常より低い", "pod obvyklým"),
+                Loc("usual", "平常", "obvyklé"),
+                Loc("above usual", "平常より高い", "nad obvyklým"),
+                Loc("well above usual", "平常よりかなり高い", "výrazně nad obvyklým"),
             ),
         )
 
@@ -101,8 +104,9 @@ data class ValueBarsScale(
             decimals = 1,
             grade = { HealthIndex.step(HealthIndex.ramp(it, HealthIndex.PWV_BEST, HealthIndex.PWV_WORST)) },
             legend = listOf(
-                Loc("below 8.3 m/s", "8.3 m/s 未満"), Loc("8.3–8.6", "8.3–8.6"), Loc("8.6–8.9", "8.6–8.9"),
-                Loc("8.9–9.2", "8.9–9.2"), Loc("9.2 or more", "9.2 以上"),
+                Loc("below 8.3 m/s", "8.3 m/s 未満", "pod 8,3 m/s"), Loc("8.3–8.6", "8.3–8.6", "8,3–8,6"),
+                Loc("8.6–8.9", "8.6–8.9", "8,6–8,9"), Loc("8.9–9.2", "8.9–9.2", "8,9–9,2"),
+                Loc("9.2 or more", "9.2 以上", "9,2 a více"),
             ),
         )
     }
@@ -235,7 +239,7 @@ fun ValueBars(
                     if (i == values.lastIndex || days[i + 1] != days[i]) {
                         val d = days[i]
                         val firstOfMonth = dayStartIndex == 0 || days[dayStartIndex - 1].month != d.month
-                        val text = if (firstOfMonth) monthDay(d, lang.tag.startsWith("ja")) else d.dayOfMonth.toString()
+                        val text = if (firstOfMonth) monthDay(d, lang.tag) else d.dayOfMonth.toString()
                         val t = measurer.measure(text, TextStyle(fontSize = 12.sp,
                             fontWeight = if (firstOfMonth) FontWeight.Bold else FontWeight.Normal))
                         val mid = (dayStart + cx) / 2

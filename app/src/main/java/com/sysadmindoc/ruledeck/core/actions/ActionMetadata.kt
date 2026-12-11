@@ -1098,6 +1098,8 @@ fun registerActionMetadata() {
                 ActionField("text", "Text", FieldType.MULTILINE),
                 ActionField("ok", "OK label", hint = "default: OK"),
                 ActionField("cancel", "Cancel label", hint = "default: Cancel"),
+                ActionField("text_cs", "Text in Czech", FieldType.MULTILINE, hint = "shown instead of Text when the app's language is Czech; blank = Text"),
+                ActionField("ok_cs", "OK label in Czech", hint = "used when the app's language is Czech; blank = OK label"),
                 ActionField("size", "Size", hint = "normal (default) / large / full — full nearly fills the screen and the body scrolls"),
                 ActionField("markup", "Formatted text", FieldType.CHECKBOX, hint = "read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*; ## {icon:name|colour} gives a section an icon,, {index} alone on a line a row of chips that jump to the sections, and {fold} alone on a line makes the sections fold ({fold:name} also remembers which sections were left open, under that name)"),
                 ActionField("links", "Run tasks from the text", hint = "with formatted text: a project's name. Every task of that project written as 「task name」 in the body becomes a link that asks, then runs the task; the dialog stays open underneath. Blank = no links"),
@@ -1331,7 +1333,7 @@ fun registerActionMetadata() {
                 ActionField("max_verify", "Confirm at most", FieldType.NUMBER, hint = "default 3, coerced 0..5. Stops at the first device that answers"),
                 ActionField("show_all", "List every device", FieldType.CHECKBOX, hint = "default on — also lists the devices that look nothing like a band, so nothing is hidden"),
                 ActionField("known_address", "Known address", FieldType.TEXT, hint = "blank = the configured one. Marked in the report as the address currently in use"),
-                ActionField("lang", "Language", FieldType.TEXT, hint = "blank = the 健康 setting. en-US or ja-JP"),
+                ActionField("lang", "Language", FieldType.TEXT, hint = "blank = the 健康 setting. en-US or ja-JP; while the app is in Czech the windows show Czech"),
                 ActionField("prefix", "Variable prefix", FieldType.TEXT, hint = "default BANDSCAN_ — writes <prefix>Spin, Phase, Pct, Note and List about four times a second, so a Scene bound to them turns and fills up live. When it finishes, List becomes the full report and Note the verdict, so the same window shows the answer"),
                 ActionField("cancel_var", "Cancel variable", FieldType.TEXT, hint = "a scene button sets this to 1 to stop the scan within a quarter of a second; blank = only a progress panel's 中止 can stop it"),
                 ActionField("store", "Store report in", FieldType.TEXT, hint = "default Band_ScanReport — the full descriptive text, ready for a dialog"),
@@ -1897,7 +1899,7 @@ fun registerActionMetadata() {
             category = "Health",
             fields = listOf(
                 ActionField("metric", "Only this metric", FieldType.TEXT, hint = "blank = the dashboard. One of: steps, hr, spo2, resting_hr"),
-                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP. Held separately from the Hume window's setting, so switching one does not switch the other. Blank keeps whatever was set last"),
+                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Held separately from the Hume window's setting, so switching one does not switch the other. Blank keeps whatever was set last"),
             ),
         ),
     )
@@ -1909,7 +1911,7 @@ fun registerActionMetadata() {
             description = "Open 健康 -- [727], the one page the whole watch is driven from: sixteen cards — sync, the report, walks, satellites, weather, watch faces, the settings and the diagnostics — each a picture over a button, in the order the watch is actually used. Tapping a card runs its task and closes the board, so it never covers the window it just opened; sync alone opens a dialog here, with the full backfill and the sync state beside it",
             category = "Health",
             fields = listOf(
-                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP. Shares the setting with 健康（Huawei）, and the board's own 日本語／英語 pill rewrites it in 健康の設定 rather than behind its back. Blank keeps whatever was set last"),
+                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Shares the setting with 健康（Huawei）, and the board's own language pill rewrites it in 健康の設定 rather than behind its back. Blank keeps whatever was set last"),
             ),
         ),
     )
@@ -1961,7 +1963,7 @@ fun registerActionMetadata() {
             fields = listOf(
                 ActionField("metric", "Only this metric", FieldType.TEXT, hint = "blank = the dashboard. One of: hr, hrv, spo2, temp, stress, steps_min, bp, sleep, index"),
                 ActionField("span_minutes", "Initial span (minutes)", FieldType.NUMBER, hint = "blank = 24 hours. e.g. 360 for six hours, 60 for one"),
-                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP. Blank keeps whatever was set last; the default is en-US"),
+                ActionField("lang", "Display language", FieldType.TEXT, hint = "en-US or ja-JP (while the app is in Czech the windows show Czech). Blank keeps whatever was set last; the default is en-US"),
             )
         )
     )

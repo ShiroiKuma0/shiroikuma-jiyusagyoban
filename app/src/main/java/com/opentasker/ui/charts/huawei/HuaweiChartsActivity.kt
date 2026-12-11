@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.CzechDisplay
 import com.sysadmindoc.ruledeck.ui.charts.ChartStyle
 import com.sysadmindoc.ruledeck.ui.charts.LocalBandLanguage
 import com.sysadmindoc.ruledeck.ui.charts.LocalChartStyle
@@ -63,7 +64,7 @@ class HuaweiChartsActivity : ComponentActivity() {
         // Seeded per launch. The Huawei window keeps its OWN language setting rather than sharing
         // the Hume band's: they are two windows with two settings tasks, and one key would mean
         // switching the language in one silently switching the other.
-        val lang = BandLanguage.parse(HuaweiSettings.language(applicationContext))
+        val lang = CzechDisplay.shown(applicationContext, HuaweiSettings.language(applicationContext), CzechDisplay.HUAWEI)
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             val chartStyle = remember(themePrefs) { ChartStyle.from(themePrefs) }

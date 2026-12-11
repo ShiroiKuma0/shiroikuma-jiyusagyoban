@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Dynamic context catalog. Stable context/config keys remain in Kotlin; presentation lives here. -->
+    <string name="context_type_application_title" formatted="false">Aplikace</string>
+    <string name="context_type_application_description" formatted="false">Platí, když je v popředí zjištěna aplikace.</string>
+    <string name="context_type_time_title" formatted="false">Čas</string>
+    <string name="context_type_time_description" formatted="false">Platí v zadaném časovém okně.</string>
+    <string name="context_type_day_title" formatted="false">Den</string>
+    <string name="context_type_day_description" formatted="false">Platí ve vybrané dny, podle předvoleb nebo v rozsahu pracovních dnů či víkendu.</string>
+    <string name="context_type_location_title" formatted="false">Poloha</string>
+    <string name="context_type_location_description" formatted="false">Platí v okruhu kolem zeměpisné šířky a délky, volitelně s kontrolou přesnosti a doby setrvání.</string>
+    <string name="context_type_state_title" formatted="false">Stav</string>
+    <string name="context_type_state_description" formatted="false">Platí podle stavu baterie, nabíjení, médií, orientace, přiblížení, aktivity, rychlosti, roamingu, sdílení připojení nebo hovoru.</string>
+    <string name="context_type_event_title" formatted="false">Událost</string>
+    <string name="context_type_event_description" formatted="false">Platí pro jednorázovou událost, jako je spuštění zařízení, oznámení, NFC, připojení, odpojení či zabezpečení Bluetooth, kalendář, slunce, zatřesení nebo dotazy na pluginy Locale.</string>
+    <string name="context_type_plugin_title" formatted="false">Plugin</string>
+    <string name="context_type_plugin_description" formatted="false">Platí, když podmínkový plugin Locale hlásí splnění. Plugin se pravidelně dotazuje a jeho poslední známý stav se ukládá do mezipaměti.</string>
+    <string name="context_field_application_package_label" formatted="false">Název balíčku</string>
+    <string name="context_field_application_package_hint" formatted="false">com.example.app (aplikace pracovního profilu nejsou vidět)</string>
+    <string name="context_field_application_component_label" formatted="false">Komponenta v popředí (volitelné)</string>
+    <string name="context_field_application_component_hint" formatted="false">com.example.app.PlayerActivity nebo com.example.app.*</string>
+    <string name="context_field_time_start_label" formatted="false">Začátek (HH:mm)</string>
+    <string name="context_field_time_start_hint" formatted="false">09:00, nebo globální proměnná jako %Sunrise</string>
+    <string name="context_field_time_end_label" formatted="false">Konec (HH:mm)</string>
+    <string name="context_field_time_end_hint" formatted="false">17:00, nebo globální proměnná jako %Sunset</string>
+    <string name="context_field_day_days_label" formatted="false">Dny</string>
+    <string name="context_field_day_days_hint" formatted="false">weekdays, weekends, MON-FRI</string>
+    <string name="context_field_location_latitude_label" formatted="false">Zeměpisná šířka</string>
+    <string name="context_field_location_longitude_label" formatted="false">Zeměpisná délka</string>
+    <string name="context_field_location_radius_label" formatted="false">Poloměr (metry)</string>
+    <string name="context_field_location_radius_hint" formatted="false">100</string>
+    <string name="context_field_location_accuracy_label" formatted="false">Max. nepřesnost (metry)</string>
+    <string name="context_field_location_accuracy_hint" formatted="false">50</string>
+    <string name="context_field_location_dwell_label" formatted="false">Setrvání (sekundy)</string>
+    <string name="context_field_location_dwell_hint" formatted="false">300</string>
+    <string name="context_field_location_outside_label" formatted="false">Platí mimo místo</string>
+    <string name="context_field_location_outside_hint" formatted="false">Spustit při vzdálení od tohoto místa místo pobytu na něm (se setrváním)</string>
+    <string name="context_field_state_key_label" formatted="false">Klíč stavu</string>
+    <string name="context_field_state_key_hint" formatted="false">battery_level, charging, orientation, proximity, activity, speed, roaming, tethering, call_state, bt_near, health_steps, health_heart_rate, health_sleep_minutes, health_exercise_minutes</string>
+    <string name="context_field_state_poll_minutes_label" formatted="false">Kontrolovat každých (minut)</string>
+    <string name="context_field_state_poll_minutes_hint" formatted="false">Jen pro zdravotní údaje. 15 až 1440, výchozí 15</string>
+    <string name="context_field_state_operator_label" formatted="false">Operátor</string>
+    <string name="context_field_state_operator_hint" formatted="false">=, &gt;=, &lt;=, &gt;, &lt;, ~ (vzor názvu Wi-Fi)</string>
+    <string name="context_field_state_value_label" formatted="false">Očekávaná hodnota</string>
+    <string name="context_field_state_value_hint" formatted="false">portrait, near, walking, 10, true, ringing, název nebo adresa zařízení Bluetooth, nebo existující hodnota stavu</string>
+    <string name="context_state_preset_orientation" formatted="false">Na výšku</string>
+    <string name="context_state_preset_proximity" formatted="false">Nablízku</string>
+    <string name="context_state_preset_activity" formatted="false">Chůze</string>
+    <string name="context_state_preset_speed" formatted="false">Rychlost ≥ 10 m/s</string>
+    <string name="context_state_preset_roaming" formatted="false">Roaming</string>
+    <string name="context_state_preset_tethering" formatted="false">Sdílení připojení</string>
+    <string name="context_state_preset_work_profile" formatted="false">Pracovní profil pozastaven</string>
+    <string name="context_state_preset_call" formatted="false">Příchozí hovor</string>
+    <string name="context_state_preset_bt_near" formatted="false">Zařízení Bluetooth nablízku</string>
+    <string name="context_state_preset_health_steps" formatted="false">Dnes 10 000 kroků</string>
+    <string name="context_state_preset_health_heart_rate" formatted="false">Tepová frekvence nad 100</string>
+    <string name="context_state_preset_health_sleep" formatted="false">Méně než 6 hodin spánku</string>
+    <string name="context_state_preset_health_exercise" formatted="false">Dnes 30 min cvičení</string>
+    <string name="context_field_event_type_label" formatted="false">Typ události</string>
+    <string name="context_field_event_type_hint" formatted="false">boot_completed, notification, nfc, bluetooth, bluetooth_key_missing, bluetooth_encryption_change, calendar, sunrise, sunset, shake, camera, mic, package_added, package_removed, package_replaced</string>
+    <string name="context_field_event_state_label" formatted="false">Stav události</string>
+    <string name="context_field_event_state_hint" formatted="false">during, upcoming, connected, disconnected</string>
+    <string name="context_field_event_calendar_label" formatted="false">Název kalendáře</string>
+    <string name="context_field_event_calendar_hint" formatted="false">Práce</string>
+    <string name="context_field_event_before_label" formatted="false">Předem (minuty)</string>
+    <string name="context_field_event_before_hint" formatted="false">15</string>
+    <string name="context_field_event_package_label" formatted="false">Povolené balíčky aplikací</string>
+    <string name="context_field_event_package_hint" formatted="false">com.example.app, com.chat.app</string>
+    <string name="context_field_event_tag_label" formatted="false">ID štítku NFC</string>
+    <string name="context_field_event_tag_hint" formatted="false">04AABBCC</string>
+    <string name="context_field_event_latitude_label" formatted="false">Zeměpisná šířka</string>
+    <string name="context_field_event_latitude_hint" formatted="false">40.7128</string>
+    <string name="context_field_event_longitude_label" formatted="false">Zeměpisná délka</string>
+    <string name="context_field_event_longitude_hint" formatted="false">-74.0060</string>
+    <string name="context_field_event_offset_label" formatted="false">Posun vůči slunci (minuty)</string>
+    <string name="context_field_event_offset_hint" formatted="false">-30</string>
+    <string name="context_field_event_window_label" formatted="false">Okno kolem slunce (minuty)</string>
+    <string name="context_field_event_window_hint" formatted="false">5</string>
+    <string name="context_field_event_elevation_label" formatted="false">Výška slunce</string>
+    <string name="context_field_event_elevation_hint" formatted="false">Prázdné pro východ nebo západ slunce; civil, nautical, astronomical, nebo stupně jako -4</string>
+    <string name="context_field_event_topic_label" formatted="false">Téma push</string>
+    <string name="context_field_event_topic_hint" formatted="false">topic-name</string>
+    <string name="context_field_event_id_label" formatted="false">ID události push</string>
+    <string name="context_field_event_id_hint" formatted="false">Volitelné přesné ID doručení</string>
+    <string name="context_field_event_title_label" formatted="false">Nadpis obsahuje</string>
+    <string name="context_field_event_title_hint" formatted="false">Volitelný text nadpisu oznámení</string>
+    <string name="context_field_event_body_label" formatted="false">Text obsahuje</string>
+    <string name="context_field_event_body_hint" formatted="false">Volitelný text obsahu oznámení</string>
+    <string name="context_field_event_filter_label" formatted="false">Filtr libovolných metadat</string>
+    <string name="context_field_event_filter_hint" formatted="false">Volitelný filtr textu, balíčku nebo akce</string>
+    <string name="context_field_event_regex_label" formatted="false">Porovnávat regulárním výrazem</string>
+    <string name="context_field_plugin_package_label" formatted="false">Balíček pluginu</string>
+    <string name="context_field_plugin_package_hint" formatted="false">com.example.plugin</string>
+    <string name="context_field_plugin_bundle_label" formatted="false">Konfigurace pluginu (JSON)</string>
+    <string name="context_field_plugin_bundle_hint" formatted="false">{&quot;key&quot;:&quot;value&quot;,&quot;count&quot;:{&quot;int&quot;:3}}</string>
+    <string name="locale_plugin_configure">Nastavit v pluginu</string>
+    <string name="locale_plugin_configure_missing">Tato aplikace nemá obrazovku nastavení pluginu, kterou by RuleDeck mohl otevřít.</string>
+    <string name="locale_plugin_configure_failed">Nastavení pluginu se nepodařilo uložit: %1$s</string>
+    <string name="locale_plugin_configure_refused">RuleDeck neotevřel nastavení pluginu: %1$s</string>
+    <string name="context_field_plugin_blurb_label" formatted="false">Popis</string>
+    <string name="context_field_plugin_blurb_hint" formatted="false">Volitelný popisek z konfigurace pluginu</string>
+    <string name="context_field_plugin_timeout_label" formatted="false">Časový limit dotazu (milisekundy)</string>
+    <string name="context_field_plugin_timeout_hint" formatted="false">5000</string>
+    <string name="context_day_mon" formatted="false">PO</string>
+    <string name="context_day_tue" formatted="false">ÚT</string>
+    <string name="context_day_wed" formatted="false">ST</string>
+    <string name="context_day_thu" formatted="false">ČT</string>
+    <string name="context_day_fri" formatted="false">PÁ</string>
+    <string name="context_day_sat" formatted="false">SO</string>
+    <string name="context_day_sun" formatted="false">NE</string>
+    <string name="context_preset_during_meeting" formatted="false">Během schůzky</string>
+    <string name="context_preset_15_before" formatted="false">15 min předem</string>
+    <string name="context_preset_30_before" formatted="false">30 min předem</string>
+    <string name="context_preset_all_day_busy" formatted="false">Celodenně obsazeno</string>
+    <string name="context_preset_at_sunrise" formatted="false">Při východu slunce</string>
+    <string name="context_preset_at_sunset" formatted="false">Při západu slunce</string>
+    <string name="context_preset_30_after" formatted="false">30 min poté</string>
+    <string name="context_preset_civil_dawn" formatted="false">Občanské svítání</string>
+    <string name="context_preset_nautical_dawn" formatted="false">Nautické svítání</string>
+    <string name="context_preset_astronomical_dawn" formatted="false">Astronomické svítání</string>
+    <string name="context_preset_civil_dusk" formatted="false">Občanský soumrak</string>
+    <string name="context_preset_nautical_dusk" formatted="false">Nautický soumrak</string>
+    <string name="context_preset_astronomical_dusk" formatted="false">Astronomický soumrak</string>
+    <string name="context_preset_all_bluetooth_disconnected" formatted="false">Všechna zařízení Bluetooth odpojena</string>
+    <string name="context_preset_bluetooth_key_missing" formatted="false">Chybí klíč Bluetooth</string>
+    <string name="context_preset_bluetooth_encrypted" formatted="false">Spojení Bluetooth šifrováno</string>
+    <string name="context_preset_bluetooth_unencrypted" formatted="false">Spojení Bluetooth nešifrováno</string>
+    <string name="context_preset_screen_recording_visible" formatted="false">Záznam obrazovky viditelný</string>
+    <string name="context_preset_screen_recording_not_visible" formatted="false">Záznam obrazovky neviditelný</string>
+    <!-- Home-screen widget and configuration activity. -->
+    <string name="widget_choose_task_title" formatted="false">Výběr úlohy widgetu</string>
+    <string name="widget_choose_task_subtitle" formatted="false">Klepnutím na úlohu ji přiřadíte tomuto widgetu na ploše</string>
+    <string name="widget_setup_required" formatted="false">Vyžaduje nastavení</string>
+    <string name="widget_empty_title" formatted="false">Nejprve vytvořte úlohu</string>
+    <string name="widget_empty_body" formatted="false">Widgety spouštějí uložené úlohy RuleDeck z plochy. Vytvořte úlohu v aplikaci a pak se sem vraťte a přiřaďte ji.</string>
+    <string name="widget_selectable_task" formatted="false">Úloha k výběru</string>
+    <string name="widget_assign" formatted="false">Přiřadit</string>
+    <string name="widget_action_title" formatted="false">Akce widgetu</string>
+    <string name="widget_run_selected_task" formatted="false">Spustit vybranou úlohu</string>
+    <string name="widget_tap_to_run" formatted="false">Klepnutím spustíte</string>
+    <plurals name="run_log_active_executions">
+        <item quantity="one">Právě běží %1$d automatizace</item>
+        <item quantity="few">Právě běží %1$d automatizace</item>
+        <item quantity="many">Právě běží %1$d automatizace</item>
+        <item quantity="other">Právě běží %1$d automatizací</item>
+    </plurals>
+    <plurals name="run_log_variable_changes">
+        <item quantity="one">Nastavena %1$d proměnná</item>
+        <item quantity="few">Nastaveny %1$d proměnné</item>
+        <item quantity="many">Nastaveno %1$d proměnné</item>
+        <item quantity="other">Nastaveno %1$d proměnných</item>
+    </plurals>
+    <plurals name="widget_action_count">
+        <item quantity="one">%1$d akce</item>
+        <item quantity="few">%1$d akce</item>
+        <item quantity="many">%1$d akce</item>
+        <item quantity="other">%1$d akcí</item>
+    </plurals>
+    <plurals name="widget_saved_task_count">
+        <item quantity="one">K dispozici je %1$d uložená úloha. Vyberte úlohu, kterou má tento widget po klepnutí spustit.</item>
+        <item quantity="few">K dispozici jsou %1$d uložené úlohy. Vyberte úlohu, kterou má tento widget po klepnutí spustit.</item>
+        <item quantity="many">K dispozici je %1$d uložené úlohy. Vyberte úlohu, kterou má tento widget po klepnutí spustit.</item>
+        <item quantity="other">K dispozici je %1$d uložených úloh. Vyberte úlohu, kterou má tento widget po klepnutí spustit.</item>
+    </plurals>
+    <!-- Scene overlay service and fallback views. -->
+    <string name="scene_overlay_default_button" formatted="false">Tlačítko</string>
+    <string name="scene_overlay_unsupported_element">%1$s není k dispozici</string>
+    <string name="scene_overlay_notification_title" formatted="false">Překryv scény je aktivní</string>
+    <string name="scene_overlay_channel_name" formatted="false">Překryvy scén</string>
+    <!-- Action eligibility and setup diagnostics displayed by the dynamic catalog. -->
+    <string name="capability_ready" formatted="false">Připraveno</string>
+    <string name="capability_unknown_action">Neznámé akce nejsou zařazeny a nelze je přidat, importovat ani zapnout.</string>
+    <string name="capability_notification_permission" formatted="false">V Androidu 13+ vyžaduje oprávnění k oznámením.</string>
+    <string name="capability_notification_cancel_permission" formatted="false">Zruší zobrazené oznámení podle značky a/nebo ID. V Androidu 13+ vyžaduje oprávnění k oznámením.</string>
+    <string name="capability_notification_progress" formatted="false">V Androidu 13+ vyžaduje oprávnění k oznámením; v Androidu 16+ používá ProgressStyle a po dobu průběhu žádá o volitelné zvýrazněné trvalé zobrazení, jinak se použije standardní ukazatel průběhu.</string>
+    <string name="capability_locale_fire_setup" formatted="false">Vyžaduje nainstalovaný plugin kompatibilní s Locale; požadavky se posílají jen explicitně zadanému balíčku aplikace.</string>
+    <string name="capability_locale_query_setup" formatted="false">Vyžaduje nainstalovaný podmínkový plugin kompatibilní s Locale; dotazy jsou explicitní uspořádané broadcasty s ošetřením časového limitu.</string>
+    <string name="capability_wifi_unsupported" formatted="false">Android 10+ běžným aplikacím nedovolí přímo zapínat a vypínat Wi-Fi.</string>
+    <string name="capability_bluetooth_unsupported" formatted="false">Android 13+ běžným aplikacím nedovolí přímo zapínat a vypínat Bluetooth.</string>
+    <string name="capability_bluetooth_permission" formatted="false">Vyžaduje oprávnění Bluetooth.</string>
+    <string name="capability_write_settings" formatted="false">Vyžaduje zvláštní přístup „Úprava nastavení systému“.</string>
+    <string name="capability_settings_write_setup" formatted="false">Zápis nastavení Global nebo Secure vyžaduje jednorázový přístup udělený z počítače přes kabel, nastavuje se v Přípravě. Tabulka System místo toho používá „Úprava nastavení systému“.</string>
+    <string name="capability_app_kill_unsupported" formatted="false">Vynucené zastavení jiné aplikace vyžaduje systémový přístup ke správě aplikací, který žádná běžná aplikace mít nemůže.</string>
+    <string name="capability_app_archive_ready" formatted="false">Používá požadavky na archivaci přes PackageInstaller z Androidu 15+. RuleDeck není evidovaný instalátor, takže Android vás každý požadavek požádá potvrdit na obrazovce; spouštějte tuto akci s otevřeným RuleDeck.</string>
+    <string name="capability_app_archive_unsupported" formatted="false">Požadavky na archivaci balíčků vyžadují Android 15 (API 35) nebo novější.</string>
+    <string name="capability_local_network_setup" formatted="false">Android 17+ vyžaduje pro vysílání v LAN přístup k místní síti; udělte ho v Přípravě.</string>
+    <string name="capability_dnd_access" formatted="false">Vyžaduje přístup k režimu Nerušit.</string>
+    <string name="capability_zen_rule_access" formatted="false">Vyžaduje přístup k režimu Nerušit. V Androidu 15 a novějším používá vlastní pravidla režimu Nerušit aplikace RuleDeck s efekty zařízení.</string>
+    <string name="capability_torch_ready" formatted="false">Používá svítilnu fotoaparátu.</string>
+    <string name="capability_aod_unsupported" formatted="false">Změny vždy zapnutého displeje vyžadují Shizuku a některá sestavení nastavení zcela ignorují. Displej, který zůstává zapnutý, spotřebuje více baterie.</string>
+    <string name="capability_sun_times_setup" formatted="false">Přístup k poloze potřebuje jen tehdy, když zeměpisná šířka nebo délka zůstane prázdná – aby mohl zjistit polohu telefonu.</string>
+    <string name="capability_location_get_setup" formatted="false">Vyžaduje přístup k poloze z řádku Poloha v popředí v Přípravě, a když akci spouští profil, také z řádku Poloha na pozadí.</string>
+    <string name="capability_wifi_scan_setup" formatted="false">Vyhledávání vyžaduje přístup k poloze a v Androidu 13 a novějším i oprávnění Zařízení Wi-Fi v okolí. Android vyhledávání omezuje, takže výsledky mohou pocházet z posledního uloženého vyhledávání, nikoli z nového.</string>
+    <string name="capability_airplane_unsupported" formatted="false">Změny režimu Letadlo vyžadují Shizuku, nebo RuleDeck nastavený jako aplikaci digitálního asistenta v Přípravě. Zapnutí přeruší hovory, mobilní data a obvykle i Wi-Fi, dokud ho něco opět nevypne.</string>
+    <string name="capability_mobile_data_unsupported" formatted="false">Změny mobilních dat vyžadují Shizuku. Vypnutí zastaví vše, co data potřebuje, včetně vzdáleného přístupu k tomuto telefonu.</string>
+    <string name="capability_hotspot_unsupported" formatted="false">Hotspot Wi-Fi vyžaduje Android 11 nebo novější a Shizuku. Připojit se může kdokoli s uloženým heslem a připojená zařízení využívají vaše mobilní data.</string>
+    <string name="capability_hotspot_android_version" formatted="false">Akce Hotspot Wi-Fi vyžaduje Android 11 nebo novější.</string>
+    <string name="capability_screenshot_unsupported" formatted="false">Snímky obrazovky vyžadují Shizuku. Každý uloží do úložiště RuleDeck vše, co je na obrazovce, včetně hesel a zpráv.</string>
+    <string name="capability_reboot_unsupported" formatted="false">Restart vyžaduje Shizuku. Telefon se okamžitě a bez varování restartuje a neuložená práce se ztratí. Úloha s restartem spouštěná po startu zařízení se může zacyklit.</string>
+    <string name="capability_lock_setup" formatted="false">Vyžaduje správce zařízení Zamykací obrazovka, kterého zapnete v Přípravě.</string>
+    <string name="capability_tile_ready" formatted="false">Aktualizuje nakonfigurovanou dlaždici Rychlého nastavení RuleDeck.</string>
+    <string name="capability_temporary_state_ready" formatted="false">Změní nastavení a později ho vrátí zpět, i po restartu.</string>
+    <string name="capability_ime_info_ready" formatted="false">Hlásí používanou klávesnici a klávesnice, které jsou zapnuté.</string>
+    <string name="capability_ime_set_unsupported" formatted="false">Android dovoluje přepínat klávesnice jen vám samotným, takže to žádná běžná aplikace nedokáže.</string>
+    <string name="capability_screen_off_unsupported" formatted="false">Vypnutí obrazovky vyžaduje Shizuku. Obrazovka zhasne, i když telefon někdo používá, a může se zamknout.</string>
+    <string name="capability_wake_unsupported" formatted="false">Probuzení vyžaduje Shizuku. Obrazovka se rozsvítí bez dotyku, ukáže vše, co je na zamykací obrazovce, a spotřebovává baterii.</string>
+    <string name="capability_vpn_tunnel_setup" formatted="false">Vyžaduje WireGuard nebo Tailscale. WireGuard navíc potřebuje své oprávnění k ovládání a zapnutou volbu Allow remote control apps.</string>
+    <string name="capability_shizuku_script_setup" formatted="false">Vyžaduje přístup Shizuku a schválený hash skriptu.</string>
+    <string name="capability_termux_setup" formatted="false">Vyžaduje Termux 0.109 nebo novější, oprávnění Run commands in Termux environment a schválený hash skriptu.</string>
+    <string name="capability_macrodroid_import_unsupported" formatted="false">Importovanou akci MacroDroid se nepodařilo převést na žádnou podporovanou akci RuleDeck.</string>
+    <string name="capability_sms_permission" formatted="false">Vyžaduje oprávnění SMS.</string>
+    <string name="capability_calendar_event_add_setup" formatted="false">Vyžaduje řádek Úpravy kalendáře v Přípravě a kalendář, který přijímá nové události.</string>
+    <string name="capability_calendar_event_query_setup" formatted="false">Vyžaduje řádek Přístup ke kalendáři v Přípravě.</string>
+    <string name="capability_contacts_permission" formatted="false">Pro vyhledávání bez obsluhy vyžaduje výslovné oprávnění Kontakty; Android 17+ podporuje také režim systémového výběru omezeného na pole.</string>
+    <string name="capability_audio_output_restricted" formatted="false">Android 17 blokuje výstup zvuku, pokud služba RuleDeck neběží v popředí.</string>
+    <string name="capability_audio_output_ready" formatted="false">Výstup zvuku je k dispozici.</string>
+    <string name="capability_media_key_restricted" formatted="false">Android 17 blokuje mediální klávesy, pokud služba RuleDeck neběží v popředí.</string>
+    <string name="capability_media_key_ready" formatted="false">Mediální klávesy lze odesílat.</string>
+    <string name="capability_volume_restricted" formatted="false">Android 17 blokuje změny hlasitosti, pokud služba RuleDeck neběží v popředí.</string>
+    <string name="capability_volume_policy" formatted="false">Může vyžadovat přístup k zásadám režimu Nerušit.</string>
+</resources>

@@ -109,13 +109,24 @@ See the memories [[literate-bundles-rule]], [[minimal-reimport-set]], [[referenc
 
 Each project carries one task named `<project> -- [000]` (白い熊, 2026-12-10: with tens of tasks per
 project, looking something up had become hard). It shows one full-size dialog — a scrolling guide in
-markup, English only, with a row of chips, foldable sections whose open state is remembered
+markup, in English, with a row of chips, foldable sections whose open state is remembered
 (`{fold:info-<project>}`), and one button, **Close**. The app pins a task whose name ends in
 `-- [000]` above every group of its project's task list, so it needs no group.
 
 **Whenever a project gains or changes a function, its guide is updated in the same change** — a new
 task to run, a new setting, something that now runs by itself, a new failure and its remedy. A bundle
 that adds a function without touching the guide is not finished.
+
+**A guide may also be in Czech — and then both languages are kept current together** (白い熊,
+2026-12-10; 健康 first). Its Czech text is `.scratch/info/cs/<project>.md`. The dialog then also
+carries `text_cs` and `ok_cs` („Zavřít“), and **the app shows them when its own language is Czech** —
+the guide has no language setting of its own (白い熊: “it should follow the app's lang”). The Czech
+text remembers its open sections under `{fold:info-<project>-cs}`. Any text dialog may carry
+`text_cs`/`ok_cs` the same way (`inAppLanguage` in `DialogActions.kt`). **A
+change to such a project updates the English AND the Czech text in the same change, and one build
+ships both** — never one language now and the other later. `pull`, `check` and `build` handle both
+files; `build` notes a 「name」 that occurs in one language only. The same structure line for line in
+both files keeps them easy to compare.
 
 - The text of each guide is `.scratch/info/<project>.md`; how to write one is
   `docs/project-guides-format.md`. Write what to do, by situation (“In a new place: run …, it does

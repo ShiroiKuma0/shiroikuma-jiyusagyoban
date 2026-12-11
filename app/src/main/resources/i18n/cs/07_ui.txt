@@ -1,0 +1,531 @@
+# 07_ui — ui/screens: PermissionOnboardingScreen … SyntheticTriggerSimulationDialog
+# PermissionOnboardingScreen.kt
+= Task health — all tasks can run
+: Stav úloh — všechny úlohy lze spustit
+= Task health — 1 task blocked
+: Stav úloh — 1 úloha blokována
+= Task health — %1$s tasks blocked
+: Stav úloh — blokované úlohy: %1$s
+= Show in Tasks
+: Zobrazit v Úlohách
+= Setup checklist
+: Kontrolní seznam přípravy
+= 白い熊 自由作業盤 can run with missing access, but affected automations stay gated until setup is complete.
+: 白い熊 自由作業盤 může běžet i bez některých přístupů, dotčené automatizace však zůstanou zablokované, dokud nebude příprava dokončena.
+= Ready
+: Připraveno
+= %1$s pending
+: Nedokončeno: %1$s
+= Android no longer asks for this one — set it under 権限 (Permissions); off and on again if it already reads 許可.
+: Android se na toto oprávnění už neptá — nastavte jej v 権限 (Oprávnění); pokud už ukazuje 許可, vypněte jej a znovu zapněte.
+= %1$s is already ready.
+: %1$s je už připraveno.
+= %1$s: granting…
+: %1$s: udělování…
+= %1$s: granted through %2$s.
+: %1$s: uděleno přes %2$s.
+= %1$s: not granted — %2$s.
+: %1$s: neuděleno — %2$s.
+= Enable so 物理鍵 lockdown (screen.lockdown) can lock the device.
+: Zapněte, aby uzamčení 物理鍵 (screen.lockdown) mohlo zamknout zařízení.
+= Notifications
+: Oznámení
+= Required for foreground-service visibility and user-facing notification actions on Android 13 and newer.
+: Na Androidu 13 a novějším je nutné pro viditelnost služby na popředí a pro akce s oznámeními.
+= Request
+: Požádat
+= Foreground service, notification actions
+: Služba na popředí, akce s oznámeními
+= Microphone
+: Mikrofon
+= Required for the voice-recording actions (e.g. the 物理鍵 record-on-keypress task).
+: Nutné pro akce nahrávání hlasu (např. úlohu 物理鍵 pro nahrávání stiskem tlačítka).
+= Voice recording (audio.record.*)
+: Nahrávání hlasu (audio.record.*)
+= Device admin (lockdown)
+: Správce zařízení (uzamčení)
+= Lets the 物理鍵 lockdown action lock the device and require your PIN/password (biometrics disabled until the next credential entry).
+: Umožní akci uzamčení 物理鍵 zamknout zařízení a vyžádat PIN/heslo (biometrie je vypnutá až do dalšího zadání přihlašovacích údajů).
+= Enable
+: Zapnout
+= 物理鍵 システムロック (screen.lockdown)
+: 物理鍵 システムロック (screen.lockdown)
+= Exact alarms
+: Přesné budíky
+= Allows precise scheduled automations. If denied, 白い熊 自由作業盤 falls back to inexact delivery windows.
+: Umožní přesně načasované automatizace. Při zamítnutí přejde 白い熊 自由作業盤 na nepřesná časová okna.
+= Open settings
+: Otevřít nastavení
+= Time triggers, schedules
+: Časové spouštěče, plány
+= Battery optimization
+: Optimalizace baterie
+= OEM and Android battery managers can stop background automation. Exempting 白い熊 自由作業盤 improves reliability. %1$s
+: Správci baterie od výrobce i Androidu mohou zastavit automatizaci na pozadí. Vyjmutí 白い熊 自由作業盤 zvyšuje spolehlivost. %1$s
+= Long-running automation service
+: Dlouhodobě běžící služba automatizace
+= %1$s background guidance
+: %1$s – návod pro běh na pozadí
+= Detected %1$s (reliability risk: %2$s). Battery-optimization exemption alone is often not enough on this OEM.
+: Zjištěno %1$s (riziko pro spolehlivost: %2$s). U tohoto výrobce samotné vyjmutí z optimalizace baterie často nestačí.
+= For more help, see %1$s
+: Další pomoc najdete na %1$s
+= Reliable background automation on %1$s
+: Spolehlivá automatizace na pozadí na %1$s
+= Install unknown apps
+: Instalace neznámých aplikací
+= Lets a task install or update an app from an APK file — the remote update of a 携帯 relay phone (“/install” in a SIM's Jami group). An update of 白い熊 自由作業盤 itself, or of an app it installed before, then needs no tap. On Samsung, “Auto Blocker” must be off as well.
+: Umožní úloze nainstalovat nebo aktualizovat aplikaci ze souboru APK — vzdálená aktualizace předávacího telefonu 携帯 („/install“ ve skupině Jami dané SIM). Aktualizace samotného 白い熊 自由作業盤 nebo aplikace, kterou dříve nainstaloval, pak nevyžaduje klepnutí. Na Samsungu musí být vypnutý také „Auto Blocker“.
+= Remote updates (package.install)
+: Vzdálené aktualizace (package.install)
+= Usage access
+: Přístup k údajům o využití
+= Needed to detect foreground apps without an accessibility service.
+: Nutné ke zjištění aplikací na popředí bez služby přístupnosti.
+= Application contexts
+: Kontexty aplikací
+= Notification access
+: Přístup k oznámením
+= Needed for notification-text triggers and rich notification matching.
+: Nutné pro spouštěče podle textu oznámení a podrobné porovnávání oznámení.
+= Notification triggers
+: Spouštěče oznámení
+= Calendar access
+: Přístup ke kalendáři
+= Needed for local calendar-window triggers. 白い熊 自由作業盤 only emits redacted calendar metadata to matching.
+: Nutné pro spouštěče podle místního kalendáře. 白い熊 自由作業盤 k porovnání předává jen skrytá metadata kalendáře.
+= Calendar triggers
+: Spouštěče kalendáře
+= Phone (SIMs and numbers)
+: Telefon (SIM a čísla)
+= Needed to read the SIM slots, their service state and their numbers, and the call state, and to dial — a USSD code is dialled. 携帯 uses it to tell which SIM is in which slot, and for /balance, /forward and /ussd.
+: Nutné ke čtení slotů SIM, jejich stavu služby a čísel, stavu hovoru a k vytáčení — kód USSD se vytáčí. 携帯 jej používá k rozpoznání, která SIM je ve kterém slotu, a pro /balance, /forward a /ussd.
+= If Request shows no dialog, the app's page in Settings (アプリ情報) opens instead. Under 権限, 電話 (Phone) covers the phone state, the phone numbers and dialing: if it already reads 許可, set it to 許可しない and back to 許可.
+: Pokud „Požádat“ nezobrazí dialog, otevře se místo toho stránka aplikace v Nastavení (アプリ情報). V 権限 pokrývá 電話 (Telefon) stav telefonu, telefonní čísla i vytáčení: pokud už ukazuje 許可, nastavte 許可しない a pak zpět 許可.
+= SIM actions, USSD, call-state trigger, 携帯
+: Akce SIM, USSD, spouštěč stavu hovoru, 携帯
+= Overlay access
+: Přístup k překryvům
+= Needed for scene overlays, freeze bubbles, and other controls displayed over other apps.
+: Nutné pro překryvy scén, bubliny zmrazení a další ovládací prvky zobrazené přes ostatní aplikace.
+= Scenes, freeze bubbles, overlay UI
+: Scény, bubliny zmrazení, překryvné rozhraní
+= Modify system settings
+: Úprava nastavení systému
+= Write Settings special access. The locale switch (system.set_locale) needs it — updatePersistentConfiguration enforces this appop on top of CHANGE_CONFIGURATION.
+: Zvláštní přístup „Úprava nastavení systému“. Potřebuje jej přepínání jazyka (system.set_locale) — updatePersistentConfiguration vyžaduje tento appop navíc k CHANGE_CONFIGURATION.
+= Locale switch (system.set_locale), brightness, setting.put
+: Přepínání jazyka (system.set_locale), jas, setting.put
+= Change configuration (locale)
+: Změna konfigurace (jazyk)
+= System permission for the locale switch. Android has no dialog and no settings page for it: Grant runs the command below through Shizuku when it is running, otherwise through root. Without either, run it once over adb. The grant survives reboots and updates.
+: Systémové oprávnění pro přepínání jazyka. Android pro ně nemá dialog ani stránku v nastavení: „Udělit“ spustí příkaz níže přes Shizuku, pokud běží, jinak přes root. Bez obou jej jednou spusťte přes adb. Udělení přežije restarty i aktualizace.
+= Grant (Shizuku or root)
+: Udělit (Shizuku nebo root)
+= Locale switch (system.set_locale)
+: Přepínání jazyka (system.set_locale)
+= All files access
+: Přístup ke všem souborům
+= Needed to read files outside the app — e.g. custom notification tones stored in shared storage (the 通知明滅 Jami tone).
+: Nutné ke čtení souborů mimo aplikaci — např. vlastních tónů oznámení ve sdíleném úložišti (tón Jami pro 通知明滅).
+= Custom tones, file actions on shared storage
+: Vlastní tóny, akce se soubory ve sdíleném úložišti
+= Accessibility service
+: Služba přístupnosti
+= Lets 白い熊 自由作業盤 perform global navigation — Back, Home, Recents, notification/quick-settings panels — used by the edge-bar gestures.
+: Umožní 白い熊 自由作業盤 provádět globální navigaci — Zpět, Domů, Nedávné, panel oznámení/rychlého nastavení — používají ji gesta okrajové lišty.
+= Back / Home / Recents actions
+: Akce Zpět / Domů / Nedávné
+= Foreground location
+: Poloha na popředí
+= Location and WiFi contexts
+: Kontexty polohy a Wi-Fi
+= Nearby WiFi devices
+: Zařízení Wi-Fi v okolí
+= Needed on Android 13 and newer for WiFi-aware automations. SSID visibility can still require location access.
+: Na Androidu 13 a novějším nutné pro automatizace pracující s Wi-Fi. Zobrazení SSID může stále vyžadovat přístup k poloze.
+= WiFi contexts
+: Kontexty Wi-Fi
+= Background location
+: Poloha na pozadí
+= Open app settings
+: Otevřít nastavení aplikace
+= Background location radius evaluation
+: Vyhodnocení okruhu polohy na pozadí
+= Bluetooth connect
+: Připojení Bluetooth
+= Needed on Android 12 and newer for Bluetooth device actions and context checks.
+: Na Androidu 12 a novějším nutné pro akce se zařízeními Bluetooth a kontroly kontextů.
+= Bluetooth actions
+: Akce Bluetooth
+= Local network access
+: Přístup k místní síti
+= Android 17+ requires this permission for any LAN device communication (HTTP, Ping, Wake-on-LAN, MQTT, mDNS). Without it, network actions targeting local addresses will fail.
+: Android 17+ vyžaduje toto oprávnění pro jakoukoli komunikaci se zařízeními v LAN (HTTP, Ping, Wake-on-LAN, MQTT, mDNS). Bez něj síťové akce cílící na místní adresy selžou.
+= LAN network actions
+: Síťové akce v LAN
+= SMS send
+: Odesílání SMS
+= Needed before SMS actions can send messages. Keep SMS automations explicit and user-authored.
+: Nutné, aby akce SMS mohly odesílat zprávy. Automatizace SMS mějte výslovné a vytvořené vámi.
+= SMS actions
+: Akce SMS
+= Do Not Disturb access
+: Přístup k režimu Nerušit
+= Needed before 白い熊 自由作業盤 can change interruption filters or DND-related settings.
+: Nutné, aby 白い熊 自由作業盤 mohl měnit filtry vyrušení nebo nastavení režimu Nerušit.
+= DND actions
+: Akce režimu Nerušit
+= Shizuku
+: Shizuku
+= Shizuku is running and access is granted — shell commands, screen wake, screenshot, app freeze/unfreeze and the 物理鍵 key grabber are ready.
+: Shizuku běží a přístup je udělen — příkazy shellu, probuzení obrazovky, snímek obrazovky, zmrazení/rozmrazení aplikací a zachytávání tlačítek 物理鍵 jsou připraveny.
+= Shizuku is running but 白い熊 自由作業盤 has not been granted access — tap Grant to pop Shizuku's permission dialog.
+: Shizuku běží, ale 白い熊 自由作業盤 nemá udělen přístup — klepnutím na „Udělit přístup“ otevřete dialog oprávnění Shizuku.
+= Shizuku is installed but not running — start it from the Shizuku app.
+: Shizuku je nainstalováno, ale neběží — spusťte jej v aplikaci Shizuku.
+= Shizuku is not installed. It powers shell commands, screen wake, screenshot, app freeze/unfreeze and the 物理鍵 key grabber. The button opens 白い熊 Shizuku's GitHub page.
+: Shizuku není nainstalováno. Pohání příkazy shellu, probuzení obrazovky, snímek obrazovky, zmrazení/rozmrazení aplikací a zachytávání tlačítek 物理鍵. Tlačítko otevře stránku 白い熊 Shizuku na GitHubu.
+= Open Shizuku
+: Otevřít Shizuku
+= Grant access
+: Udělit přístup
+= Get 白い熊 Shizuku
+: Získat 白い熊 Shizuku
+= Shell, wake, screenshot, freeze, 物理鍵
+: Shell, probuzení, snímek obrazovky, zmrazení, 物理鍵
+= Shell, wake, screenshot, freeze
+: Shell, probuzení, snímek obrazovky, zmrazení
+= Root
+: Root
+= This phone is rooted and tasks may run commands as root — screen wake, screenshot and app freeze/unfreeze run through root, and so does “Run Shell” where a step is set to root. Shizuku is not needed.
+: Tento telefon má root a úlohy smějí spouštět příkazy jako root — probuzení obrazovky, snímek obrazovky a zmrazení/rozmrazení aplikací běží přes root, stejně jako „Spustit shell“ v krocích nastavených na root. Shizuku není potřeba.
+= This phone is rooted, but tasks may not run commands as root. Switch on “Allow tasks to run commands as root” (UI page → Export / Import) — screen wake, screenshot and app freeze/unfreeze then run through root, and so does “Run Shell” where a step is set to root. Shizuku is not needed.
+: Tento telefon má root, ale úlohy nesmějí spouštět příkazy jako root. Zapněte „Povolit úlohám spouštět příkazy jako root“ (stránka rozhraní → Export / import) — probuzení obrazovky, snímek obrazovky a zmrazení/rozmrazení aplikací pak poběží přes root, stejně jako „Spustit shell“ v krocích nastavených na root. Shizuku není potřeba.
+= Termux script bridge
+: Most skriptů Termux
+= %1$s Script actions dispatch through Termux's RUN_COMMAND intent.
+: %1$s Akce skriptů se odesílají přes intent RUN_COMMAND aplikace Termux.
+= Open setup guide
+: Otevřít průvodce přípravou
+= Grant RUN_COMMAND
+: Udělit RUN_COMMAND
+= Script actions
+: Akce skriptů
+= App visibility
+: Viditelnost aplikací
+= Android package visibility limits app lookup. If app selection fails, review app-info permissions and future query filters.
+: Viditelnost balíčků v Androidu omezuje vyhledávání aplikací. Pokud výběr aplikace selže, zkontrolujte oprávnění v informacích o aplikaci a budoucí filtry dotazů.
+= App launch and app context selection
+: Spouštění aplikací a výběr kontextu aplikace
+= Find it under Security → Advanced → Device admin apps (詳細設定 → 端末管理アプリ).
+: Najdete jej v Zabezpečení → Pokročilé → Aplikace správce zařízení (詳細設定 → 端末管理アプリ).
+= Settings screen is unavailable on this device: %1$s
+: Obrazovka nastavení není na tomto zařízení k dispozici: %1$s
+= no handler
+: žádná obslužná aplikace
+= Settings screen could not be opened: %1$s
+: Obrazovku nastavení nelze otevřít: %1$s
+= permission denied
+: oprávnění zamítnuto
+= low
+: nízké
+= medium
+: střední
+= high
+: vysoké
+= severe
+: kritické
+= Could not open the OEM settings screen directly; opened the online guide instead.
+: Obrazovku nastavení výrobce nelze otevřít přímo; místo toho byl otevřen online návod.
+= No app can open the guidance page: %1$s
+: Stránku s návodem nemůže otevřít žádná aplikace: %1$s
+# ProjectsScreen.kt
+= All
+: Vše
+= Unfiled
+: Nezařazené
+= Project
+: Projekt
+= Choose project
+: Vybrat projekt
+= Selected
+: Vybráno
+= Export everything…
+: Exportovat vše…
+= Manage projects…
+: Spravovat projekty…
+= Manual
+: Ručně
+= A–Z
+: A–Z
+= No projects yet. Create one to group profiles, tasks, and scenes.
+: Zatím žádné projekty. Vytvořte projekt a seskupte do něj profily, úlohy a scény.
+= Drag to reorder
+: Přetažením změníte pořadí
+= 1 item
+: 1 položka
+= %1$s items
+: položky (%1$s)
+= Export project
+: Exportovat projekt
+= Edit
+: Upravit
+= Delete
+: Smazat
+= New project
+: Nový projekt
+= Edit project
+: Upravit projekt
+= Name
+: Název
+= A project with that name already exists.
+: Projekt s tímto názvem už existuje.
+= Color
+: Barva
+= Create
+: Vytvořit
+= Save
+: Uložit
+= Cancel
+: Zrušit
+= Delete "%1$s"?
+: Smazat „%1$s“?
+= This project has no items.
+: Tento projekt nemá žádné položky.
+= This project has 1 item. Move it to Unfiled, or delete it too.
+: Tento projekt má 1 položku. Přesuňte ji do Nezařazených, nebo ji smažte také.
+= This project has %1$s items. Move them to Unfiled, or delete them too.
+: Tento projekt má položky (%1$s). Přesuňte je do Nezařazených, nebo je smažte také.
+= Move items to Unfiled
+: Přesunout položky do Nezařazených
+= Delete items too
+: Smazat i položky
+= Current
+: Aktuální
+# RunLogScreenContent.kt
+= Last failure: %1$s
+: Poslední selhání: %1$s
+= Tap the matching entry below for the full trace.
+: Klepnutím na odpovídající záznam níže zobrazíte úplný průběh.
+= %1$s failed
+: Selhalo: %1$s
+= %1$s skipped
+: Přeskočeno: %1$s
+= Healthy
+: V pořádku
+= Latest: %1$s
+: Poslední: %1$s
+= Held — refused by %1$s
+: Pozdrženo — odmítnuto: %1$s
+= Held
+: Pozdrženo
+= Replay
+: Zopakovat
+= Expanded: %1$s
+: Rozvinuto: %1$s
+= 1 template warning
+: 1 varování šablony
+= %1$s template warnings
+: Varování šablony: %1$s
+= 1 expression
+: 1 výraz
+= %1$s expressions
+: Výrazy: %1$s
+= %1$s more
+: a další: %1$s
+# SceneLibraryScreen.kt
+= Scene updated
+: Scéna aktualizována
+= Element added
+: Prvek přidán
+= Element updated
+: Prvek aktualizován
+= Element removed
+: Prvek odebrán
+= Element moved
+: Prvek přesunut
+= Move 1 scene
+: Přesunout 1 scénu
+= Move %1$s scenes
+: Přesunout scény (%1$s)
+=  - 1 issue
+:  - 1 problém
+=  - %1$s issues
+:  - problémy: %1$s
+= Edit scene properties
+: Upravit vlastnosti scény
+= Collapse scene
+: Sbalit scénu
+= Expand scene
+: Rozbalit scénu
+= Add Element
+: Přidat prvek
+= Edit Element
+: Upravit prvek
+= Create Scene
+: Vytvořit scénu
+= Edit Scene
+: Upravit scénu
+= Scene name
+: Název scény
+= Another scene in this project already has that name.
+: Jiná scéna v tomto projektu už má tento název.
+= Width dp
+: Šířka dp
+= Height dp
+: Výška dp
+= Panel
+: Panel
+= Background colour
+: Barva pozadí
+= Corner (dp)
+: Zaoblení rohů (dp)
+= Scrim %
+: Ztmavení %
+= Border colour
+: Barva okraje
+= Border (dp)
+: Okraj (dp)
+= Blanks use the theme: background = black, text/borders = yellow. Scrim is the dim behind a modal scene (0 = clear, 100 = black); border 0 = none.
+: Prázdná pole použijí motiv: pozadí = černé, text/okraje = žluté. Ztmavení je stínění za modální scénou (0 = průhledné, 100 = černé); okraj 0 = žádný.
+= Default presentation
+: Výchozí zobrazení
+= Top
+: Nahoře
+= Center
+: Uprostřed
+= Bottom
+: Dole
+= Modal (block underneath)
+: Modální (blokuje obsah pod ní)
+= Tap outside dismisses
+: Klepnutí mimo zavře
+= How this scene shows when scene.show omits position/modal/dismiss. An explicit action argument still wins. Non-modal is a tap-through HUD (can't take text input).
+: Jak se scéna zobrazí, když scene.show vynechá position/modal/dismiss. Výslovný argument akce má stále přednost. Nemodální scéna je HUD propouštějící klepnutí (nepřijímá zadávání textu).
+= Default
+: Výchozí
+# SetupWarning.kt
+= 設定が外れています · 1 setup item switched off
+: 1 položka přípravy je vypnutá
+= 設定が外れています · %1$s setup items switched off
+: Vypnuté položky přípravy: %1$s
+= 設定はすべて有効です · All setup items are on
+: Všechny položky přípravy jsou zapnuté
+= 1 setup item is switched off. Tasks that depend on it fail until it is switched back on.
+: 1 položka přípravy je vypnutá. Úlohy, které na ní závisejí, budou selhávat, dokud ji znovu nezapnete.
+= %1$s setup items are switched off. Tasks that depend on them fail until they are switched back on.
+: Vypnuté položky přípravy: %1$s. Úlohy, které na nich závisejí, budou selhávat, dokud je znovu nezapnete.
+= 後で — 通知に残す · Later — keep as a notification
+: Později — ponechat jako oznámení
+# ShareAppsScreen.kt
+= Share apps
+: Aplikace pro sdílení
+= Back
+: Zpět
+= Each app here gets its own tile in the system share sheet. Sharing to it unfreezes the app (Shizuku), forwards the content, and drops a re-freeze bubble.
+: Každá zdejší aplikace dostane vlastní dlaždici v systémové nabídce sdílení. Sdílení do ní aplikaci rozmrazí (Shizuku), předá obsah a zobrazí bublinu pro opětovné zmrazení.
+= Shizuku is needed to install and remove relays.
+: K instalaci a odebrání předávacích aplikací je potřeba Shizuku.
+= Grant
+: Udělit
+= %1$s: installed
+: %1$s: nainstalováno
+= Shizuku unavailable
+: Shizuku není k dispozici
+= Add apps
+: Přidat aplikace
+= Maximum %1$s reached
+: Dosaženo maxima %1$s
+= Copy files when forwarding
+: Při předávání kopírovat soubory
+= Route shared files through this app's storage — for receivers that reject a passed-on grant.
+: Sdílené soubory předávat přes úložiště této aplikace — pro příjemce, kteří odmítají předané oprávnění.
+= Add share targets
+: Přidat cíle sdílení
+= Icon — %1$s
+: Ikona — %1$s
+= Edit icon
+: Upravit ikonu
+= Tile name
+: Název dlaždice
+= Reinstall
+: Přeinstalovat
+= Regenerate
+: Vygenerovat znovu
+= Generate
+: Vygenerovat
+= Remove
+: Odebrat
+= not generated
+: nevygenerováno
+= ✓ installed
+: ✓ nainstalováno
+= needs regenerate
+: nutno vygenerovat znovu
+# SyntheticTriggerSimulationDialog.kt
+= Application
+: Aplikace
+= Time
+: Čas
+= Day
+: Den
+= Location
+: Poloha
+= Device state
+: Stav zařízení
+= Event
+: Událost
+= Plugin condition
+: Podmínka pluginu
+
+# RunLogFilters.kt — RunLogStatusFilter labels (shown via tr(filter.label))
+= Succeeded
+: Úspěšné
+= Failed
+: Neúspěšné
+= Skipped
+: Přeskočené
+# RunLogScreenContent.kt — ActionTraceStatus.readableName() (shown via tr())
+= Success
+: Úspěch
+= Failure
+: Selhání
+= Timeout
+: Vypršel čas
+= A task can have a tile too. Sharing to it starts the task with the shared files in %share_paths (real paths, each quoted for a shell) and their number in %share_count. A file in shared storage is passed in place; anything else is copied for the run and the copy is deleted when the task ends.
+: Dlaždici může mít i úloha. Sdílení do ní spustí úlohu se sdílenými soubory v %share_paths (skutečné cesty, každá v uvozovkách pro shell) a jejich počtem v %share_count. Soubor ve sdíleném úložišti se předá na místě; cokoli jiného se pro běh zkopíruje a kopie se po skončení úlohy smaže.
+= Add a task
+: Přidat úlohu
+= Task: %1$s
+: Úloha: %1$s
+= This share tile is no longer set up — delete it under Share tiles
+: Tato dlaždice sdílení už není nastavena — smažte ji v Dlaždicích sdílení
+= “%1$s” cannot prove it is our tile — recreate it under Share tiles
+: „%1$s“ nemůže prokázat, že je to naše dlaždice — vytvořte ji znovu v Dlaždicích sdílení
+= “%1$s” sends files — this share holds none
+: „%1$s“ odesílá soubory — toto sdílení žádné neobsahuje
+= Could not read the shared content
+: Sdílený obsah nelze přečíst
+= Task “%1$s” not found
+: Úloha „%1$s“ nenalezena
+= Share tiles
+: Dlaždice sdílení
+= Shizuku is needed to create and delete tiles.
+: K vytváření a mazání dlaždic je potřeba Shizuku.
+= %1$s: tile in place
+: %1$s: dlaždice umístěna
+= Create tile
+: Vytvořit dlaždici
+= Recreate tile
+: Vytvořit dlaždici znovu
+= Update tile
+: Aktualizovat dlaždici
+= Delete tile
+: Smazat dlaždici
+= no tile yet
+: zatím bez dlaždice
+= ✓ tile in place
+: ✓ dlaždice umístěna
+= tile out of date
+: dlaždice je zastaralá

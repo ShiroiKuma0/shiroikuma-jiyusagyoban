@@ -244,5 +244,12 @@ settings (the API key above all) over from a fresh export — a settings re-impo
   what runs by itself, what to do when it goes wrong. Texts in `.scratch/info/<project>.md`,
   generator `.scratch/build-info-tasks-bundle.py`; the rule and the format are in
   `docs/literate-bundles.md` (“Every project has a guide task”) and `docs/project-guides-format.md`.
-  (白い熊, 2026-12-10.)
+  (白い熊, 2026-12-10.) **A guide that also has a Czech text (`.scratch/info/cs/<project>.md` —
+  健康 so far) is updated in BOTH languages in the same change**; the dialog carries `text_cs`, shown
+  when the app's language is Czech.
+- **The app is translated into Japanese AND Czech** (Czech since 2026-12-10). Every string added or
+  reworded gets both translations in the same change — `values-ja`/`values-cs`, `i18n/ja`/`i18n/cs`,
+  and the third argument of every `Loc(en, ja, cs)` in the 健康 window. `TranslationCoverageTest`
+  (one class per language) fails a build that misses one. Czech terms: úloha, profil, scéna,
+  proměnná, projekt, akce, adresář (never „složka“).
 - `keystore.properties` and `*.jks` are gitignored — never commit them.

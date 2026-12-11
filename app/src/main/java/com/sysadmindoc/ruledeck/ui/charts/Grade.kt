@@ -68,12 +68,12 @@ object Grade {
 
     /** The word for a step — one vocabulary, on every card, chip and component. */
     fun word(step: Int?): Loc = when (step) {
-        null -> Loc("—", "—")
-        1 -> Loc("Excellent", "とても良い")
-        2 -> Loc("Good", "良い")
-        3 -> Loc("Standard", "標準")
-        4 -> Loc("Bad", "悪い")
-        else -> Loc("Very bad", "とても悪い")
+        null -> Loc("—", "—", "—")
+        1 -> Loc("Excellent", "とても良い", "Výborné")
+        2 -> Loc("Good", "良い", "Dobré")
+        3 -> Loc("Standard", "標準", "Standardní")
+        4 -> Loc("Bad", "悪い", "Špatné")
+        else -> Loc("Very bad", "とても悪い", "Velmi špatné")
     }
 
     val WORDS: List<Loc> get() = (1..5).map { word(it) }

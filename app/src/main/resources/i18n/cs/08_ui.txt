@@ -1,0 +1,654 @@
+# 08_ui — ui/screens/UiCustomizationScreen.kt (the app's own "UI" settings page)
+
+# UiCustomizationScreen.kt — PAGE_SECTIONS: section titles and chip texts (drawn through tr(section.title) / tr(section.chip))
+= Export / Import
+: Export / import
+= Export
+: Export
+= Colors
+: Barvy
+= Borders
+: Okraje
+= Typography
+: Typografie
+= Fonts
+: Písma
+= Flash / toast
+: Hlášení / krátká zpráva
+= Flash
+: Hlášení
+= Editor
+: Editor
+= Task list
+: Seznam úloh
+= Tasks
+: Úlohy
+= Variables
+: Proměnné
+= Monitor
+: Monitor
+= Panel bars
+: Lišty panelů
+= Panels
+: Panely
+= Flash bubbles (通知明滅)
+: Bubliny blikání (通知明滅)
+= Freeze bubbles
+: Bubliny zmrazení
+= Freeze
+: Zmrazení
+= Shortcut picker
+: Výběr zástupců
+= Picker
+: Výběr
+= 「文字認識」 OCR
+: 「文字認識」 OCR
+= Import review
+: Kontrola importu
+= Import
+: Importovat
+= 「健康」 charts
+: Grafy 「健康」
+= Maintenance
+: Údržba
+= Reset
+: Obnovení výchozích
+
+# UiCustomizationScreen.kt — roleSection(): the chips of the role-table sections
+= Text
+: Text
+= Buttons
+: Tlačítka
+= Dialogs
+: Dialogy
+= Switches
+: Přepínače
+= Marks
+: Značky
+= Menus
+: Nabídky
+= Lists
+: Seznamy
+= This page
+: Tato stránka
+= Bars
+: Lišty
+= Scenes
+: Scény
+= Widgets
+: Widgety
+= Progress
+: Průběh
+= 健康 chrome
+: Rozhraní 健康
+= Screens
+: Obrazovky
+
+# UiCustomizationScreen.kt — 「文字認識」 OCR section
+= High-accuracy model
+: Model s vysokou přesností
+= On: PP-OCRv5 server (81 MB). Off: mobile (16 MB), about 2.5x faster — roughly 2 s instead of 5 s on a full-width screenshot. Measured on clean screenshot text the two are equivalent; the server model's headroom is for photographed and handwritten text. Japanese and English only — there is no server-sized Latin or Cyrillic recogniser, so those chips are unaffected.
+: Zapnuto: PP-OCRv5 server (81 MB). Vypnuto: mobile (16 MB), asi 2,5× rychlejší — u snímku obrazovky na celou šířku zhruba 2 s místo 5 s. Na čistém textu ze snímků obrazovky jsou podle měření oba rovnocenné; rezerva modelu server se uplatní u vyfotografovaného a ručně psaného textu. Jen japonština a angličtina — rozpoznávač velikosti server pro latinku ani cyrilici neexistuje, takže tyto čipy se nemění.
+= Models
+: Modely
+= The recognition weights are about 100 MB and never change, so they are NOT in the APK — every kept build would have carried another copy. Fetch them once, point each row at the file, and they stay. The character dictionaries do ship, because each one has to match its model exactly.
+: Váhy pro rozpoznávání mají asi 100 MB a nikdy se nemění, proto NEJSOU v APK — každé uchované sestavení by neslo další kopii. Stáhněte je jednou, v každém řádku zadejte soubor a už zůstanou. Slovníky znaků v APK jsou, protože každý musí přesně odpovídat svému modelu.
+= Detection
+: Detekce
+= Detection long side
+: Delší strana pro detekci
+= The size the detector actually sees. 1600 px is measured, not inherited — against PP-OCR's own 960 default it halved the character error on a full-width screenshot, and the errors it removed were exactly the small text. Higher costs time with the area.
+: Velikost, kterou detektor skutečně vidí. 1600 px je změřená hodnota, ne převzatá — oproti výchozím 960 v PP-OCR snížila chybovost znaků u snímku na celou šířku na polovinu a odstraněné chyby byly právě v drobném textu. Vyšší hodnota stojí čas úměrný ploše.
+= Binarisation threshold
+: Práh binarizace
+= Where the probability map becomes text. Lower finds fainter text and starts joining neighbouring lines into one box; higher splits words off the ends of lines.
+: Kde se z mapy pravděpodobnosti stává text. Nižší najde i slabší text a začne slučovat sousední řádky do jednoho rámečku; vyšší odděluje slova z konců řádků.
+= Box score threshold
+: Práh skóre rámečku
+= The confidence a detected region needs to survive. Raising it drops marginal boxes — useful on a noisy photograph, and a good way to lose real faint lines on a clean screenshot.
+: Jistota, kterou zjištěná oblast potřebuje, aby zůstala. Zvýšení vyřadí hraniční rámečky — užitečné u zašuměné fotografie a spolehlivý způsob, jak na čistém snímku obrazovky přijít o skutečné slabé řádky.
+= Unclip ratio
+: Poměr rozšíření rámečku
+= How far each detected box is grown before the crop is taken — the one to leave alone without a test image in front of you. Detection predicts a SHRUNK region, and this is what puts the ascenders and diacritics back inside it: too low silently decapitates every line and 'ä' starts reading as 'a'. Too high swallows the line above. 1.5 is PaddleOCR's own value and measured correct here.
+: O kolik se každý zjištěný rámeček zvětší před výřezem — bez testovacího obrázku před sebou na toto nesahejte. Detekce předpovídá ZMENŠENOU oblast a tato hodnota do ní vrací horní dotahy a diakritiku: příliš nízká tiše usekne vršek každého řádku a z 'ä' se začne číst 'a'. Příliš vysoká pohltí řádek nad ním. 1,5 je vlastní hodnota PaddleOCR a změřeno správná i zde.
+
+# UiCustomizationScreen.kt — ModelSlot labels and notes (core/ocr/ModelSlot.kt), drawn on this page
+= Detector
+: Detektor
+= PP-OCRv5 mobile detector, ~4.7 MB. Shared by every script — without it nothing is found at all.
+: Detektor PP-OCRv5 mobile, ~4,7 MB. Sdílený všemi písmy — bez něj se nenajde vůbec nic.
+= Japanese + English (accurate)
+: Japonština + angličtina (přesný)
+= PP-OCRv5 server recogniser, ~81 MB. Reads Japanese, English and Chinese in one model. Used when the high-accuracy switch is on.
+: Rozpoznávač PP-OCRv5 server, ~81 MB. Čte japonštinu, angličtinu a čínštinu v jednom modelu. Používá se, když je přepínač vysoké přesnosti zapnutý.
+= Japanese + English (fast)
+: Japonština + angličtina (rychlý)
+= PP-OCRv5 mobile recogniser, ~16 MB. Measured equal to the server model on clean screenshot text and about 2.5x faster. Used when the high-accuracy switch is off.
+: Rozpoznávač PP-OCRv5 mobile, ~16 MB. Na čistém textu ze snímků obrazovky podle měření stejný jako model server a asi 2,5× rychlejší. Používá se, když je přepínač vysoké přesnosti vypnutý.
+= Latin
+: Latinka
+= latin_PP-OCRv5_mobile_rec, ~7.5 MB. German, Czech, Polish and 41 other Latin-script languages.
+: latin_PP-OCRv5_mobile_rec, ~7,5 MB. Němčina, čeština, polština a 41 dalších jazyků psaných latinkou.
+= Cyrillic
+: Cyrilice
+= eslav_PP-OCRv5_mobile_rec, ~7.5 MB. Russian, Ukrainian, Belarusian, Bulgarian.
+: eslav_PP-OCRv5_mobile_rec, ~7,5 MB. Ruština, ukrajinština, běloruština, bulharština.
+
+# UiCustomizationScreen.kt — fonts
+= That file is not a usable .ttf or .otf font
+: Tento soubor není použitelné písmo .ttf ani .otf
+= Font
+: Písmo
+= Weight
+: Řez
+= Text size
+: Velikost textu
+= Live sample
+: Živá ukázka
+= Delete font
+: Smazat písmo
+= Add font…
+: Přidat písmo…
+= Selected
+: Vybráno
+
+# UiCustomizationScreen.kt — WEIGHT_OPTIONS (drawn through trc("weight", …))
+=[weight] Default
+: Výchozí
+=[weight] Thin
+: Tenké
+=[weight] Light
+: Slabé
+=[weight] Regular
+: Normální
+=[weight] Medium
+: Střední
+=[weight] Semibold
+: Polotučné
+=[weight] Bold
+: Tučné
+=[weight] Black
+: Extra tučné
+
+# UiCustomizationScreen.kt — Export / Import section
+= Export directory
+: Adresář pro export
+= Not set — choose a directory
+: Nenastaveno — vyberte adresář
+= No directory set yet — pick one to enable one-tap export.
+: Adresář zatím není nastaven — vyberte jej a export půjde jedním klepnutím.
+= No export in this directory yet.
+: V tomto adresáři zatím není žádný export.
+= Last export: %1$s
+: Poslední export: %1$s
+= Export / Import…
+: Export / import…
+= Back up or restore everything settable — the whole workspace and all app settings — as one ZIP.
+: Zálohujte nebo obnovte vše, co lze nastavit — celý pracovní prostor a všechna nastavení aplikace — jako jeden ZIP.
+= Automation export
+: Automatizovaný export
+= Let sister apps trigger this export, and back this app's data up and restore it. On by default — 白い熊 応用管理 needs it to reach a freshly installed copy on a clean phone.
+: Umožní sesterským aplikacím spustit tento export a zálohovat i obnovit data této aplikace. Ve výchozím stavu zapnuto — 白い熊 応用管理 to potřebuje, aby se dostal k čerstvě nainstalované kopii na čistém telefonu.
+= Use authorization token?
+: Použít autorizační token?
+= Off: any sister app may drive the automation. On: a caller must also present the token below. The data door checks the caller's identity and signature either way, so this is extra, not the gate.
+: Vypnuto: automatizaci může řídit kterákoli sesterská aplikace. Zapnuto: volající musí navíc předložit token níže. Datový vstup v obou případech ověřuje identitu a podpis volajícího, takže jde o ochranu navíc, ne o samotnou bránu.
+= Copy automation token
+: Kopírovat automatizační token
+= Automation token copied
+: Automatizační token zkopírován
+= Regenerate token
+: Vygenerovat nový token
+= Makes a new token. Every copy pasted elsewhere has to be updated.
+: Vytvoří nový token. Každou kopii vloženou jinde je nutné aktualizovat.
+= Automation token regenerated — update pasted copies
+: Automatizační token vygenerován znovu — aktualizujte vložené kopie
+= Allow control over adb
+: Povolit ovládání přes adb
+= Lets the PC import bundles, export the workspace and run tasks over adb, without the screen. Off: every such command is refused. Nothing on the phone itself needs this.
+: Umožní počítači přes adb importovat balíčky, exportovat pracovní prostor a spouštět úlohy, bez obrazovky. Vypnuto: každý takový příkaz je odmítnut. Nic na samotném telefonu to nepotřebuje.
+= No PC key is approved, so any app on this phone can send these commands. Offer the key from the PC, then approve it here.
+: Žádný klíč počítače není schválen, takže tyto příkazy může posílat kterákoli aplikace v telefonu. Nabídněte klíč z počítače a pak jej zde schvalte.
+= Approve the waiting PC key
+: Schválit čekající klíč počítače
+= Fingerprint %1$s. Approve only if the PC shows the same. From then on, only commands signed with this key are accepted.
+: Otisk %1$s. Schvalte jen tehdy, když počítač ukazuje stejný. Od té chvíle se přijímají jen příkazy podepsané tímto klíčem.
+= PC key approved — commands must now be signed
+: Klíč počítače schválen — příkazy teď musí být podepsané
+= Discard the waiting PC key
+: Zahodit čekající klíč počítače
+= Throws the offered key away. The approved key, if any, stays.
+: Zahodí nabídnutý klíč. Schválený klíč, pokud existuje, zůstane.
+= Require signed commands
+: Vyžadovat podepsané příkazy
+= On: only commands signed with the approved PC key are accepted (fingerprint %1$s). Off: any app on this phone can send them.
+: Zapnuto: přijímají se jen příkazy podepsané schváleným klíčem počítače (otisk %1$s). Vypnuto: může je posílat kterákoli aplikace v telefonu.
+= Remove the approved PC key
+: Odebrat schválený klíč počítače
+= Forgets the key. Commands are then accepted unsigned again, until a new key is approved.
+: Zapomene klíč. Příkazy se pak znovu přijímají nepodepsané, dokud nebude schválen nový klíč.
+
+# UiCustomizationScreen.kt — Colors, Borders, Flash / toast
+= The foundation colours. Every other colour follows these until it is set apart in its own section.
+: Základní barvy. Každá jiná barva se jimi řídí, dokud ji nenastavíte zvlášť v jejím vlastním oddílu.
+= Background
+: Pozadí
+= Secondary text
+: Vedlejší text
+= Accent
+: Zvýrazňující barva
+= Surface (cards & bars)
+: Plocha (karty a lišty)
+= Border color
+: Barva okraje
+= Border width
+: Šířka okraje
+= Corner radius
+: Zaoblení rohů
+= %1$s succeeded (%2$s ms)
+: %1$s: úspěch (%2$s ms)
+
+# UiCustomizationScreen.kt — ColorTarget labels (the colour picker's title)
+= Surface
+: Plocha
+= Border
+: Okraj
+= Flash background
+: Pozadí hlášení
+= Flash text
+: Text hlášení
+= Flash border
+: Okraj hlášení
+= Oval bar border
+: Okraj oválné lišty
+= Group header border
+: Okraj záhlaví skupiny
+= Action label frame
+: Rámeček popisku akce
+= Action border
+: Okraj akce
+= Selection highlight
+: Zvýraznění výběru
+
+# UiCustomizationScreen.kt — Editor, Task list, Tasks, Variables, Monitor, Panel bars
+= Advanced action picker
+: Rozšířený výběr akcí
+= When adding an action, browse a full-screen list folded by category, each action expandable to its description and fields.
+: Při přidávání akce procházet celoobrazovkový seznam sbalený podle kategorií; každou akci lze rozbalit na popis a pole.
+= New profiles start on
+: Nové profily začínají zapnuté
+= A profile you make in the editor is switched on when you save it. Imports, templates and copies still start off.
+: Profil vytvořený v editoru se při uložení zapne. Importy, šablony a kopie dál začínají vypnuté.
+= Task icon size
+: Velikost ikony úlohy
+= Padding between cards
+: Mezera mezi kartami
+= Padding inside card
+: Vnitřní okraj karty
+= Padding inside action rows
+: Vnitřní okraj řádků akcí
+= Action label text size
+: Velikost textu popisku akce
+= Action name/value text size
+: Velikost textu názvu/hodnoty akce
+= Action name colour
+: Barva názvu akce
+= Action value colour
+: Barva hodnoty akce
+= Action label frame colour
+: Barva rámečku popisku akce
+= Action label frame width
+: Šířka rámečku popisku akce
+= Action border colour
+: Barva okraje akce
+= Action border width
+: Šířka okraje akce
+= Selection highlight colour
+: Barva zvýraznění výběru
+= Padding inside group headers
+: Vnitřní okraj záhlaví skupin
+= Group header colour
+: Barva záhlaví skupiny
+= Group header border colour
+: Barva okraje záhlaví skupiny
+= Group header border width
+: Šířka okraje záhlaví skupiny
+= Padding inside variable rows
+: Vnitřní okraj řádků proměnných
+= Variable name text size
+: Velikost textu názvu proměnné
+= Variable value text size
+: Velikost textu hodnoty proměnné
+= Variable name colour
+: Barva názvu proměnné
+= Variable value colour
+: Barva hodnoty proměnné
+= Task row spacing
+: Rozestup řádků úloh
+= Oval bar border width
+: Šířka okraje oválné lišty
+= Oval bar border colour
+: Barva okraje oválné lišty
+
+# UiCustomizationScreen.kt — Freeze bubbles, Flash bubbles, Shortcut picker
+= Icon size
+: Velikost ikony
+= Icon roundness
+: Zaoblení ikony
+= Label size
+: Velikost popisku
+= App
+: Aplikace
+= Tap
+: Klepnutí
+= Long-tap
+: Dlouhé stisknutí
+= Kill-flash task (gets %APP_PACKAGE)
+: Úloha zastavení blikání (dostane %APP_PACKAGE)
+= Kill-all task (kill icon / notification tap)
+: Úloha zastavení všeho (ikona zastavení / klepnutí na oznámení)
+= Open app + kill flash
+: Otevřít aplikaci + zastavit blikání
+= Kill flash only
+: Jen zastavit blikání
+= Open app only
+: Jen otevřít aplikaci
+= Dismiss icon only
+: Jen skrýt ikonu
+= Font size
+: Velikost písma
+= Row spacing
+: Rozestup řádků
+= follow the font
+: podle písma
+= Indent per level
+: Odsazení na úroveň
+= Group box roundness
+: Zaoblení rámečku skupiny
+= Group box border
+: Okraj rámečku skupiny
+
+# UiCustomizationScreen.kt — Import review
+= Header & stats size
+: Velikost záhlaví a statistik
+= Section title size
+: Velikost nadpisu oddílu
+= Item row size
+: Velikost řádku položky
+= Warnings size
+: Velikost varování
+= Conflict colour
+: Barva konfliktu
+= Review import
+: Kontrola importu
+= 2 tasks · 1 profile — 1 already exist
+: 2 úlohy · 1 profil — 1 už existuje
+= ⚠ Warnings appear here.
+: ⚠ Zde se zobrazují varování.
+= Tasks (%1$s)
+: Úlohy (%1$s)
+= New task
+: Nová úloha
+= New
+: Nové
+= Existing task
+: Stávající úloha
+= Overwrite
+: Přepsat
+
+# UiCustomizationScreen.kt — 「健康」 charts
+= Live preview
+: Živý náhled
+= Colour check
+: Kontrola barev
+= Sizes
+: Velikosti
+= Preview height
+: Výška náhledu
+= Full-screen height
+: Výška na celou obrazovku
+= Space between cards
+: Mezera mezi kartami
+= Axis label size
+: Velikost popisků os
+= Headline number size
+: Velikost hlavního čísla
+=[chart] Marks
+: Čáry, body, sloupce
+= Line width
+: Šířka čáry
+= Sample dot size
+: Velikost bodů měření
+= Hourly capsule width
+: Šířka hodinové kapsle
+= Step bar width
+: Šířka sloupce kroků
+= Blood-pressure cap width
+: Šířka zakončení krevního tlaku
+= Sleep block height
+: Výška bloku spánku
+= %1$s %% of its row
+: %1$s %% řádku
+= Rounded data-end radius
+: Zaoblení konců dat
+= Ink
+: Barvy a sytost
+= Grid opacity
+: Krytí mřížky
+= Area fill under a line
+: Výplň plochy pod čarou
+= Glow behind a line
+: Záře za čarou
+= No-measurement tint
+: Zabarvení úseků bez měření
+= What gets drawn
+: Co se kreslí
+= Grid
+: Mřížka
+= The recessive lines behind the data.
+: Nenápadné čáry za daty.
+= Sample dots
+: Body měření
+= The real readings, drawn over the smoothed line. Turning these off hides where the curve is interpolating.
+: Skutečné naměřené hodnoty, kreslené přes vyhlazenou čáru. Jejich vypnutím skryjete, kde křivka interpoluje.
+= Flagged-sample ✕ marks
+: Značky ✕ u vyřazených měření
+= Readings the outlier filter dropped, shown at their real value.
+: Hodnoty vyřazené filtrem odlehlých hodnot, zobrazené na své skutečné hodnotě.
+= Tint stretches with no measurement
+: Zabarvit úseky bez měření
+= Off, a gap looks the same as a flat reading — the chart stops showing that the band was not measuring.
+: Když je vypnuto, mezera vypadá stejně jako neměnná hodnota — graf přestane ukazovat, že náramek neměřil.
+= Opening time span
+: Časový rozsah při otevření
+= Line shape
+: Tvar čáry
+= Smooth curve (no overshoot)
+: Hladká křivka (bez překmitu)
+= Straight lines
+: Rovné čáry
+= Held until the next reading
+: Držet do dalšího měření
+= Series colours
+: Barvy řad
+= Restore the validated chart palette
+: Obnovit ověřenou paletu grafů
+= Puts every chart knob above back to what shipped — the colours that pass the checks in the preview.
+: Vrátí všechna nastavení grafů výše do původního stavu — barvy, které projdou kontrolami v náhledu.
+
+# UiCustomizationScreen.kt — ChartColorTarget labels (the Japanese part stays, the English gloss is dropped)
+= Grid lines
+: Čáry mřížky
+= Axis + caption ink
+: Barva os a popisků
+= 心拍 — heart rate
+: 心拍 — tepová frekvence
+= バンド状態指数 — band state index
+: バンド状態指数 — index stavu náramku
+= 血中酸素 — blood oxygen
+: 血中酸素 — okysličení krve
+= 体温 — temperature
+: 体温 — teplota
+= 歩数 — steps
+: 歩数 — kroky
+= 安静時心拍 — resting heart rate (Huawei)
+: 安静時心拍 — klidová tepová frekvence (Huawei)
+= 収縮期 — systolic
+: 収縮期 — systolický
+= 拡張期 — diastolic
+: 拡張期 — diastolický
+= 睡眠 深い — deep
+: 睡眠 深い — hluboký
+= 睡眠 浅い — light
+: 睡眠 浅い — lehký
+= 睡眠 覚醒 — awake
+: 睡眠 覚醒 — bdění
+
+# UiCustomizationScreen.kt — Maintenance
+= Reset section order
+: Obnovit pořadí oddílů
+= Puts the sections of this page, and the chips at its top, back in their built-in order. What is unfolded stays unfolded.
+: Vrátí oddíly této stránky a čipy v její horní části do vestavěného pořadí. Co je rozbalené, zůstane rozbalené.
+= Reset all colours
+: Obnovit všechny barvy
+= Every colour back to black and yellow: the foundation colours, and every item that was set apart in its own section. Fonts, sizes, widths and the chart palette stay.
+: Všechny barvy zpět na černou a žlutou: základní barvy i každá položka nastavená zvlášť ve vlastním oddílu. Písma, velikosti, šířky a paleta grafů zůstanou.
+= Reset to black & yellow
+: Obnovit černou a žlutou
+= Restore the default appearance — black background, yellow text and borders.
+: Obnovit výchozí vzhled — černé pozadí, žlutý text a okraje.
+= Reset all colours?
+: Obnovit všechny barvy?
+= The foundation colours and every colour set apart in a section of its own go back to black and yellow. Fonts, sizes, widths and the chart palette are not touched.
+: Základní barvy i každá barva nastavená zvlášť ve vlastním oddílu se vrátí na černou a žlutou. Písem, velikostí, šířek a palety grafů se to nedotkne.
+
+# UiCustomizationScreen.kt — rows, colour picker, common buttons
+= Back
+: Zpět
+= Cancel
+: Zrušit
+= Close
+: Zavřít
+= Apply
+: Použít
+= Default
+: Výchozí
+= Default - %1$s
+: Výchozí - %1$s
+= Reset %1$s
+: Obnovit %1$s
+= Hex
+: Hex
+
+# UiCustomizationScreen.kt — the Export / Import panel and its outcome dialogs
+= Export / Import — 白い熊 自由作業盤
+: Export / import — 白い熊 自由作業盤
+= Everything settable in the app, category by category, as one ZIP of plain JSON files.
+: Vše, co lze v aplikaci nastavit, kategorii po kategorii, jako jeden ZIP s prostými soubory JSON.
+= Select all
+: Vybrat vše
+= Unable to open the export destination
+: Cíl exportu nelze otevřít
+= Unable to create a file in the export directory
+: V adresáři pro export nelze vytvořit soubor
+= Exported %1$s.\n\n%2$s
+: Exportováno: %1$s.\n\n%2$s
+= Export failed: %1$s
+: Export selhal: %1$s
+= Import failed: %1$s
+: Import selhal: %1$s
+= unknown error
+: neznámá chyba
+= No categories selected.
+: Nejsou vybrány žádné kategorie.
+= ✓ Export finished
+: ✓ Export dokončen
+= ✓ Import finished
+: ✓ Import dokončen
+= Restored:\n\n%1$s\n\nRestart to apply everything.
+: Obnoveno:\n\n%1$s\n\nPro použití všeho aplikaci restartujte.
+= OK
+: OK
+= Later
+: Později
+= Restart now
+: Restartovat nyní
+
+# UiCustomizationScreen.kt — SettingsBackup.Cat labels (core/transfer/SettingsBackup.kt), drawn as the panel's check rows
+= Workspace programming — projects · tasks · profiles · scenes · variables
+: Obsah pracovního prostoru — projekty · úlohy · profily · scény · proměnné
+= UI theme (colours · fonts)
+: Motiv rozhraní (barvy · písma)
+= Widgets (templates · bindings)
+: Widgety (šablony · vazby)
+= Bubbles (freeze · flash)
+: Bubliny (zmrazení · blikání)
+= App settings (sort · projects · logs · picker)
+: Nastavení aplikace (řazení · projekty · protokoly · výběr)
+= Share tiles (共有アプリ工房)
+: Dlaždice sdílení (共有アプリ工房)
+= Task icons
+: Ikony úloh
+= 健康 — ratings · notes · 機能訓練 · marked sessions
+: 健康 — hodnocení · poznámky · 機能訓練 · označené záznamy
+= 健康 measurements — every sample, sleep, sync and workout row
+: Měření 健康 — každý záznam měření, spánku, synchronizace a cvičení
+= 健康 base maps — the cutouts 地図 drew, one per area
+: Podkladové mapy 健康 — výřezy nakreslené 地図, jeden pro každou oblast
+= 言語島 — islands · sentences · translations · history · audio
+: 言語島 — ostrovy · věty · překlady · historie · zvuk
+
+= App language
+: Jazyk aplikace
+= Language: %1$s
+: Jazyk: %1$s
+= The language of this app only. The rest of the phone keeps its own.
+: Jazyk jen této aplikace. Zbytek telefonu si ponechá svůj.
+= Allow tasks to run commands as root
+: Povolit úlohám spouštět příkazy jako root
+= Off: “Run Shell” in root mode is refused on this phone. On: any task here may run any command as root. Kept on this phone only — no import or restore can switch it on.
+: Vypnuto: „Spustit shell“ v režimu root je na tomto telefonu odmítnut. Zapnuto: kterákoli zdejší úloha smí spustit jakýkoli příkaz jako root. Uloženo jen v tomto telefonu — žádný import ani obnovení to nemůže zapnout.
+= Allow tasks to run commands in Termux
+: Povolit úlohám spouštět příkazy v Termuxu
+= Off: “Run Termux Shell” is refused on this phone. On: any task here may run any command inside Termux, with Termux's files and keys. Kept on this phone only — no import or restore can switch it on.
+: Vypnuto: „Spustit shell Termuxu“ je na tomto telefonu odmítnut. Zapnuto: kterákoli zdejší úloha smí v Termuxu spustit jakýkoli příkaz, se soubory a klíči Termuxu. Uloženo jen v tomto telefonu — žádný import ani obnovení to nemůže zapnout.
+= Start this task from a shortcut?
+: Spustit tuto úlohu ze zástupce?
+= “%1$s” was asked to start from a shortcut or from another app, and is not allowed to yet. Allow it only if you tapped a shortcut of yours just now.
+: Úloha „%1$s“ má být spuštěna ze zástupce nebo z jiné aplikace, ale zatím to nemá povoleno. Povolte to, jen pokud jste právě klepli na svého zástupce.
+= Allow
+: Povolit
+= Shortcuts may start it
+: Zástupci ji smějí spustit
+= Locked
+: Uzamčeno
+= Protected from imports
+: Chráněno před importy
+= Imports cannot change it
+: Importy ji nemohou změnit
+= No bundle, restore or command over adb changes or deletes it. Tasks still write it.
+: Žádný balíček, obnovení ani příkaz přes adb ji nezmění ani nesmaže. Úlohy do ní stále zapisují.
+= Tasks cannot change it either
+: Ani úlohy ji nemohou změnit
+= Only this tab changes it. A task that tries fails and says so.
+: Změnit ji lze jen na této kartě. Úloha, která se o to pokusí, selže a ohlásí to.
+= Forget pinned provider apps
+: Zapomenout připnuté poskytující aplikace
+= A task that asks another app (Jami, Messēji) remembers which app answered and its signing key, and refuses a different one. Use this after you replaced such an app yourself; the next call pins it anew.
+: Úloha, která se dotazuje jiné aplikace (Jami, Messēji), si pamatuje, která aplikace odpověděla, i její podpisový klíč, a jinou odmítne. Použijte to poté, co jste takovou aplikaci sami nahradili; další volání ji připne znovu.
+= Forgot %1$s pinned app(s)
+: Zapomenuté připnuté aplikace: %1$s
+= “%1$s” was asked to start by another app and is not allowed — allow it in the task's card
+: Jiná aplikace žádala spuštění úlohy „%1$s“, ale to není povoleno — povolte to na kartě úlohy
+= Termux permission missing
+: Chybí oprávnění Termuxu
+= Termux is not ready
+: Termux není připraven
+= The switch is on, but Android has not granted this app the permission “Run commands in Termux environment”. Until it is granted, every command a task sends to Termux is refused.
+: Přepínač je zapnutý, ale Android této aplikaci neudělil oprávnění „Run commands in Termux environment“. Dokud nebude uděleno, každý příkaz, který úloha pošle do Termuxu, bude odmítnut.
+= The switch is on, but commands cannot reach Termux yet: %1$s
+: Přepínač je zapnutý, ale příkazy se do Termuxu zatím nedostanou: %1$s
+= Granted — tasks can now run commands in Termux
+: Uděleno — úlohy teď mohou spouštět příkazy v Termuxu
+= Not granted — in the settings: Permissions → Additional permissions → “Run commands in Termux environment”
+: Neuděleno — v nastavení: Oprávnění → Další oprávnění → „Run commands in Termux environment“

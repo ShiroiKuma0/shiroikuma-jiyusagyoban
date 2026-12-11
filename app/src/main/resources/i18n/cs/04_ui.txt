@@ -1,0 +1,698 @@
+# 04_ui — ui/components (Reorder, TabActionsFab, ThemedSnackbar), ui/gengoshima (言語島),
+#         ui/screens (action picker, action editor, ActiveAutomation lists and shell), widget
+
+# Reorder.kt
+= Drag to reorder
+: Přetažením změníte pořadí
+
+# TabActionsFab.kt
+= Add / import / export
+: Přidat / importovat / exportovat
+
+# TabActionsFab.kt — the labels of the per-tab "+" menu (defined in ActiveAutomationUi.kt)
+= Import JSON…
+: Importovat JSON…
+= New profile (needs a task)
+: Nový profil (vyžaduje úlohu)
+= New profile
+: Nový profil
+= From template…
+: Ze šablony…
+= Export profiles…
+: Exportovat profily…
+= Export everything…
+: Exportovat vše…
+= New task
+: Nová úloha
+= Export tasks…
+: Exportovat úlohy…
+= New widget template
+: Nová šablona widgetu
+= Export templates…
+: Exportovat šablony…
+= Export variables…
+: Exportovat proměnné…
+= New scene
+: Nová scéna
+= Export scenes…
+: Exportovat scény…
+= New project
+: Nový projekt
+
+# ThemedSnackbar.kt
+= Dismiss
+: Zavřít
+
+# GengoshimaBoard.kt
+= 言語島 — Language islands
+: 言語島 — Jazykové ostrovy
+= 長押しで並べ替え / long-press and drag to reorder
+: Podržením a přetažením změníte pořadí
+
+# GengoshimaBoard.kt — the line under each tile's Japanese title (GS_TILES)
+=[island_tile] Review recordings
+: Zkontrolovat nahrávky
+=[island_tile] File sentences
+: Zařadit věty
+=[island_tile] Write sentences
+: Napsat věty
+=[island_tile] Translate & voice
+: Přeložit a namluvit
+=[island_tile] Listen
+: Poslech
+=[island_tile] Shadow
+: Opakování po mluvčím
+=[island_tile] Recall
+: Vybavování
+=[island_tile] Import
+: Importovat
+=[island_tile] Vocabulary
+: Slovní zásoba
+=[island_tile] Edit islands
+: Upravit ostrovy
+=[island_tile] Statistics
+: Statistiky
+=[island_tile] Sync with 暗記
+: Synchronizovat s 暗記
+=[island_tile] Settings
+: Nastavení
+=[island_tile] Take from 暗記
+: Převzít z 暗記
+
+# GengoshimaEntryActivity.kt
+= 書き終えたら下の「訳して音声を作る」/ when done, press Translate & voice below
+: Až budete hotovi, stiskněte dole „Přeložit a namluvit“
+= 未分類 (%1$s) — 島に入れる / file captured sentences
+: Nezařazené (%1$s) — zařadit zachycené věty
+= 取り込む / Import
+: Importovat
+= まず島を作ってください — 話題ひとつにつき島ひとつ。\nMake an island first: one topic, one island.
+: Nejprve vytvořte ostrov: jedno téma, jeden ostrov.
+= チェコ語の文 — Enter で追加 / Czech sentence, Enter adds it
+: Česká věta — Enter ji přidá
+= 英文 — Enter で追加 / English sentence, Enter adds it
+: Anglická věta — Enter ji přidá
+= 追加 / Add
+: Přidat
+= 似た文がもうあります / already written:
+: Podobná věta už existuje:
+= 訳して音声を作る / Translate & voice
+: Přeložit a namluvit
+= 訳待ち / to translate
+: K přeložení
+= 新しい島 / New island
+: Nový ostrov
+= 話題（英語） / Topic
+: Téma (anglicky)
+= 話し方 / Register
+: Styl řeči
+= 例: 同僚に、丁寧に / to a colleague, polite
+: např. kolegovi, zdvořile
+= 誰に・どんな場面で話すか。島の全文の丁寧さがこれで決まる。空なら丁寧（です／ます）。\nWho you're talking to, and how formally: it sets the politeness of every sentence in the island. Blank means polite (です／ます).
+: S kým mluvíte a jak formálně: určuje to zdvořilost každé věty na ostrově. Prázdné pole znamená zdvořile (です／ます).
+= 日本語の島名は訳と一緒に付きます。\nThe Japanese name comes with the translation.
+: Japonský název ostrova přijde spolu s překladem.
+
+# GengoshimaInboxActivity.kt
+= 島の提案ができませんでした / no proposal: %1$s
+: Ostrovy se nepodařilo navrhnout: %1$s
+= Claude が島を考えています… / Claude is choosing islands…
+: Claude vybírá ostrovy…
+= %1$s 文を選択中 / selected
+: Vybrané věty: %1$s
+= 島を押すと変更、長押しで複数選択 / tap an island to change it, long-press to select
+: Klepnutím na ostrov jej změníte, podržením vyberete více vět
+= 島を変える / Move
+: Přesunout
+= %1$s 文を島に入れました / filed.
+: Zařazené věty: %1$s.
+= 未分類の文はありません。kxkb で確認した文がここに届きます。\nNothing waiting — sentences reviewed in kxkb arrive here.
+: Nic nečeká — sem přicházejí věty zkontrolované v kxkb.
+= 確定できませんでした / could not file: %1$s
+: Nelze zařadit: %1$s
+= 島のない文が %1$s あります / %1$s without an island
+: Věty bez ostrova: %1$s (vyberte ostrov všem %1$s)
+= すべて確定 / File all
+: Zařadit vše
+= 島を選ぶ / Choose an island
+: Vybrat ostrov
+
+# GengoshimaIslandsActivity.kt
+= 上へ / up
+: Nahoru
+= 下へ / down
+: Dolů
+= 辞書で学ぶ / Study in 辞書
+: Studovat v 辞書
+= 別の作業が走っています / another run is going
+: Probíhá jiný běh
+= 話し方 / Register: %1$s
+: Styl řeči: %1$s
+= （丁寧・既定 / polite, default）
+: (zdvořile, výchozí)
+= 島を直す / edit island
+: Upravit ostrov
+= 辞書で学ぶ / study in 辞書
+: Studovat v 辞書
+= 島を仕上げる / finish island
+: Dokončit ostrov
+= 島を暗記で更新 / update island in 暗記
+: Aktualizovat ostrov v 暗記
+= 島を消す / delete island
+: Smazat ostrov
+= 作業中 / working — %1$s
+: Probíhá — %1$s
+= 分け直しますか？ / Re-split?
+: Rozdělit znovu?
+= 訳し直しますか？ / Translate again?
+: Přeložit znovu?
+= 手で分けた語は自動の分け方に戻ります。同じ語に付けた読みは残ります。\nYour split goes back to the automatic one. Readings you set stay on the same words.
+: Vaše rozdělení se vrátí na automatické. Čtení, která jste nastavili, zůstanou u stejných slov.
+= 手で書いた日本語と分け方は新しい訳に置き換わります。\nYour own Japanese and split are replaced by a new translation.
+: Vaši vlastní japonštinu i rozdělení nahradí nový překlad.
+= 進める / go ahead
+: Pokračovat
+= この文を消しますか？ / Delete this sentence?
+: Smazat tuto větu?
+= 島ごと消しますか？ / Delete the whole island?
+: Smazat celý ostrov?
+= %1$s — %2$s 文と音声がすべて消えます。\nIts %2$s sentences and their audio go with it.
+: %1$s — s ostrovem zmizí i jeho věty (%2$s) a zvuk všech %2$s vět.
+= 島を直す / Edit island
+: Upravit ostrov
+= 日本語の島名 / Japanese name
+: Japonský název
+= 話し方を変えると、手で直した行を除き島全体を訳し直します。\nChanging the register re-translates the island, except lines you wrote in Japanese.
+: Změna stylu řeči znovu přeloží celý ostrov kromě řádků, které jste napsali japonsky.
+= どの島へ / Move to which island
+: Přesunout na který ostrov
+= 消す / delete
+: Smazat
+= この島の「%1$s」はまだありません — 「訳して音声を作る」を一度走らせてください。\nThis island's whole-island file does not exist yet — run 「訳して音声を作る」 once.
+: Soubor celého ostrova „%1$s“ zatím neexistuje — jednou spusťte „Přeložit a namluvit“.
+= 白い熊の辞書 はまだこの受け口（STUDY_AUDIO）を持っていません。辞書側の更新を待ってください。\n白い熊の辞書 does not accept STUDY_AUDIO yet; it needs an update on its side.\n\n%1$s
+: 白い熊の辞書 zatím nepřijímá STUDY_AUDIO; potřebuje aktualizaci na své straně.\n\n%1$s
+= 開けませんでした / could not open: %1$s
+: Nelze otevřít: %1$s
+
+# SentenceCard.kt — the state pills (CardState)
+= 訳し直し待ち / to translate
+: K přeložení
+= 分け直し待ち / to re-split
+: K rozdělení
+= 音声待ち / to voice
+: K namluvení
+= 失敗 / failed
+: Selhalo
+
+# SentenceCard.kt
+= 作業中… / working…
+: Pracuje se…
+= 暗記待ち / to 暗記
+: Čeká na 暗記
+= 手書きの日本語 / hand-written
+: Psáno ručně
+= 手で分けた / split by hand
+: Rozděleno ručně
+= 声にする / voice it
+: Namluvit
+= 仕上げる / finish
+: Dokončit
+= 暗記へ / to 暗記
+: Do 暗記
+= 別の島へ / move
+: Přesunout
+= その他 / more
+: Další
+= 分けるだけ / split only — check before voicing
+: Jen rozdělit — zkontrolovat před namluvením
+= 訳し直す / translate again
+: Přeložit znovu
+= 分け直す / re-split
+: Rozdělit znovu
+= 声を作り直す / re-voice both
+: Znovu namluvit obojí
+= 暗記を更新 / update in 暗記
+: Aktualizovat v 暗記
+= 直す / edit
+: Upravit
+= 原文を直す / Edit the source
+: Upravit originál
+= 原文の言語 / source language
+: Jazyk originálu
+= 原文（%1$s） / Source
+: Originál (%1$s)
+= 直すと訳し直し待ちになります。「仕上げる」で訳して声にします。\nSaved, it waits to be translated again; 「仕上げる」 translates and voices it.
+: Po uložení čeká na nový překlad; „Dokončit“ ji přeloží a namluví.
+= 日本語を直す / Edit the Japanese
+: Upravit japonštinu
+= 日本語 / Japanese
+: Japonština
+= その通りに残します。単語分けと振り仮名は作り直し、手で直した読みは同じ語に残ります。\nKept exactly. The words and furigana are made again; a reading you set stays on the same word.
+: Ponechá se přesně. Slova a furigana se vytvoří znovu; čtení, které jste nastavili, zůstane u stejného slova.
+= 語を直す / Edit the word — %1$s
+: Upravit slovo — %1$s
+= 振り仮名 / furigana
+: Furigana
+= 声もこの読みで作ります（例: 生 → なま）。\nThe voice reads it this way too (e.g. 生 → なま).
+: Hlas to přečte stejně (např. 生 → なま).
+= ここで切る / cut after:
+: Rozdělit za:
+= 切る / cut
+: Rozdělit
+= 戻る / back
+: Zpět
+= 次とつなぐ / join next
+: Spojit s další
+
+# VocabEdit.kt
+= 語 / term
+: Výraz
+= 読み（ひらがな）/ reading
+: Čtení (hiragana)
+= 訳 — 複数は ; で / translation, senses split by ;
+: Překlad — významy oddělte ;
+= 注 / note
+: Poznámka
+= 島 / island
+: Ostrov
+= 訳が要ります / a translation is required
+: Překlad je povinný
+= English
+: Angličtina
+= 島の最後に普通の文として入り、音声が付きます。\nIt joins the island as an ordinary sentence and is voiced.
+: Přidá se na konec ostrova jako běžná věta a namluví se.
+
+# ActionEditorDialogs.kt
+= Parameters
+: Parametry
+= Named values passed to the task; it reads each as {{ param.name }} (or %@name).
+: Pojmenované hodnoty předávané úloze; každou čte jako {{ param.name }} (nebo %@name).
+= Name
+: Název
+= Value
+: Hodnota
+= Remove parameter
+: Odebrat parametr
+= Add parameter
+: Přidat parametr
+= Default
+: Výchozí
+= Design layout (visual editor)
+: Navrhnout rozvržení (vizuální editor)
+= Edit layout visually
+: Upravit rozvržení vizuálně
+= Layout JSON (advanced)
+: JSON rozvržení (pokročilé)
+= Choose a value
+: Vybrat hodnotu
+= Pick an app
+: Vybrat aplikaci
+= Pick a directory or file
+: Vybrat adresář nebo soubor
+= Pick directory…
+: Vybrat adresář…
+= Pick file…
+: Vybrat soubor…
+
+# ActionPickerScreen.kt
+= Add action
+: Přidat akci
+= Back
+: Zpět
+= Search actions
+: Hledat akce
+= Unsupported
+: Nepodporováno
+= Setup
+: Příprava
+= Fields
+: Pole
+= required
+: povinné
+= Add to task
+: Přidat do úlohy
+
+# ActiveAutomationLists.kt
+= Contains blocked tasks
+: Obsahuje blokované úlohy
+= Unfiled
+: Nezařazené
+= Move 1 profile
+: Přesunout 1 profil
+= Move %1$s profiles
+: Přesunout profily (%1$s)
+= Move 1 task
+: Přesunout 1 úlohu
+= Move %1$s tasks
+: Přesunout úlohy (%1$s)
+= Collapse profile
+: Sbalit profil
+= Expand profile
+: Rozbalit profil
+= Add task icon
+: Přidat ikonu úlohy
+= OFF
+: VYP
+= Task menu
+: Nabídka úlohy
+= Rename
+: Přejmenovat
+= Edit
+: Upravit
+= Enabled
+: Zapnuto
+= Collapse task
+: Sbalit úlohu
+= Expand task
+: Rozbalit úlohu
+= Rename task
+: Přejmenovat úlohu
+= Save
+: Uložit
+= Cancel
+: Zrušit
+= Clone
+: Duplikovat
+= Copy
+: Kopírovat
+= Cut
+: Vyjmout
+= Delete
+: Smazat
+= Paste before
+: Vložit před
+= Paste after
+: Vložit za
+= Save changes?
+: Uložit změny?
+= “%1$s” was edited but not saved.
+: Položka „%1$s“ byla upravena, ale není uložena.
+= Discard
+: Zahodit
+
+# ActiveAutomationLists.kt — nouns passed to the selection bar and the delete confirmation
+= profile
+: profil
+= profiles
+: profily
+= task
+: úloha
+= tasks
+: úlohy
+= group
+: skupina
+= groups
+: skupiny
+
+# ActiveAutomationLists.kt — stored-record types (StorageRecordType.label)
+= Profile
+: Profil
+= Task
+: Úloha
+= Scene
+: Scéna
+
+# ActiveAutomationLists.kt — context types (ContextType, shown capitalised)
+= Application
+: Aplikace
+= Time
+: Čas
+= Day
+: Den
+= Location
+: Poloha
+= State
+: Stav
+= Event
+: Událost
+= Plugin
+: Plugin
+
+# ActiveAutomationUi.kt — the destinations of the bottom bar (RuleDeckScreen.label)
+= Monitor
+: Monitor
+= Projects
+: Projekty
+= Profiles
+: Profily
+= Tasks
+: Úlohy
+= Variables
+: Proměnné
+= Flow
+: Tok
+= Scenes
+: Scény
+= Widgets
+: Widgety
+= Inspector
+: Inspektor
+= Run Log
+: Protokol spuštění
+= Help & Tools
+: Nápověda a nástroje
+
+# ActiveAutomationUi.kt
+= Flow target no longer exists
+: Cíl toku už neexistuje
+= Undo
+: Vrátit zpět
+= %1$s enabled - %2$s total
+: Zapnuto %1$s - celkem %2$s
+= %1$s actions - %2$s tasks
+: Akce: %1$s - úlohy: %2$s
+= %1$s variables
+: Proměnné: %1$s
+= %1$s profiles - %2$s tasks
+: Profily: %1$s - úlohy: %2$s
+= %1$s elements - %2$s scenes
+: Prvky: %1$s - scény: %2$s
+= %1$s widget templates
+: Šablony widgetů: %1$s
+= Live context health
+: Aktuální stav kontextů
+= Permission and reliability checks
+: Kontroly oprávnění a spolehlivosti
+= %1$s recent entries
+: Nedávné záznamy: %1$s
+= Engine and live state
+: Jádro a aktuální stav
+= %1$s projects
+: Projekty: %1$s
+= Schema and action reference
+: Schéma a přehled akcí
+= Shutting down
+: Ukončování
+= Running the run-on-exit tasks…
+: Spouštějí se úlohy při ukončení…
+= Ready to exit
+: Připraveno k ukončení
+= Still running
+: Stále běží
+= No run-on-exit tasks are configured (set them under Monitor ⇨ Run on exit).
+: Nejsou nastaveny žádné úlohy při ukončení (nastavíte je v „Monitor“ ⇨ „Spustit při ukončení“).
+= Ran on exit: %1$s.
+: Spuštěno při ukončení: %1$s.
+= Gave up waiting after 30s (still going): %1$s.
+: Čekání vzdáno po 30 s (stále běží): %1$s.
+= Configured but no longer exist — stale “Run on exit” entries: %1$s.
+: Nastavené, ale už neexistující — zastaralé položky „Spustit při ukončení“: %1$s.
+= Nothing is left running. Only the engine service remains, and it is stopped next.
+: Nic dalšího neběží. Zbývá jen služba jádra, která se zastaví jako další.
+= 1 thing should already have stopped and did not — they are forced down on OK:
+: 1 položka se už měla zastavit, ale nezastavila — po stisknutí OK se ukončí násilně:
+= %1$s things should already have stopped and did not — they are forced down on OK:
+: Položky, které se už měly zastavit, ale nezastavily (%1$s) — po stisknutí OK se ukončí násilně:
+= This report is also written to the run log. Nothing will restart the app by itself afterwards — not the per-minute alarm, a widget, the tile or a sister app; open 白い熊 自由作業盤 to start it again.
+: Tato zpráva se zapíše i do protokolu spuštění. Potom už aplikaci samo nic znovu nespustí — ani minutový budík, widget, dlaždice či sesterská aplikace; znovu ji spustíte otevřením 白い熊 自由作業盤.
+= Stop everything & exit
+: Vše zastavit a ukončit
+= Collapse all
+: Sbalit vše
+= Expand all
+: Rozbalit vše
+= More options (long-press: 白い熊 自由作業盤 UI)
+: Další možnosti (podržením: rozhraní 白い熊 自由作業盤)
+= 白い熊 自由作業盤 UI
+: Rozhraní 白い熊 自由作業盤
+= Restart engine
+: Restartovat jádro
+= Engine restarted — run-on-start tasks will re-run.
+: Jádro restartováno — úlohy při spuštění se spustí znovu.
+= Exit app fully
+: Zcela ukončit aplikaci
+= Profile enabled
+: Profil zapnut
+= Profile disabled
+: Profil vypnut
+= Freeze bubble on
+: Bublina zmrazení zapnuta
+= Freeze bubble off
+: Bublina zmrazení vypnuta
+= Task enabled
+: Úloha zapnuta
+= Task disabled
+: Úloha vypnuta
+= Actions updated
+: Akce aktualizovány
+= Action removed
+: Akce odebrána
+= Context removed
+: Kontext odebrán
+= Action added
+: Akce přidána
+= Action updated
+: Akce aktualizována
+= Context added
+: Kontext přidán
+= Context updated
+: Kontext aktualizován
+
+# ActiveAutomationUi.kt — the kinds of the shutdown report (RuntimeInventory.Kind.title)
+= Engine
+: Jádro
+= Running task
+: Běžící úloha
+= Bubble
+: Bublina
+= Panel
+: Panel
+
+# CreateTaskShortcutActivity.kt
+= Pick a task
+: Vybrat úlohu
+= No tasks yet. Create one in 白い熊 自由作業盤 first.
+: Zatím tu nejsou žádné úlohy. Nejprve nějakou vytvořte v 白い熊 自由作業盤.
+= Collapse
+: Sbalit
+= Expand
+: Rozbalit
+
+# StyledWidgetConfigActivity.kt
+= Configure widget
+: Nastavit widget
+= Widget name
+: Název widgetu
+= Tasks target this with the Set Widget action.
+: Úlohy na tento název cílí akcí „Nastavit widget“.
+= Tap task: none
+: Úloha po klepnutí: žádná
+= Tap task: %1$s
+: Úloha po klepnutí: %1$s
+= None
+: Žádná
+= Content: Custom layout
+: Obsah: vlastní rozvržení
+= Content: template "%1$s"
+: Obsah: šablona „%1$s“
+= Custom layout (edit below)
+: Vlastní rozvržení (upravte níže)
+= Layout (JSON, advanced)
+: Rozvržení (JSON, pokročilé)
+= This widget renders the "%1$s" template, re-expanded by the Refresh Widgets action (e.g. the per-minute clock tick).
+: Tento widget vykresluje šablonu „%1$s“, kterou znovu rozvine akce „Obnovit widgety“ (např. minutový tik hodin).
+= Add widget
+: Přidat widget
+
+# TaskRunActivity.kt
+= Invalid task
+: Neplatná úloha
+= 白い熊 自由作業盤 は停止中 — open the app to start it
+: 白い熊 自由作業盤 je zastaven — spustíte jej otevřením aplikace
+= Task not found
+: Úloha nenalezena
+= %1$s is corrupt; restore a database backup
+: „%1$s“ je poškozeno; obnovte zálohu databáze
+= Task run failed
+: Spuštění úlohy selhalo
+
+# TaskShortcutHelper.kt
+= Run: %1$s
+: Spustit: %1$s
+
+# WidgetEditor.kt
+= Widget layout
+: Rozvržení widgetu
+= Import Tasker layout
+: Importovat rozvržení z Taskeru
+= Copy JSON
+: Kopírovat JSON
+= Paste the layout JSON from a Tasker “Widget” (V2) action — the value of its Layout field (arg13). Containers, text, images, padding, colours and fonts are mapped to this editor’s schema.
+: Vložte JSON rozvržení z akce Taskeru „Widget“ (V2) — hodnotu jejího pole Layout (arg13). Kontejnery, text, obrázky, odsazení, barvy a písma se převedou na schéma tohoto editoru.
+= Tasker layout JSON
+: JSON rozvržení z Taskeru
+= Couldn’t parse that as a Tasker layout.
+: Nelze zpracovat jako rozvržení z Taskeru.
+= Convert
+: Převést
+= Preview
+: Náhled
+= Preview size
+: Velikost náhledu
+=[move] Up
+: Nahoru
+=[move] Down
+: Dolů
+= Add child
+: Přidat podřízený prvek
+= Decrease %1$s
+: Snížit %1$s
+= Increase %1$s
+: Zvýšit %1$s
+
+# WidgetEditor.kt — the field labels of the node editor
+= Type
+: Typ
+= Text
+: Text
+= Font
+: Písmo
+= Size (dp)
+: Velikost (dp)
+= Color
+: Barva
+= Bold
+: Tučné
+= Text align
+: Zarovnání textu
+= Source path
+: Cesta ke zdroji
+= Scale
+: Měřítko
+= Tint
+: Tónování
+= Shape
+: Tvar
+= Fill
+: Výplň
+= Stroke
+: Obrys
+= Stroke width (dp)
+: Šířka obrysu (dp)
+= Corner (dp)
+: Zaoblení rohů (dp)
+= Arrange (main)
+: Uspořádání (hlavní osa)
+= Align (cross)
+: Zarovnání (příčná osa)
+= Gap (dp)
+: Mezera (dp)
+= Anchor (in box)
+: Ukotvení (v rámečku)
+= Offset X (dp)
+: Posun X (dp)
+= Offset Y (dp)
+: Posun Y (dp)
+= Free X (dp)
+: Volné X (dp)
+= Free Y (dp)
+: Volné Y (dp)
+= Width
+: Šířka
+= Height
+: Výška
+= Background
+: Pozadí
+= Background corner (dp)
+: Zaoblení pozadí (dp)

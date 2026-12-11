@@ -38,11 +38,11 @@ object HrvScience {
 
     data class Section(val title: Loc, val body: Loc)
 
-    val title = Loc("The science of HRV", "心拍変動の科学")
+    val title = Loc("The science of HRV", "心拍変動の科学", "Věda o HRV")
 
     val sections = listOf(
         Section(
-            Loc("What it is", "何を測っているか"),
+            Loc("What it is", "何を測っているか", "Co to je"),
             Loc(
                 "A healthy heart does not beat like a metronome. The time between one beat and the next — " +
                     "the inter-beat interval — changes from beat to beat by tens of milliseconds, even at " +
@@ -51,10 +51,14 @@ object HrvScience {
                 "健康な心臓はメトロノームのようには打たない。一拍と次の拍の間隔（拍間隔）は、安静時でも一拍ごとに" +
                     "数十ミリ秒ずつ変わる。心拍変動（HRV）はその変化の大きさである。リズムの乱れではなく、神経系が" +
                     "心臓を絶えず調整している跡が見えているものである。",
+                    "Zdravé srdce netluče jako metronom. Doba mezi jedním úderem a dalším — interval mezi " +
+                        "údery — se i v klidu mění úder od úderu o desítky milisekund. Variabilita srdeční " +
+                        "frekvence (HRV) je mírou této změny. Není to vada rytmu: je to viditelná stopa " +
+                        "nervového systému, který srdce neustále doladuje.",
             ),
         ),
         Section(
-            Loc("Where the variation comes from", "変動はどこから来るか"),
+            Loc("Where the variation comes from", "変動はどこから来るか", "Odkud variabilita pochází"),
             Loc(
                 "The heart's pacemaker, the sinoatrial node, fires on its own at about 100 beats a minute; " +
                     "the autonomic nervous system slows it down or speeds it up. The two branches work on " +
@@ -73,10 +77,20 @@ object HrvScience {
                     "ありえない。その最大のものが呼吸性洞性不整脈で、息を吸うと心拍が速くなり、吐くと遅くなる。吸気が" +
                     "迷走神経の出力を一時的に弱めるためである。拍ごとの変動が大きいということは、心臓にかかる迷走神経の" +
                     "ブレーキが強く、よく反応しているということ — 休息と回復の状態である。",
+                    "Srdeční udavač rytmu, sinoatriální uzel, vysílá sám od sebe asi 100 vzruchů za " +
+                        "minutu; autonomní nervový systém ho zpomaluje nebo zrychluje. Obě jeho větve " +
+                        "pracují ve velmi odlišném čase. Parasympatická větev uvolňuje přes bloudivý nerv " +
+                        "acetylcholin, který působí v rámci jediného úderu a odeznívá téměř stejně rychle. " +
+                        "Sympatická větev působí přes noradrenalin, jehož nástup i odbourání trvá sekundy. " +
+                        "Rychlé změny od úderu k úderu proto mohou být jen vagové. Největší z nich je " +
+                        "respirační sinusová arytmie: při nádechu se srdce zrychluje a při výdechu " +
+                        "zpomaluje, protože nádech krátce tlumí vagový výstup. Vysoká variabilita od úderu " +
+                        "k úderu tedy znamená silnou, pohotovou vagovou brzdu srdce — stav odpočinku a " +
+                        "zotavení.",
             ),
         ),
         Section(
-            Loc("RMSSD, the number on this page", "RMSSD — このページの数値"),
+            Loc("RMSSD, the number on this page", "RMSSD — このページの数値", "RMSSD, číslo na této stránce"),
             Loc(
                 "RMSSD is the root mean square of successive differences: take each interval minus the one " +
                     "before it, square those differences, average them, and take the square root. Because it " +
@@ -93,10 +107,19 @@ object HrvScience {
                     "高周波（HF）パワーとよく一致し、しかも呼吸数の影響を受けにくい。短い記録でも成り立ち、3 387 人の" +
                     "調査では 10〜60 秒の RMSSD が標準の 5 分間の値とよく一致した（Munoz 2015）。そのため多くの" +
                     "ウェアラブルと、HRV に基づくトレーニングの研究でこの指標が使われる。単位はミリ秒。",
+                    "RMSSD je odmocnina z průměru čtverců po sobě jdoucích rozdílů: od každého intervalu " +
+                        "se odečte předchozí, rozdíly se umocní na druhou, zprůměrují a odmocní. Protože " +
+                        "se dívá jen na sousední údery, pomalé posuny tepové frekvence — vstávání, změna " +
+                        "spánkové fáze — se vyruší a zůstane rychlá, vagová část. Úzce sleduje " +
+                        "vysokofrekvenční spektrální výkon, klasický vagový ukazatel, a přitom ji méně " +
+                        "ruší dechová frekvence; platí i pro krátké záznamy: u 3 387 lidí se RMSSD z 10–60 " +
+                        "sekund těsně shodovala se standardní pětiminutovou hodnotou (Munoz 2015). Proto " +
+                        "ji používá většina nositelné elektroniky i výzkum tréninku řízeného podle HRV. " +
+                        "Udává se v milisekundách.",
             ),
         ),
         Section(
-            Loc("How this app measures it", "このアプリでの測り方"),
+            Loc("How this app measures it", "このアプリでの測り方", "Jak ji měří tato aplikace"),
             Loc(
                 "The Watch D3 finds each pulse optically (photoplethysmography, PPG) and records the time " +
                     "between pulses, in windows of about a minute, through the night. These pulse-to-pulse " +
@@ -116,10 +139,22 @@ object HrvScience {
                     "生の間隔ではあなたの RMSSD の中央値は 133 ms になった。実際の安静時の値の四〜六倍で、一拍取り逃がすと" +
                     "一つの間隔が二倍になるからである。使える拍が 12 未満の区切りは値を出さない。その夜の値は、睡眠の時間内" +
                     "の全区切りの中央値。この掃除のため、同じ夜について Huawei 自身のパネルが出す RMSSD より 10〜30 % 低く出る。",
+                    "Watch D3 najde každý pulz opticky (fotopletysmografie, PPG) a celou noc zaznamenává " +
+                        "dobu mezi pulzy v oknech zhruba po minutě. Tyto intervaly mezi pulzy se v klidu a " +
+                        "ve spánku dobře shodují s intervaly R–R z EKG; při pohybu se rozcházejí. Aplikace " +
+                        "pak každé okno vyčistí, než cokoli spočítá. Údery, které hodinky samy označí za " +
+                        "nekvalitní, se vyřadí. Pak Malikovo pravidlo: interval, který se od předchozího " +
+                        "liší o víc než 20 %, je vynechaný nebo nadbytečný úder, ne fyziologie, a odstraní " +
+                        "se. Nejde o kosmetiku — z nevyčištěných intervalů vyšel váš medián RMSSD 133 ms, " +
+                        "čtyř- až šestinásobek jakékoli skutečné klidové hodnoty, protože jeden vynechaný " +
+                        "úder udělá jeden interval dvakrát delší. Okno s méně než 12 použitelnými údery " +
+                        "nedává žádnou hodnotu. Hodnota za noc je medián všech oken v rámci spánku. Kvůli " +
+                        "čištění vychází o 10–30 % níž než RMSSD, kterou pro tytéž noci hlásí vlastní " +
+                        "panel Huawei.",
             ),
         ),
         Section(
-            Loc("Why at night, and why the median", "なぜ夜か、なぜ中央値か"),
+            Loc("Why at night, and why the median", "なぜ夜か、なぜ中央値か", "Proč v noci a proč medián"),
             Loc(
                 "HRV responds within minutes to posture, talking, food, coffee, exercise and stress, so a " +
                     "daytime reading mostly measures the last few minutes. Sleep is the one long stretch " +
@@ -132,10 +167,17 @@ object HrvScience {
                     "測っているにすぎない。睡眠は毎日ほぼ同じ条件で長く続く唯一の時間であり、だから夜同士は比べられる。" +
                     "一晩の中では、迷走神経が優位になる深い睡眠（N3）で RMSSD が最も高く、レム睡眠や目覚めの前後では低く、" +
                     "ばらつく。平均ではなく全区切りの中央値を使うのは、少数の乱れた区切りに夜の値を引っ張らせないためである。",
+                    "HRV reaguje během minut na polohu těla, mluvení, jídlo, kávu, cvičení a stres, takže " +
+                        "denní měření zachycuje hlavně posledních pár minut. Spánek je jediný dlouhý úsek, " +
+                        "který probíhá každý den za téměř stejných podmínek, a proto lze noci mezi sebou " +
+                        "srovnávat. Během noci je RMSSD nejvyšší v hlubokém spánku (N3), kdy převládá " +
+                        "vagový tonus, a nižší a nevyzpytatelnější ve spánku REM a kolem probuzení. " +
+                        "Používá se medián všech oken, ne průměr, takže hrstka zašuměných nebo neklidných " +
+                        "oken nemůže hodnotu noci strhnout.",
             ),
         ),
         Section(
-            Loc("What moves it", "何が値を動かすか"),
+            Loc("What moves it", "何が値を動かすか", "Co ji ovlivňuje"),
             Loc(
                 "Lower: age — RMSSD roughly halves between the twenties and the sixties (Umetani 1998); " +
                     "alcohol, in a dose-dependent way, the following night (Pietilä 2018, 4 098 people); " +
@@ -154,10 +196,22 @@ object HrvScience {
                     "きつい時期の後の回復、ゆっくり深い呼吸。心拍数が高いと、拍が速いぶん間隔が変わる余地が減るので、" +
                     "計算上だけでも RMSSD は下がる — だから夜間心拍と並べて読む。基準値は人によって大きく違い、多くは" +
                     "遺伝による。他人の数値と比べてもほとんど何も分からないが、自分の夜と比べれば多くが分かる。",
+                    "Snižuje ji: věk — RMSSD se mezi dvacítkou a šedesátkou zhruba zpoloviční (Umetani " +
+                        "1998); alkohol, v závislosti na dávce, následující noc (Pietilä 2018, 4 098 " +
+                        "lidí); infekce a horečka, často ještě před příznaky — v datech Fitbitu RMSSD " +
+                        "kolem nástupu COVID-19 klesla a dechová frekvence stoupla (Natarajan 2020); tvrdý " +
+                        "trénink bez dostatečného zotavení; krátký nebo přerušovaný spánek; psychický " +
+                        "stres; velké pozdní jídlo; horko a dehydratace. Zvyšuje ji: aerobní kondice, " +
+                        "zotavení po náročném období, pomalé hluboké dýchání. Vyšší tepová frekvence " +
+                        "snižuje RMSSD zčásti už čistě aritmeticky, protože rychlejší údery nechávají " +
+                        "intervalům méně prostoru se lišit — proto ji čtěte vedle noční tepové frekvence. " +
+                        "Lidé se ve výchozí úrovni velmi liší, převážně z genetických důvodů: srovnání " +
+                        "vašeho čísla s číslem někoho jiného vypovídá málo; srovnání s vašimi vlastními " +
+                        "nocemi hodně.",
             ),
         ),
         Section(
-            Loc("What it means for health", "健康にとっての意味"),
+            Loc("What it means for health", "健康にとっての意味", "Co znamená pro zdraví"),
             Loc(
                 "Across populations, low HRV goes with worse outcomes. After a heart attack, a 24-hour SDNN " +
                     "under 50 ms carried 5.3 times the mortality of one over 100 ms (Kleiger 1987); in people " +
@@ -171,10 +225,17 @@ object HrvScience {
                     "危険が 32〜45 % 高かった（Hillebrand 2013）。これらは臨床記録による集団の統計であり、手首の一晩から" +
                     "診断できるものではない。一晩の RMSSD が得意なのは、体が自分のいつもと比べてどれだけ回復しているかを" +
                     "示すことであり、だからここで採点し、健康指数にも数えている。",
+                    "V populaci jde nízká HRV ruku v ruce s horšími výsledky. Po srdečním infarktu " +
+                        "znamenala 24hodinová SDNN pod 50 ms 5,3krát vyšší úmrtnost než hodnota nad 100 ms " +
+                        "(Kleiger 1987); u lidí bez srdečního onemocnění šla nízká HRV ruku v ruce s o " +
+                        "32–45 % vyšším rizikem první kardiovaskulární příhody (Hillebrand 2013). Jde o " +
+                        "skupinové statistiky z klinických záznamů, ne o diagnózu z jedné noci na zápěstí. " +
+                        "Co RMSSD za noc umí dobře, je ukázat, jak zotavené je vaše tělo ve srovnání s " +
+                        "jeho obvyklým stavem — proto se zde hodnotí a započítává do indexu zdraví.",
             ),
         ),
         Section(
-            Loc("Reading your own nights", "自分の夜の読み方"),
+            Loc("Reading your own nights", "自分の夜の読み方", "Jak číst vlastní noci"),
             Loc(
                 "Single nights commonly move 10–20 % either way for no particular reason, so one low night " +
                     "is a question, not an answer. What carries meaning is a run: two or three nights in a " +
@@ -190,10 +251,18 @@ object HrvScience {
                     "Kiviniemi 2007）。夜間心拍の上昇、呼吸数の増加、皮膚温の上昇と同時に起こる低下は、体調を崩し始める" +
                     "ときに最もよく見られる型である。40〜44 が続いた後の 30 ms の夜は四分の一を超える低下で、ふだんの夜ごとの" +
                     "ゆらぎより大きい。",
+                    "Jednotlivé noci se běžně bez zvláštního důvodu pohnou o 10–20 % oběma směry, takže " +
+                        "jedna nízká noc je otázka, ne odpověď. Význam má série: dvě nebo tři noci po sobě " +
+                        "zřetelně pod vaším obvyklým stavem, nebo týdenní průměr, který sklouzl. Přesně to " +
+                        "používají studie tréninku — 7denní klouzavý průměr RMSSD vůči vlastní výchozí " +
+                        "úrovni člověka (Plews 2013; Kiviniemi 2007). Pokles, který přichází spolu s vyšší " +
+                        "noční tepovou frekvencí, rychlejším dýcháním nebo teplejší kůží, je vzorec " +
+                        "nejčastěji pozorovaný na začátku nemoci. Noc s 30 ms po sérii 40–44 je pokles o " +
+                        "více než čtvrtinu — větší než běžný šum mezi nocemi.",
             ),
         ),
         Section(
-            Loc("How it is graded here", "ここでの採点"),
+            Loc("How it is graded here", "ここでの採点", "Jak se zde hodnotí"),
             Loc(
                 "On fixed edges, the same on every screen: 45 ms or more is the best end and 15 ms the worst, " +
                     "so about 41 ms and above is a 1, 36–40 a 2, 32–35 a 3, 27–31 a 4 and below 27 a 5. In " +
@@ -206,10 +275,18 @@ object HrvScience {
                     "おおよそ 19〜75 ms で（Nunan 2010）、睡眠中の値は座った日中の値より高く出る。この境界はその範囲の中で" +
                     "このアプリが選んだものであり、年齢で補正していない。だから自分にとって何が普通かは、上のグラフの" +
                     "自分の夜の帯のほうがよい目安になる。",
+                    "Podle pevných hranic, stejných na každé obrazovce: 45 ms a více je nejlepší konec a " +
+                        "15 ms nejhorší, takže zhruba od 41 ms výš je stupeň 1, 36–40 stupeň 2, 32–35 " +
+                        "stupeň 3, 27–31 stupeň 4 a pod 27 stupeň 5. U dospělých mají krátké klidové " +
+                        "záznamy průměr asi 42 ms s normálním rozpětím zhruba 19–75 ms (Nunan 2010) a " +
+                        "hodnoty ve spánku vycházejí vyšší než denní vsedě. Tyto hranice jsou volbou této " +
+                        "aplikace uvnitř onoho rozpětí. Nejsou upraveny podle věku, takže vystínované " +
+                        "pásmo vašich vlastních nocí v grafu výše je lepším vodítkem k tomu, co je pro vás " +
+                        "normální.",
             ),
         ),
         Section(
-            Loc("Limits", "限界"),
+            Loc("Limits", "限界", "Omezení"),
             Loc(
                 "An irregular rhythm inflates RMSSD: extra beats and atrial fibrillation make successive " +
                     "intervals differ wildly, which reads as high HRV while being the opposite of healthy. " +
@@ -222,11 +299,18 @@ object HrvScience {
                     "HRV が高く見える。Malik の規則は単発の期外収縮は除けるが、ずっと不規則なリズムは救えない — そのための" +
                     "ものが時計の心電図と不整脈の検査である。光学的な脈には、脈が動脈を伝わる時間のゆらぎが少し加わり、" +
                     "ゆるいバンドや落ち着かない夜は雑音を増やす。ベータ遮断薬などの薬は HRV を直接変える。",
+                    "Nepravidelný rytmus RMSSD nafukuje: extrasystoly a fibrilace síní způsobí, že se po " +
+                        "sobě jdoucí intervaly divoce liší, což se jeví jako vysoká HRV, ačkoli jde o opak " +
+                        "zdraví. Malikovo pravidlo odstraní ojedinělé extrasystoly, ale nezachrání rytmus, " +
+                        "který je nepravidelný po celou dobu — k tomu slouží EKG hodinek a screening " +
+                        "arytmií. Optické pulzy nesou trochu variability navíc z doby šíření pulzu tepnami " +
+                        "a volný řemínek nebo neklidná noc přidávají šum. Betablokátory a některé další " +
+                        "léky HRV přímo mění.",
             ),
         ),
     )
 
-    val sourcesTitle = Loc("Sources", "出典")
+    val sourcesTitle = Loc("Sources", "出典", "Zdroje")
 
     val sources = listOf(
         "Task Force of the ESC and NASPE (1996). Heart rate variability: standards of measurement, physiological interpretation and clinical use. Circulation 93:1043–1065.",

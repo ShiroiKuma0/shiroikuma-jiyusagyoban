@@ -1,0 +1,1010 @@
+= quiet / default / urgent / top (high in the shade, silent)
+: quiet / default / urgent / top (vysoko v liště, bez zvuku)
+= Keep until cancelled
+: Ponechat do zrušení
+= ID
+: ID
+= Task to run when the notification body is tapped (works collapsed)
+: Úloha, která se spustí po klepnutí na text oznámení (funguje i sbalené)
+= Task name to run on tap
+: Název úlohy spouštěné klepnutím
+= Dismiss App Notifications
+: Zavřít oznámení aplikace
+= Cancel another app's notifications by package, or one notification by its key (needs notification access)
+: Zruší oznámení jiné aplikace podle balíčku nebo jedno oznámení podle jeho klíče (vyžaduje přístup k oznámením)
+= pick an app whose notifications to dismiss, or type a package / %var
+: vyberte aplikaci, jejíž oznámení se mají zavřít, nebo napište balíček / %var
+= Only this notification
+: Jen toto oznámení
+= %NOTIF_KEY of a notification trigger — dismiss just that one; empty = all of the app's
+: %NOTIF_KEY ze spouštěče oznámení — zavře jen toto jedno; prázdné = všechna oznámení aplikace
+= Open App Notification
+: Otevřít oznámení aplikace
+= Open another app's newest notification as a tap would (needs notification access)
+: Otevře nejnovější oznámení jiné aplikace, jako by se na něj klepnulo (vyžaduje přístup k oznámením)
+= pick an app whose notification to open, or type a package / %var
+: vyberte aplikaci, jejíž oznámení se má otevřít, nebo napište balíček / %var
+= Containing
+: Obsahující
+= only a notification whose title or body contains this; blank = the newest
+: jen oznámení, jehož nadpis nebo text obsahuje tento řetězec; prázdné = nejnovější
+= Wake screen
+: Probudit obrazovku
+= true turns the screen on first (needs Shizuku)
+: true nejdřív zapne obrazovku (vyžaduje Shizuku)
+= Parse JSON, CSV or XML text into variables (with an optional path selector)
+: Rozebere text JSON, CSV nebo XML do proměnných (s volitelným selektorem cesty)
+= The JSON/CSV/XML text (usually a %var)
+: Text JSON/CSV/XML (obvykle %var)
+= auto (default), json, csv or xml
+: auto (výchozí), json, csv nebo xml
+= Path selector
+: Selektor cesty
+= e.g. items[0].name, a CSV column, or root/item/name
+: např. items[0].name, sloupec CSV nebo root/item/name
+= Also sets %var_count for arrays
+: U polí nastaví také %var_count
+= Format epoch milliseconds as text
+: Naformátuje milisekundy epochy jako text
+= Time (epoch ms)
+: Čas (ms epochy)
+= Blank = now
+: Prázdné = teď
+= e.g. yyyy-MM-dd HH:mm (blank = ISO-8601)
+: např. yyyy-MM-dd HH:mm (prázdné = ISO-8601)
+= e.g. Asia/Tokyo (blank = device zone)
+: např. Asia/Tokyo (prázdné = pásmo zařízení)
+= Default: %datetime_text
+: Výchozí: %datetime_text
+= Parse formatted text into epoch milliseconds
+: Převede formátovaný text na milisekundy epochy
+= The date/time string to parse
+: Řetězec data a času k rozebrání
+= e.g. yyyy-MM-dd HH:mm
+: např. yyyy-MM-dd HH:mm
+= Default: %datetime_ms
+: Výchozí: %datetime_ms
+= Calendar-aware date arithmetic on epoch milliseconds
+: Kalendářní počítání s daty v milisekundách epochy
+= May be negative
+: Může být záporné
+= seconds … years
+: sekundy … roky
+= Match Text
+: Porovnat text
+= Match a regex against text; capture groups become an array
+: Porovná text s regulárním výrazem; zachycené skupiny se stanou polem
+= Linear-time RE2 syntax
+: Syntaxe RE2 s lineární časovou složitostí
+= Matches land in %var / %var(#)
+: Shody skončí v %var / %var(#)
+= Replace Text
+: Nahradit text
+= Replace regex matches in text ($1 group references supported)
+: Nahradí shody regulárního výrazu v textu (podporuje odkazy na skupiny $1)
+= $1, $2 … reference capture groups
+: $1, $2 … odkazují na zachycené skupiny
+= Split text into an array by a literal delimiter or a regex
+: Rozdělí text na pole podle doslovného oddělovače nebo regulárního výrazu
+= Delimiter (literal)
+: Oddělovač (doslovný)
+= Used when no regex pattern is given
+: Použije se, když není zadán regulární výraz
+= Overrides the literal delimiter
+: Má přednost před doslovným oddělovačem
+= Result array variable
+: Proměnná výsledného pole
+= Join an array's elements into one string
+: Spojí prvky pole do jednoho řetězce
+= Name of the array to join
+: Název pole ke spojení
+= Placed between elements (default: comma)
+: Vkládá se mezi prvky (výchozí: čárka)
+= Extract part of a text by start/end index
+: Vyjme část textu podle počátečního a koncového indexu
+= 0-based; negative counts from the end
+: Od 0; záporné se počítá od konce
+= Blank = to the end
+: Prázdné = do konce
+= Set several variables in one step: a list of names and a list of values, matched in order
+: Nastaví několik proměnných v jednom kroku: seznam názvů a seznam hodnot, přiřazené popořadě
+= one per line (or split by the names splitter), e.g. %a
+: jeden na řádek (nebo rozdělené oddělovačem názvů), např. %a
+= one per line (or split by the values splitter), in the names' order
+: jedna na řádek (nebo rozdělené oddělovačem hodnot), v pořadí názvů
+= blank = one name per line
+: prázdné = jeden název na řádek
+= blank = one value per line
+: prázdné = jedna hodnota na řádek
+= leave a variable that already has a value as it is
+: proměnnou, která už hodnotu má, ponechat beze změny
+= Count the characters of a text
+: Spočítá znaky textu
+= gets the length
+: dostane délku
+= Sunrise / Sunset Times
+: Východ a západ slunce
+= Work out sunrise, sunset and the twilights for a place and a day
+: Vypočítá východ a západ slunce a soumraky pro dané místo a den
+= blank = the phone's position (needs location access)
+: prázdné = poloha telefonu (vyžaduje přístup k poloze)
+= Day (epoch seconds)
+: Den (sekundy epochy)
+= blank = today
+: prázdné = dnes
+= Sun elevations
+: Výšky slunce
+= optional: one elevation in degrees per line, for custom twilights
+: volitelné: jedna výška ve stupních na řádek, pro vlastní soumraky
+= Result prefix
+: Předpona výsledku
+= the variables are written under this name
+: proměnné se zapíší pod tímto názvem
+= Switch one of this app's profiles on or off, or toggle it
+: Zapne nebo vypne jeden z profilů této aplikace, nebo ho přepne
+= name or id
+: název nebo ID
+= Play a generated tone
+: Přehraje generovaný tón
+= 0 – 10000
+: 0 – 10000
+= 1 – 10000
+: 1 – 10000
+= Amplitude (%)
+: Amplituda (%)
+= 0 – 100. Default 50
+: 0 – 100. Výchozí 50
+= blank = music
+: prázdné = music
+= Resume Playback
+: Pokračovat v přehrávání
+= Send the media key Play to the player in front
+: Pošle přehrávači v popředí mediální klávesu Přehrát
+= Play / Pause
+: Přehrát / Pozastavit
+= Send the media key Play/Pause
+: Pošle mediální klávesu Přehrát/Pozastavit
+= Send the media key Rewind
+: Pošle mediální klávesu Přetočit zpět
+= Send the media key Fast Forward
+: Pošle mediální klávesu Přetočit vpřed
+= Does nothing: a step that only carries a label
+: Nedělá nic: krok, který nese jen popisek
+= Go To
+: Přejít na
+= Jump to a labelled step or a step number, or to the top of the loop (continue), out of the loop (break) or to the end of the If this step sits in
+: Skočí na krok s popiskem nebo na číslo kroku, nebo na začátek smyčky (continue), ze smyčky ven (break) či na konec If, v němž tento krok leží
+= the label of the step to jump to; wins over the step number
+: popisek kroku, na který se má skočit; má přednost před číslem kroku
+= counted from 1; may come from a variable
+: počítáno od 1; může pocházet z proměnné
+= Or: in this block
+: Nebo: v tomto bloku
+= loop_top = next item, loop_end = leave the loop, if_end = leave the If
+: loop_top = další položka, loop_end = opustit smyčku, if_end = opustit If
+= Stop every running copy of a task by name. Naming this task itself ends this run
+: Zastaví všechny běžící kopie úlohy podle názvu. Zadáte-li tuto úlohu, skončí tento běh
+= Full HTTP request (any method) with headers, body, timeouts and response capture
+: Úplný požadavek HTTP (libovolná metoda) s hlavičkami, tělem, časovými limity a zachycením odpovědi
+= Default GET
+: Výchozí GET
+= URL
+: URL
+= name=value, one per line
+: název=hodnota, jedna na řádek
+= Headers
+: Hlavičky
+= Name: value, one per line
+: Název: hodnota, jedna na řádek
+= Authorization
+: Autorizace
+= Value for the Authorization header
+: Hodnota hlavičky Authorization
+= Body
+: Tělo
+= Body from file
+: Tělo ze souboru
+= Path to a file to send as the body
+: Cesta k souboru, který se odešle jako tělo
+= e.g. application/json
+: např. application/json
+= Response variable
+: Proměnná odpovědi
+= Stores the response body
+: Uloží tělo odpovědi
+= Status variable
+: Proměnná stavu
+= Stores the HTTP status code
+: Uloží stavový kód HTTP
+= Headers variable
+: Proměnná hlaviček
+= Stores the response headers
+: Uloží hlavičky odpovědi
+= Response to file
+: Odpověď do souboru
+= Write the response body to this path
+: Zapíše tělo odpovědi do této cesty
+= Max response bytes
+: Nejvýše bajtů odpovědi
+= Follow redirects
+: Následovat přesměrování
+= true/false
+: true/false
+= Which transport may carry it (default any)
+: Kterým přenosem smí jít (výchozí any)
+= Allow cleartext HTTP (LAN)
+: Povolit nešifrované HTTP (LAN)
+= Only loopback/private hosts are ever allowed
+: Povoleni jsou vždy jen hostitelé na loopbacku / v soukromé síti
+= Timeout (s)
+: Časový limit (s)
+= Connect timeout (s)
+: Časový limit spojení (s)
+= Read timeout (s)
+: Časový limit čtení (s)
+= Write timeout (s)
+: Časový limit zápisu (s)
+= Call timeout (s)
+: Časový limit volání (s)
+= Set Action Field
+: Nastavit pole akce
+= Write a value into another task's action argument (e.g. bake a picker's result into a config task's var.set value so it survives startup)
+: Zapíše hodnotu do argumentu akce jiné úlohy (např. vepíše výsledek výběru do hodnoty var.set konfigurační úlohy, aby přežil spuštění)
+= Target task name
+: Název cílové úlohy
+= the task to edit
+: úloha, která se upraví
+= Match action type
+: Typ hledané akce
+= e.g. var.set (first match wins)
+: např. var.set (platí první shoda)
+= Match name arg
+: Hledaný argument name
+= the variable a var.set writes, e.g. SC_Blacklist
+: proměnná, kterou var.set zapisuje, např. SC_Blacklist
+= Or action index
+: Nebo index akce
+= 0-based; used instead of the matchers
+: Od 0; použije se místo kritérií
+= Field to set
+: Pole k nastavení
+= arg key; default 'value'
+: klíč argumentu; výchozí 'value'
+= New value
+: Nová hodnota
+= %-expanded before writing
+: před zápisem se rozvinou proměnné %
+= Add Action
+: Přidat akci
+= Insert an action into another task if it isn't there yet (identity = type + name arg), optionally placed alphabetically — lets a picker grow a config task's roster without ever duplicating a line
+: Vloží akci do jiné úlohy, pokud tam ještě není (totožnost = typ + argument name), volitelně v abecedním pořadí — výběr tak může rozšiřovat seznam konfigurační úlohy, aniž by se kdy řádek zdvojil
+= the task to grow
+: úloha, která se rozšíří
+= Action type
+: Typ akce
+= e.g. var.set
+: např. var.set
+= Name arg
+: Argument name
+= the variable a var.set writes — also the identity key
+: proměnná, kterou var.set zapisuje — zároveň klíč totožnosti
+= Value arg
+: Argument value
+= written verbatim (already expanded once)
+: zapíše se doslovně (proměnné už byly jednou rozvinuty)
+= label for the inserted action, written verbatim
+: popisek vložené akce, zapíše se doslovně
+= Placement
+: Umístění
+= end (default) / start / sorted / 0-based index
+: end (výchozí) / start / sorted / index od 0
+= Sort pattern
+: Vzor řazení
+= at=sorted: regex over the name arg; capture group 1 = the sort key
+: at=sorted: regulární výraz nad argumentem name; zachycená skupina 1 = klíč řazení
+= On error
+: Při chybě
+= continue = the inserted action keeps going on failure
+: continue = vložená akce při selhání pokračuje
+= gets 'added' or 'exists'
+: dostane 'added' nebo 'exists'
+= Alert
+: Upozornění
+= Pick Directory
+: Vybrat adresář
+= Open the system directory picker and store the chosen directory's path. Cancel stores an empty value
+: Otevře systémový výběr adresáře a uloží cestu ke zvolenému adresáři. Zrušení uloží prázdnou hodnotu
+= gets the path; %<name>_ok gets true/false. Default 'dir'
+: dostane cestu; %<name>_ok dostane true/false. Výchozí 'dir'
+= blank = wait until answered
+: prázdné = čekat na odpověď
+= Export Project (clean)
+: Exportovat projekt (čistý)
+= Write one project — tasks, profiles and scenes with their notes and groups, no variables — as an importable bundle into a directory. The clean setup another phone imports
+: Zapíše jeden projekt — úlohy, profily a scény s jejich poznámkami a skupinami, bez proměnných — jako importovatelný balíček do adresáře. Čisté nastavení, které importuje jiný telefon
+= Project name
+: Název projektu
+= Directory to write into
+: Adresář, do kterého se zapisuje
+= e.g. the variable a Pick Directory action filled
+: např. proměnná, kterou vyplnila akce Vybrat adresář
+= File name stem
+: Základ názvu souboru
+= the file is <stem>_<yyyy-MM-dd_HH-mm-ss>.json. Default: the project name
+: soubor bude <stem>_<yyyy-MM-dd_HH-mm-ss>.json. Výchozí: název projektu
+= gets the file's path; %<name>_tasks / _profiles / _scenes get the counts. Default 'export_path'
+: dostane cestu k souboru; %<name>_tasks / _profiles / _scenes dostanou počty. Výchozí 'export_path'
+= Badge Picture (PNG)
+: Obrázek odznaku (PNG)
+= Draw a badge — short text on a fill, with a border — as a square PNG for a round avatar: the badge sits inside the circle, the rest is black, so no corner is cut off
+: Nakreslí odznak — krátký text na výplni, s okrajem — jako čtvercové PNG pro kulatý avatar: odznak leží uvnitř kruhu, zbytek je černý, takže se žádný roh neusekne
+= Badge text
+: Text odznaku
+= e.g. J3
+: např. J3
+= Fill colour
+: Barva výplně
+= #RRGGBB
+: #RRGGBB
+= Text colour
+: Barva textu
+= #RRGGBB. Default black
+: #RRGGBB. Výchozí černá
+= Border colour
+: Barva okraje
+= #RRGGBB. Default: the fill
+: #RRGGBB. Výchozí: barva výplně
+= File name (no extension)
+: Název souboru (bez přípony)
+= the file is <name>.png and replaces an existing one. Default: the badge text
+: soubor bude <name>.png a nahradí stávající. Výchozí: text odznaku
+= Side in pixels
+: Strana v pixelech
+= Default 512
+: Výchozí 512
+= Background colour
+: Barva pozadí
+= gets the file's path. Default 'badge_path'
+: dostane cestu k souboru. Výchozí 'badge_path'
+= Task Exists
+: Úloha existuje
+= Store true/false for whether a task of this name exists — so a task can generate a missing sub-task instead of failing on it
+: Uloží true/false podle toho, zda úloha tohoto názvu existuje — úloha tak může chybějící dílčí úlohu vytvořit, místo aby na ní selhala
+= optional — limits the search to one project
+: volitelné — omezí hledání na jeden projekt
+= gets 'true' or 'false'; default 'exists'
+: dostane 'true' nebo 'false'; výchozí 'exists'
+= Sort Group Tasks
+: Seřadit úlohy skupiny
+= Put one task group back in alphabetical order, below the project's ungrouped tasks — for groups that grow a generated task per app
+: Vrátí jednu skupinu úloh do abecedního pořadí, pod nezařazené úlohy projektu — pro skupiny, které rostou o vytvořenou úlohu pro každou aplikaci
+= Group name
+: Název skupiny
+= a group on the Tasks tab
+: skupina na kartě Úlohy
+= Copy a variable's current value into the global scope so it survives across task runs
+: Zkopíruje aktuální hodnotu proměnné do globálního rozsahu, aby přežila mezi běhy úloh
+= local variable name
+: název místní proměnné
+= Unset a variable (and any array of the same name)
+: Zruší proměnnou (i pole stejného názvu)
+= bare name, no %
+: holý název, bez %
+= Split a variable's value into an array of the same name
+: Rozdělí hodnotu proměnné do pole stejného názvu
+= delimiter; \\n \\t allowed; empty = per character
+: oddělovač; povoleno \\n \\t; prázdné = po znacích
+= Delete base
+: Smazat základ
+= Unset the scalar after splitting
+: Po rozdělení zrušit skalární proměnnou
+= Join the array of this name back into a single value
+: Spojí pole tohoto názvu zpět do jedné hodnoty
+= Array name
+: Název pole
+= delimiter; \\n \\t allowed
+: oddělovač; povoleno \\n \\t
+= Variable Search Replace
+: Hledat a nahradit v proměnné
+= Regex search/replace within a variable; optionally store matches
+: Hledání a nahrazení regulárním výrazem v proměnné; shody lze volitelně uložit
+= Search
+: Hledat
+= regular expression
+: regulární výraz
+= Replace with
+: Nahradit čím
+= replacement (empty = remove matches)
+: náhrada (prázdné = shody odstranit)
+= Ignore case
+: Nerozlišovat velikost písmen
+= Multi-line
+: Víceřádkový
+= ^ and $ match per line
+: ^ a $ platí pro každý řádek
+= Store matches in
+: Uložit shody do
+= array variable for matches (optional)
+: proměnná pole pro shody (volitelné)
+= Transform a variable's value (case, encoding, hash, …)
+: Převede hodnotu proměnné (velikost písmen, kódování, hash, …)
+= Function
+: Funkce
+= upper / lower / trim / length / reverse / capitalize / urlencode / urldecode / base64encode / base64decode / md5 / sha1 / sha256
+: upper / lower / trim / length / reverse / capitalize / urlencode / urldecode / base64encode / base64decode / md5 / sha1 / sha256
+= Variable Add
+: Přičíst k proměnné
+= Add a number to a numeric variable, with optional wrap and round
+: Přičte číslo k číselné proměnné, s volitelným přetečením dokola a zaokrouhlením
+= number to add (may be negative)
+: číslo k přičtení (může být záporné)
+= Wrap around
+: Dokola
+= wrap result modulo this value (optional)
+: výsledek modulo tato hodnota (volitelné)
+= Round
+: Zaokrouhlit
+= round result to a whole number
+: zaokrouhlí výsledek na celé číslo
+= Parse/Format DateTime
+: Rozebrat/formátovat datum a čas
+= Produce a formatted date/time string into a variable
+: Zapíše formátovaný řetězec data a času do proměnné
+= bare variable name
+: holý název proměnné
+= Source
+: Zdroj
+= now / seconds / millis / formatted
+: now / seconds / millis / formatted
+= Input
+: Vstup
+= epoch value, or a date string when source = formatted
+: hodnota epochy, nebo řetězec data, když source = formatted
+= Input format
+: Vstupní formát
+= pattern when source = formatted (e.g. yyyy-MM-dd)
+: vzor, když source = formatted (např. yyyy-MM-dd)
+= Output format
+: Výstupní formát
+= default yyyy-MM-dd HH:mm:ss
+: výchozí yyyy-MM-dd HH:mm:ss
+= Array Set
+: Nastavit pole
+= Populate an array from a delimited string
+: Naplní pole z řetězce s oddělovači
+= delimited string
+: řetězec s oddělovači
+= delimiter; default , ; \\n \\t allowed
+: oddělovač; výchozí , ; povoleno \\n \\t
+= Insert a value into an array
+: Vloží hodnotu do pole
+= value to insert
+: hodnota k vložení
+= 1-based; empty = end
+: od 1; prázdné = na konec
+= Remove an element from an array into a variable
+: Vyjme prvek z pole do proměnné
+= 1-based; empty = last
+: od 1; prázdné = poslední
+= Store removed in
+: Uložit vyjmuté do
+= variable for the popped value (optional)
+: proměnná pro vyjmutou hodnotu (volitelné)
+= Empty an array
+: Vyprázdní pole
+= Sort, reverse, shuffle, dedupe or squash an array
+: Seřadí, obrátí, zamíchá, odstraní duplicity nebo prázdné prvky pole
+= sort / sort-desc / numeric / reverse / shuffle / unique / squash
+: sort / sort-desc / numeric / reverse / shuffle / unique / squash
+= Arrays Merge
+: Sloučit pole
+= Concatenate several arrays into one
+: Spojí několik polí do jednoho
+= Source arrays
+: Zdrojová pole
+= comma-separated array names
+: názvy polí oddělené čárkou
+= Result array
+: Výsledné pole
+= bare name for the merged array
+: holý název sloučeného pole
+= Move File
+: Přesunout soubor
+= Move or rename a file — inside the app's files, inside /sdcard, or from one to the other
+: Přesune nebo přejmenuje soubor — v souborech aplikace, v /sdcard nebo mezi nimi
+= source path
+: zdrojová cesta
+= destination path
+: cílová cesta
+= Both in shared storage
+: Obojí ve sdíleném úložišti
+= true = resolve BOTH paths under /sdcard instead of the app's private files
+: true = OBĚ cesty se hledají v /sdcard místo v soukromých souborech aplikace
+= Source in shared storage
+: Zdroj ve sdíleném úložišti
+= true = the source is under /sdcard — this is how a file put in /sdcard/tmp gets into the app's own files
+: true = zdroj je v /sdcard — takto se soubor uložený do /sdcard/tmp dostane do vlastních souborů aplikace
+= Destination in shared storage
+: Cíl ve sdíleném úložišti
+= true = the destination is under /sdcard
+: true = cíl je v /sdcard
+= Create Directory
+: Vytvořit adresář
+= Create a directory (and parents) within the app's files
+: Vytvoří adresář (i nadřazené) v souborech aplikace
+= Path
+: Cesta
+= directory path
+: cesta k adresáři
+= In shared storage
+: Ve sdíleném úložišti
+= true = resolve under /sdcard (your own tree, visible to a file manager) instead of the app's private files
+: true = hledat v /sdcard (váš vlastní strom, viditelný ve správci souborů) místo v soukromých souborech aplikace
+= Flash
+: Hlášení
+= Show a styled overlay message. Colours/size default to the UI Flash settings.
+: Zobrazí stylizovanou zprávu v překryvné vrstvě. Barvy a velikost se řídí nastavením Hlášení v uživatelském rozhraní.
+= message; supports %expansion
+: zpráva; podporuje %expansion
+= Use HTML
+: Použít HTML
+= interpret HTML tags (<b>, <h1>, <font color>, …)
+: vykládat značky HTML (<b>, <h1>, <font color>, …)
+= Text color
+: Barva textu
+= blank uses the UI default
+: prázdné = výchozí barva rozhraní
+= Background color
+: Barva pozadí
+= Border color
+: Barva okraje
+= top-left / top / top-right / left / center / right / bottom-left / bottom / bottom-right
+: top-left / top / top-right / left / center / right / bottom-left / bottom / bottom-right
+= X offset (dp)
+: Posun X (dp)
+= horizontal offset from the anchor
+: vodorovný posun od kotvy
+= Y offset (dp)
+: Posun Y (dp)
+= vertical offset from the anchor
+: svislý posun od kotvy
+= Long
+: Dlouhé
+= longer display time
+: delší doba zobrazení
+= Comment
+: Komentář
+= A no-op note for documenting a task
+: Poznámka bez účinku, k popisu úlohy
+= note text
+: text poznámky
+= Put text on the system clipboard
+: Vloží text do systémové schránky
+= text to copy
+: text ke zkopírování
+= Read clipboard text into a variable
+: Načte text ze schránky do proměnné
+= variable name
+: název proměnné
+= Compose Email
+: Napsat e-mail
+= Open the email composer prefilled
+: Otevře editor e-mailu s předvyplněným obsahem
+= comma-separated addresses
+: adresy oddělené čárkou
+= Cc
+: Kopie
+= Subject
+: Předmět
+= Set the wallpaper from an image — home screen, lock screen, or both. The lock screen needs "where" set: the API leaves it alone otherwise
+: Nastaví tapetu z obrázku — na plochu, zamykací obrazovku nebo obojí. Zamykací obrazovka vyžaduje nastavené „where“: jinak ji API nechá být
+= Image path
+: Cesta k obrázku
+= a .png/.jpg — in app files, or anywhere under /sdcard with "In shared storage" on
+: .png/.jpg — v souborech aplikace, nebo kdekoli v /sdcard se zapnutým „Ve sdíleném úložišti“
+= Which screen
+: Která obrazovka
+= home (default), lock, or both
+: home (výchozí), lock nebo both
+= true = resolve the path under /sdcard instead of the app's own files
+: true = hledat cestu v /sdcard místo ve vlastních souborech aplikace
+= Set Live Wallpaper
+: Nastavit živou tapetu
+= Switch the live wallpaper to a component. Silent with Shizuku, which can set it outright; without Shizuku the system preview opens and you confirm with a tap
+: Přepne živou tapetu na danou komponentu. Se Shizuku potichu, protože ji umí nastavit rovnou; bez Shizuku se otevře systémový náhled a potvrdíte ho klepnutím
+= Package
+: Balíček aplikace
+= e.g. com.screensavers_store.matrixtvlivewallpaper
+: např. com.screensavers_store.matrixtvlivewallpaper
+= Service class
+: Třída služby
+= the WallpaperService, e.g. .MatrixWallpaper (a leading dot is expanded)
+: WallpaperService, např. .MatrixWallpaper (úvodní tečka se doplní)
+= WiFi Settings
+: Nastavení Wi-Fi
+= Open the system Wi-Fi settings screen
+: Otevře systémovou obrazovku nastavení Wi-Fi
+= List Apps
+: Vypsat aplikace
+= List installed apps into array variable(s)
+: Vypíše nainstalované aplikace do proměnných pole
+= Packages array
+: Pole balíčků
+= array name for package names
+: název pole pro názvy balíčků
+= Labels array
+: Pole popisků
+= array name for app labels (optional)
+: název pole pro popisky aplikací (volitelné)
+= Include system apps
+: Zahrnout systémové aplikace
+= Keyboard Picker
+: Výběr klávesnice
+= Show the input-method (keyboard) picker
+: Zobrazí výběr metody zadávání (klávesnice)
+= Interface
+: Rozhraní
+= Back
+: Zpět
+= Press Back (needs the accessibility service enabled)
+: Stiskne Zpět (vyžaduje zapnutou službu přístupnosti)
+= Recents
+: Nedávné
+= Open the recent-apps overview (needs the accessibility service)
+: Otevře přehled nedávných aplikací (vyžaduje službu přístupnosti)
+= Take a system screenshot (saved to the gallery; needs the accessibility service, API 30+)
+: Pořídí systémový snímek obrazovky (uloží se do galerie; vyžaduje službu přístupnosti, API 30+)
+= Notifications Panel
+: Panel oznámení
+= Open the notification shade (needs the accessibility service)
+: Otevře lištu oznámení (vyžaduje službu přístupnosti)
+= Quick Settings
+: Rychlé nastavení
+= Open the quick-settings panel (needs the accessibility service)
+: Otevře panel rychlého nastavení (vyžaduje službu přístupnosti)
+= Power Dialog
+: Nabídka napájení
+= Show the power / long-press menu (needs the accessibility service)
+: Zobrazí nabídku napájení / dlouhého stisknutí (vyžaduje službu přístupnosti)
+= Lock Screen
+: Zamknout obrazovku
+= Lock the screen — Android 9+ (needs the accessibility service)
+: Zamkne obrazovku — Android 9+ (vyžaduje službu přístupnosti)
+= Lockdown
+: Uzamčení
+= Lock and require PIN/password (biometrics disabled) — Android 9+ (needs the accessibility service)
+: Zamkne a vyžádá PIN/heslo (biometrie vypnutá) — Android 9+ (vyžaduje službu přístupnosti)
+= Call
+: Volat
+= Place a phone call (or open the dialer without CALL_PHONE)
+: Zahájí telefonní hovor (nebo bez CALL_PHONE otevře vytáčení)
+= Number
+: Číslo
+= phone number
+: telefonní číslo
+= Auto Brightness
+: Automatický jas
+= Turn automatic screen brightness on/off (Write Settings access)
+: Zapne/vypne automatický jas obrazovky (přístup „Úprava nastavení systému“)
+= on / off / toggle (or a %variable)
+: on / off / toggle (nebo %proměnná)
+= Open File
+: Otevřít soubor
+= Open a file in the app's files with another app
+: Otevře soubor ze souborů aplikace v jiné aplikaci
+= file path
+: cesta k souboru
+= optional; guessed from extension if blank
+: volitelné; když je prázdné, odhadne se podle přípony
+= Enable, disable, or toggle a profile by name
+: Zapne, vypne nebo přepne profil podle názvu
+= exact profile name
+: přesný název profilu
+= Get Setting
+: Zjistit nastavení
+= Read a System/Secure/Global setting into a variable
+: Načte nastavení System/Secure/Global do proměnné
+= Namespace
+: Jmenný prostor
+= system / secure / global
+: system / secure / global
+= e.g. screen_off_timeout
+: např. screen_off_timeout
+= Set Setting
+: Změnit nastavení
+= Write a System setting (Write Settings access; System namespace only)
+: Zapíše nastavení System (přístup „Úprava nastavení systému“; jen jmenný prostor System)
+= system (secure/global need Shizuku)
+: system (secure/global vyžadují Shizuku)
+= value to write
+: hodnota k zápisu
+= Input Dialog
+: Dialog pro zadání
+= Prompt for text and store the result in a variable. Also writes <store>_ok — true when confirmed, false when cancelled — so an answer deliberately left EMPTY can be told apart from backing out
+: Vyžádá si text a výsledek uloží do proměnné. Zapíše také <store>_ok — true při potvrzení, false při zrušení —, takže odpověď úmyslně ponechanou PRÁZDNOU lze odlišit od odchodu
+= Prompt
+: Výzva
+= Default value
+: Výchozí hodnota
+= Input type
+: Typ vstupu
+= text / number / password / email
+: text / number / password / email
+= variable name (default: input)
+: název proměnné (výchozí: input)
+= Close after (s)
+: Zavřít po (s)
+= 0 = wait indefinitely
+: 0 = čekat neomezeně
+= List Dialog
+: Dialog se seznamem
+= Show a list to pick from; store the chosen item and index
+: Zobrazí seznam k výběru; uloží zvolenou položku a její index
+= Items
+: Položky
+= separated list (default separator: ,)
+: seznam s oddělovači (výchozí oddělovač: ,)
+= Separator
+: Oddělovač
+= default ,
+: výchozí ,
+= Store selection in
+: Uložit výběr do
+= variable name (default: selected)
+: název proměnné (výchozí: selected)
+= Store index in
+: Uložit index do
+= variable for the picked index (optional)
+: proměnná pro zvolený index (volitelné)
+= Text Dialog
+: Textový dialog
+= Show text with OK/Cancel; store which button was pressed
+: Zobrazí text s tlačítky OK/Zrušit; uloží, které tlačítko bylo stisknuto
+= OK label
+: Popisek OK
+= default: OK
+: výchozí: OK
+= Cancel label
+: Popisek Zrušit
+= default: Cancel
+: výchozí: Zrušit
+= Size
+: Velikost
+= normal (default) / large / full — full nearly fills the screen and the body scrolls
+: normal (výchozí) / large / full — full vyplní téměř celou obrazovku a text se posouvá
+= Formatted text
+: Formátovaný text
+= Run tasks from the text
+: Spouštět úlohy z textu
+= with formatted text: a project's name. Every task of that project written as 「task name」 in the body becomes a link that asks, then runs the task; the dialog stays open underneath. Blank = no links
+: u formátovaného textu: název projektu. Každá úloha tohoto projektu zapsaná v textu jako 「název úlohy」 se stane odkazem, který se zeptá a pak úlohu spustí; dialog zůstane otevřený pod ní. Prázdné = žádné odkazy
+= Run this task?
+: Spustit tuto úlohu?
+= Run
+: Spustit
+= read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*; ## {icon:name|colour} gives a section an icon,, {index} alone on a line a row of chips that jump to the sections, and {fold} alone on a line makes the sections fold ({fold:name} also remembers which sections were left open, under that name)
+: číst text jako značkování: # nadpis, ## oddíl (podtržený), ### / #### pododdíl, - odrážka, --- čára, ::: nadpis … ::: rámeček, **tučně**, __podtržení__, *kurzíva*; ## {icon:name|colour} dá oddílu ikonu, {index} samotné na řádku vytvoří řadu čipů, které skáčou na oddíly, a {fold} samotné na řádku umožní oddíly sbalovat ({fold:name} si navíc pod tímto názvem pamatuje, které oddíly zůstaly otevřené)
+= Font scale
+: Měřítko písma
+= 1 = the theme's own size (default), 1.5 = half again as big. Clamped 0.5–3
+: 1 = vlastní velikost motivu (výchozí), 1.5 = o polovinu větší. Omezeno na 0.5–3
+= a large icon above the title: power / reboot / screen / warning / delete / lock / question / info. Blank = none
+: velká ikona nad nadpisem: power / reboot / screen / warning / delete / lock / question / info. Prázdné = žádná
+= Icon colour
+: Barva ikony
+= delete (red) / connect (green) / message (blue) / contact (light blue) / share (orange) / block (rose) / view (accent), or #RRGGBB. Blank = red for a dangerous question, else the dialog's icon colour
+: delete (červená) / connect (zelená) / message (modrá) / contact (světle modrá) / share (oranžová) / block (růžová) / view (zvýrazňující barva), nebo #RRGGBB. Prázdné = červená u nebezpečné otázky, jinak barva ikony dialogu
+= Dangerous question
+: Nebezpečná otázka
+= the OK button is drawn in the delete red
+: tlačítko OK se vykreslí červenou barvou mazání
+= Default button
+: Výchozí tlačítko
+= ok (default) / cancel — the default button is the heavy one. Back and a tap outside always cancel
+: ok (výchozí) / cancel — výchozí tlačítko je to výrazné. Zpět a klepnutí mimo vždy zruší
+= Store OK in
+: Uložit OK do
+= variable set to true/false (optional)
+: proměnná nastavená na true/false (volitelné)
+= List Scene Gestures
+: Vypsat gesta scén
+= Write a formatted listing of which gesture on which scene runs which task. Scenes with no gesture bound are left out. Pair it with a Text Dialog set to formatted text for a reference sheet that cannot go stale
+: Zapíše formátovaný přehled, které gesto na které scéně spouští kterou úlohu. Scény bez přiřazeného gesta se vynechají. Spolu s textovým dialogem s formátovaným textem dává přehled, který nikdy nezastará
+= comma-separated scene names, in the order to list them. One line per section to group them: "右辺|Right edge: 右上, 右中, 右下". Blank = every scene in this project
+: názvy scén oddělené čárkou, v pořadí výpisu. Pro seskupení jeden řádek na oddíl: "右辺|Right edge: 右上, 右中, 右下". Prázdné = všechny scény tohoto projektu
+= Language
+: Jazyk
+= blank = follow the device; ja / en force one. Only the words this action supplies are translated — your scene and task names stay as written
+: prázdné = podle zařízení; ja / en vynutí jeden z nich. Překládají se jen slova, která dodává tato akce — názvy vašich scén a úloh zůstanou, jak jsou napsány
+= Sheet name
+: Název přehledu
+= optional, "日本語|English" — resolved into <store>_title for the dialog to use as its title
+: volitelné, "日本語|English" — převede se do <store>_title, který dialog použije jako nadpis
+= Footer
+: Zápatí
+= optional, "日本語|English" — closes the sheet with a rule and an italic line. {count} = how many were listed
+: volitelné, "日本語|English" — uzavře přehled čarou a řádkem kurzívou. {count} = kolik položek bylo vypsáno
+= variable name (default: gestures). Also writes <name>_count and <name>_title
+: název proměnné (výchozí: gestures). Zapíše také <name>_count a <name>_title
+= When nothing is bound
+: Když není nic přiřazeno
+= text stored if no scene has a gesture ("日本語|English")
+: text uložený, pokud žádná scéna nemá gesto ("日本語|English")
+= List Key Bindings
+: Vypsat přiřazení kláves
+= Write a formatted listing of which physical-key gesture runs which task, read from the profiles themselves — including the conditions that pick between two bindings on the same press, and whether a profile is switched off
+: Zapíše formátovaný přehled, které gesto fyzické klávesy spouští kterou úlohu, přečtený přímo z profilů — včetně podmínek, které rozhodují mezi dvěma přiřazeními na stejné stisknutí, a toho, zda je profil vypnutý
+= Scope
+: Rozsah
+= blank = this task's project (default); "all" = every project on the device
+: prázdné = projekt této úlohy (výchozí); "all" = všechny projekty v zařízení
+= blank = follow the device; ja / en force one. Only the words this action supplies are translated — your profile and task names stay as written
+: prázdné = podle zařízení; ja / en vynutí jeden z nich. Překládají se jen slova, která dodává tato akce — názvy vašich profilů a úloh zůstanou, jak jsou napsány
+= variable name (default: bindings). Also writes <name>_count and <name>_title
+: název proměnné (výchozí: bindings). Zapíše také <name>_count a <name>_title
+= text stored if no profile triggers on a hardware key ("日本語|English")
+: text uložený, pokud žádný profil nereaguje na hardwarovou klávesu ("日本語|English")
+= Run Shell
+: Spustit v shellu
+= Run a shell command with Shizuku (ADB/root) privileges
+: Spustí příkaz shellu s oprávněními Shizuku (ADB/root)
+= Command
+: Příkaz
+= runs via sh -c
+: spouští se přes sh -c
+= Store stdout in
+: Uložit stdout do
+= variable (default: stdout)
+: proměnná (výchozí: stdout)
+= Store stderr in
+: Uložit stderr do
+= variable (default: stderr)
+: proměnná (výchozí: stderr)
+= Store exit code in
+: Uložit návratový kód do
+= variable (default: exit)
+: proměnná (výchozí: exit)
+= Ignore exit code
+: Ignorovat návratový kód
+= succeed even if exit code is non-zero
+: uspět, i když je návratový kód nenulový
+= Health
+: Zdraví
+= Sync Band
+: Synchronizovat náramek
+= Pull the Hume Band's stored history — heart rate, HRV, SpO2, temperature, sleep, steps — into the workspace. Connects, drains every stream and disconnects; the link is never held open
+: Stáhne do pracovního prostoru uloženou historii náramku Hume Band — tepovou frekvenci, HRV, SpO2, teplotu, spánek, kroky. Připojí se, vyčerpá všechny proudy dat a odpojí se; spojení nikdy nezůstává otevřené
+= Read from
+: Číst od
+= auto (default) = last successful sync minus the overlap, or 3 days back if there has never been one. A number = that many days. Or an exact yyyy-MM-dd HH:mm:ss
+: auto (výchozí) = poslední úspěšná synchronizace mínus překryv, nebo 3 dny zpět, pokud ještě žádná nebyla. Číslo = tolik dní. Nebo přesně yyyy-MM-dd HH:mm:ss
+= Streams
+: Proudy dat
+= blank = all. Comma list of: hr, hrv, spo2, temp, sleep, daily, detail
+: prázdné = všechny. Seznam oddělený čárkou z: hr, hrv, spo2, temp, sleep, daily, detail
+= Band address
+: Adresa náramku
+= blank = the configured one. A MAC, e.g. D5:A7:06:DC:A1:3A
+: prázdné = nastavená adresa. MAC, např. D5:A7:06:DC:A1:3A
+= default BAND_ — writes <prefix>Phase, Pct, Records, Inserted, Stream, Summary while it runs
+: výchozí BAND_ — za běhu zapisuje <prefix>Phase, Pct, Records, Inserted, Stream, Summary
+= Whole-session timeout (s)
+: Časový limit celé relace (s)
+= default 180, coerced 15..600. A stream that times out is recorded and the sync moves on
+: výchozí 180, omezeno na 15..600. Proud, kterému vyprší čas, se zaznamená a synchronizace pokračuje
+= Write the JSONL archive
+: Zapisovat archiv JSONL
+= default on — one line per NEW record, appended, never rewritten
+: výchozí zapnuto — jeden řádek na každý NOVÝ záznam, připojuje se, nikdy nepřepisuje
+= Store summary in
+: Uložit shrnutí do
+= variable to receive the one-line result
+: proměnná, která dostane jednořádkový výsledek
+= Find Band
+: Najít náramek
+= Listen for nearby Bluetooth devices and work out which one is a Hume band, with the evidence for saying so. Use it after a new or factory-reset band changes its address; hands the address back in a variable and changes no setting by itself
+: Naslouchá okolním zařízením Bluetooth a zjistí, které z nich je náramek Hume, i s důkazy, proč. Použijte, když nový nebo do továrního nastavení vrácený náramek změní adresu; adresu vrátí v proměnné a sama žádné nastavení nemění
+= Listen for (s)
+: Naslouchat (s)
+= default 8, coerced 1..60. A band advertises every second or two, so a short window is usually enough
+: výchozí 8, omezeno na 1..60. Náramek se ohlašuje každou sekundu nebo dvě, takže krátké okno obvykle stačí
+= Confirm by connecting
+: Ověřit připojením
+= default on — connects to the best candidates and checks for fff0/fff6/fff7, the same gate a sync passes. The only conclusive test
+: výchozí zapnuto — připojí se k nejlepším kandidátům a zkontroluje fff0/fff6/fff7, tutéž bránu, kterou prochází synchronizace. Jediná průkazná zkouška
+= Confirm at most
+: Ověřit nejvýše
+= default 3, coerced 0..5. Stops at the first device that answers
+: výchozí 3, omezeno na 0..5. Skončí u prvního zařízení, které odpoví
+= List every device
+: Vypsat všechna zařízení
+= default on — also lists the devices that look nothing like a band, so nothing is hidden
+: výchozí zapnuto — vypíše i zařízení, která se náramku vůbec nepodobají, aby nic nezůstalo skryté
+= Known address
+: Známá adresa
+= blank = the configured one. Marked in the report as the address currently in use
+: prázdné = nastavená adresa. V hlášení se označí jako právě používaná adresa
+= blank = the 健康 setting. en-US or ja-JP; while the app is in Czech the windows show Czech
+: prázdné = nastavení 健康. en-US nebo ja-JP; když je aplikace v češtině, okna se zobrazí česky
+= default BANDSCAN_ — writes <prefix>Spin, Phase, Pct, Note and List about four times a second, so a Scene bound to them turns and fills up live. When it finishes, List becomes the full report and Note the verdict, so the same window shows the answer
+: výchozí BANDSCAN_ — zapisuje <prefix>Spin, Phase, Pct, Note a List zhruba čtyřikrát za sekundu, takže scéna na ně navázaná se živě točí a plní. Po skončení se z List stane úplné hlášení a z Note verdikt, takže totéž okno ukáže odpověď
+= Cancel variable
+: Proměnná zrušení
+= a scene button sets this to 1 to stop the scan within a quarter of a second; blank = only a progress panel's 中止 can stop it
+: tlačítko scény ji nastaví na 1 a hledání se do čtvrt sekundy zastaví; prázdné = zastavit ho může jen 中止 v panelu průběhu
+= Store report in
+: Uložit hlášení do
+= default Band_ScanReport — the full descriptive text, ready for a dialog
+: výchozí Band_ScanReport — úplný popisný text, připravený pro dialog
+= Store address in
+: Uložit adresu do
+= default Band_ScanAddress — the best MAC found, or blank if nothing was conclusive
+: výchozí Band_ScanAddress — nejlepší nalezená MAC, nebo prázdné, pokud nic nebylo průkazné
+= Store device count in
+: Uložit počet zařízení do
+= default Band_ScanCount
+: výchozí Band_ScanCount
+= Store verdict in
+: Uložit verdikt do
+= default Band_ScanVerdict — confirmed / likely / possible / none
+: výchozí Band_ScanVerdict — confirmed / likely / possible / none
+= Mark Training Session
+: Označit trénink
+= Bookend a workout the band cannot see — strength work leaves almost no trace in a wrist sensor. Bind it to a shortcut or widget and tap at the start and end; 回復 then counts the session's real heart-rate load instead of missing it
+: Ohraničí cvičení, které náramek nevidí — silový trénink nechává v zápěstním senzoru téměř žádnou stopu. Přiřaďte ho zástupci nebo widgetu a klepněte na začátku a na konci; 回復 pak započítá skutečnou zátěž tepové frekvence při tréninku, místo aby ji vynechal
+= toggle (default) starts or ends whichever applies — the one to put on a button. pick opens the chart to draw a past session on. Or start / end / log
+: toggle (výchozí) zahájí nebo ukončí, co je zrovna na řadě — ta pravá volba pro tlačítko. pick otevře graf, do kterého lze zakreslit minulý trénink. Nebo start / end / log
+= Minutes (log only)
+: Minuty (jen log)
+= for mode=log: a session of this many minutes that ended just now, 5..240
+: pro mode=log: trénink o tolika minutách, který právě skončil, 5..240
+= optional, e.g. lifting — shown beside the session
+: volitelné, např. lifting — zobrazí se vedle tréninku
+= Set OCR Models
+: Nastavit modely OCR
+= Point 文字認識 at the directory holding its ONNX weight files. They are not in the APK — about 100 MB that never changes — so this is where that location is declared. Blank re-runs discovery over the usual directories
+: Nasměruje 文字認識 na adresář s jeho soubory vah ONNX. V APK nejsou — asi 100 MB, které se nikdy nemění — proto se jejich umístění deklaruje zde. Prázdné znovu prohledá obvyklé adresáře
+= Model directory
+: Adresář modelů
+= blank = look in the usual places. e.g. /sdcard/〇/[227] 日本語/[227][66] 辞書/[227][66][362] 文字認識モデル
+: prázdné = hledat na obvyklých místech. např. /sdcard/〇/[227] 日本語/[227][66] 辞書/[227][66][362] 文字認識モデル
+= Recognise Text (OCR)
+: Rozpoznat text (OCR)
+= Read the text in an image entirely on-device (PP-OCRv5) into a variable. The same engine as the 文字認識 share tile — share a screenshot cut-out to that, or point this at a saved image
+: Přečte text v obrázku zcela v zařízení (PP-OCRv5) do proměnné. Stejný modul jako dlaždice sdílení 文字認識 — sdílejte do ní výřez snímku obrazovky, nebo tuto akci nasměrujte na uložený obrázek
+= a file path, or a content:// / file:// URI. Leave blank with "Open the review window" on to open 文字認識 and pick an image there
+: cesta k souboru, nebo URI content:// / file://. Ponechte prázdné se zapnutým „Otevřít okno kontroly“, a otevře se 文字認識, kde obrázek vyberete
+= blank = jpn (Japanese + English). Also: latin (German/Czech/Polish), eslav (Russian)
+: prázdné = jpn (japonština + angličtina). Dále: latin (němčina/čeština/polština), eslav (ruština)
+= blank = %OCR. Also sets %<var>_lines and %<var>_script
+: prázdné = %OCR. Nastaví také %<var>_lines a %<var>_script
+= Model
+: Model
+= blank = whatever the UI setting says. server = the accurate 81 MB model, mobile = the fast 16 MB one (Japanese/English only)
+: prázdné = podle nastavení v rozhraní. server = přesný model 81 MB, mobile = rychlý model 16 MB (jen japonština/angličtina)
+= Open the review window
+: Otevřít okno kontroly
+= true = show the image and text for checking instead of returning the text silently
+: true = zobrazit obrázek a text ke kontrole, místo aby se text vrátil potichu
+= Article to HTML (OCR)
+: Článek do HTML (OCR)
+= Read a scrolling screenshot into a formatted HTML file — headings, paragraphs, bold and italic, the photographs cropped out and inlined, every block sized against the body text. Handles pages far too tall for Recognise Text, and joins several screenshots of one article into a single file
+: Převede posouvaný snímek obrazovky na formátovaný soubor HTML — nadpisy, odstavce, tučné písmo a kurzívu, fotografie vyříznuté a vložené, každý blok velikostně poměřený se základním textem. Zvládne stránky příliš vysoké pro Rozpoznat text a spojí několik snímků jednoho článku do jediného souboru
+= one path per line (or separated by |), in reading order. A repeated passage where two screenshots overlap is dropped automatically
+: jedna cesta na řádek (nebo oddělené |), v pořadí čtení. Opakovaná pasáž, kde se dva snímky překrývají, se automaticky vypustí
+= Output directory
+: Výstupní adresář
+= blank = /sdcard/tmp. The file is named <yyyy-MM-dd_HH-mm-ss>-<headline>.html
+: prázdné = /sdcard/tmp. Soubor se jmenuje <yyyy-MM-dd_HH-mm-ss>-<headline>.html
+= blank = the biggest type on the page. Also the filename
+: prázdné = největší písmo na stránce. Zároveň název souboru
+= blank = mobile, the fast 16 MB model — an article is dozens of recognition passes, and the text is corrected by hand afterwards. server = the accurate 81 MB one. settings = follow the app-wide toggle
+: prázdné = mobile, rychlý model 16 MB — článek je desítky průchodů rozpoznávání a text se potom opravuje ručně. server = přesný model 81 MB. settings = řídit se přepínačem pro celou aplikaci
+= Text in Czech
+: Text v češtině
+= shown instead of Text when the app's language is Czech; blank = Text
+: zobrazí se místo textu, když je jazyk aplikace čeština; prázdné = text
+= OK label in Czech
+: Popisek OK v češtině
+= used when the app's language is Czech; blank = OK label
+: použije se, když je jazyk aplikace čeština; prázdné = popisek OK

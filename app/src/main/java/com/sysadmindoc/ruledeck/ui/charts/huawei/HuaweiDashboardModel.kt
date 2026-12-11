@@ -902,9 +902,12 @@ class HuaweiDashboardModel(
                     "古い ${prefix.humeCount} 件は Hume のもの — Huawei はまだ無かった。" +
                         "混ぜてはいない。こちらが始まるところで終わる。" +
                         (if (spec.provisional) " ／ " + HuaweiText.provisional.ja else ""),
+                    "Dřívější měření (${prefix.humeCount}) jsou z náramku Hume — Huawei tehdy ještě " +
+                        "neměřil. Nic se nemíchá: končí tam, kde začíná Huawei." +
+                        (if (spec.provisional) " · " + HuaweiText.provisional.cs else ""),
                 )
                 spec.provisional -> HuaweiText.provisional
-                else -> Loc("", "")
+                else -> Loc("", "", "")
             },
         )
     }

@@ -1,0 +1,461 @@
+# 06_ui — ui/screens from HelpDocumentationScreen to MonitorScreen
+
+# HelpDocumentationScreen.kt
+
+= Tools
+: Nástroje
+= Action reference
+: Přehled akcí
+= Every built-in action, generated from the live registry. The `type` is the id you put in a bundle's `actions[]`; the fields are the keys that go in that action's `args` map.
+: Všechny vestavěné akce, vygenerované z aktuálního registru. `type` je ID, které zapíšete do `actions[]` balíčku; pole jsou klíče, které patří do mapy `args` dané akce.
+= %1$s actions in %2$s categories
+: Akce: %1$s v kategoriích: %2$s
+= Collapse %1$s
+: Sbalit %1$s
+= Expand %1$s
+: Rozbalit %1$s
+= %1$s, required
+: %1$s, povinné
+
+# docSections — "Concepts"
+= Concepts
+: Základní pojmy
+= 白い熊 自由作業盤 automates your device. The pieces:
+: 白い熊 自由作業盤 automatizuje vaše zařízení. Jednotlivé části:
+= Project — an optional folder grouping profiles, tasks and scenes. Items with no project are "Unfiled".
+: Projekt — volitelný celek, který seskupuje profily, úlohy a scény. Položky bez projektu jsou „Nezařazené“.
+= Task — an ordered list of actions. Run on a trigger, a tile, a widget, or by hand.
+: Úloha — seřazený seznam akcí. Spouští se spouštěčem, dlaždicí, widgetem nebo ručně.
+= Action — one step in a task (show a notification, set a variable, send an intent, …).
+: Akce — jeden krok úlohy (zobrazit oznámení, nastavit proměnnou, odeslat intent, …).
+= Profile — binds one or more contexts to an enter-task (and optional exit-task); active while all its contexts match.
+: Profil — váže jeden nebo více kontextů na vstupní úlohu (a volitelně výstupní úlohu); je aktivní, dokud platí všechny jeho kontexty.
+= Context — a condition: app in foreground, time window, day, location, device state, or a one-shot event.
+: Kontext — podmínka: aplikace na popředí, časové okno, den, poloha, stav zařízení nebo jednorázová událost.
+= Scene — a floating overlay built from elements (text, button, slider, image …) that can run tasks on tap.
+: Scéna — plovoucí překryvná vrstva složená z prvků (text, tlačítko, posuvník, obrázek …), která může po klepnutí spouštět úlohy.
+= Widget template — a named home-screen widget layout, referenced by the Set Widget action and refreshed from variables.
+: Šablona widgetu — pojmenované rozvržení widgetu na ploše, na které odkazuje akce „Nastavit widget“ a které se obnovuje z proměnných.
+= Variable — a named value (%name) read/written by actions; scope follows its case (see below).
+: Proměnná — pojmenovaná hodnota (%name), kterou akce čtou a zapisují; její rozsah určuje velikost písmen (viz níže).
+
+# docSections — "Variables & scoping"
+= Variables & scoping
+: Proměnné a rozsah platnosti
+= Variables are written %name and their scope is decided by the case of the first letters:
+: Proměnné se zapisují jako %name a jejich rozsah určuje velikost počátečních písmen:
+= %ALLCAPS — super-global: one value shared everywhere (projectId 0).
+: %ALLCAPS — superglobální: jedna hodnota sdílená všude (projectId 0).
+= %MixedCase — project-global: one value per project (the task's project; Unfiled maps to super-global).
+: %MixedCase — globální v projektu: jedna hodnota na projekt (projekt úlohy; Nezařazené odpovídá superglobální).
+= %lowercase — task-local: ephemeral, lives only for that task run.
+: %lowercase — místní v úloze: dočasná, existuje jen po dobu daného běhu úlohy.
+= Persisted variables (super-global and project-global) survive restarts and are listed on the Vars tab. Indexing like %array(2) is not supported — the parenthetical is literal text.
+: Trvalé proměnné (superglobální a globální v projektu) přežijí restart a jsou uvedeny na kartě Proměnné. Indexování jako %array(2) není podporováno — závorka je doslovný text.
+
+# docSections — "The bundle file"
+= The bundle file
+: Soubor balíčku
+= Every Import/Export uses one JSON format, the RuleDeckBundle. Any tab's + menu imports it; each tab exports its own slice. Top-level fields:
+: Každý import i export používá jeden formát JSON, RuleDeckBundle. Importuje se z nabídky + na kterékoli kartě; každá karta exportuje svou část. Pole nejvyšší úrovně:
+= Format version this build understands (currently 4). A newer file warns but older files always import — missing fields default.
+: Verze formátu, které tato verze aplikace rozumí (nyní 4). Novější soubor vyvolá varování, starší soubory se importují vždy — chybějící pole dostanou výchozí hodnoty.
+= App version that wrote the file (informational).
+: Verze aplikace, která soubor zapsala (informativní).
+= Export timestamp.
+: Časové razítko exportu.
+= name, description, capabilityRequirements[], warnings[].
+: name, description, capabilityRequirements[], warnings[].
+= Project folders referenced by items below.
+: Projekty, na které odkazují položky níže.
+= Tasks with their actions.
+: Úlohy s jejich akcemi.
+= Profiles with their contexts (imported disabled for review).
+: Profily s jejich kontexty (importují se vypnuté ke kontrole).
+= Persisted variables.
+: Trvalé proměnné.
+= Scenes with their elements.
+: Scény s jejich prvky.
+= Widget-layout templates.
+: Šablony rozvržení widgetů.
+= Per-tab Alphabetical/Manual choice (profiles, tasks, scenes).
+: Volba Abecedně/Ručně pro každou kartu (profily, úlohy, scény).
+= On import, a project whose name already exists prompts: "Import into" (MERGE — file items under the existing project) or "New project" (RENAME — make a separate copy). Profiles always import disabled so you can review contexts and permissions first.
+: Při importu projektu, jehož název už existuje, se zobrazí volba: „Importovat do“ (MERGE — zařadit položky do stávajícího projektu) nebo „Nový projekt“ (RENAME — vytvořit samostatnou kopii). Profily se vždy importují vypnuté, abyste mohli nejprve zkontrolovat kontexty a oprávnění.
+
+# docSections — "Tasks & actions"
+= Tasks & actions
+: Úlohy a akce
+= A task is an ordered action[] list.
+: Úloha je seřazený seznam action[].
+= Bundle-local id (referenced by profiles / scene elements).
+: ID platné jen v balíčku (odkazují na něj profily / prvky scén).
+= Display name; also how scene/profile lookups resolve by name.
+: Zobrazovaný název; podle něj úlohu hledají i scény a profily.
+= Higher runs first on contention.
+: Při souběhu se vyšší spustí dříve.
+= ABORT_NEW · ABORT_EXISTING · RUN_BOTH · WAIT — what happens if it's already running.
+: ABORT_NEW · ABORT_EXISTING · RUN_BOTH · WAIT — co se stane, když už běží.
+= The steps (see below).
+: Kroky (viz níže).
+= Owning project, or null = Unfiled.
+: Projekt, do kterého patří, nebo null = Nezařazené.
+= Manual sort order within the tab.
+: Ruční pořadí na kartě.
+= Each action (ActionSpec):
+: Každá akce (ActionSpec):
+= Action id, e.g. notify.show — see the Action reference below.
+: ID akce, např. notify.show — viz Přehled akcí níže.
+= String key→value arguments for that action type.
+: Textové argumenty klíč→hodnota pro daný typ akce.
+= Optional custom label.
+: Volitelný vlastní popisek.
+= If true, a failure doesn't stop the task.
+: Je-li true, selhání úlohu nezastaví.
+= Optional %var condition guarding the step.
+: Volitelná podmínka %var, která hlídá krok.
+
+# docSections — "Profiles & contexts"
+= Profiles & contexts
+: Profily a kontexty
+= A profile is active while ALL of its contexts match; entering runs enterTaskId, leaving runs exitTaskId.
+: Profil je aktivní, dokud platí VŠECHNY jeho kontexty; při vstupu se spustí enterTaskId, při odchodu exitTaskId.
+= Display name.
+: Zobrazovaný název.
+= Imported profiles arrive disabled.
+: Importované profily přicházejí vypnuté.
+= Conditions (below).
+: Podmínky (níže).
+= Task run when the profile becomes active.
+: Úloha spuštěná, když se profil aktivuje.
+= Task run when it deactivates (optional).
+: Úloha spuštěná při deaktivaci (volitelné).
+= Minimum seconds between activations.
+: Minimální počet sekund mezi aktivacemi.
+= SINGLE · RESTART · QUEUED · PARALLEL.
+: SINGLE · RESTART · QUEUED · PARALLEL.
+= Each context (ContextSpec):
+: Každý kontext (ContextSpec):
+= APPLICATION · TIME · DAY · LOCATION · STATE · EVENT.
+: APPLICATION · TIME · DAY · LOCATION · STATE · EVENT.
+= Type-specific settings (e.g. time window, app list).
+: Nastavení podle typu (např. časové okno, seznam aplikací).
+= Match when the condition is false.
+: Platí, když podmínka neplatí.
+= Contexts sharing an orGroup match as OR instead of AND.
+: Kontexty se stejnou orGroup se vyhodnocují jako OR místo AND.
+= The EVENT type covers one-shot triggers (boot, notification, NFC, calendar, and the internal event=minute tick used by clock widgets).
+: Typ EVENT pokrývá jednorázové spouštěče (spuštění zařízení, oznámení, NFC, kalendář a interní minutový tik event=minute, který používají widgety hodin).
+
+# docSections — "Scenes"
+= Scenes
+: Scény
+= A scene is a floating overlay (widthDp × heightDp) of positioned elements.
+: Scéna je plovoucí překryvná vrstva (widthDp × heightDp) s umístěnými prvky.
+= Panel size.
+: Velikost panelu.
+= Positioned UI elements (below).
+: Umístěné prvky rozhraní (níže).
+= Each element (SceneElement):
+: Každý prvek (SceneElement):
+= BUTTON · TEXT · EDIT_TEXT · CHECKBOX · TOGGLE · SLIDER · IMAGE · … 
+: BUTTON · TEXT · EDIT_TEXT · CHECKBOX · TOGGLE · SLIDER · IMAGE · … 
+= Position and size within the panel.
+: Poloha a velikost v panelu.
+= Element settings (label, text, min/max, …); %vars are expanded at show time.
+: Nastavení prvku (label, text, min/max, …); %var se rozvinou při zobrazení.
+= Task to run on tap / long-press.
+: Úloha spouštěná klepnutím / dlouhým stisknutím.
+
+# docSections — "Variables, templates & projects"
+= Variables, templates & projects
+: Proměnné, šablony a projekty
+= Variable:
+: Proměnná:
+= Without the leading % (scope follows its case — see above).
+: Bez úvodního % (rozsah určuje velikost písmen — viz výše).
+= Current value.
+: Aktuální hodnota.
+= 0 = super-global, >0 = that project's project-global.
+: 0 = superglobální, >0 = globální v daném projektu.
+= Widget template:
+: Šablona widgetu:
+= Referenced by a Set Widget action and the launcher.
+: Odkazuje na ni akce „Nastavit widget“ a spouštěč aplikací.
+= Widget-layout JSON with %vars left raw (expanded at render).
+: JSON rozvržení widgetu s nerozvinutými %var (rozvinou se při vykreslení).
+= Project:
+: Projekt:
+= Bundle-local id referenced by items' projectId.
+: ID platné jen v balíčku, na které odkazuje projectId položek.
+= Folder name (matched case-insensitively on import).
+: Název projektu (při importu se porovnává bez ohledu na velikost písmen).
+= Optional presentation.
+: Volitelné zobrazení.
+
+# IconPackPickerDialog.kt
+
+= Icon pack
+: Balíček ikon
+= Loading…
+: Načítání…
+= No icon packs installed.
+: Nejsou nainstalovány žádné balíčky ikon.
+= Search icons
+: Hledat ikony
+= No icons.
+: Žádné ikony.
+= Packs
+: Balíčky
+
+# ImportReviewDialogs.kt
+
+= Review Tasker import
+: Kontrola importu z Taskeru
+= Review MacroDroid import
+: Kontrola importu z MacroDroidu
+= Imported profiles will be created disabled so actions, contexts, and permissions can be reviewed before use.
+: Importované profily se vytvoří vypnuté, abyste před použitím mohli zkontrolovat akce, kontexty a oprávnění.
+= Tasks
+: Úlohy
+= Profiles
+: Profily
+= Variables
+: Proměnné
+= Src tasks
+: Zdrojové úlohy
+= Src profiles
+: Zdrojové profily
+= %1$s mapped
+: Převedeno: %1$s
+= %1$s unsupported
+: Nepodporováno: %1$s
+= Capability review
+: Kontrola schopností
+= Migration warnings
+: Varování při převodu
+= Unsupported actions
+: Nepodporované akce
+= Mapped actions
+: Převedené akce
+= Importing...
+: Importování...
+= Import for Review
+: Importovat ke kontrole
+
+# ImportReviewScreen.kt
+
+= Unfiled
+: Nezařazené
+= Widgets
+: Widgety
+= Projects
+: Projekty
+= Review import
+: Kontrola importu
+= %1$s:
+: %1$s:
+= Warnings
+: Varování
+= Cannot import
+: Nelze importovat
+= Import is not compatible with this build.
+: Import není kompatibilní s touto verzí aplikace.
+= Items that already exist
+: Položky, které už existují
+= Overwrite in place
+: Přepsat na místě
+= Keep both (rename new)
+: Ponechat obě (přejmenovat novou)
+= Overwrite + backup (rename old)
+: Přepsat + záloha (přejmenovat starou)
+= Cancel
+: Zrušit
+= Importing…
+: Importování…
+= Import
+: Importovat
+= existing project
+: stávající projekt
+= Into existing
+: Do stávajícího
+= Create new
+: Vytvořit nový
+= Create
+: Vytvořit
+= %1$s (%2$s)
+: %1$s (%2$s)
+= %1$s already exist
+: Už existuje: %1$s
+= new group · will be created
+: nová skupina · bude vytvořena
+= existing group
+: stávající skupina
+= Already exists
+: Už existuje
+= New
+: Nové
+= 1 exists
+: 1 existuje
+= %1$s exist
+: Existuje: %1$s
+= Overwrite
+: Přepsat
+= Keep both
+: Ponechat obě
+= Backup
+: Záloha
+
+# LibrarySort.kt
+
+= Manual
+: Ručně
+= Name
+: Název
+= Last edited
+: Naposledy upraveno
+= Sort order
+: Řazení
+= Sorted by name — a view only. Groups and your own order are untouched; “%1$s” shows them again.
+: Seřazeno podle názvu — jen zobrazení. Skupiny a vaše vlastní pořadí zůstávají beze změny; „%1$s“ je znovu zobrazí.
+= Sorted by last edited, newest first — a view only. Groups and your own order are untouched; “%1$s” shows them again.
+: Seřazeno podle poslední úpravy, nejnovější první — jen zobrazení. Skupiny a vaše vlastní pořadí zůstávají beze změny; „%1$s“ je znovu zobrazí.
+
+# MonitorScreen.kt
+
+= Engine STOPPED
+: Jádro ZASTAVENO
+= Engine STALLED
+: Jádro VÁZNE
+= Engine RUNNING
+: Jádro BĚŽÍ
+= No tick for %1$s — auto-recovering within ~2.5 min.
+: Žádný tik po dobu %1$s — automatická obnova do ~2,5 min.
+= Last tick
+: Poslední tik
+= %1$s ago
+: před %1$s
+= Uptime
+: Doba běhu
+= Overlays on screen
+: Překryvy na obrazovce
+= Enabled profiles
+: Zapnuté profily
+= Live now (%1$s)
+: Právě běží (%1$s)
+= In-flight tasks, scenes, bubbles and panels — everything the app is holding open right now, with the engine itself at the top. Tap ✕ to stop one. After a teardown this should be empty except the engine; anything else left here is a leak.
+: Probíhající úlohy, scény, bubliny a panely — vše, co aplikace právě drží otevřené, s jádrem nahoře. Klepnutím na ✕ položku zastavíte. Po úklidu by zde nemělo zůstat nic kromě jádra; cokoli jiného je únik.
+= Nothing is running — not even the engine.
+: Nic neběží — ani jádro.
+= Stop %1$s
+: Zastavit %1$s
+= Run on start
+: Spustit při startu
+= These run automatically on every fresh engine start (after an app update, reboot, or auto-recovery), so your overlays/state come back without running 起動 by hand — add your master 起動完了 ⇨ 起動.
+: Tyto úlohy se spustí automaticky při každém novém startu jádra (po aktualizaci aplikace, restartu zařízení nebo automatické obnově), takže se překryvy a stav vrátí, aniž byste ručně spouštěli 起動 — přidejte svou hlavní úlohu 起動完了 ⇨ 起動.
+= Nothing set to auto-run.
+: Nic není nastaveno k automatickému spuštění.
+= Remove
+: Odebrat
+= Add task…
+: Přidat úlohu…
+= Run on exit
+: Spustit při ukončení
+= These run — in order, up to 30s each — when you pick “Exit app fully” from the top-bar ⋮ menu, before anything is forced down. Add your master teardown (e.g. 起動完了 ⇨ 終了). Whatever is still running afterwards is listed for you, and written to the run log.
+: Tyto úlohy se spustí — postupně, každá nejvýše 30 s — když v nabídce ⋮ horní lišty zvolíte „Zcela ukončit aplikaci“, ještě než se cokoli násilně ukončí. Přidejte svou hlavní úklidovou úlohu (např. 起動完了 ⇨ 終了). Co poté ještě běží, se vám vypíše a zapíše do protokolu spuštění.
+= Nothing set to run on exit — the shutdown will just force everything down.
+: Při ukončení se nemá nic spustit — ukončení vše jen násilně zastaví.
+= Start engine on boot
+: Spustit jádro po zapnutí zařízení
+= On — a reboot starts the engine, and lifts a shutdown.
+: Zapnuto — restart zařízení spustí jádro a zruší předchozí ukončení.
+= Off — after a reboot nothing runs until you open the app.
+: Vypnuto — po restartu zařízení nic neběží, dokud neotevřete aplikaci.
+= task #%1$s
+: úloha č. %1$s
+= Task activity (1 task)
+: Činnost úloh (1 úloha)
+= Task activity (%1$s tasks)
+: Činnost úloh (úlohy: %1$s)
+= Each task collapsed across the last %1$s runs: how many times it fired and when it last ran. Green = all OK; red = at least one run failed.
+: Každá úloha shrnutá za posledních %1$s běhů: kolikrát se spustila a kdy naposledy. Zelená = vše v pořádku; červená = alespoň jeden běh selhal.
+= No task runs recorded yet.
+: Zatím nejsou zaznamenány žádné běhy úloh.
+= %1$s× · last %2$s ago
+: %1$s× · naposledy před %2$s
+= %1$s× · last %2$s ago · %3$s failed
+: %1$s× · naposledy před %2$s · selhalo: %3$s
+= Widget pulls — last tick (%1$s)
+: Načítání widgetů — poslední tik (%1$s)
+= The per-minute tick runs Refresh Widgets, re-rendering every placed widget. A “pull” widget (template-bound, green) re-reads globals each tick; a “static” one (grey) keeps a fixed layout and never updates — that's why a clock/battery would stay frozen.
+: Minutový tik spouští „Obnovit widgety“ a znovu vykreslí každý umístěný widget. Widget „načítající“ (vázaný na šablonu, zelený) při každém tiku znovu čte globální proměnné; „statický“ (šedý) má pevné rozvržení a nikdy se neaktualizuje — proto by hodiny či baterie zůstaly zamrzlé.
+= No Refresh Widgets has run this session yet. If the clock/battery stay stale, the per-minute tick isn't calling it — check the clock task fired under Recent task runs above.
+: „Obnovit widgety“ v této relaci ještě neběželo. Pokud hodiny či baterie zůstávají zastaralé, minutový tik je nevolá — v nedávných bězích úloh výše zkontrolujte, zda se úloha hodin spustila.
+= Last pull
+: Poslední načtení
+= %1$s ago · %2$s pull / %3$s static
+: před %1$s · načítající: %2$s / statické: %3$s
+= pull
+: načítající
+= static — won't update
+: statický — neaktualizuje se
+= On-screen overlays (%1$s)
+: Překryvy na obrazovce (%1$s)
+= Nothing is drawn on screen. After an app restart the overlays are gone until re-shown — run 起動完了 ⇨ 起動 (or set it to auto-run below).
+: Na obrazovce není nic vykresleno. Po restartu aplikace překryvy zmizí, dokud se znovu nezobrazí — spusťte 起動完了 ⇨ 起動 (nebo ji níže nastavte ke spuštění při startu).
+= shown
+: zobrazeno
+= Enabled profiles (%1$s)
+: Zapnuté profily (%1$s)
+= Armed triggers. “ran” means the trigger fired (e.g. data updated) — it does NOT mean its overlay is on screen; that's the “On-screen overlays” section above.
+: Připravené spouštěče. „spuštěno“ znamená, že se spouštěč aktivoval (např. aktualizovala se data) — NEZNAMENÁ to, že je jeho překryv na obrazovce; to ukazuje oddíl „Překryvy na obrazovce“ výše.
+= No enabled profiles — nothing is being watched.
+: Žádné zapnuté profily — nic se nesleduje.
+= idle · not run yet
+: nečinný · zatím nespuštěn
+= ran %1$s ago
+: spuštěno před %1$s
+= History
+: Historie
+= No restarts or recoveries recorded yet.
+: Zatím nejsou zaznamenány žádné restarty ani obnovy.
+= Engine started
+: Jádro spuštěno
+= Re-armed — engine had died for %1$s
+: Znovu připraveno — jádro bylo mrtvé %1$s
+= Resurrected — process had been killed
+: Oživeno — proces byl ukončen
+= Recovered “%1$s” (matcher restarted)
+: Obnoveno „%1$s“ (vyhodnocování restartováno)
+= Device state — globals (%1$s)
+: Stav zařízení — globální proměnné (%1$s)
+= No globals set yet.
+: Zatím nejsou nastaveny žádné globální proměnné.
+= Run on exit — pick a task
+: Spustit při ukončení — vybrat úlohu
+= Run on start — pick a task
+: Spustit při startu — vybrat úlohu
+= Collapse all
+: Sbalit vše
+= Expand all
+: Rozbalit vše
+= Close
+: Zavřít
+= %1$ss
+: %1$s s
+= %1$sm %2$ss
+: %1$s min %2$s s
+= %1$sh %2$sm
+: %1$s h %2$s min
+
+# RuntimeInventory.Kind titles, shown in MonitorScreen.kt
+= Engine
+: Jádro
+= Running task
+: Běžící úloha
+= Scene
+: Scéna
+= Bubble
+: Bublina
+= Panel
+: Panel

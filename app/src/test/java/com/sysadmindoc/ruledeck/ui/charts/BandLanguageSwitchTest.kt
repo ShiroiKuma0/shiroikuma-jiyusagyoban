@@ -84,8 +84,18 @@ class BandLanguageSwitchTest {
 
     @Test
     fun `switching twice returns to where it started`() {
-        assertEquals(BandLanguage.JA, BandLanguageSwitch.other(BandLanguage.EN))
-        assertEquals(BandLanguage.EN, BandLanguageSwitch.other(BandLanguage.JA))
+        assertEquals(BandLanguage.JA, BandLanguageSwitch.other(BandLanguage.EN, czech = false))
+        assertEquals(BandLanguage.EN, BandLanguageSwitch.other(BandLanguage.JA, czech = false))
+    }
+
+    /** Czech joins the rotation only while the app is in Czech, and the cycle starts from Czech. */
+    @Test
+    fun `in a Czech app three switches go Czech, Japanese, English and back`() {
+        assertEquals(BandLanguage.JA, BandLanguageSwitch.other(BandLanguage.CS, czech = true))
+        assertEquals(BandLanguage.EN, BandLanguageSwitch.other(BandLanguage.JA, czech = true))
+        assertEquals(BandLanguage.CS, BandLanguageSwitch.other(BandLanguage.EN, czech = true))
+        // Outside Czech a stray Czech value leaves the rotation at once.
+        assertEquals(BandLanguage.JA, BandLanguageSwitch.other(BandLanguage.CS, czech = false))
     }
 
     @Test

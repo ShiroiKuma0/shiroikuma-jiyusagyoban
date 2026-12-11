@@ -41,8 +41,8 @@ import java.time.format.DateTimeFormatter
  * measurement outside the window).
  */
 private object ValueText {
-    val readings = Loc("Readings", "測定一覧")
-    val count = Loc("%d readings since %s", "%2\$s から %1\$d 件")
+    val readings = Loc("Readings", "測定一覧", "Měření")
+    val count = Loc("%d readings since %s", "%2\$s から %1\$d 件", "%d měření od %s")
 }
 
 private val WHEN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
@@ -131,16 +131,15 @@ fun HuaweiValueDetailScreen(
         item("info") {
             SectionCard(accent = accent) {
                 SectionTitle(spec.label[lang], accent)
-                val ja = lang.tag.startsWith("ja")
-                InfoHeading(if (ja) "これは何か" else "What it is")
+                InfoHeading(Loc("What it is", "これは何か", "Co to je")[lang])
                 InfoBody(spec.info.whatItIs[lang])
-                InfoHeading(if (ja) "どう測っているか" else "How it is measured")
+                InfoHeading(Loc("How it is measured", "どう測っているか", "Jak se měří")[lang])
                 InfoBody(spec.info.howMeasured[lang])
-                InfoHeading(if (ja) "どう描いているか" else "How it is drawn")
+                InfoHeading(Loc("How it is drawn", "どう描いているか", "Jak je to vykresleno")[lang])
                 InfoBody(HOW_DRAWN[lang])
-                InfoHeading(if (ja) "どう読むか" else "How to read it")
+                InfoHeading(Loc("How to read it", "どう読むか", "Jak to číst")[lang])
                 InfoBody(spec.info.howToRead[lang])
-                InfoHeading(if (ja) "分かっていないこと" else "What we do not know")
+                InfoHeading(Loc("What we do not know", "分かっていないこと", "Co nevíme")[lang])
                 InfoBody(spec.info.caveat[lang])
             }
         }
@@ -155,4 +154,8 @@ private val HOW_DRAWN = Loc(
     "一本が一回の測定。棒はグラフの底から立ち、値をその中に書き、等級で塗る — 健康指数がこの量を"
         + "採点するのと同じ 1〜5 なので、棒と指数の項目は必ず一致する。軸には日を、月はその月の最初の測定の"
         + "下に書く。平均はしない — 下の一覧に全件。",
+    "Jeden sloupec na každé měření, stojící na dně grafu, s číslem vepsaným dovnitř a vyplněný svým stupněm "
+        + "— 1 až 5 podle vlastního hodnocení této veličiny v indexu zdraví, takže sloupec a příslušná část "
+        + "indexu se vždy shodují. Osa uvádí den a pod prvním měřením měsíc. Nic se neprůměruje — seznam "
+        + "níže uvádí každé měření.",
 )

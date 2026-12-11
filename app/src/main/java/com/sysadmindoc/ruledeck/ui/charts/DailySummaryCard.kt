@@ -113,7 +113,11 @@ private fun DayRow(d: DaySummary, lang: BandLanguage, cols: DayColumns) {
             Text(
                 d.date.dayOfWeek.getDisplayName(
                     TextStyle.SHORT,
-                    if (lang == BandLanguage.JA) Locale.JAPAN else Locale.ENGLISH,
+                    when (lang) {
+                        BandLanguage.JA -> Locale.JAPAN
+                        BandLanguage.CS -> CZECH
+                        BandLanguage.EN -> Locale.ENGLISH
+                    },
                 ),
                 style = MaterialTheme.typography.labelMedium,
                 fontSize = cols.sub,

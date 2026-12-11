@@ -55,7 +55,7 @@ data class MetricInfo(
     val howMeasured: Loc,
     val howToRead: Loc,
     /** What we do NOT know. Both sides blank when there is nothing to disclaim. */
-    val caveat: Loc = Loc("", ""),
+    val caveat: Loc = Loc("", "", ""),
 )
 
 data class MetricSpec(
@@ -149,7 +149,8 @@ data class MetricSpec(
     fun bandFor(value: Double): BandRung? = bands.firstOrNull { value < it.upTo } ?: bands.lastOrNull()
 
     /** Both sides of the info sheet's caveat are blank when there is nothing to disclaim. */
-    val hasCaveat: Boolean get() = info.caveat.en.isNotBlank() || info.caveat.ja.isNotBlank()
+    val hasCaveat: Boolean get() = info.caveat.en.isNotBlank() || info.caveat.ja.isNotBlank() ||
+        info.caveat.cs.isNotBlank()
 }
 
 object MetricSpecs {
@@ -209,7 +210,7 @@ object MetricSpecs {
      */
     val HEART_RATE = MetricSpec(
         key = BandMetric.HEART_RATE,
-        label = Loc("Heart Rate", "心拍"),
+        label = Loc("Heart Rate", "心拍", "Tepová frekvence"),
         unit = "bpm",
         color = ChartPalette.HEART_RATE,
         render = RenderKind.LINE_WITH_SPOTS,
@@ -230,10 +231,10 @@ object MetricSpecs {
         headlineIsRange = true,
         splitPopulations = true,
         bands = listOf(
-            BandRung(Loc("Very low", "とても低い"), 45.0, ChartPalette.BAND_CRITICAL),
-            BandRung(Loc("Low", "低い"), 55.0, ChartPalette.BAND_WARN),
-            BandRung(Loc("Standard", "標準"), 75.0, ChartPalette.BAND_GOOD),
-            BandRung(Loc("High", "高い"), Double.MAX_VALUE, ChartPalette.BAND_SERIOUS),
+            BandRung(Loc("Very low", "とても低い", "Velmi nízké"), 45.0, ChartPalette.BAND_CRITICAL),
+            BandRung(Loc("Low", "低い", "Nízké"), 55.0, ChartPalette.BAND_WARN),
+            BandRung(Loc("Standard", "標準", "Standardní"), 75.0, ChartPalette.BAND_GOOD),
+            BandRung(Loc("High", "高い", "Vysoké"), Double.MAX_VALUE, ChartPalette.BAND_SERIOUS),
         ),
         info = MetricInfo(
             whatItIs = Loc(
@@ -241,6 +242,8 @@ object MetricSpecs {
                     "rate generally means a more efficient heart.",
                 "一分あたりの拍動数。心血管の状態をもっとも直接に映す数字で、安静時が低いほど" +
                     "一般に心臓の効率が良い。",
+                    "Počet úderů za minutu — nejpřímější ukazatel stavu srdce a cév. Nižší klidová " +
+                        "frekvence obecně znamená výkonnější srdce.",
             ),
             howMeasured = Loc(
                 "Optical sensor at the wrist (PPG), in two interleaved series. Both are real " +
@@ -258,6 +261,14 @@ object MetricSpecs {
                     "歩いていて心拍が下がることはない。血中酸素と同時に取られる十分ごとの測定は" +
                     "きちんと追う。歩行中は 86、同じ基準より 18 bpm 高く、" +
                     "十日のうち九日はその日の最高値を出している。",
+                    "Optický senzor na zápěstí (PPG), ve dvou prokládaných řadách. Obě jsou skutečná " +
+                        "měření: ve spánku a v klidu se shodují s přesností na 1 tep/min. Rozcházejí se, " +
+                        "jakmile se pohnete. Periodická řada — každé dvě minuty, z nichž náramek vyplní " +
+                        "asi 40 % — při pohybu zápěstí přestává sledovat srdce: při chůzi ukazuje medián " +
+                        "64, tedy o 4 tepy/min POD vaší vlastní klidovou úrovní z předchozí půlhodiny, a " +
+                        "tepová frekvence při chůzi klesnout nemůže. Desetiminutové měření pořizované " +
+                        "spolu s okysličením krve srdce sleduje: při chůzi ukazuje 86, asi o 18 tepů/min " +
+                        "nad toutéž výchozí úrovní, a v 9 dnech z 10 drží denní maximum.",
             ),
             howToRead = Loc(
                 "The line is the ten-minute reading taken with blood oxygen — the one that follows " +
@@ -273,6 +284,12 @@ object MetricSpecs {
                     "**点が線よりはっきり下に落ちていたら動いていた合図**で、" +
                     "低く出ているのは点のほうであって、線が誤っているのではない。" +
                     "平均も要約もしない。影の部分はバンドが何も記録していない区間。",
+                    "Čára je desetiminutové měření pořizované s okysličením krve — to, které sleduje " +
+                        "srdce, ať děláte cokoli, proto je nakreslena výrazně. Duté tečky jsou " +
+                        "dvouminutová periodická řada. V klidu leží tečky na čáře, protože tam mají pravdu " +
+                        "obě. **Když tečky spadnou výrazně pod čáru, byli jste v pohybu**, a podhodnocují " +
+                        "tečky, nemýlí se čára. Nic se neprůměruje ani neshrnuje; vystínované úseky jsou " +
+                        "místa, kde náramek nezaznamenal vůbec nic.",
             ),
             caveat = Loc(
                 "The band edges (45 / 55 / 75 bpm) are ordinary resting-rate guidance, not a " +
@@ -286,13 +303,18 @@ object MetricSpecs {
                     "定期測定も実測ではあるが、手首が動くと脈を見失う。しかも「測れない」とは言わず、" +
                     "少し低い値を出してくるのが厄介なところ。線を支えるのは一時間に六点だけなので、" +
                     "点と点のあいだに何があったかは分からない。",
+                    "Hranice pásem (45 / 55 / 75 tepů/min) jsou běžné vodítko pro klidovou frekvenci, ne " +
+                        "diagnostický práh pro jednotlivce. A tečky se nesmějí číst jako tepová frekvence " +
+                        "při aktivitě: periodická řada je skutečné měření, které při pohybu zápěstí ztrácí " +
+                        "pulz, a selhává tak, že ukazuje mírně nízko, místo aby nehlásila nic. Čáru nese " +
+                        "jen šest měření za hodinu, takže neříká nic o tom, co se stalo mezi dvěma z nich.",
             ),
         ),
     )
 
     val HRV = MetricSpec(
         key = BandMetric.HRV,
-        label = Loc("Band State Index", "バンド状態指数"),
+        label = Loc("Band State Index", "バンド状態指数", "Index stavu náramku"),
         // No unit. The band labels it milliseconds; it is not a duration, and carrying "ms" was the
         // last thing on the card still asserting it was HRV.
         unit = "",
@@ -322,6 +344,10 @@ object MetricSpecs {
                     "2 131 件を解析した結果、これは端末の状態を表す指数でした — " +
                     "分散の 74 % が二つのファームウェア上のフラグ（眠っていると判定しているか、" +
                     "光学測定が成功したか）だけで決まります。",
+                    "Číslo 0–100, které náramek hlásí pod označením „HRV“. NENÍ to variabilita srdeční " +
+                        "frekvence. Analýza 2 131 záznamů v něm odhalila index stavu zařízení: 74 % jeho " +
+                        "rozptylu určují dva příznaky firmwaru — zda si náramek myslí, že spíte, a zda se " +
+                        "optické měření zdařilo.",
             ),
             howMeasured = Loc(
                 "Offset [9] of the HRV record, every two minutes. Records come in two kinds: those " +
@@ -333,6 +359,11 @@ object MetricSpecs {
                     "心拍と血圧を伴うもの（1 644 件、値 15〜94）と、その三つがまるごと欠けるもの" +
                     "（487 件、値 50〜99）。一部だけ欠けることは一度もなく、成功か失敗かのどちらか。" +
                     "見かけの 15〜99 という幅は、この二群を混ぜたことで生まれています。",
+                    "Offset [9] záznamu HRV, každé dvě minuty. Záznamy jsou dvojího druhu: ty, které nesou " +
+                        "tepovou frekvenci a krevní tlak (1 644, hodnoty 15–94), a ty, kde selhala celá " +
+                        "trojice (487, hodnoty 50–99). Nic nikdy nechybí jen zčásti — jde o úspěch nebo " +
+                        "selhání celého záznamu. Zdánlivé rozpětí 15–99 vzniká sloučením těchto dvou " +
+                        "populací.",
             ),
             howToRead = Loc(
                 "Split by record type, because pooling them is what manufactured the range. Within " +
@@ -341,6 +372,9 @@ object MetricSpecs {
                 "レコードの種類ごとに分けて描いてあります。混ぜると幅が生まれてしまうからです。" +
                     "同じ種類の中では、一件ごとにほぼランダムに動きます。" +
                     "「バンドがどの状態にいたか」として読むものであって、生体の推移ではありません。",
+                    "Rozděleno podle typu záznamu, protože právě jejich sloučení rozpětí vyrobilo. V rámci " +
+                        "každého typu je hodnota od záznamu k záznamu téměř náhodná. Čtěte ji jako „v " +
+                        "jakém stavu byl náramek“, ne jako fyziologický průběh.",
             ),
             caveat = Loc(
                 "The evidence it is not HRV: it correlates POSITIVELY with heart rate (+0.383 " +
@@ -363,13 +397,24 @@ object MetricSpecs {
                     "中央値 48）は、眠っている時間（21）ではなく歩いている時間（54）に似ています。\n\n" +
                     "バンドは拍間隔そのものを送ってこないので、そもそも本物の心拍変動は計算できません。" +
                     "健康指数からは外しました。ここに描いてあるのは、記録が存在するからです。",
+                    "Důkazy, že nejde o HRV: koreluje s tepovou frekvencí KLADNĚ (+0,383 celkem, +0,179 ve " +
+                        "spánku), zatímco každá skutečná metrika variability koreluje záporně; nenese " +
+                        "vůbec žádnou informaci o spánkových fázích (hluboký 21,0, lehký 21,0, REM 20,5); " +
+                        "na hranici spánku se přepne během jednoho či dvou záznamů, zatímco tepová " +
+                        "frekvence se mění 40 minut; a v rámci stavu je téměř náhodná, kdežto tepová " +
+                        "frekvence téhož záznamu je silně autokorelovaná.\n\n" +
+                        "Není to ani pohybový artefakt. Bdění bez pohybu (15 minut bez kroků, medián 48) " +
+                        "vypadá jako bdění v pohybu (54), ne jako spánek (21).\n\n" +
+                        "Náramek nikdy neposílá intervaly mezi údery, takže z toho, co vysílá, nelze " +
+                        "spočítat žádnou skutečnou HRV. Hodnota byla vyřazena z 健康指数 a je zde nakreslena " +
+                        "jen proto, že záznam existuje.",
             ),
         ),
     )
 
     val SPO2 = MetricSpec(
         key = BandMetric.SPO2,
-        label = Loc("Blood Oxygen", "血中酸素"),
+        label = Loc("Blood Oxygen", "血中酸素", "Okysličení krve"),
         unit = "%",
         color = ChartPalette.SPO2,
         render = RenderKind.CAPSULE,
@@ -392,15 +437,16 @@ object MetricSpecs {
         decimals = 0,
         axisBreak = true,
         bands = listOf(
-            BandRung(Loc("Very low", "とても低い"), 90.0, ChartPalette.BAND_CRITICAL),
-            BandRung(Loc("Low", "低い"), 94.0, ChartPalette.BAND_WARN),
-            BandRung(Loc("Standard", "標準"), 97.0, ChartPalette.BAND_GOOD),
-            BandRung(Loc("High", "高い"), Double.MAX_VALUE, ChartPalette.BAND_GOOD),
+            BandRung(Loc("Very low", "とても低い", "Velmi nízké"), 90.0, ChartPalette.BAND_CRITICAL),
+            BandRung(Loc("Low", "低い", "Nízké"), 94.0, ChartPalette.BAND_WARN),
+            BandRung(Loc("Standard", "標準", "Standardní"), 97.0, ChartPalette.BAND_GOOD),
+            BandRung(Loc("High", "高い", "Vysoké"), Double.MAX_VALUE, ChartPalette.BAND_GOOD),
         ),
         info = MetricInfo(
             whatItIs = Loc(
                 "How well the blood is carrying oxygen. A healthy range is roughly 95–100 %.",
                 "血液が酸素をどれだけ運べているか。健常な範囲はおおむね 95〜100 %。",
+                "Jak dobře krev přenáší kyslík. Zdravé rozmezí je zhruba 95–100 %.",
             ),
             howMeasured = Loc(
                 "From the difference in red and infrared absorption, roughly every ten minutes. A " +
@@ -408,6 +454,9 @@ object MetricSpecs {
                     "is easily thrown off by a loose strap or a moving arm.",
                 "赤色光と赤外光の吸収差から、およそ十分ごと。手首の光学式は指先の" +
                     "パルスオキシメーターより誤差が大きく、装着の緩さや腕の動きで簡単に狂う。",
+                    "Z rozdílu v pohlcování červeného a infračerveného světla, zhruba každých deset minut. " +
+                        "Optické měření na zápěstí je mnohem méně přesné než pulzní oxymetr na prstu a " +
+                        "snadno ho rozhodí volný řemínek nebo pohyb paže.",
             ),
             howToRead = Loc(
                 "The axis starts at 88 %, because drawing from zero squashes a genuine desaturation " +
@@ -415,17 +464,22 @@ object MetricSpecs {
                     "truncation is visible rather than hidden.",
                 "縦軸は 88 % から始めてある。0 から描くと本当の低下が数ピクセルに潰れるため。" +
                     "軸の切れ目はそのことを隠さないための印。",
+                    "Osa začíná na 88 %, protože kreslení od nuly by skutečnou desaturaci smáčklo do pár " +
+                        "pixelů. Značka přerušení u základny je tam proto, aby bylo oříznutí vidět, a ne " +
+                        "skryté.",
             ),
             caveat = Loc(
                 "Not a medical device. A run of low readings means more than any single one.",
                 "医療機器ではない。ひとつの低い値より、続けて低いことのほうが意味がある。",
+                "Nejde o zdravotnický prostředek. Série nízkých hodnot znamená víc než kterákoli " +
+                    "jednotlivá.",
             ),
         ),
     )
 
     val TEMPERATURE = MetricSpec(
         key = BandMetric.TEMPERATURE,
-        label = Loc("Body Temperature", "体温"),
+        label = Loc("Body Temperature", "体温", "Tělesná teplota"),
         unit = "°C",
         color = ChartPalette.TEMPERATURE,
         render = RenderKind.LINE,
@@ -443,30 +497,35 @@ object MetricSpecs {
         yMax = 38.0,
         decimals = 1,
         bands = listOf(
-            BandRung(Loc("Very low", "とても低い"), 35.5, ChartPalette.BAND_CRITICAL),
-            BandRung(Loc("Low", "低い"), 36.5, ChartPalette.BAND_WARN),
-            BandRung(Loc("Standard", "標準"), 37.5, ChartPalette.BAND_GOOD),
-            BandRung(Loc("High", "高い"), Double.MAX_VALUE, ChartPalette.BAND_SERIOUS),
+            BandRung(Loc("Very low", "とても低い", "Velmi nízké"), 35.5, ChartPalette.BAND_CRITICAL),
+            BandRung(Loc("Low", "低い", "Nízké"), 36.5, ChartPalette.BAND_WARN),
+            BandRung(Loc("Standard", "標準", "Standardní"), 37.5, ChartPalette.BAND_GOOD),
+            BandRung(Loc("High", "高い", "Vysoké"), Double.MAX_VALUE, ChartPalette.BAND_SERIOUS),
         ),
         info = MetricInfo(
             whatItIs = Loc(
                 "Body temperature estimated from wrist skin temperature. Not core temperature.",
                 "手首の皮膚温から推定した体温。深部体温そのものではない。",
+                "Tělesná teplota odhadnutá z teploty kůže na zápěstí. Nejde o teplotu tělesného jádra.",
             ),
             howMeasured = Loc(
                 "A temperature sensor against the skin, roughly every thirty minutes.",
                 "皮膚に接する温度センサーで、およそ三十分ごと。",
+                "Teplotní senzor přiléhající ke kůži, zhruba každých třicet minut.",
             ),
             howToRead = Loc(
                 "It rises and falls naturally through the day, lowest before dawn. Look for a " +
                     "departure from your usual daily shape rather than at the absolute value.",
                 "一日のうちで自然に上下する（夜明け前が最も低い）。" +
                     "絶対値より、いつもの日内変動から外れたかどうかを見る。",
+                    "Během dne přirozeně stoupá a klesá, nejníže je před úsvitem. Sledujte spíš odchylku " +
+                        "od svého obvyklého denního průběhu než absolutní hodnotu.",
             ),
             caveat = Loc(
                 "Moves a lot with air temperature, bathing and strap tightness. It is not a " +
                     "substitute for a thermometer.",
                 "外気温・入浴・装着の緩さで大きく動く。体温計の代わりにはならない。",
+                    "Hodně se mění s teplotou vzduchu, koupáním a utažením řemínku. Teploměr nenahradí.",
             ),
         ),
     )
@@ -482,7 +541,7 @@ object MetricSpecs {
      */
     val BAND_INDEX = MetricSpec(
         key = BandMetric.STRESS,
-        label = Loc("Band Index", "バンド指標"),
+        label = Loc("Band Index", "バンド指標", "Index náramku"),
         unit = "",
         color = ChartPalette.BAND_INDEX,
         render = RenderKind.LINE,
@@ -504,6 +563,8 @@ object MetricSpecs {
                     "\"Stress\".",
                 "バンドが HRV レコードの中に入れてくる 0〜100 の数値。Hume のアプリは" +
                     "これを「ストレス」として表示している。",
+                    "Číslo 0–100, které náramek zahrnuje do svých záznamů HRV. Aplikace Hume ho zobrazuje " +
+                        "jako „Stres“.",
             ),
             howMeasured = Loc(
                 "Offset [12] of the HRV record — except that it is IDENTICAL to offset [10] (which " +
@@ -512,10 +573,14 @@ object MetricSpecs {
                 "HRV レコードのオフセット [12]。ただし **オフセット [10]（血管年齢として" +
                     "保存しているもの）と 2038 件中 2038 件で完全に同じ値** で、取得した二つの" +
                     "ゴールデンフレームでも一致している。つまり同じ数字を二つの名前で保存している。",
+                    "Offset [12] záznamu HRV — jenže ve 2038 z 2038 vzorků i v obou referenčních rámcích " +
+                        "zachycených z náramku je TOTOŽNÝ s offsetem [10] (který ukládáme jako cévní věk). " +
+                        "Jedno číslo uložené pod dvěma jmény.",
             ),
             howToRead = Loc(
                 "Drawn exactly as it arrives. No filtering, no transformation.",
                 "そのまま描いてある。フィルタも変換もしていない。",
+                "Kresleno přesně tak, jak přichází. Žádné filtrování, žádná transformace.",
             ),
             caveat = Loc(
                 "There is no evidence this is stress. Asleep it sits at 40–49 in 850 of 872 " +
@@ -535,13 +600,22 @@ object MetricSpecs {
                     "しかしそれには拍と拍の間隔そのもの（RR 間隔）が要る。**このバンドは RR 間隔を" +
                     "送ってこない。** だからこの数字がその種の指標である可能性は低い。\n\n" +
                     "単位も不明。数字は残すが、意味づけはしない。",
+                    "Neexistuje žádný důkaz, že jde o stres. Ve spánku se drží na 40–49 v 850 z 872 " +
+                        "vzorků; v bdění se rozptyluje po 10–99. Skutečné měřítko stresu během spánku " +
+                        "klesá — tohle dělá opak.\n\n" +
+                        "Měření stresu z HRV je skutečná, ověřená věda (Bajevského index stresu: normální " +
+                        "rozmezí 80–150, při mírném stresu stoupá 1,5–2×, při silném 5–10×). Každý takový " +
+                        "index ale potřebuje samotné intervaly mezi údery (intervaly RR) a tento náramek " +
+                        "je nikdy neposílá. Je proto nepravděpodobné, že by toto číslo bylo jedním z " +
+                        "nich.\n\n" +
+                        "Neznámé jsou i jednotky. Číslo se uchovává; žádný význam se mu nepřikládá.",
             ),
         ),
     )
 
     val STEPS = MetricSpec(
         key = BandMetric.STEPS_MINUTE,
-        label = Loc("Steps", "歩数"),
+        label = Loc("Steps", "歩数", "Kroky"),
         unit = "歩",
         color = ChartPalette.STEPS,
         render = RenderKind.BARS,
@@ -561,15 +635,16 @@ object MetricSpecs {
         yMax = 120.0,
         decimals = 0,
         bands = listOf(
-            BandRung(Loc("Low", "低い"), 3000.0, ChartPalette.BAND_SERIOUS),
-            BandRung(Loc("Standard", "標準"), 7500.0, ChartPalette.BAND_GOOD),
-            BandRung(Loc("High", "高い"), 12000.0, ChartPalette.BAND_GOOD),
-            BandRung(Loc("Very high", "とても高い"), Double.MAX_VALUE, ChartPalette.BAND_GOOD),
+            BandRung(Loc("Low", "低い", "Nízké"), 3000.0, ChartPalette.BAND_SERIOUS),
+            BandRung(Loc("Standard", "標準", "Standardní"), 7500.0, ChartPalette.BAND_GOOD),
+            BandRung(Loc("High", "高い", "Vysoké"), 12000.0, ChartPalette.BAND_GOOD),
+            BandRung(Loc("Very high", "とても高い", "Velmi vysoké"), Double.MAX_VALUE, ChartPalette.BAND_GOOD),
         ),
         info = MetricInfo(
             whatItIs = Loc(
                 "Steps taken. The band guidance refers to a daily total.",
                 "歩いた歩数。帯の目安は一日あたりの合計に対するもの。",
+                "Ušlé kroky. Vodítko pásem se vztahuje k dennímu součtu.",
             ),
             howMeasured = Loc(
                 "From the accelerometer. The band packs ten minutes into one record, holding ten " +
@@ -578,17 +653,24 @@ object MetricSpecs {
                 "加速度センサーから。バンドは十分ぶんをひとつの記録にまとめ、" +
                     "その中に一分ごとの十個の数を入れてくる。この十個は記録の時刻から**前向きに**並ぶ" +
                     "（87 件すべてで確認済み）。",
+                    "Z akcelerometru. Náramek balí deset minut do jednoho záznamu s deseti minutovými " +
+                        "počty a těchto deset běží od časové značky záznamu DOPŘEDU — ověřeno na všech 87 " +
+                        "referenčních záznamech.",
             ),
             howToRead = Loc(
                 "A minute with no bar means you did not walk, not that nothing was measured. Zero " +
                     "is a real reading here, which is why steps alone are never treated as missing.",
                 "棒がない分は「歩いていない」であって「測れていない」ではない。" +
                     "0 は実測値なので、他の指標と違って欠測とは区別される。",
+                    "Minuta bez sloupce znamená, že jste nešli, ne že se nic neměřilo. Nula je zde " +
+                        "skutečná hodnota, a proto se samotné kroky nikdy nepovažují za chybějící.",
             ),
             caveat = Loc(
                 "Wrist-worn, so movement that does not swing the arm — pushing, carrying — is " +
                     "undercounted.",
                 "手首式なので、押す・運ぶといった腕を振らない移動は数えにくい。",
+                    "Náramek se nosí na zápěstí, takže pohyb, při kterém se nemáchá paží — tlačení, nošení " +
+                        "—, se započítá méně.",
             ),
         ),
     )
@@ -625,12 +707,15 @@ object MetricSpecs {
                 "range actually measured in it.",
             "収縮期（上）と拡張期（下）の血圧。ひとつの時間につき、その時間に実際に" +
                 "測れた範囲を一本の棒で描く。",
+                "Systolický (horní) a diastolický (dolní) tlak. Každá hodina je jeden sloupec pokrývající " +
+                    "rozsah v ní skutečně naměřený.",
         ),
         howMeasured = Loc(
             "Estimated from the shape of the pulse wave, not measured with a cuff. Offsets [13] and " +
                 "[14] of the HRV record.",
             "脈波の形から推定したもので、カフで測ったものではない。" +
                 "HRV レコードのオフセット [13][14]。",
+                "Odhadnuto z tvaru pulzní vlny, neměřeno manžetou. Offsety [13] a [14] záznamu HRV.",
         ),
         howToRead = Loc(
             "Both sit on one vertical axis, because they share a unit — that is the correct way to " +
@@ -638,6 +723,9 @@ object MetricSpecs {
                 "choosing the scales.",
             "上下とも同じ一本の縦軸に載せてある。単位が同じだから、そうするのが正しい。" +
                 "軸を二本にすると、目盛りの取り方しだいでどんな二つの系列も相関して見えてしまう。",
+                "Obě hodnoty leží na jedné svislé ose, protože mají stejnou jednotku — tak je správné je " +
+                    "kreslit. Se dvěma osami lze volbou měřítek docílit, aby jakékoli dvě řady vypadaly " +
+                    "korelovaně.",
         ),
         caveat = Loc(
             "These numbers are generated, not measured, and the evidence is now conclusive.\n\n" +
@@ -668,6 +756,20 @@ object MetricSpecs {
                 "なお FDA は 2025 年 9 月、認可されていないスマートウォッチ／スマートリングの" +
                 "アプリで血圧を測らないよう注意喚起を出しています。このバンドはカフで" +
                 "較正されたことが一度もありません。",
+                "Tato čísla jsou generovaná, ne naměřená, a důkazy jsou nyní přesvědčivé.\n\n" +
+                    "Ve 1 644 záznamech zabírá systolický tlak KAŽDÉ celé číslo od 110 do 129 a ani jednou " +
+                    "z tohoto rozsahu nevybočí; diastolický každé celé číslo od 60 do 79 a ani jednou " +
+                    "nevybočí. To je 120 ± 10 a 70 ± 10 — okno ±10 mmHg, do kterého tento druh SDK svírá " +
+                    "svůj výstup kolem kalibrační hodnoty. Za šest dní běžného života skutečný systolický " +
+                    "tlak nezůstane uvnitř dvacetibodového rámečku.\n\n" +
+                    "Nenesou ani žádnou paměť: autokorelace se zpožděním 1 je −0,015 a −0,020, s mean|Δ|/σ " +
+                    "1,14 a 1,16 oproti 1,13 u nezávislých náhodných tahů. Skutečný krevní tlak měřený s " +
+                    "odstupem dvou minut silně koreluje. U TĚCHŽE záznamů si tepová frekvence drží +0,59, " +
+                    "takže analýza není prostě necitlivá.\n\n" +
+                    "Graf je ponechán záměrně, ale není v něm žádný trend ke čtení.\n\n" +
+                    "Nezávisle na tom vydal úřad FDA v září 2025 bezpečnostní upozornění, aby spotřebitelé " +
+                    "k měření krevního tlaku nepoužívali neschválené aplikace chytrých hodinek ani " +
+                    "chytrých prstenů. Tento náramek nebyl nikdy kalibrován proti manžetě.",
         ),
     )
 
@@ -675,18 +777,23 @@ object MetricSpecs {
         whatItIs = Loc(
             "How sleep stage moved through the night: deep, light, REM and awake.",
             "睡眠段階の推移。深い・浅い・REM・覚醒の四つ。",
+            "Jak se spánková fáze během noci měnila: hluboký, lehký, REM a bdění.",
         ),
         howMeasured = Loc(
             "One stage code per minute. The band returns a night as several segments of at most 120 " +
                 "minutes each, so contiguous segments are stitched back into one session.",
             "一分ごとに一つの段階コード。バンドは一晩を複数の区間に分けて返す" +
                 "（一区間は最大 120 分）ので、続いた区間をつなぎ直して一晩にしている。",
+                "Jeden kód fáze za minutu. Náramek vrací noc jako několik úseků po nejvýše 120 minutách, " +
+                    "takže navazující úseky se znovu sešijí do jedné relace.",
         ),
         howToRead = Loc(
             "Stages are categorical — there is no value between deep and light — so nothing is " +
                 "interpolated between points. Stepping is the correct way to draw it.",
             "段階は「categorical」— 深いと浅いの中間という値は存在しないので、" +
                 "点と点の間を補間しない。階段状に描くのが正しい。",
+                "Fáze jsou kategorické — mezi hlubokým a lehkým žádná hodnota není —, takže se mezi body " +
+                    "nic neinterpoluje. Schodovitý průběh je správný způsob, jak je kreslit.",
         ),
         caveat = Loc(
             "Code 4 has never appeared in 2 970 stage-minutes across six nights. We read 1/2/3/5 as " +
@@ -695,6 +802,9 @@ object MetricSpecs {
             "コード 4 は 2 970 分（六夜）で一度も出ていない。1/2/3/5 = 深い/浅い/REM/覚醒 として" +
                 "扱っているが、これはバンドの生コードで、メーカーのプラグインが使う番号とは違う" +
                 "（あちらは REM と覚醒が入れ替わる）。",
+                "Kód 4 se ve 2 970 minutách fází za šest nocí nikdy neobjevil. Kódy 1/2/3/5 čteme jako " +
+                    "hluboký/lehký/REM/bdění — jsou to SUROVÉ kódy náramku, které se liší od číslování, " +
+                    "jež používá vlastní plugin výrobce (ten prohazuje REM a bdění).",
         ),
     )
 }

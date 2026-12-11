@@ -1,0 +1,1268 @@
+= default pc — values land as %pc_<key>; lists of records as arrays %pc_<key>_<field> plus %pc_<key>_count; files as their copied path
+: výchozí pc — hodnoty se uloží do %pc_<key>; seznamy záznamů jako pole %pc_<key>_<field> plus %pc_<key>_count; soubory jako cesta k jejich kopii
+= Directory for returned files
+: Adresář pro vrácené soubory
+= default the app's user_files/provider
+: výchozí je user_files/provider aplikace
+= Copy From URI
+: Kopírovat z URI
+= Copy a content URI another app lent us (a received picture) into a local file
+: Zkopíruje URI obsahu, které nám zapůjčila jiná aplikace (přijatý obrázek), do místního souboru
+= URI
+: URI
+= content://…
+: content://…
+= Target directory
+: Cílový adresář
+= default the app's user_files/bridge
+: výchozí je user_files/bridge aplikace
+= File name
+: Název souboru
+= default the provider's own name
+: výchozí je název od poskytovatele
+= default uri — writes %uri_path, %uri_name, %uri_mime, %uri_size
+: výchozí uri — zapisuje %uri_path, %uri_name, %uri_mime, %uri_size
+= Location Mode
+: Režim polohy
+= Turn location services on/off (via Shizuku)
+: Zapne či vypne služby určování polohy (přes Shizuku)
+= Set Keyboard
+: Nastavit klávesnici
+= Switch the active input method / keyboard (via Shizuku)
+: Přepne aktivní metodu zadávání / klávesnici (přes Shizuku)
+= IME id
+: ID IME
+= e.g. com.pkg/.InputMethodService
+: např. com.pkg/.InputMethodService
+= Set Widget
+: Nastavit widget
+= Replace a styled home-screen widget's layout and re-render it
+: Nahradí rozvržení stylovaného widgetu na ploše a znovu ho vykreslí
+= Widget name
+: Název widgetu
+= the name set when the widget was placed
+: název zadaný při umístění widgetu
+= Template (optional)
+: Šablona (volitelné)
+= a saved Widget Templates name; overrides the layout below
+: název uložené šablony widgetu; má přednost před rozvržením níže
+= Layout
+: Rozvržení
+= inline layout (used when no template is set); %vars are expanded
+: rozvržení zapsané přímo (použije se, když není zadána šablona); %vars se rozvinou
+= Refresh Widgets
+: Obnovit widgety
+= Re-render every placed styled widget. Template-bound widgets pull their template and re-expand %vars (the pull model) — run this once per minute instead of a Set Widget per location.
+: Znovu vykreslí všechny umístěné stylované widgety. Widgety vázané na šablonu si načtou svou šablonu a znovu rozvinou %vars (model „pull“) — spouštějte to jednou za minutu místo akce „Nastavit widget“ pro každé umístění.
+= Show Scene
+: Zobrazit scénu
+= Display a scene (from the Scenes tab). With the Display-over-other-apps permission it shows over other apps; its elements run tasks on tap and %vars in text are expanded.
+: Zobrazí scénu (z karty Scény). S oprávněním „Zobrazení přes ostatní aplikace“ se zobrazí přes ostatní aplikace; její prvky po klepnutí spouštějí úlohy a %vars v textu se rozvinou.
+= the scene's name — resolves within this task's project first, so a name reused in another project still finds the right one (a numeric id also works)
+: název scény — hledá se nejprve v projektu této úlohy, takže i název použitý znovu v jiném projektu najde tu správnou (funguje i číselné ID)
+= Keep screen on
+: Ponechat obrazovku zapnutou
+= the overlay blocks the screen timeout while it is shown
+: překryv brání vypnutí obrazovky po časovém limitu, dokud je zobrazen
+= center (default), top, bottom, left or right — left/right are the edge HUDs the two placement fields below position
+: center (výchozí), top, bottom, left nebo right — left/right jsou okrajové HUD, jejichž polohu určují dvě pole umístění níže
+= Modal
+: Modální
+= block the app underneath (on) vs tap-through HUD (off)
+: blokovat aplikaci pod ním (zapnuto), nebo HUD propouštějící klepnutí (vypnuto)
+= Tap outside closes
+: Klepnutí mimo zavře
+= default on; off = close only via Back, a button, or timeout
+: výchozí zapnuto; vypnuto = zavře se jen tlačítkem Zpět, tlačítkem ve scéně nebo po časovém limitu
+= Auto-dismiss (s)
+: Automaticky zavřít (s)
+= seconds before it closes itself; blank = stay
+: počet sekund, než se sama zavře; prázdné = zůstane
+= Edge inset (dp)
+: Odsazení od okraje (dp)
+= left/right only: dp pulled in from that edge, so the panel sits further towards the centre (blank/0 = flush at the edge, which is also inside the OEM's edge-gesture strip). A %variable works
+: jen left/right: o kolik dp se posune od okraje dovnitř, takže panel sedí blíž ke středu (prázdné/0 = těsně u okraje, což je zároveň uvnitř pásu okrajových gest výrobce). Funguje i %variable
+= Vertical centre
+: Svislý střed
+= left/right only: 0–1 places the scene's CENTRE at that fraction of the screen height (0.75 = three quarters down) and follows every fold state; or top / center / bottom for a third. A %variable works
+: jen left/right: 0–1 umístí STŘED scény do daného zlomku výšky obrazovky (0,75 = tři čtvrtiny dolů) a sleduje každý stav složení; nebo top / center / bottom pro třetinu. Funguje i %variable
+= Height fraction
+: Podíl výšky
+= left/right edge strip: 0–1 of the screen height, re-sized on fold/rotation, extended to the true screen edge. Blank = wrap the scene
+: okrajový pás vlevo/vpravo: 0–1 výšky obrazovky, přepočítá se při složení/otočení a sahá až ke skutečnému okraji obrazovky. Prázdné = podle velikosti scény
+= Width fraction
+: Podíl šířky
+= bottom edge strip: 0–1 of the screen width. Blank = wrap the scene
+: pás u dolního okraje: 0–1 šířky obrazovky. Prázdné = podle velikosti scény
+= Horizontal third
+: Vodorovná třetina
+= bottom bar only: which side it sits on (default centre)
+: jen dolní lišta: na které straně sedí (výchozí střed)
+= Full width
+: Plná šířka
+= span the whole screen width over the status bar, keeping the scene's height (the battery line / clock strip)
+: roztáhne se přes celou šířku obrazovky přes stavový řádek, výška scény zůstane (linka baterie / pás s hodinami)
+= Stretch to screen width
+: Roztáhnout na šířku obrazovky
+= tap-through only: widen the card to the screen in every fold state, keeping its height — elements stretch sideways with it, text keeps its size
+: jen při propouštění klepnutí: rozšíří kartu na šířku obrazovky v každém stavu složení, výška zůstane — prvky se roztáhnou do stran s ní, text si zachová velikost
+= Fullscreen
+: Celá obrazovka
+= cover the whole screen and pass every touch through — a purely visual overlay (the music edge light)
+: překryje celou obrazovku a propustí každý dotyk — čistě vizuální překryv (okrajové světlo hudby)
+= Centre vertically (legacy)
+: Svisle na střed (starší)
+= left/right only: sit at the vertical centre instead of the media-HUD drop. Superseded by Vertical centre
+: jen left/right: umístí se do svislého středu místo snížené polohy mediálního HUD. Nahrazeno volbou „Svislý střed“
+= Show over lockscreen
+: Zobrazit přes zamykací obrazovku
+= render over the lockscreen without unlocking, waking the screen (shown as an Activity, so it covers the screen)
+: vykreslí se přes zamykací obrazovku bez odemčení a probudí obrazovku (zobrazuje se jako aktivita, takže překryje obrazovku)
+= Progress Panel — Show
+: Panel průběhu — zobrazit
+= Raise the two-pane progress panel over everything: the run's steps on top, the current step's items below, real counters, finished work ticked and dimmed above the active line, and an optional 中止 button. Declare the steps once here; afterwards just say which is current.
+: Zobrazí dvoudílný panel průběhu nad vším ostatním: kroky běhu nahoře, položky aktuálního kroku dole, skutečné počty, hotová práce odškrtnutá a ztlumená nad aktivním řádkem a volitelně tlačítko 中止. Kroky deklarujte jednou zde; potom už jen určujte, který je aktuální.
+= Steps
+: Kroky
+= the outer list (e.g. the packages to back up), joined by the separator
+: vnější seznam (např. balíčky aplikací k zálohování), spojený oddělovačem
+= Step labels
+: Popisky kroků
+= optional display names parallel to Steps; blank = the step itself (or the app's name when Packages is on)
+: volitelné zobrazované názvy odpovídající Krokům; prázdné = krok samotný (nebo název aplikace, když je zapnuto „Kroky jsou balíčky“)
+= how Steps / labels / items are split (default a comma)
+: jak se dělí Kroky / popisky / položky (výchozí čárka)
+= Steps are packages
+: Kroky jsou balíčky
+= resolve each app's name and draw its icon — frozen apps included
+: zjistí název každé aplikace a vykreslí její ikonu — včetně zmrazených aplikací
+= panel heading
+: nadpis panelu
+= Step counter noun
+: Podstatné jméno počítadla kroků
+= e.g. アプリ → 「アプリ 7/31」
+: např. アプリ → 「アプリ 7/31」
+= Item counter noun
+: Podstatné jméno počítadla položek
+= e.g. 項目 → 「項目 3/7」
+: např. 項目 → 「項目 3/7」
+= Step lines
+: Řádky kroků
+= rows visible in the top pane (default 10); the active row sits with 4 done above it
+: viditelné řádky v horní části (výchozí 10); aktivní řádek je umístěn tak, že nad ním jsou 4 hotové
+= Item lines
+: Řádky položek
+= rows visible in the bottom pane (default 8)
+: viditelné řádky ve spodní části (výchozí 8)
+= set to 1 when 中止 is pressed — and any waiting Send Intent gives up at once. Blank = no button
+: nastaví se na 1 po stisknutí 中止 — a každé čekající „Odeslat intent“ to okamžitě vzdá. Prázdné = bez tlačítka
+= button text (default 中止)
+: text tlačítka (výchozí 中止)
+= Text scale
+: Měřítko textu
+= 1 = normal, 1.5 = half again — match the plan window it follows
+: 1 = normální, 1,5 = o polovinu větší — přizpůsobte okně plánu, po kterém následuje
+= Fill the screen
+: Vyplnit obrazovku
+= take the whole height, dividing it between the two panes, instead of a fixed row count
+: použije celou výšku a rozdělí ji mezi obě části místo pevného počtu řádků
+= No item pane
+: Bez části s položkami
+= the steps have no items of their own — drop the lower pane and give the step list the whole window
+: kroky nemají vlastní položky — spodní část se vynechá a seznam kroků dostane celé okno
+= Progress Panel — Step
+: Panel průběhu — krok
+= Mark one step of the progress panel. Activating a step scrolls the top pane to it and loads its items into the bottom pane; finishing it (done/fail/cancel/skip) captures those items into the row, which tapping the row later unfolds.
+: Označí jeden krok panelu průběhu. Aktivace kroku posune horní část na něj a načte jeho položky do spodní části; jeho dokončení (done/fail/cancel/skip) uloží tyto položky do řádku, který se pak klepnutím rozbalí.
+= 1-based position in the list given to Show
+: pozice v seznamu předaném akci „Zobrazit“ (počítáno od 1)
+= active / done / fail / skip / cancel / pending
+: active / done / fail / skip / cancel / pending
+= Detail
+: Podrobnosti
+= right-hand annotation — a size when it worked, a reason when it didn't
+: poznámka vpravo — velikost, když se to povedlo, důvod, když ne
+= this step's item list, loaded into the bottom pane when the step goes active
+: seznam položek tohoto kroku, načte se do spodní části, když se krok stane aktivním
+= Item labels
+: Popisky položek
+= optional display names parallel to Items
+: volitelné zobrazované názvy odpovídající Položkám
+= Item parents
+: Nadřazené položky
+= optional parent id per item — one with a parent is drawn indented under its group
+: volitelné nadřazené ID pro každou položku — položka s nadřazenou se vykreslí odsazeně pod svou skupinou
+= Keep only
+: Ponechat jen
+= optional — keep just these item keys (the selected ones); blank = all of them
+: volitelné — ponechá jen tyto klíče položek (ty vybrané); prázdné = všechny
+= how Items / labels are split (default a comma)
+: jak se dělí Položky / popisky (výchozí čárka)
+= Rename step
+: Přejmenovat krok
+= optional — replace the row's display name
+: volitelné — nahradí zobrazovaný název řádku
+= Fold-out note
+: Poznámka po rozbalení
+= an extra line kept off the row itself and shown when the row is unfolded — e.g. where a backup was written
+: řádek navíc, který není přímo v řádku a zobrazí se po jeho rozbalení — např. kam se záloha zapsala
+= Progress Panel — Item
+: Panel průběhu — položka
+= Mark one item of the current step, and/or refresh the live counter line drawn under it (「書籍 1234/8942 · 512 MB / 4.2 GB」, straight from the app's own progress broadcast). Address the item by Item id whenever the app reports one — a number cannot be trusted as a position, because an app counts whatever it is working through at the time. Activating an item marks the ones above it done.
+: Označí jednu položku aktuálního kroku a/nebo obnoví živý řádek počítadla pod ní (「書籍 1234/8942 · 512 MB / 4.2 GB」, přímo z vlastního broadcastu průběhu aplikace). Kdykoli aplikace ID položky hlásí, adresujte položku přes ID položky — číslu nelze věřit jako pozici, protože aplikace počítá to, co zrovna zpracovává. Aktivace položky označí položky nad ní jako hotové.
+= Item id
+: ID položky
+= the category id the app says it is on — the reliable way to address a row
+: ID kategorie, o které aplikace hlásí, že ji zpracovává — spolehlivý způsob, jak adresovat řádek
+= Item number
+: Číslo položky
+= 1-based position of the item being written NOW; only used when there is no Item id
+: pozice (od 1) položky, která se PRÁVĚ zapisuje; použije se jen tehdy, když chybí ID položky
+= Item number is out of
+: Číslo položky z celkem
+= the app's own total — Item number is honoured only if this equals the number of items on the pane
+: celkový počet podle aplikace — Číslo položky se uplatní jen tehdy, když se rovná počtu položek v části
+= Counter line
+: Řádek počítadla
+= the live numbers under the active item — real counts, never a percentage
+: živá čísla pod aktivní položkou — skutečné počty, nikdy procenta
+= Bytes done
+: Zpracované bajty
+= second counter: bytes written so far
+: druhé počítadlo: dosud zapsané bajty
+= Bytes total
+: Bajty celkem
+= second counter: bytes expected in total
+: druhé počítadlo: celkem očekávané bajty
+= right-hand annotation for this item
+: poznámka vpravo pro tuto položku
+= Rename item
+: Přejmenovat položku
+= optional — replace the item's display name
+: volitelné — nahradí zobrazovaný název položky
+= Progress Panel — Finish
+: Panel průběhu — dokončit
+= Turn the running panel into the run's report and leave it up: the item pane folds away, the button becomes OK, and the list stays browsable — every row opening to its items, its written path, and, when it failed, the full error plus buttons to grant the app storage access or re-run just that row.
+: Promění běžící panel ve zprávu o běhu a nechá ho zobrazený: část s položkami se sbalí, tlačítko se změní na OK a seznam lze dál procházet — každý řádek se rozbalí na své položky a zapsanou cestu, a když selhal, na celou chybu s tlačítky pro udělení přístupu k úložišti aplikaci nebo opětovné spuštění jen toho řádku.
+= appended to the live ✓/✗ counts in the header, e.g. 合計 約 122 MB
+: připojí se k živým počtům ✓/✗ v záhlaví, např. 合計 約 122 MB
+= Retry task
+: Úloha pro opakování
+= task name run by a row's re-run button; {key} is replaced by that row's key (e.g. 保存 ⇨ {key}). Blank = no repair buttons
+: název úlohy spouštěné tlačítkem opakování v řádku; {key} se nahradí klíčem toho řádku (např. 保存 ⇨ {key}). Prázdné = bez tlačítek opravy
+= Row number variable
+: Proměnná čísla řádku
+= set to the row's 1-based number just before a retry, so the task updates that row (e.g. BR_N)
+: těsně před opakováním se nastaví na číslo řádku (od 1), aby úloha aktualizovala ten řádek (např. BR_N)
+= Backup directory
+: Adresář záloh
+= a repair first deletes that app's UNREADABLE archives here (a killed export leaves a ZIP with no end-of-archive record); readable backups are never touched
+: oprava nejprve smaže NEČITELNÉ archivy té aplikace zde (přerušený export zanechá ZIP bez záznamu konce archivu); čitelných záloh se nikdy nedotkne
+= default OK
+: výchozí OK
+= Progress Panel — Hide
+: Panel průběhu — skrýt
+= Take the progress panel down (typically right before the summary dialog).
+: Odstraní panel průběhu (obvykle těsně před souhrnným dialogem).
+= Hide Scene
+: Skrýt scénu
+= Dismiss a shown scene — or every one of them when no scene is named.
+: Zavře zobrazenou scénu — nebo všechny, když žádná scéna není zadána.
+= the scene to dismiss, resolved within this task's project first. Blank = dismiss EVERY shown scene
+: scéna, která se má zavřít, hledá se nejprve v projektu této úlohy. Prázdné = zavřít VŠECHNY zobrazené scény
+= Duration in ms
+: Doba v ms
+= Run another task as a sub-task with named parameters (it reads them as {{ param.name }}). Capture its named results and ok/error status into variables under a prefix. Globals are shared; locals are isolated; max 8 levels deep.
+: Spustí jinou úlohu jako podúlohu s pojmenovanými parametry (ta je čte jako {{ param.name }}). Její pojmenované výsledky a stav ok/error uloží do proměnných s předponou. Globální proměnné jsou sdílené, místní oddělené; nejvýše 8 úrovní vnoření.
+= Toggle WiFi
+: Přepnout Wi-Fi
+= Store results into (prefix)
+: Uložit výsledky do (předpona)
+= e.g. r_  →  %r_<name>, %r_ok, %r_error
+: např. r_  →  %r_<name>, %r_ok, %r_error
+= Return variable
+: Proměnná návratové hodnoty
+= optional: gets the value the task's Stop hands back (Tasker's Return Value Variable)
+: volitelné: dostane hodnotu, kterou vrátí Stop úlohy (v Taskeru Return Value Variable)
+= Clear the return variable first
+: Nejprve vymazat návratovou proměnnou
+= so a task that returns nothing leaves it unset
+: aby úloha, která nic nevrátí, ji nechala nenastavenou
+= Return Values
+: Vrátit hodnoty
+= Return named values to the task that called this one (via its Run Task results prefix). Values may reference this task's variables and {{ param.* }}.
+: Vrátí pojmenované hodnoty úloze, která tuto zavolala (přes předponu výsledků její akce „Spustit úlohu“). Hodnoty mohou odkazovat na proměnné této úlohy a na {{ param.* }}.
+= Fail
+: Selhat
+= Stop the task with an error message. Surfaced to a caller's Run Task as %<prefix>error / %<prefix>ok=false.
+: Zastaví úlohu s chybovou zprávou. Volající akce „Spustit úlohu“ ji dostane jako %<prefix>error / %<prefix>ok=false.
+= Error message
+: Chybová zpráva
+= Why the task failed
+: Proč úloha selhala
+= If
+: If
+= %battery < 20
+: %battery < 20
+= Else
+: Else
+= End If
+: End If
+= For Each
+: For Each
+= Iterate the following actions over an array variable (close with End For)
+: Opakuje následující akce pro každý prvek proměnné typu pole (ukončete pomocí End For)
+= myList
+: myList
+= item
+: item
+= End For
+: End For
+= Return value
+: Návratová hodnota
+= optional: handed back to the Run Task step that called this task, into its return variable
+: volitelné: předá se kroku „Spustit úlohu“, který tuto úlohu zavolal, do jeho návratové proměnné
+= Launch an activity or service via intent
+: Spustí aktivitu nebo službu pomocí intentu
+= pick an app, or type a package / %var
+: vyberte aplikaci, nebo zadejte balíček / %var
+= comma-separated: ACTIVITY_NEW_TASK, ACTIVITY_CLEAR_TASK, ACTIVITY_CLEAR_TOP, ACTIVITY_SINGLE_TOP. CLEAR_TASK forces a fresh start — that is what makes an app already running honour the action rather than just coming forward
+: oddělené čárkou: ACTIVITY_NEW_TASK, ACTIVITY_CLEAR_TASK, ACTIVITY_CLEAR_TOP, ACTIVITY_SINGLE_TOP. CLEAR_TASK vynutí čerstvé spuštění — díky tomu aplikace, která už běží, akci provede, místo aby se jen přesunula do popředí
+= Send Intent
+: Odeslat intent
+= Fire an arbitrary Android intent (action, component, data URI, MIME, string extras) as an activity, service, or broadcast — e.g. the 白い熊 GNU Jami automation intents
+: Vyšle libovolný intent Androidu (akce, komponenta, URI dat, MIME, textové extra) jako aktivitu, službu nebo broadcast — např. automatizační intenty 白い熊 GNU Jami
+= shiroikuma.jami.action.SEND_MESSAGE or android.intent.action.VIEW
+: shiroikuma.jami.action.SEND_MESSAGE nebo android.intent.action.VIEW
+= Target app
+: Cílová aplikace
+= pick an app, or type a package / %var (e.g. shiroikuma.jami)
+: vyberte aplikaci, nebo zadejte balíček / %var (např. shiroikuma.jami)
+= Component class (fully-qualified)
+: Třída komponenty (plně kvalifikovaná)
+= cx.ring.automation.AutomationActivity
+: cx.ring.automation.AutomationActivity
+= jami-cmd://send/default/<hex>?text=hi&token=…
+: jami-cmd://send/default/<hex>?text=hi&token=…
+= text/plain (optional)
+: text/plain (volitelné)
+= Dispatch target
+: Cíl odeslání
+= activity / foreground-service / service / broadcast
+: activity / foreground-service / service / broadcast
+= blank = a String extra; int / long / float / bool send that type instead (a value that won't parse falls back to the String)
+: prázdné = extra typu String; int / long / float / bool odešle místo toho daný typ (hodnota, kterou nelze převést, se odešle jako String)
+= peer
+: peer
+= jami:<40-hex>
+: jami:<40-hex>
+= blank = String
+: prázdné = String
+= Hello from a task
+: Pozdrav z úlohy
+= token
+: token
+= automation token
+: automatizační token
+= optional; decimal or 0x-hex, OR'd in
+: volitelné; desítkově nebo šestnáctkově s 0x, sloučí se operací OR
+= Result variable (broadcast)
+: Proměnná výsledku (broadcast)
+= stores the receiver's reply. In 'receiver' mode any other string extras the target sends arrive beside it as %<result_var>_<key> — that is how a sister app returns actual values rather than just OK/ERROR
+: uloží odpověď příjemce. V režimu 'receiver' přijdou vedle ní i všechna další textová extra, která cíl pošle, jako %<result_var>_<key> — tak sesterská aplikace vrací skutečné hodnoty, ne jen OK/ERROR
+= Reply channel
+: Kanál odpovědi
+= blank = ordered-broadcast result; 'receiver' = a private ResultReceiver callback (EMUI-proof, the target reads the "reply_to" extra and calls back)
+: prázdné = výsledek uspořádaného broadcastu; 'receiver' = soukromé zpětné volání ResultReceiver (odolné vůči EMUI, cíl přečte extra "reply_to" a zavolá zpět)
+= Result timeout (s)
+: Časový limit výsledku (s)
+= default 5, max 60 (receiver: default 30, max 600)
+: výchozí 5, nejvýše 60 (receiver: výchozí 30, nejvýše 600)
+= Give up without progress (s)
+: Vzdát bez postupu (s)
+= receiver mode: stop waiting when the target's progress reports have not CHANGED for this long — it was killed, or it is hung and merely heart-beating. Blank = wait out the whole timeout
+: režim receiver: přestane čekat, když se hlášení průběhu od cíle tak dlouho NEZMĚNILA — byl ukončen, nebo zamrzl a jen vysílá signál života. Prázdné = čekat celý časový limit
+= com.example.plugin
+: com.example.plugin
+= {"key":"value"}
+: {"key":"value"}
+= 5000
+: 5000
+= %plugin_state
+: %plugin_state
+= Plan a Termux:Tasker script run; blocked until the script backend is implemented
+: Naplánuje spuštění skriptu Termux:Tasker; blokováno, dokud nebude implementován skriptovací backend
+= ~/.termux/tasker/my_script
+: ~/.termux/tasker/my_script
+= Optional stdin payload
+: Volitelná data pro stdin
+= %script
+: %script
+= MacroDroid action type
+: Typ akce MacroDroid
+= Scan WiFi
+: Vyhledat Wi-Fi
+= List nearby access points into variables — the missing half of placing the device without Play Services
+: Vypíše okolní přístupové body do proměnných — chybějící polovina určování polohy zařízení bez Služeb Play
+= %wifi — writes %wifi_count, %wifi1_ssid, %wifi1_bssid, %wifi1_level, %wifi_fresh, %wifi_age_ms
+: %wifi — zapisuje %wifi_count, %wifi1_ssid, %wifi1_bssid, %wifi1_level, %wifi_fresh, %wifi_age_ms
+= Maximum networks
+: Nejvyšší počet sítí
+= 1–64; default 20
+: 1–64; výchozí 20
+= Always-on display
+: Displej Always-on
+= Turn the always-on display on or off — writes the secure setting through Shizuku and reads it back, so a build that accepts and ignores the write fails instead of reporting success
+: Zapne nebo vypne displej Always-on — zapíše zabezpečené nastavení přes Shizuku a přečte ho zpět, takže sestavení systému, které zápis přijme a ignoruje, skončí selháním místo hlášení úspěchu
+= on/off/toggle
+: on/off/toggle
+= Turn WiFi on or off
+: Zapne nebo vypne Wi-Fi
+= Bluetooth Audio Device
+: Zvukové zařízení Bluetooth
+= Check, connect, disconnect or toggle paired earphones / a headset — flashes the result
+: Zkontroluje, připojí, odpojí nebo přepne spárovaná sluchátka / headset — výsledek zobrazí hlášením
+= Device address
+: Adresa zařízení
+= e.g. C1:EB:C2:F1:FC:17 or %var
+: např. C1:EB:C2:F1:FC:17 nebo %var
+= check / connect / disconnect / toggle
+: check / connect / disconnect / toggle
+= check: 1/0 · others: connected / disconnected / asked / failed: …
+: check: 1/0 · ostatní: connected / disconnected / asked / failed: …
+= Wait (s)
+: Čekat (s)
+= default 10
+: výchozí 10
+= Flash the result
+: Zobrazit výsledek hlášením
+= true (default) / false
+: true (výchozí) / false
+= music / ring / alarm / notification / call / system
+: music / ring / alarm / notification / call / system
+= Level
+: Úroveň
+= 0..max for the stream (0..100 with Percent on), or mute / unmute
+: 0..max pro daný proud (0..100 se zapnutými procenty), nebo mute / unmute
+= Level is a percentage
+: Úroveň je v procentech
+= read Level as 0–100 of this stream's maximum, so one value fits every stream (they have different maxima)
+: číst Úroveň jako 0–100 z maxima tohoto proudu, takže jedna hodnota sedí na každý proud (mají různá maxima)
+= Get Volume
+: Zjistit hlasitost
+= Read the current volume of a stream into a variable
+: Načte aktuální hlasitost zvukového proudu do proměnné
+= Variable name (e.g. VOL) to receive 0..max — or 0..100 with Percent on
+: Název proměnné (např. VOL), která dostane 0..max — nebo 0..100 se zapnutými procenty
+= Read as a percentage
+: Číst v procentech
+= store 0–100 of this stream's maximum instead of the raw step, so the value compares across streams
+: uloží 0–100 z maxima tohoto proudu místo surového stupně, takže hodnotu lze porovnávat mezi proudy
+= Get Device State
+: Zjistit stav zařízení
+= Read battery %, charging, WiFi and airplane state into variables (no permissions needed)
+: Načte stav baterie v %, nabíjení, Wi-Fi a režimu letadla do proměnných (bez oprávnění)
+= Battery % → variable
+: Baterie % → proměnná
+= var for 00..99 or 100 (e.g. BATT)
+: proměnná pro 00..99 nebo 100 (např. BATT)
+= Charging → variable
+: Nabíjení → proměnná
+= var for true/false (e.g. CHG)
+: proměnná pro true/false (např. CHG)
+= WiFi on → variable
+: Wi-Fi zapnuto → proměnná
+= var for true/false (e.g. WIFI)
+: proměnná pro true/false (např. WIFI)
+= Airplane on → variable
+: Režim letadla zapnut → proměnná
+= var for true/false (e.g. AIR)
+: proměnná pro true/false (např. AIR)
+= Screen on → variable
+: Obrazovka zapnuta → proměnná
+= var for on/off (e.g. SCR)
+: proměnná pro on/off (např. SCR)
+= Foreground app → variable
+: Aplikace v popředí → proměnná
+= var for the package name (e.g. APP)
+: proměnná pro název balíčku (např. APP)
+= Ringer mode → variable
+: Režim vyzvánění → proměnná
+= var for normal/vibrate/silent (e.g. RNG)
+: proměnná pro normal/vibrate/silent (např. RNG)
+= Internet network → variable
+: Síť s internetem → proměnná
+= var for true/false: a validated Wi-Fi or mobile network, never the VPN (e.g. NET)
+: proměnná pro true/false: ověřená síť Wi-Fi nebo mobilní, nikdy VPN (např. NET)
+= Run your own shell script as the Android shell user through Shizuku. Approve its path and SHA-256 under Settings first; the approved bytes are what runs.
+: Spustí váš vlastní shellový skript jako uživatel shell systému Android přes Shizuku. Nejprve schvalte jeho cestu a SHA-256 v Nastavení; spustí se právě schválené bajty.
+= Absolute path of an approved script
+: Absolutní cesta ke schválenému skriptu
+= One argument per line
+: Jeden argument na řádek
+= Capture prefix
+: Předpona pro zachycení
+= Variable prefix for stdout, stderr and the exit code
+: Předpona proměnných pro stdout, stderr a návratový kód
+= How long the script may run
+: Jak dlouho smí skript běžet
+= Turn the phone's Wi-Fi hotspot on or off through Shizuku (Android 11+). Succeeds only once Android reports the change.
+: Zapne nebo vypne hotspot Wi-Fi telefonu přes Shizuku (Android 11+). Uspěje, až když Android změnu ohlásí.
+= on, off or toggle
+: on, off nebo toggle
+= Bring a WireGuard or Tailscale tunnel up or down, then watch whether the VPN really changed.
+: Připojí nebo odpojí tunel WireGuard nebo Tailscale a pak sleduje, zda se VPN opravdu změnila.
+= Tunnel
+: Tunel
+= WireGuard tunnel name (WireGuard only)
+: název tunelu WireGuard (jen WireGuard)
+= Read back after writing, so a value Android ignores reports a failure.
+: Po zápisu se hodnota přečte zpět, takže hodnota, kterou Android ignoruje, se ohlásí jako selhání.
+= Get Locale
+: Zjistit národní prostředí
+= Store the current system locale into a variable (BCP-47 tag, e.g. ja-CZ)
+: Uloží aktuální národní prostředí systému do proměnné (značka BCP-47, např. ja-CZ)
+= Store tag into
+: Uložit značku do
+= e.g. cur → %cur = ja-CZ
+: např. cur → %cur = ja-CZ
+= Store language into
+: Uložit jazyk do
+= e.g. cur_lang → %cur_lang = ja
+: např. cur_lang → %cur_lang = ja
+= Set Locale
+: Nastavit národní prostředí
+= Change the system locale persistently (no root). Needs two one-time adb grants: pm grant shiroikuma.jiyusagyoban android.permission.CHANGE_CONFIGURATION + appops set shiroikuma.jiyusagyoban WRITE_SETTINGS allow
+: Trvale změní národní prostředí systému (bez rootu). Vyžaduje dvě jednorázová povolení přes adb: pm grant shiroikuma.jiyusagyoban android.permission.CHANGE_CONFIGURATION + appops set shiroikuma.jiyusagyoban WRITE_SETTINGS allow
+= Locale
+: Národní prostředí
+= ja or en — or ja,en to toggle (sets the one not current). As in Settings: the language's entry in the system's list moves to the top as it stands, the rest keep their order
+: ja nebo en — nebo ja,en pro přepínání (nastaví to, které není aktuální). Jako v Nastavení: položka jazyka v systémovém seznamu se přesune nahoru tak, jak je, ostatní si zachovají pořadí
+= en-CZ — or ja-CZ,en-CZ to toggle (sets the one not current)
+: en-CZ — nebo ja-CZ,en-CZ pro přepínání (nastaví to, které není aktuální)
+= Store set tag into
+: Uložit nastavenou značku do
+= variable receiving the tag actually set
+: proměnná, která dostane skutečně nastavenou značku
+= Set DND interruption filter mode
+: Nastaví režim filtru vyrušení Nerušit
+= off/priority/alarms/total_silence
+: off/priority/alarms/total_silence
+= normal/vibrate/silent
+: normal/vibrate/silent
+= Toggle Torch
+: Přepnout svítilnu
+= Turn camera flashlight on or off
+: Zapne nebo vypne blesk fotoaparátu jako svítilnu
+= active/inactive
+: active/inactive
+= Kill App
+: Ukončit aplikaci
+= Force close an app
+: Vynuceně ukončí aplikaci
+= Freeze App
+: Zmrazit aplikaci
+= Disable an app so it can't run (Shizuku) — it disappears until unfrozen
+: Zakáže aplikaci, aby nemohla běžet (Shizuku) — zmizí, dokud ji nerozmrazíte
+= Unfreeze App
+: Rozmrazit aplikaci
+= Re-enable a frozen app (Shizuku)
+: Znovu povolí zmrazenou aplikaci (Shizuku)
+= Is App Frozen?
+: Je aplikace zmrazená?
+= Store true/false — whether an app is currently frozen (disabled). A frozen app cannot receive broadcasts, so check this before talking to one, then unfreeze, do the work, and re-freeze only what was frozen.
+: Uloží true/false — zda je aplikace právě zmrazená (zakázaná). Zmrazená aplikace nepřijímá broadcasty, proto to ověřte, než s ní začnete komunikovat, pak ji rozmrazte, proveďte práci a znovu zmrazte jen to, co zmrazené bylo.
+= variable for true/false (default %frozen); an app that isn't installed stores empty
+: proměnná pro true/false (výchozí %frozen); u aplikace, která není nainstalovaná, se uloží prázdná hodnota
+= Parse Backup Categories
+: Rozebrat kategorie zálohy
+= Split a sister app's LIST_CATEGORIES reply (id⇥label⇥parent⇥on/off per line) into <store>_ids / _labels / _parents / _defaults — the last being what the item picker pre-ticks.
+: Rozdělí odpověď LIST_CATEGORIES sesterské aplikace (id⇥label⇥parent⇥on/off na řádek) do <store>_ids / _labels / _parents / _defaults — to poslední je to, co výběr položek předem zaškrtne.
+= Reply text
+: Text odpovědi
+= the payload with OK: already stripped
+: obsah s již odstraněným OK:
+= Store prefix
+: Předpona úložiště
+= default cat → %cat_ids, %cat_labels, %cat_parents, %cat_defaults
+: výchozí cat → %cat_ids, %cat_labels, %cat_parents, %cat_defaults
+= Backup Plan
+: Plán zálohy
+= Open a backup run as a plan instead of starting it: every app a ticked row that unfolds to its own items, all deselectable, with select/deselect-all at the top and inside each app. The button publishes the choice (%BR_RunApps / %BR_Run_<App>) and runs the task that performs it — the saved per-app selections are left untouched.
+: Otevře běh zálohy jako plán, místo aby ho spustil: každá aplikace je zaškrtnutý řádek, který se rozbalí na její položky, vše lze odznačit, s výběrem/zrušením výběru všeho nahoře i uvnitř každé aplikace. Tlačítko zveřejní volbu (%BR_RunApps / %BR_Run_<App>) a spustí úlohu, která ji provede — uložené výběry jednotlivých aplikací zůstanou nedotčeny.
+= Apps
+: Aplikace
+= the roster, split by Separator
+: seznam aplikací, dělený Oddělovačem
+= default a space
+: výchozí mezera
+= Run task
+: Spustit úlohu
+= the task the button runs, e.g. 保存実行
+: úloha, kterou tlačítko spustí, např. 保存実行
+= default 保存開始
+: výchozí 保存開始
+= default 保存
+: výchozí 保存
+= Apps ticked
+: Zaškrtnuté aplikace
+= saved (default) = every app ticked · none = nothing ticked, pick one or two
+: saved (výchozí) = zaškrtnuty všechny aplikace · none = nic nezaškrtnuto, vyberte jednu dvě
+= Destination
+: Cíl
+= shown as a tappable pill above the list, e.g. %BR_Dir; blank = no pill
+: zobrazí se jako tlačítko nad seznamem, na které lze klepnout, např. %BR_Dir; prázdné = bez tlačítka
+= Destination variable
+: Proměnná cíle
+= where a directory chosen from the pill is written — this run only, never over the setting (default BR_RunDir)
+: kam se zapíše adresář vybraný tlačítkem — jen pro tento běh, nikdy přes nastavení (výchozí BR_RunDir)
+= Backup Items — Edit All
+: Položky zálohy — upravit vše
+= The whole roster as one item editor: every app unfolds to the items it last reported, ticked as its saved selection has them. The button writes each ticked app's choice back into %BR_Items_<App> AND into the settings task, so it becomes the default every later backup starts from. Unticking an app leaves its saved selection alone.
+: Celý seznam aplikací jako jeden editor položek: každá aplikace se rozbalí na položky, které naposledy nahlásila, zaškrtnuté podle uloženého výběru. Tlačítko zapíše volbu každé zaškrtnuté aplikace zpět do %BR_Items_<App> A do úlohy nastavení, takže se stane výchozí pro každou další zálohu. Odškrtnutí aplikace ponechá její uložený výběr beze změny.
+= Settings task
+: Úloha nastavení
+= the 01 task the choices are baked into, e.g. 保存復元の設定 -- [979][01]
+: úloha 01, do které se volby zapíší, např. 保存復元の設定 -- [979][01]
+= default 保存項目
+: výchozí 保存項目
+= Backup Items For Run
+: Položky zálohy pro tento běh
+= Store what an app should export now: the plan's per-run choice if there is one, else its saved selection, else empty (= the app's own defaults).
+: Uloží, co má aplikace právě exportovat: volbu plánu pro tento běh, pokud existuje, jinak její uložený výběr, jinak nic (= vlastní výchozí nastavení aplikace).
+= default %items_eff
+: výchozí %items_eff
+= Prune Backups
+: Pročistit zálohy
+= Open the backup directory as a tick-list: one row per app with its archives newest-first, everything but the newest pre-ticked, live totals, and a delete button. Nothing is deleted until you press it.
+: Otevře adresář záloh jako seznam k zaškrtnutí: jeden řádek na aplikaci s jejími archivy od nejnovějšího, vše kromě nejnovějšího předem zaškrtnuté, průběžné součty a tlačítko smazání. Dokud ho nestisknete, nic se nesmaže.
+= where the .zip archives live
+: kde jsou archivy .zip
+= the roster, split by Separator — only these apps are listed
+: seznam aplikací, dělený Oddělovačem — vypíší se jen tyto aplikace
+= how Apps is split (default a space)
+: jak se dělí Aplikace (výchozí mezera)
+= Keep newest
+: Ponechat nejnovější
+= how many newest archives per app start UNticked (default 1)
+: kolik nejnovějších archivů každé aplikace začíná NEzaškrtnutých (výchozí 1)
+= panel heading (default 保存の整理)
+: nadpis panelu (výchozí 保存の整理)
+= Visible rows
+: Viditelné řádky
+= default 14
+: výchozí 14
+= Share Apps (relay generator)
+: Sdílení aplikací (generátor přeposílání)
+= Open the Share apps screen: pick an app, edit its name + icon, and generate a per-app share-sheet tile (a tiny relay APK) that unfreezes the app and forwards the shared content to it.
+: Otevře obrazovku Sdílení aplikací: vyberte aplikaci, upravte její název a ikonu a vygenerujte pro ni dlaždici v nabídce sdílení (malé přeposílací APK), která aplikaci rozmrazí a předá jí sdílený obsah.
+= Flash Bubble Add
+: Přidat bublinu blikání
+= Show a flash bubble for an app down the Desktop's LEFT edge (通知明滅) — new apps stack below existing ones and push the kill-all icon to the bottom. Tap / long-tap behavior is set in UI customization → Flash bubbles.
+: Zobrazí bublinu blikání pro aplikaci podél LEVÉHO okraje Plochy (通知明滅) — nové aplikace se řadí pod stávající a odsouvají ikonu „ukončit vše“ dolů. Chování klepnutí / dlouhého stisknutí se nastavuje v části Přizpůsobení rozhraní → Bubliny blikání.
+= pick an app, or type a package / %var (usually %NOTIF_PACKAGE)
+: vyberte aplikaci, nebo zadejte balíček / %var (obvykle %NOTIF_PACKAGE)
+= bubble label; blank = the app's launcher label
+: popisek bubliny; prázdné = popisek aplikace ve spouštěči aplikací
+= Flash Bubble Remove
+: Odebrat bublinu blikání
+= Remove one app's flash bubble (no-op if it isn't shown)
+: Odebere bublinu blikání jedné aplikace (nic neudělá, pokud není zobrazena)
+= pick an app, or type a package / %var (usually %APP_PACKAGE)
+: vyberte aplikaci, nebo zadejte balíček / %var (obvykle %APP_PACKAGE)
+= Flash Bubbles Clear
+: Vymazat bubliny blikání
+= Remove every flash bubble AND the kill-all icon (the 無効 / full-reset path)
+: Odebere všechny bubliny blikání A ikonu „ukončit vše“ (cesta 無効 / úplného resetu)
+= Flash Kill Icon Show
+: Zobrazit ikonu ukončení blikání
+= Show the kill-all-flashes icon below the flash bubbles; tapping it runs the configured kill-all task (same as tapping the flash-ongoing notification) and hides itself, keeping the app bubbles
+: Zobrazí pod bublinami blikání ikonu „ukončit všechna blikání“; klepnutí na ni spustí nastavenou úlohu ukončení všeho (stejně jako klepnutí na oznámení probíhajícího blikání) a skryje ji, bubliny aplikací zůstanou
+= Flash Kill Icon Hide
+: Skrýt ikonu ukončení blikání
+= Hide the kill-all-flashes icon (the app bubbles stay)
+: Skryje ikonu „ukončit všechna blikání“ (bubliny aplikací zůstanou)
+= Freeze Bubble Add
+: Přidat bublinu zmrazení
+= Queue a re-freeze bubble for an app down the Desktop's RIGHT edge (凍結融解). Running a task on the roster already queues one — this is for an app thawed some other way, or a bubble whose freeze set is not what any task thawed. Tap / long-tap / ↗ each run a workspace task
+: Zařadí bublinu opětovného zmrazení pro aplikaci podél PRAVÉHO okraje Plochy (凍結融解). Spuštění úlohy ze seznamu ji zařadí samo — tato akce je pro aplikaci rozmrazenou jinak nebo pro bublinu, jejíž sada ke zmrazení neodpovídá žádné úloze. Klepnutí / dlouhé stisknutí / ↗ spouštějí každé úlohu z pracovního prostoru
+= the app the bubble is FOR — its icon, label and dedupe key
+: aplikace, PRO kterou bublina je — její ikona, popisek a klíč proti duplicitám
+= bubble label; blank = the app's own label (read so a frozen app still has one)
+: popisek bubliny; prázdné = vlastní popisek aplikace (načtený tak, aby ho měla i zmrazená aplikace)
+= Also freeze
+: Zmrazit také
+= space-separated extra packages this bubble should re-freeze; blank = just the app above
+: další balíčky oddělené mezerou, které má tato bublina znovu zmrazit; prázdné = jen aplikace výše
+= Freeze Bubble Remove
+: Odebrat bublinu zmrazení
+= Drop one app's freeze bubble WITHOUT freezing it — the long-tap, from a task. A no-op when that app has no bubble
+: Odebere bublinu zmrazení jedné aplikace BEZ jejího zmrazení — dlouhé stisknutí, z úlohy. Nic neudělá, když aplikace bublinu nemá
+= Freeze Bubbles Clear
+: Vymazat bubliny zmrazení
+= Drop every pending freeze bubble. Nothing is frozen — the apps stay thawed, so this clears the Desktop rather than giving up on re-freezing them
+: Odebere všechny čekající bubliny zmrazení. Nic se nezmrazí — aplikace zůstanou rozmrazené, takže tím uklidíte Plochu, ne že se vzdáte jejich opětovného zmrazení
+= Make Launcher Tasks
+: Vytvořit spouštěcí úlohy
+= Pick apps; create an unfreeze-then-launch task for each in a project group.
+: Vyberte aplikace; pro každou se ve skupině projektu vytvoří úloha „rozmrazit a spustit“.
+= Project
+: Projekt
+= Task name suffix
+: Přípona názvu úlohy
+= Freeze-bubble roster
+: Seznam bublin zmrazení
+= e.g. Toketsu_Bubbles — adds two ticked boxes (make the launch task / show the freeze bubble) for the apps ticked in this run; the bubble box appends them to this space-separated variable
+: např. Toketsu_Bubbles — přidá dvě zaškrtnutá pole (vytvořit spouštěcí úlohu / zobrazit bublinu zmrazení) pro aplikace zaškrtnuté v tomto běhu; pole bubliny je připojí k této proměnné oddělené mezerami
+= Backup Through The Door
+: Záloha přes poskytovatele
+= Export a sister app through its automation provider: we open the file, it writes into our descriptor — so the app needs no storage permission.
+: Exportuje sesterskou aplikaci přes její automatizační poskytovatel: soubor otevřeme my a ona zapisuje do našeho deskriptoru — aplikace tak nepotřebuje oprávnění k úložišti.
+= the app to export, e.g. shiroikuma.mise
+: aplikace k exportu, např. shiroikuma.mise
+= Directory
+: Adresář
+= where to write; the name becomes <basename>_<yyyy-MM-dd_HH-mm-ss>.zip
+: kam zapisovat; název bude <basename>_<yyyy-MM-dd_HH-mm-ss>.zip
+= File basename
+: Základní název souboru
+= default: shiroikuma-<last segment of the package>
+: výchozí: shiroikuma-<poslední část balíčku>
+= Full path
+: Úplná cesta
+= overrides Directory/basename when set
+: je-li zadána, má přednost před adresářem a základním názvem
+= comma-separated category ids; empty = the app's default set
+: ID kategorií oddělená čárkou; prázdné = výchozí sada aplikace
+= Token
+: Token
+= only if that app asks for one; passed but ignored when it does not
+: jen pokud ho ta aplikace vyžaduje; jinak se předá, ale ignoruje
+= Progress action
+: Akce průběhu
+= broadcast action for progress lines, e.g. %BR_PROGRESS
+: akce broadcastu pro řádky průběhu, např. %BR_PROGRESS
+= default 600
+: výchozí 600
+= writes <p>_line, <p>_ok, <p>_path, <p>_bytes, <p>_job (default: bk)
+: zapisuje <p>_line, <p>_ok, <p>_path, <p>_bytes, <p>_job (výchozí: bk)
+= Foreground allowance
+: Povolení pro popředí
+= default grants the app a TEMPORARY power allowance so its service may start; false skips it
+: ve výchozím stavu udělí aplikaci DOČASNÉ povolení napájení, aby mohla spustit svou službu; false ho vynechá
+= Pick Freeze Bubbles
+: Vybrat bubliny zmrazení
+= Tick which launcher tasks pop a re-freeze bubble on the Desktop (the ones already on are pre-ticked and shown first). Name a variable and the answer is written there as a space-separated package list — the roster then lives in a settings task you can read and edit, not in a hidden per-task flag
+: Zaškrtněte, které spouštěcí úlohy zobrazí na Ploše bublinu opětovného zmrazení (již zapnuté jsou předem zaškrtnuté a zobrazené první). Zadáte-li proměnnou, odpověď se do ní zapíše jako seznam balíčků oddělených mezerou — seznam pak žije v úloze nastavení, kterou můžete číst a upravovat, ne ve skrytém příznaku každé úlohy
+= narrow the list to this project; empty = every project
+: zúží seznam na tento projekt; prázdné = všechny projekty
+= narrow it further to this Tasks-tab group; empty = the whole project
+: zúží ho dále na tuto skupinu karty Úlohy; prázdné = celý projekt
+= Write the roster to
+: Zapsat seznam do
+= e.g. Toketsu_Bubbles — a space-separated package list, pre-ticked from the same variable. Empty = the old per-task flag
+: např. Toketsu_Bubbles — seznam balíčků oddělených mezerou, předem zaškrtnutý podle téže proměnné. Prázdné = starý příznak u každé úlohy
+= dialog title (default: Freeze bubbles)
+: název dialogu (výchozí: Freeze bubbles)
+= Copy Launcher Shortcut
+: Kopírovat zástupce spouštěče
+= Tap an app in the grid of launcher tasks: its task goes on the clipboard for 白い熊 雷起動盤's 「貼り付け」 add item, and the dialog closes
+: Klepněte na aplikaci v mřížce spouštěcích úloh: její úloha se zkopíruje do schránky pro přidání položky přes 「貼り付け」 v 白い熊 雷起動盤 a dialog se zavře
+= dialog title (default: Copy for 貼り付け)
+: název dialogu (výchozí: Copy for 貼り付け)
+= Pick Apps → Variable
+: Vybrat aplikace → proměnná
+= Multi-select apps (the variable's current packages pre-ticked and shown first); write the chosen packages back to the variable.
+: Vícenásobný výběr aplikací (aktuální balíčky z proměnné jsou předem zaškrtnuté a zobrazené první); vybrané balíčky se zapíší zpět do proměnné.
+= read pre-selection from + write back, e.g. SC_Blacklist
+: odkud načíst předvýběr + kam zapsat zpět, např. SC_Blacklist
+= dialog title
+: název dialogu
+= joins the packages (default: space)
+: čím spojit balíčky (výchozí: mezera)
+= Include this app
+: Zahrnout tuto aplikaci
+= true = 白い熊 自由作業盤 itself appears in the grid (for backup-target lists); default hides it
+: true = v mřížce se zobrazí i samotný 白い熊 自由作業盤 (pro seznamy cílů zálohy); ve výchozím stavu je skrytý
+= Pick From List → Variable
+: Vybrat ze seznamu → proměnná
+= Multi-select arbitrary items with checkboxes (全選択 master toggle on top, sub-options indented under their parent; the variable's current values pre-ticked); write the chosen values back to the variable.
+: Vícenásobný výběr libovolných položek zaškrtávacími poli (nahoře hlavní přepínač 全選択, dílčí volby odsazené pod nadřazenou; aktuální hodnoty proměnné předem zaškrtnuté); vybrané hodnoty se zapíší zpět do proměnné.
+= read pre-selection from + write back, e.g. BR_Items_Jami
+: odkud načíst předvýběr + kam zapsat zpět, např. BR_Items_Jami
+= separator-joined values, e.g. workspace,appearance,widgets
+: hodnoty spojené oddělovačem, např. workspace,appearance,widgets
+= Labels
+: Popisky
+= optional display labels, parallel to Items
+: volitelné zobrazované popisky odpovídající Položkám
+= Parents
+: Nadřazené
+= optional parent ids, parallel to Items (blank = top-level); children indent + follow their parent's toggle
+: volitelná nadřazená ID odpovídající Položkám (prázdné = nejvyšší úroveň); podřízené se odsadí a řídí se přepínačem nadřazené
+= splits Items/Labels/Parents and joins the result (default: comma)
+: dělí Položky/Popisky/Nadřazené a spojuje výsledek (výchozí: čárka)
+= optional; cancel after this many seconds
+: volitelné; po tolika sekundách zrušit
+= Form Dialog
+: Formulářový dialog
+= Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, sections and notes, each with an ⓘ explanation. Every field edits the variable it names: opens on its current value, writes back on OK only.
+: Mnoho popsaných nastavení v jednom dialogu — text, volba (tlačítka nebo rozbalovací seznam), vzorky barev, živý náhled odznaku, oddíly a poznámky, každé s vysvětlením ⓘ. Každé pole upravuje proměnnou, kterou uvádí: otevře se s její aktuální hodnotou a zapíše zpět jen po OK.
+= Intro
+: Úvod
+= optional line under the title
+: volitelný řádek pod názvem
+= Fields (JSON)
+: Pole (JSON)
+= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), color, badge (text/fill/ink/border = vars)
+: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — typy section, note, text, choice (options/values nebo options_array/values_array, none), color, badge (text/fill/ink/border = proměnné)
+= Skip label
+: Popisek přeskočení
+= optional middle button: close without saving, %<prefix>_button = skip
+: volitelné prostřední tlačítko: zavřít bez uložení, %<prefix>_button = skip
+= default Cancel
+: výchozí Cancel
+= %<prefix>_button = ok / skip / cancel (default form)
+: %<prefix>_button = ok / skip / cancel (výchozí form)
+= Pick One App → Variable
+: Vybrat jednu aplikaci → proměnná
+= Pick a single app from the icon-tile grid (one tap chooses), optionally restricted to a given package list; the package lands in the store variable.
+: Vyberte jednu aplikaci z mřížky dlaždic s ikonami (vybírá jedno klepnutí), volitelně omezené na daný seznam balíčků; balíček se uloží do cílové proměnné.
+= Store variable
+: Cílová proměnná
+= receives the picked package (default: picked); cancel stores empty
+: dostane vybraný balíček (výchozí: picked); zrušení uloží prázdnou hodnotu
+= Packages
+: Balíčky
+= optional whitespace-joined restriction, e.g. %BR_Apps; empty = all user apps
+: volitelné omezení oddělené mezerami, např. %BR_Apps; prázdné = všechny uživatelské aplikace
+= Window
+: Okno
+= split_right opens the picker in the right half of a split (needs Shizuku; falls back to full screen) and cancels it once hidden
+: split_right otevře výběr v pravé polovině rozdělené obrazovky (vyžaduje Shizuku; jinak celá obrazovka) a zruší ho, jakmile se skryje
+= Previous App
+: Předchozí aplikace
+= Switch to the most recent app before this one (alt-tab). Needs Usage access.
+: Přepne na poslední aplikaci před touto (Alt+Tab). Vyžaduje přístup k údajům o využití.
+= Next App
+: Další aplikace
+= Step forward through the recent-apps cycle. Needs Usage access.
+: Posune se vpřed v cyklu nedávných aplikací. Vyžaduje přístup k údajům o využití.
+= Window Mode
+: Režim okna
+= Move the full-screen app on top (or a named app) into a Huawei floating window or one half of split screen — Huawei Home's diagonal swipe-up gestures, for any launcher. For the app on top it presses HOME, then re-launches its own task in the new mode, its state kept; a named app is started straight into the mode, no HOME (so it can fill the other half of a split). Needs Shizuku; Huawei/EMUI only
+: Přesune aplikaci na celé obrazovce v popředí (nebo zadanou aplikaci) do plovoucího okna Huawei nebo do jedné poloviny rozdělené obrazovky — diagonální gesta přejetí nahoru z Huawei Home pro jakýkoli spouštěč aplikací. U aplikace v popředí stiskne HOME a pak znovu spustí její vlastní úlohu v novém režimu se zachovaným stavem; zadaná aplikace se spustí rovnou v daném režimu, bez HOME (takže může vyplnit druhou polovinu rozdělené obrazovky). Vyžaduje Shizuku; jen Huawei/EMUI
+= float = floating window; split_left / split_right = that half of split screen
+: float = plovoucí okno; split_left / split_right = příslušná polovina rozdělené obrazovky
+= blank (default) = the full-screen app on top; or a package name, e.g. %picked for the second half of a split
+: prázdné (výchozí) = aplikace na celé obrazovce v popředí; nebo název balíčku, např. %picked pro druhou polovinu rozdělené obrazovky
+= Delay after HOME (ms)
+: Prodleva po HOME (ms)
+= default 300; 0–3000; unused with a named package
+: výchozí 300; 0–3000; při zadaném balíčku se nepoužije
+= Store package in
+: Uložit balíček do
+= variable (default: window_app)
+: proměnná (výchozí: window_app)
+= https://example.com
+: https://example.com
+= Capture the screen to a file via Shizuku
+: Pořídí snímek obrazovky do souboru přes Shizuku
+= optional output path (default: app external files)
+: volitelná výstupní cesta (výchozí: externí soubory aplikace)
+= Store path in
+: Uložit cestu do
+= variable for the saved path (default: screenshot_path)
+: proměnná pro cestu k uloženému souboru (výchozí: screenshot_path)
+= %var
+: %var
+= *.txt
+: *.txt
+= HTTP GET
+: HTTP GET
+= HTTP POST
+: HTTP POST
+= Wake-on-LAN
+: Wake-on-LAN
+= MAC Address
+: MAC adresa
+= e.g. AA:BB:CC:DD:EE:FF
+: např. AA:BB:CC:DD:EE:FF
+= media (default); notification/ring/system follow the ringer mode — vibrate/silent mutes them
+: media (výchozí); notification/ring/system se řídí režimem vyzvánění — vibrate/silent je ztlumí
+= Wait for playback to finish
+: Čekat na dokončení přehrávání
+= true (default) blocks the task until the sound ends; false plays it in the background so vibration/overlays run at the same time
+: true (výchozí) zablokuje úlohu, dokud zvuk neskončí; false ho přehraje na pozadí, takže vibrace či překryvy běží současně
+= Loop
+: Opakovat
+= true repeats the sound until it is stopped or the time limit runs out
+: true opakuje zvuk, dokud není zastaven nebo nevyprší časový limit
+= Stop after (seconds)
+: Zastavit po (sekundách)
+= optional time limit — the ceiling on a looped sound
+: volitelný časový limit — horní mez pro opakovaný zvuk
+= optional; Stop Sound with the same name silences it from any task. Playing a name already sounding restarts it
+: volitelné; akce „Zastavit zvuk“ se stejným názvem ho ztiší z jakékoli úlohy. Přehrání názvu, který už zní, ho spustí znovu
+= Stop a named sound this app is playing, or send a media STOP key
+: Zastaví pojmenovaný zvuk, který tato aplikace přehrává, nebo odešle mediální klávesu STOP
+= the Name given to Play Sound (* = all of ours); empty sends a media STOP key to the music app
+: Název zadaný v akci „Přehrát zvuk“ (* = všechny naše); prázdné odešle hudební aplikaci mediální klávesu STOP
+= Toggle media play/pause
+: Přepne přehrávání/pozastavení médií
+= Start Recording
+: Spustit nahrávání
+= Start a voice recording (AAC/m4a). No-op if already recording.
+: Spustí nahrávání hlasu (AAC/m4a). Pokud se už nahrává, nic neudělá.
+= e.g. %Pkey_Dir or /sdcard/Recordings; blank = app directory
+: např. %Pkey_Dir nebo /sdcard/Recordings; prázdné = adresář aplikace
+= Stop Recording
+: Zastavit nahrávání
+= Stop the in-progress voice recording and save it (exposes %path).
+: Zastaví probíhající nahrávání hlasu a uloží ho (poskytne %path).
+= Vibrate the device — one-shot, or a message-style multi-buzz pattern
+: Rozvibruje zařízení — jednorázově, nebo vzorem několika zabzučení jako u zprávy
+= One-shot; ignored when a pattern is given
+: Jednorázově; ignoruje se, je-li zadán vzor
+= Pattern (ms, comma-separated)
+: Vzor (ms, oddělené čárkou)
+= OFF,ON alternating, first = delay — e.g. 0,150,100,150 = buzz-pause-buzz
+: střídavě VYP,ZAP, první = prodleva — např. 0,150,100,150 = bzuk-pauza-bzuk
+= Power Off
+: Vypnout
+= Shut down the device (via Shizuku).
+: Vypne zařízení (přes Shizuku).
+= default: Contact; also sets name, phone, email, arrays, and count
+: výchozí: Contact; nastaví také name, phone, email, pole a count
+= Set Zen rule
+: Nastavit pravidlo Nerušit
+= Create or update an owned DND rule with Android 15 device effects
+: Vytvoří nebo aktualizuje vlastní pravidlo režimu Nerušit s efekty zařízení z Androidu 15
+= stable key, for example focus_evening
+: stálý klíč, například focus_evening
+= name shown in Android DND settings
+: název zobrazený v nastavení režimu Nerušit v Androidu
+= whether Android may activate this rule
+: zda smí Android toto pravidlo aktivovat
+= Clear Zen rule
+: Smazat pravidlo Nerušit
+= Remove an RuleDeck-owned DND rule
+: Odebere pravidlo režimu Nerušit, které vlastní RuleDeck
+= the stable key used by Set Zen rule
+: stálý klíč použitý v akci „Nastavit pravidlo Nerušit“
+= com.example.app
+: com.example.app
+= Unique channel, e.g. quiet-hours
+: Jedinečný kanál, např. quiet-hours
+= Defaults to IME; writes _CURRENT, _ENABLED, and _COUNT
+: Výchozí IME; zapisuje _CURRENT, _ENABLED a _COUNT
+= Home Assistant Webhook
+: Webhook Home Assistant
+= JSON object, maximum 16 KB; payload is redacted from display
+: Objekt JSON, nejvýše 16 KB; obsah se při zobrazení skryje
+= Only for private-LAN endpoints; ACCESS_LOCAL_NETWORK and host policy still apply
+: Jen pro koncové body v soukromé LAN; ACCESS_LOCAL_NETWORK a zásady hostitelů nadále platí
+= Enabled by default; cleartext is limited to private/local hosts
+: Ve výchozím stavu zapnuto; nešifrovaný přenos je omezen na soukromé/místní hostitele
+= UTF-8 payload, maximum 64 KB; redacted from display
+: Obsah v UTF-8, nejvýše 64 KB; při zobrazení se skryje
+= QoS
+: QoS
+= 0 or 1; QoS 1 waits for PUBACK
+: 0 nebo 1; QoS 1 čeká na PUBACK
+= Try
+: Try
+= 1–5; retries require an idempotent action
+: 1–5; opakované pokusy vyžadují idempotentní akci
+= Catch
+: Catch
+= End Try
+: End Try
+= Share Tiles (tile maker)
+: Dlaždice sdílení (tvorba dlaždic)
+= Open the Share tiles screen: pick an app or a task, edit the tile's name + icon, and create its own tile in the system share dialog (a tiny helper package). An app tile unfreezes the app and forwards the shared content to it; a task tile starts the task with the shared files.
+: Otevře obrazovku Dlaždice sdílení: vyberte aplikaci nebo úlohu, upravte název a ikonu dlaždice a vytvořte pro ni vlastní dlaždici v systémovém dialogu sdílení (malý pomocný balíček). Dlaždice aplikace aplikaci rozmrazí a předá jí sdílený obsah; dlaždice úlohy spustí úlohu se sdílenými soubory.
+= Connection Panel
+: Panel připojení
+= Open a panel with the connection switches: Wi-Fi, Bluetooth, airplane mode, SIM1, SIM2 and mobile data. The Wi-Fi tile names the connected network and the Bluetooth tile the connected devices; a long press on either lists the saved networks or the paired devices, and a tap on one connects to it. Airplane mode first switches both SIMs off and keeps Wi-Fi and Bluetooth as they were. The panel stays until Close is tapped and keeps a record of what was done. The switches and the lists need Shizuku; the SIM switches work on Huawei phones
+: Otevře panel s přepínači připojení: Wi-Fi, Bluetooth, režim letadla, SIM1, SIM2 a mobilní data. Dlaždice Wi-Fi ukazuje připojenou síť a dlaždice Bluetooth připojená zařízení; dlouhé stisknutí kterékoli z nich vypíše uložené sítě nebo spárovaná zařízení a klepnutí na jedno se k němu připojí. Režim letadla nejprve vypne obě SIM a Wi-Fi i Bluetooth ponechá, jak byly. Panel zůstane, dokud neklepnete na Zavřít, a vede záznam o tom, co se provedlo. Přepínače a seznamy vyžadují Shizuku; přepínače SIM fungují na telefonech Huawei
+= Wi-Fi icon colour
+: Barva ikony Wi-Fi
+= Bluetooth icon colour
+: Barva ikony Bluetooth
+= Airplane icon colour
+: Barva ikony režimu letadla
+= SIM1 icon colour
+: Barva ikony SIM1
+= SIM2 icon colour
+: Barva ikony SIM2
+= Mobile data icon colour
+: Barva ikony mobilních dat
+= #RRGGBB — default #304FFE
+: #RRGGBB — výchozí #304FFE
+= #RRGGBB — default #2979FF
+: #RRGGBB — výchozí #2979FF
+= #RRGGBB — default #FFFF00
+: #RRGGBB — výchozí #FFFF00
+= #RRGGBB — default #78C8FF
+: #RRGGBB — výchozí #78C8FF
+= #RRGGBB — default #C8141E
+: #RRGGBB — výchozí #C8141E
+= #RRGGBB — default #FF3D3D
+: #RRGGBB — výchozí #FF3D3D
+= Needs the “display over other apps” permission to show the panel, and Shizuku installed, started and granted for its switches.
+: K zobrazení panelu je potřeba oprávnění „Zobrazení přes ostatní aplikace“ a pro přepínače nainstalované, spuštěné a povolené Shizuku.
+= Open SSH Tunnel
+: Otevřít tunel SSH
+= Log in to a computer over ssh and have it listen on ports that lead back to this phone. The app holds the tunnel itself and redials when it drops; it opens it again after a restart, until Close SSH Tunnel runs
+: Přihlásí se přes ssh k počítači a nechá ho naslouchat na portech, které vedou zpět do tohoto telefonu. Tunel drží sama aplikace a při výpadku ho znovu vytočí; po restartu ho otevře znovu, dokud se nespustí „Zavřít tunel SSH“
+= Computer
+: Počítač
+= its address, e.g. 10.9.0.2
+: jeho adresa, např. 10.9.0.2
+= default 22
+: výchozí 22
+= Account
+: Účet
+= the account on the computer that may only forward ports
+: účet na počítači, který smí jen přesměrovávat porty
+= The computer's host key
+: Klíč hostitele počítače
+= pinned: the line “ssh-ed25519 AAAA…” of the computer's own key — no other key is accepted
+: pevně daný: řádek „ssh-ed25519 AAAA…“ vlastního klíče počítače — žádný jiný klíč se nepřijme
+= Forwards
+: Přesměrování
+= one per line: name, the computer's address:port, this phone's address:port
+: jedno na řádek: název, adresa:port počítače, adresa:port tohoto telefonu
+= Example: “ssh 127.0.0.1:2222 127.0.0.1:8022” — the computer listens on its own port 2222, and what connects there reaches port 8022 of this phone.
+: Příklad: „ssh 127.0.0.1:2222 127.0.0.1:8022“ — počítač naslouchá na svém portu 2222 a co se tam připojí, dostane se na port 8022 tohoto telefonu.
+= The name is what the status and the session notes call the forward.
+: Pod tímto názvem uvádějí přesměrování stav a záznamy relací.
+= If the computer refuses one forward, the tunnel is not kept: it is dialled again.
+: Odmítne-li počítač jediné přesměrování, tunel se neudrží: vytočí se znovu.
+= Store the answer in
+: Uložit odpověď do
+= variable (default: tunnel)
+: proměnná (výchozí: tunnel)
+= Close SSH Tunnel
+: Zavřít tunel SSH
+= Close the tunnel. It stays closed, also after a restart of the phone, until Open SSH Tunnel runs again
+: Zavře tunel. Zůstane zavřený, i po restartu telefonu, dokud se znovu nespustí „Otevřít tunel SSH“
+= Redial SSH Tunnel
+: Znovu vytočit tunel SSH
+= Dial again at once instead of waiting — for a change of network. A tunnel that is up is left alone, and a closed one stays closed
+: Vytočí hned znovu místo čekání — při změně sítě. Tunel, který je nahoře, se nechá být, a zavřený zůstane zavřený
+= SSH Tunnel Status
+: Stav tunelu SSH
+= The state of the tunnel as lines: wanted (yes / no), tunnel (up / dialling / down), since, until (when a tunnel opened for a while closes itself), to, and for every forward whether its port on this phone answers (local name: up / down)
+: Stav tunelu v řádcích: wanted (yes / no), tunnel (up / dialling / down), since, until (kdy se sám zavře tunel otevřený na určitou dobu), to a pro každé přesměrování, zda odpovídá jeho port na tomto telefonu (místní název: up / down)
+= Try the phone's ports
+: Vyzkoušet porty telefonu
+= default on — connects to each forward's port on this phone to see whether anything answers there
+: výchozí zapnuto — připojí se k portu každého přesměrování na tomto telefonu, aby zjistil, zda tam něco odpovídá
+= Lines of the trace
+: Řádky průběhu
+= default 0 — that many last lines of what the tunnel did follow after a line “---”
+: výchozí 0 — tolik posledních řádků toho, co tunel dělal, následuje za řádkem „---“
+= SSH Tunnel Key
+: Klíč tunelu SSH
+= This phone's public key for the tunnel, as a line for the computer's authorized keys. The key is made on first use, and its private half never leaves the app
+: Veřejný klíč tohoto telefonu pro tunel jako řádek pro autorizované klíče počítače. Klíč se vytvoří při prvním použití a jeho soukromá část nikdy neopustí aplikaci
+= the name at the end of the line (default: jiyusagyoban-tunnel)
+: název na konci řádku (výchozí: jiyusagyoban-tunnel)
+= Store the key in
+: Uložit klíč do
+= variable (default: tunnel_key)
+: proměnná (výchozí: tunnel_key)
+= Store the fingerprint in
+: Uložit otisk do
+= variable — “SHA256:…”, as ssh-keygen prints it
+: proměnná — „SHA256:…“, jak ho vypisuje ssh-keygen
+= SSH Tunnel Sessions
+: Relace tunelu SSH
+= What came through the tunnel, from the notes the app keeps: one line per connection
+: Co prošlo tunelem, podle záznamů, které aplikace vede: jeden řádek na připojení
+= default: list
+: výchozí: list
+= list: one line per connection, newest first — when it began, the forward's name, how long it lasted. “…” = still open, “?” = the tunnel went down and the end is not known.
+: list: jeden řádek na připojení, nejnovější první — kdy začalo, název přesměrování, jak dlouho trvalo. „…“ = stále otevřené, „?“ = tunel spadl a konec není znám.
+= watch: a line “LAST=” with the time of the last note, a line “N=” with the number of connections opened after “Since” and inside the hours, then those connections.
+: watch: řádek „LAST=“ s časem posledního záznamu, řádek „N=“ s počtem připojení otevřených po „Od“ a v rámci hodin, pak tato připojení.
+= Since
+: Od
+= watch: epoch seconds — only connections opened after it count
+: watch: sekundy epochy — počítají se jen připojení otevřená po tomto okamžiku
+= Hours from
+: Hodiny od
+= watch: HH:mm
+: watch: HH:mm
+= Hours to
+: Hodiny do
+= watch: HH:mm — may be past midnight
+: watch: HH:mm — může být po půlnoci
+= At most
+: Nejvýše
+= lines (default: list 40, watch 12)
+: řádků (výchozí: list 40, watch 12)
+= variable (default: tunnel_sessions)
+: proměnná (výchozí: tunnel_sessions)
+= Close after (minutes)
+: Zavřít po (minutách)
+= blank or 0 = no end: the tunnel stays until Close SSH Tunnel runs
+: prázdné nebo 0 = bez konce: tunel zůstane, dokud se nespustí „Zavřít tunel SSH“
+= With a number the app closes the tunnel itself when that time is over, and does not open it again.
+: S číslem aplikace po uplynutí té doby tunel sama zavře a znovu ho neotevře.
+= Inside that time the tunnel still returns after a restart of the app.
+: Během té doby se tunel po restartu aplikace stále obnoví.
+= Running the action again moves the end and leaves a tunnel that is up alone.
+: Opětovné spuštění akce posune konec a tunel, který je nahoře, nechá být.
+= Not after a reboot
+: Ne po restartu
+= after a restart of the phone the tunnel is not opened again
+: po restartu telefonu se tunel znovu neotevře
+= Information Dialog
+: Informační dialog
+= Show a message that stays until OK is pressed, without making the task wait. Messages under the same key that have not been dismissed yet are shown together, the newest first
+: Zobrazí zprávu, která zůstane, dokud nestisknete OK, aniž by úloha čekala. Zprávy se stejným klíčem, které ještě nebyly zavřeny, se zobrazí společně, nejnovější první
+= Key
+: Klíč
+= default: info — messages with the same key share one dialog
+: výchozí: info — zprávy se stejným klíčem sdílejí jeden dialog
+= While the dialog of a key is still open, a new message joins it instead of opening a second dialog.
+: Dokud je dialog klíče ještě otevřený, nová zpráva se k němu připojí, místo aby otevřela druhý dialog.
+= OK dismisses every message of that key at once.
+: OK zavře všechny zprávy daného klíče najednou.
+= Only OK closes the dialog — a tap beside it and the back key do nothing.
+: Dialog zavře jen OK — klepnutí vedle něj ani klávesa Zpět nic nedělají.
+= formatted text: ## section, - bullet, ::: title … ::: box, **bold**, a back-quoted span is literal. Blank = show again what is waiting under the key
+: formátovaný text: ## oddíl, - odrážka, ::: nadpis … ::: rámeček, **tučně**, úsek ve zpětných apostrofech se zobrazí doslova. Prázdné = znovu zobrazit, co pod klíčem čeká
+= delete (red) / connect (green) / message (blue) / contact (light blue) / share (orange) / block (rose) / view (accent), or #RRGGBB. Blank = the dialog's icon colour
+: delete (červená) / connect (zelená) / message (modrá) / contact (světle modrá) / share (oranžová) / block (růžová) / view (zvýrazňující barva), nebo #RRGGBB. Prázdné = barva ikony dialogu
+= Store the number of messages in
+: Uložit počet zpráv do
+= variable (optional) — how many messages the dialog holds now
+: proměnná (volitelné) — kolik zpráv dialog právě obsahuje
+= blank = plain lines, for a task to match on. box = formatted text in titled boxes for a dialog, in the phone's language
+: prázdné = prosté řádky, aby je úloha mohla porovnávat. box = formátovaný text v rámečcích s nadpisy pro dialog, v jazyce telefonu
+= Only since the tunnel was opened
+: Jen od otevření tunelu
+= list: only what came through since the tunnel was last opened — also right after it was closed. The tunnel's own up and down lines are left out
+: list: jen to, co prošlo od posledního otevření tunelu — i hned po jeho zavření. Vlastní řádky up a down tunelu se vynechají
+= list: blank = plain lines. box = one titled box for a dialog, in the phone's language
+: list: prázdné = prosté řádky. box = jeden rámeček s nadpisem pro dialog, v jazyce telefonu
+= tunnel|Tunnel
+: Tunel
+= tunnel|Wanted
+: Udržovat otevřený
+= tunnel|yes
+: ano
+= tunnel|no
+: ne
+= tunnel|State
+: Stav
+= tunnel|up
+: připojen
+= tunnel|dialling
+: vytáčí se
+= tunnel|down
+: odpojen
+= tunnel|Up since
+: Připojen od
+= tunnel|Open until
+: Otevřen do
+= tunnel|To
+: Cíl
+= tunnel|never opened
+: dosud neotevřen
+= tunnel|Ports on this phone
+: Porty na tomto telefonu
+= tunnel|answers
+: odpovídá
+= tunnel|no answer
+: neodpovídá
+= tunnel|Sessions
+: Relace
+= tunnel|Nothing came through.
+: Nic neprošlo.
+= tunnel|Last steps
+: Poslední kroky
+= a large icon above the title: power / reboot / screen / warning / delete / lock / question / info / tunnel / key / root / phone / signal / sessions / state. Blank = none
+: velká ikona nad názvem: power / reboot / screen / warning / delete / lock / question / info / tunnel / key / root / phone / signal / sessions / state. Prázdné = žádná
+= Icon beside the title
+: Ikona vedle názvu
+= the icon stands before the title, on its line, instead of large above it
+: ikona stojí před názvem na jeho řádku, místo aby byla velká nad ním
+= the icon before the title: tunnel / key / root / phone / signal / sessions / state / lock / warning / info / power / reboot / screen / delete / question. Blank = none
+: ikona před názvem: tunnel / key / root / phone / signal / sessions / state / lock / warning / info / power / reboot / screen / delete / question. Prázdné = žádná
+= Busy Dialog — Show
+: Dialog čekání — zobrazit
+= Show a small dialog with a turning wheel while the task works and has nothing to show yet. The task goes on at once; Busy Dialog — Hide takes it down. It takes no touches and always goes away by itself after the time given
+: Zobrazí malý dialog s točícím se kolečkem, zatímco úloha pracuje a ještě nemá co ukázat. Úloha pokračuje hned dál; „Dialog čekání — skrýt“ ho odstraní. Nepřijímá dotyky a po zadané době vždy sám zmizí
+= default: busy — Hide names the same key
+: výchozí: busy — „skrýt“ uvádí stejný klíč
+= what the task is doing now, e.g. Checking the connection…
+: co úloha právě dělá, např. Kontrola připojení…
+= Seconds until it goes away by itself
+: Sekundy, než sám zmizí
+= default 60, at most 600 — so that a task that stopped half-way leaves no dialog behind
+: výchozí 60, nejvýše 600 — aby úloha zastavená v půli nezanechala dialog
+= Busy Dialog — Hide
+: Dialog čekání — skrýt
+= Take the busy dialog down. Put it on every path the task can end by — the good one and each failure
+: Odstraní dialog čekání. Umístěte tuto akci na každou cestu, kterou může úloha skončit — tu úspěšnou i každé selhání
+= the key given to Show. Blank = every busy dialog
+: klíč zadaný při zobrazení. Prázdné = všechny dialogy čekání
+= Transfer Dialog — Show
+: Dialog přenosu — zobrazit
+= Show a dialog for a transfer: what is being moved, a bar, how much of how much, the speed and the time left. The task goes on at once and reports the bytes done with Transfer Dialog — Update; percentage, speed and time left are worked out from those reports. The dialog is nearly as large as the screen and lists every file with its own progress; “Continue in the background” takes it away and leaves a notification, and a tap on that brings it back — the transfer goes on either way
+: Zobrazí dialog pro přenos: co se přenáší, ukazatel, kolik z kolika, rychlost a zbývající čas. Úloha pokračuje hned dál a hlásí přenesené bajty akcí „Dialog přenosu — aktualizovat“; procenta, rychlost a zbývající čas se z těchto hlášení dopočítají. Dialog je skoro velký jako obrazovka a vypisuje každý soubor s vlastním průběhem; „Pokračovat na pozadí“ ho odstraní a ponechá oznámení, klepnutím na něj se vrátí — přenos pokračuje v obou případech
+= default: transfer — Update and Hide name the same key
+: výchozí: transfer — „aktualizovat“ a „skrýt“ uvádějí stejný klíč
+= e.g. Send to PC
+: např. Odeslat do PC
+= What is transferred
+: Co se přenáší
+= a file name, or “3 files”. Blank = taken from Files
+: název souboru, nebo „3 soubory“. Prázdné = převezme se ze Souborů
+= one name per line. With more than one, each gets its own line of progress under the overall one
+: jeden název na řádek. Je-li jich víc, každý dostane pod celkovým průběhem vlastní řádek průběhu
+= Files
+: Soubory
+= File sizes
+: Velikosti souborů
+= their sizes in bytes, comma-separated, in the order of Files
+: jejich velikosti v bajtech, oddělené čárkou, v pořadí Souborů
+= Bytes done per file
+: Přenesené bajty po souborech
+= comma-separated, in the order of Files — which file is done, which is in flight
+: oddělené čárkou, v pořadí Souborů — který soubor je hotový, který se právě přenáší
+= Bytes in all
+: Bajty celkem
+= blank or 0 when not known — the bar then runs to and fro
+: prázdné nebo 0, když není známo — ukazatel pak běhá sem a tam
+= set to 1 when Cancel is pressed; the task looks at it between reports and stops the transfer. Blank = no button
+: nastaví se na 1 po stisknutí Zrušit; úloha ji mezi hlášeními kontroluje a přenos zastaví. Prázdné = bez tlačítka
+= counted from the last update. Default 60, at most 600 — so that a task that stopped half-way leaves no dialog behind
+: počítáno od poslední aktualizace. Výchozí 60, nejvýše 600 — aby úloha zastavená v půli nezanechala dialog
+= Transfer Dialog — Update
+: Dialog přenosu — aktualizovat
+= Report how far the transfer is: the bytes done by now. The dialog shows them against the total, with percentage, speed and time left. Nothing happens when no dialog is up
+: Nahlásí, jak daleko přenos je: dosud přenesené bajty. Dialog je ukáže vůči celku s procenty, rychlostí a zbývajícím časem. Když žádný dialog není zobrazen, nic se nestane
+= the key given to Show
+: klíč zadaný při zobrazení
+= as measured — e.g. the size of the file at its destination
+: jak bylo změřeno — např. velikost souboru v cíli
+= only when it became known, or changed, after Show
+: jen když se po zobrazení zjistilo nebo změnilo
+= only to change it, e.g. to the next file's name
+: jen pro změnu, např. na název dalšího souboru
+= Note line
+: Řádek poznámky
+= an extra line under the figures, e.g. directly over the Wi-Fi
+: řádek navíc pod čísly, např. přímo přes Wi-Fi
+= Transfer Dialog — Hide
+: Dialog přenosu — skrýt
+= Take the transfer dialog down. Put it on every path the task can end by — the good one, each failure, and the cancelled one
+: Odstraní dialog přenosu. Umístěte tuto akci na každou cestu, kterou může úloha skončit — tu úspěšnou, každé selhání i zrušení
+= the key given to Show. Blank = every transfer dialog
+: klíč zadaný při zobrazení. Prázdné = všechny dialogy přenosu

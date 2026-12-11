@@ -1,0 +1,553 @@
+# 12_core — engine code: core/capabilities … core/engine
+
+# CapabilityState.kt
+= Needs the accessibility service enabled in System Settings.
+: Vyžaduje zapnutou službu přístupnosti v nastavení systému.
+= Needs Shizuku installed and running.
+: Vyžaduje nainstalované a spuštěné Shizuku.
+= Needs the Modify system settings permission.
+: Vyžaduje oprávnění „Úprava nastavení systému“.
+= Needs the display-over-other-apps permission.
+: Vyžaduje oprávnění „Zobrazení přes ostatní aplikace“.
+= Needs notification permission.
+: Vyžaduje oprávnění k oznámením.
+= Needs notification access.
+: Vyžaduje přístup k oznámením.
+= Needs Do Not Disturb access.
+: Vyžaduje přístup k režimu Nerušit.
+= Needs All files access to read files outside the app (e.g. tones in shared storage).
+: Ke čtení souborů mimo aplikaci (např. tónů ve sdíleném úložišti) vyžaduje přístup ke všem souborům.
+= Needs Device admin enabled.
+: Vyžaduje zapnutého správce zařízení.
+= Needs the Microphone permission.
+: Vyžaduje oprávnění Mikrofon.
+= Needs the Location permission.
+: Vyžaduje oprávnění Poloha.
+= Needs the Nearby devices (Bluetooth) permission.
+: Vyžaduje oprávnění Zařízení v okolí (Bluetooth).
+= Accessibility enabled
+: Přístupnost zapnuta
+= Accessibility off
+: Přístupnost vypnuta
+= Shizuku detected
+: Shizuku zjištěno
+= Runs through root
+: Běží přes root
+= Shizuku not installed
+: Shizuku není nainstalováno
+= Modify settings allowed
+: Úprava nastavení povolena
+= Modify settings off
+: Úprava nastavení vypnuta
+= Display over apps allowed
+: Zobrazení přes aplikace povoleno
+= Display over apps off
+: Zobrazení přes aplikace vypnuto
+= Notifications allowed
+: Oznámení povolena
+= Notifications off
+: Oznámení vypnuta
+= Notification access on
+: Přístup k oznámením zapnut
+= Notification access off
+: Přístup k oznámením vypnut
+= Do Not Disturb access on
+: Přístup k režimu Nerušit zapnut
+= Do Not Disturb access off
+: Přístup k režimu Nerušit vypnut
+= All files access on
+: Přístup ke všem souborům zapnut
+= All files access off
+: Přístup ke všem souborům vypnut
+= Device admin on
+: Správce zařízení zapnut
+= Device admin off
+: Správce zařízení vypnut
+= Microphone allowed
+: Mikrofon povolen
+= Microphone off
+: Mikrofon vypnut
+= Location allowed
+: Poloha povolena
+= Location off
+: Poloha vypnuta
+= Bluetooth allowed
+: Bluetooth povolen
+= Bluetooth off
+: Bluetooth vypnut
+= Open settings
+: Otevřít nastavení
+= Enable accessibility
+: Zapnout přístupnost
+= Set up Shizuku
+: Nastavit Shizuku
+= Allow modify settings
+: Povolit úpravu nastavení
+= Allow display over apps
+: Povolit zobrazení přes aplikace
+= Enable notification access
+: Zapnout přístup k oznámením
+= Grant Do Not Disturb access
+: Udělit přístup k režimu Nerušit
+= Grant notification access
+: Udělit přístup k oznámením
+= Grant All files access
+: Udělit přístup ke všem souborům
+= Enable device admin
+: Zapnout správce zařízení
+= Grant microphone
+: Povolit mikrofon
+= Grant location
+: Povolit polohu
+= Grant Bluetooth
+: Povolit Bluetooth
+= Accessibility
+: Přístupnost
+= Shizuku
+: Shizuku
+= Modify system settings
+: Úprava nastavení systému
+= Display over other apps
+: Zobrazení přes ostatní aplikace
+= Notifications
+: Oznámení
+= Notification access
+: Přístup k oznámením
+= Do Not Disturb access
+: Přístup k režimu Nerušit
+= All files access
+: Přístup ke všem souborům
+= Device admin
+: Správce zařízení
+= Microphone
+: Mikrofon
+= Location
+: Poloha
+= Bluetooth
+: Bluetooth
+= It IS switched on in System Settings — but Android is not running it. That happens when the service is killed and the system marks it crashed; it will not start again on its own.\n\nFix: open Accessibility settings below, turn 白い熊 自由作業盤 OFF and then ON again.
+: V nastavení systému JE zapnutá — ale Android ji nespouští. To se stane, když je služba ukončena a systém ji označí jako spadlou; sama se znovu nespustí.\n\nŘešení: níže otevřete nastavení přístupnosti, 白い熊 自由作業盤 VYPNĚTE a pak znovu zapněte.
+
+# DialogActivity.kt
+= That place has no path on the phone's storage
+: Toto místo nemá v úložišti telefonu žádnou cestu
+= OK
+: OK
+= Cancel
+: Zrušit
+= No settings page for %1$s
+: Pro %1$s neexistuje stránka nastavení
+= Couldn't open %1$s settings
+: Nastavení %1$s se nepodařilo otevřít
+= Open %1$s settings
+: Otevřít nastavení %1$s
+
+# TaskRunner.kt — the permission-block dialog
+= Unfiled
+: Nezařazené
+= • %1$s — needed by: %2$s
+: • %1$s — potřebuje: %2$s
+= Grant it below, then run again.
+: Udělte ho níže a spusťte znovu.
+= Can't run “%1$s” (project “%2$s”).\n\nMissing permission(s):\n%3$s\n\n%4$s
+: „%1$s“ (projekt „%2$s“) nelze spustit.\n\nChybějící oprávnění:\n%3$s\n\n%4$s
+= Permission required
+: Vyžadováno oprávnění
+
+# AutomationService.kt — the engine notification
+= 白い熊 自由作業盤 engine
+: Jádro 白い熊 自由作業盤
+= 白い熊 自由作業盤 is running
+: 白い熊 自由作業盤 běží
+= Tap to open automation status
+: Klepnutím otevřete stav automatizace
+
+# RuntimeInventory.kt
+= Engine
+: Jádro
+= Running task
+: Běžící úloha
+= Scene
+: Scéna
+= Bubble
+: Bublina
+= Panel
+: Panel
+= Automation engine
+: Automatizační jádro
+= foreground service
+: služba v popředí
+= %1$s · running %2$ss
+: %1$s · běží %2$s s
+= overlay window
+: překryvné okno
+= Scene activities
+: Aktivity scén
+= %1$s open
+: otevřeno: %1$s
+= Scene overlay service
+: Služba překryvů scén
+= freeze bubble
+: bublina zmrazení
+= flash bubble
+: bublina blikání
+= Progress panel
+: Panel průběhu
+= on screen
+: na obrazovce
+= state left behind
+: zůstal jen stav
+
+# DaySchedule.kt
+= No days selected
+: Nejsou vybrány žádné dny
+= Every day
+: Každý den
+= Weekdays
+: Pracovní dny
+= Weekends
+: Víkendy
+= MON
+: PO
+= TUE
+: ÚT
+= WED
+: ST
+= THU
+: ČT
+= FRI
+: PÁ
+= SAT
+: SO
+= SUN
+: NE
+
+# SemanticDiffStrings.kt — path segments without a string resource
+= Global
+: Globální
+= Secret
+: Tajné
+= On
+: Zapnuto
+
+# RunLogDiagnostics.kt — RunLogOutcome labels (shown by the run log screen)
+= Succeeded
+: Úspěšné
+= Failed
+: Neúspěšné
+= Skipped
+: Přeskočené
+= Held
+: Pozdrženo
+= Cancelled
+: Zrušeno
+= Interrupted
+: Přerušeno
+
+# NfcTagIntentGate.kt — State labels
+= not applicable
+: nelze použít
+= allowed
+: povoleno
+= blocked by Android's "Allow apps to read NFC tags" setting
+: blokováno nastavením Androidu „Povolit aplikacím číst štítky NFC“
+
+# ContextInspector.kt — ContextSourceStatus / ContextObservationStatus labels
+= Active
+: Aktivní
+= Waiting
+: Čeká
+= Needs setup
+: Vyžaduje přípravu
+= Missing
+: Chybí
+= Error
+: Chyba
+= Loading
+: Načítání
+= Ready
+: Připraveno
+= Stale
+: Zastaralé
+
+# ContextInspector.kt
+= Profile is disabled.
+: Profil je vypnutý.
+= No contexts are configured.
+: Nejsou nastaveny žádné kontexty.
+= All contexts currently match.
+: Všechny kontexty momentálně platí.
+= Enough contexts match for the profile's rule.
+: Platí dost kontextů na to, aby bylo splněno pravidlo profilu.
+= The profile's context rule doesn't hold.
+: Kontextové pravidlo profilu neplatí.
+= Context %1$s matches, and the rule needs it not to.
+: Kontext %1$s platí, ale pravidlo vyžaduje, aby neplatil.
+= Context %1$s matches
+: Kontext %1$s platí
+= Context %1$s is unknown
+: Kontext %1$s je neznámý
+= Context %1$s doesn't match
+: Kontext %1$s neplatí
+= not (%1$s)
+: ne (%1$s)
+= all of (%1$s)
+: všechny z (%1$s)
+= any of (%1$s)
+: kterýkoli z (%1$s)
+= not all of (%1$s)
+: ne všechny z (%1$s)
+= not any of (%1$s)
+: žádný z (%1$s)
+= Invalid context group
+: Neplatná skupina kontextů
+= Unknown source
+: Neznámý zdroj
+= none
+: nic
+= %1$s; inverted
+: %1$s; obráceno
+= Sunrise
+: Východ slunce
+= Sunset
+: Západ slunce
+= Civil
+: Občanský
+= Nautical
+: Nautický
+= Astronomical
+: Astronomický
+= %1$s dawn (sun %2$s degrees below the horizon)
+: %1$s ranní soumrak (slunce %2$s stupňů pod obzorem)
+= %1$s dusk (sun %2$s degrees below the horizon)
+: %1$s večerní soumrak (slunce %2$s stupňů pod obzorem)
+= Sun rising past %1$s degrees above the horizon
+: Vycházející slunce překračuje %1$s stupňů nad obzorem
+= Sun setting past %1$s degrees above the horizon
+: Zapadající slunce překračuje %1$s stupňů nad obzorem
+= Sun rising past %1$s degrees below the horizon
+: Vycházející slunce překračuje %1$s stupňů pod obzorem
+= Sun setting past %1$s degrees below the horizon
+: Zapadající slunce překračuje %1$s stupňů pod obzorem
+= Sun rising past the horizon
+: Vycházející slunce překračuje obzor
+= Sun setting past the horizon
+: Zapadající slunce překračuje obzor
+= No configuration
+: Bez nastavení
+= Bluetooth device nearby
+: Zařízení Bluetooth v blízkosti
+= Application
+: Aplikace
+= Time and day
+: Čas a den
+= Device state
+: Stav zařízení
+= System event
+: Systémová událost
+= Plugin condition
+: Podmínka pluginu
+= This context type is not mapped to a runtime source.
+: Tento typ kontextu není přiřazen žádnému zdroji za běhu.
+= No registered runtime source for %1$s.
+: Pro %1$s není registrován žádný zdroj za běhu.
+=  Its last value still counts until it reports again.
+:  Jeho poslední hodnota platí, dokud znovu něco nenahlásí.
+= The %1$s source stopped with an error: %2$s
+: Zdroj %1$s se zastavil s chybou: %2$s
+= %1$s needs setup before it can report values.
+: %1$s vyžaduje nastavení, než bude moci hlásit hodnoty.
+= Waiting for this plugin's first result. The latest one was for another plugin or setting.
+: Čeká se na první výsledek tohoto pluginu. Poslední výsledek patřil jinému pluginu nebo nastavení.
+= Waiting for the first %1$s event.
+: Čeká se na první událost %1$s.
+= Latest event came from %1$s, not %2$s.
+: Poslední událost přišla z %1$s, ne z %2$s.
+= Latest event does not satisfy the configuration, so the inverted event context can trigger on this pulse.
+: Poslední událost nesplňuje nastavení, takže obrácený kontext události může tímto impulsem spustit.
+= Latest event satisfies the configuration, so the inverted event context blocks this pulse.
+: Poslední událost splňuje nastavení, takže obrácený kontext události tento impuls blokuje.
+= Latest event satisfies the configuration; event contexts are one-shot pulses and can trigger again on each matching event.
+: Poslední událost splňuje nastavení; kontexty událostí jsou jednorázové impulsy a mohou spustit znovu při každé odpovídající události.
+= Latest event does not satisfy the configuration; event contexts wait for the next matching pulse.
+: Poslední událost nesplňuje nastavení; kontexty událostí čekají na další odpovídající impuls.
+= Latest value does not satisfy the configuration, so the inverted context matches.
+: Poslední hodnota nesplňuje nastavení, takže obrácený kontext platí.
+= Latest value satisfies the configuration, so the inverted context blocks the profile.
+: Poslední hodnota splňuje nastavení, takže obrácený kontext blokuje profil.
+= Latest value satisfies the configuration.
+: Poslední hodnota splňuje nastavení.
+= Latest value does not satisfy the configuration.
+: Poslední hodnota nesplňuje nastavení.
+= %1$s isn't a variable name, so this context stays off. A name starts with a letter and has only letters, digits, _ and -, like %%Sunrise.
+: %1$s není název proměnné, takže tento kontext zůstává vypnutý. Název začíná písmenem a obsahuje jen písmena, číslice, _ a -, například %%Sunrise.
+= %1$s is a local variable, which a context can't read, so this context stays off. A global has a capital letter in its name.
+: %1$s je místní proměnná, kterou kontext nemůže číst, takže tento kontext zůstává vypnutý. Globální proměnná má v názvu velké písmeno.
+= %1$s doesn't hold a time yet, so this context stays off, inverted or not.
+: %1$s zatím neobsahuje čas, takže tento kontext zůstává vypnutý, ať je obrácený, nebo ne.
+= %1$s don't hold a time yet, so this context stays off, inverted or not.
+: %1$s zatím neobsahují čas, takže tento kontext zůstává vypnutý, ať je obrácený, nebo ne.
+=  and 
+:  a
+=  Read %1$s.
+:  Přečteno %1$s.
+= %1$s as %2$s
+: %1$s jako %2$s
+
+# BluetoothNear.kt — setup gaps (shown by the context inspector)
+= This device has no Bluetooth, so Bluetooth Near has nothing to scan with.
+: Toto zařízení nemá Bluetooth, takže Bluetooth Near nemá čím vyhledávat.
+= Open Setup and grant Nearby Bluetooth scan before using Bluetooth Near.
+: Otevřete Přípravu a před použitím Bluetooth Near udělte oprávnění k vyhledávání Bluetooth v okolí.
+= Turn Bluetooth on to use Bluetooth Near.
+: Chcete-li používat Bluetooth Near, zapněte Bluetooth.
+= Turn location on. Android 11 and older need it to scan for Bluetooth devices.
+: Zapněte polohu. Android 11 a starší ji potřebuje k vyhledávání zařízení Bluetooth.
+
+# StateSensorEvents.kt — setup markers (shown by the context inspector)
+= Open Setup to review orientation sensor support; Android did not expose a sensor service on this device.
+: Otevřete Přípravu a zkontrolujte podporu senzoru orientace; Android na tomto zařízení neposkytl službu senzorů.
+= Open Setup to review orientation sensor support; this device has no gravity or accelerometer sensor.
+: Otevřete Přípravu a zkontrolujte podporu senzoru orientace; toto zařízení nemá senzor gravitace ani akcelerometr.
+= Open Setup to review orientation sensor support; Android could not register the available sensor.
+: Otevřete Přípravu a zkontrolujte podporu senzoru orientace; Android nemohl zaregistrovat dostupný senzor.
+= Open Setup to review proximity sensor support; Android did not expose a sensor service on this device.
+: Otevřete Přípravu a zkontrolujte podporu senzoru přiblížení; Android na tomto zařízení neposkytl službu senzorů.
+= Open Setup to review proximity sensor support; this device has no proximity sensor.
+: Otevřete Přípravu a zkontrolujte podporu senzoru přiblížení; toto zařízení nemá senzor přiblížení.
+= Open Setup to review proximity sensor support; Android could not register the available sensor.
+: Otevřete Přípravu a zkontrolujte podporu senzoru přiblížení; Android nemohl zaregistrovat dostupný senzor.
+= Open Setup and grant Physical activity permission before using Activity context values.
+: Otevřete Přípravu a před použitím hodnot kontextu Aktivita udělte oprávnění Fyzická aktivita.
+= Open Setup to review activity sensor support; Android did not expose a sensor service on this device.
+: Otevřete Přípravu a zkontrolujte podporu senzoru aktivity; Android na tomto zařízení neposkytl službu senzorů.
+= Open Setup to review activity sensor support; this device has no step detector or accelerometer.
+: Otevřete Přípravu a zkontrolujte podporu senzoru aktivity; toto zařízení nemá detektor kroků ani akcelerometr.
+= Open Setup to review activity sensor support; Android could not register the available sensor.
+: Otevřete Přípravu a zkontrolujte podporu senzoru aktivity; Android nemohl zaregistrovat dostupný senzor.
+= Open Setup and grant Foreground location permission before using Speed context values.
+: Otevřete Přípravu a před použitím hodnot kontextu Rychlost udělte oprávnění k poloze v popředí.
+= Open Setup to review speed context support; Android did not expose a location service on this device.
+: Otevřete Přípravu a zkontrolujte podporu kontextu rychlosti; Android na tomto zařízení neposkytl službu polohy.
+= Open Setup and enable a GPS or network location provider before using Speed context values.
+: Otevřete Přípravu a před použitím hodnot kontextu Rychlost zapněte poskytovatele polohy GPS nebo sítě.
+= Open Setup to review speed context support; Android could not register a location provider.
+: Otevřete Přípravu a zkontrolujte podporu kontextu rychlosti; Android nemohl zaregistrovat poskytovatele polohy.
+= Open Setup to grant Phone permission; this device did not expose network roaming state.
+: Otevřete Přípravu a udělte oprávnění Telefon; toto zařízení neposkytlo stav roamingu v síti.
+= Open Setup and grant Phone permission before using Roaming context values.
+: Otevřete Přípravu a před použitím hodnot kontextu Roaming udělte oprávnění Telefon.
+= Open Setup to review phone-state support; this device has no telephony service.
+: Otevřete Přípravu a zkontrolujte podporu stavu telefonu; toto zařízení nemá telefonní službu.
+= Open Setup to grant Phone permission; this device did not expose call state.
+: Otevřete Přípravu a udělte oprávnění Telefon; toto zařízení neposkytlo stav hovoru.
+= Open Setup and grant Phone permission before using Phone call state values.
+: Otevřete Přípravu a před použitím hodnot stavu telefonního hovoru udělte oprávnění Telefon.
+= Open Setup to review tethering support; Android could not register its tethering state callback.
+: Otevřete Přípravu a zkontrolujte podporu tetheringu; Android nemohl zaregistrovat zpětné volání stavu tetheringu.
+= Open Setup to review tethering support; Android did not expose a tethering service.
+: Otevřete Přípravu a zkontrolujte podporu tetheringu; Android neposkytl službu tetheringu.
+
+# SyntheticTriggerSimulation.kt
+= No cooldown is currently blocking this profile.
+: Tento profil momentálně neblokuje žádná prodleva.
+= Admission budget is available (preview only).
+: Rozpočet pro přijetí je k dispozici (jen náhled).
+= Pinned event override
+: Přepsání připnutou událostí
+= The pinned event
+: Připnutá událost
+= The synthetic event
+: Simulovaná událost
+= %1$s has no value for this context, so the inverted context stays off.
+: %1$s nemá pro tento kontext žádnou hodnotu, takže obrácený kontext zůstává vypnutý.
+= %1$s has no value for this context, so it counts as unknown and can't turn the profile on, even under a NOT.
+: %1$s nemá pro tento kontext žádnou hodnotu, takže se počítá jako neznámý a nemůže profil zapnout, ani pod NOT.
+= %1$s fails the raw predicate, so inversion passes it.
+: %1$s nesplňuje původní predikát, takže ho obrácení propustí.
+= %1$s satisfies the raw predicate, so inversion blocks it.
+: %1$s splňuje původní predikát, takže ho obrácení zablokuje.
+= %1$s satisfies this predicate.
+: %1$s splňuje tento predikát.
+= %1$s does not satisfy this predicate.
+: %1$s nesplňuje tento predikát.
+= Context %1$s blocks the profile: %2$s
+: Kontext %1$s blokuje profil: %2$s
+= The configured context expression is invalid or did not match.
+: Nastavený výraz kontextu je neplatný nebo neplatil.
+= All context predicates pass; the %1$ss activation/deactivation grace period still applies.
+: Všechny predikáty kontextu prošly; ochranná lhůta %1$s s pro zapnutí/vypnutí stále platí.
+= All context predicates pass the configured context logic.
+: Všechny predikáty kontextu prošly nastavenou logikou kontextu.
+= Foreground package and component
+: Balíček aplikace a komponenta v popředí
+= Application context has no configured package.
+: Kontext aplikace nemá nastavený balíček aplikace.
+= Midpoint of the configured time window
+: Střed nastaveného časového okna
+= Midpoint of the time window, taking %1$s
+: Střed časového okna, při %1$s
+= Time context needs both a start and end time.
+: Kontext času potřebuje začátek i konec.
+= Time context contains an invalid clock value.
+: Kontext času obsahuje neplatnou hodnotu času.
+= First configured day token
+: První nastavený den
+= Day context has no valid configured day.
+: Kontext dne nemá žádný platný nastavený den.
+= Location context needs latitude, longitude, and radius.
+: Kontext polohy potřebuje zeměpisnou šířku, délku a poloměr.
+= Location context contains an out-of-range coordinate.
+: Kontext polohy obsahuje souřadnici mimo rozsah.
+= Location radius cannot be negative.
+: Poloměr polohy nemůže být záporný.
+= Location accuracy must be a non-negative number.
+: Přesnost polohy musí být nezáporné číslo.
+= Location dwell cannot be negative.
+: Doba setrvání v poloze nemůže být záporná.
+= Point outside the configured geofence
+: Bod mimo nastavenou geografickou zónu
+= Point at the geofence center
+: Bod ve středu geografické zóny
+= State context needs a key, operator, and value predicate.
+: Kontext stavu potřebuje klíč, operátor a predikát hodnoty.
+= No made-up network name matches this Wi-Fi name pattern, so it needs a real network to try.
+: Vzoru názvu Wi-Fi neodpovídá žádný vymyšlený název sítě, takže k vyzkoušení potřebuje skutečnou síť.
+= State context uses an unsupported comparison operator.
+: Kontext stavu používá nepodporovaný operátor porovnání.
+= Numeric state comparisons need a numeric threshold.
+: Číselná porovnání stavu potřebují číselný práh.
+= State value satisfying the configured predicate
+: Hodnota stavu splňující nastavený predikát
+= Event context needs an event name or a filter.
+: Kontext události potřebuje název události nebo filtr.
+= Event before-window must be a number of minutes.
+: Okno události předem musí být počet minut.
+= No made-up text matches this notification's title or text pattern, so it needs a real notification to try.
+: Vzoru názvu nebo textu tohoto oznámení neodpovídá žádný vymyšlený text, takže k vyzkoušení potřebuje skutečné oznámení.
+= Event payload populated from the configured filters
+: Obsah události vyplněný z nastavených filtrů
+= Sun event needs valid latitude and longitude.
+: Událost slunce potřebuje platnou zeměpisnou šířku a délku.
+= Sun event coordinates are out of range.
+: Souřadnice události slunce jsou mimo rozsah.
+= Sun elevation must be civil, nautical, astronomical, or degrees from -90 to 90, not '%1$s'.
+: Výška slunce musí být civil, nautical, astronomical nebo stupně od -90 do 90, ne „%1$s“.
+= The configured sun event is unavailable at these coordinates.
+: Nastavená událost slunce na těchto souřadnicích nenastává.
+= Sun event offset must be numeric.
+: Posun události slunce musí být číslo.
+= Sun event window must be numeric.
+: Okno události slunce musí být číslo.
+= Sun tick at the configured %1$s window
+: Tik slunce v nastaveném okně %1$s
+= Satisfied plugin condition result
+: Splněný výsledek podmínky pluginu
+= Plugin context has no configured package.
+: Kontext pluginu nemá nastavený balíček aplikace.
+
+# WorkspaceHealth.kt
+= %1$s: unsupported
+: %1$s: nepodporováno
+= %1$s: needs %2$s
+: %1$s: vyžaduje %2$s
