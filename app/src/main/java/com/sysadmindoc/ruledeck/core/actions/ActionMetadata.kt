@@ -493,9 +493,11 @@ fun registerActionMetadata() {
             category = "Tasks",
             fields = listOf(
                 ActionField("project", "Project name", required = true),
-                ActionField("dir", "Directory to write into", required = true, hint = "e.g. the variable a Pick Directory action filled", pathPicker = true),
-                ActionField("basename", "File name stem", hint = "the file is <stem>_<yyyy-MM-dd_HH-mm-ss>.json. Default: the project name"),
-                ActionField("store", "Result variable", hint = "gets the file's path; %<name>_tasks / _profiles / _scenes get the counts. Default 'export_path'"),
+                ActionField("dir", "Directory to write into", hint = "e.g. the variable a Pick Directory action filled. Blank = the directory chosen last", pathPicker = true),
+                ActionField("language", "Export in another language", hint = "e.g. cs — the project is exported as its variable %Export_<language> says: new names, the texts of that language, nothing private; a note is written beside the file. Blank = exported as it is"),
+                ActionField("step_notes", "Step notes in another language", hint = "blank = step labels and comment steps are left out of an export in another language; keep = they stay"),
+                ActionField("basename", "File name stem", hint = "the file is <stem>_<yyyy-MM-dd_HH-mm-ss>.json. Default: the project name. Not used with a language"),
+                ActionField("store", "Result variable", hint = "gets the file's path; %<name>_tasks / _profiles / _scenes get the counts. With a language also %<name>_note, %<name>_report and %<name>_removed. Default 'export_path'"),
             )
         )
     )
@@ -1422,7 +1424,7 @@ fun registerActionMetadata() {
                 ActionField("ids", "sequence_data stream ids", FieldType.TEXT, hint = "comma-separated. Default 700004,700013,700021 — the three Huawei Health was captured asking for"),
                 ActionField("min_gap_min", "Leave between pulls (minutes)", FieldType.NUMBER, hint = "default 10; 0 disables. The Band 11 Pro's file channel degraded under repeated use — a pull six minutes after two large ones returned 8 blocks where a rested one returned 60 — so a pull inside the window is refused with the time remaining rather than attempted"),
                 ActionField("force", "Ignore the gap", FieldType.CHECKBOX, hint = "pull now regardless. The window is a judgement from one morning's evidence, not a measurement, so it must never be a wall"),
-                ActionField("out", "Write the files to", FieldType.TEXT, hint = "a directory. Default /sdcard/tmp"),
+                ActionField("out", "Write the files to", FieldType.TEXT, hint = "a directory. Blank = the diagnostics directory chosen for 健康"),
                 ActionField("address", "Watch address", FieldType.TEXT, hint = "blank = the watch's known address"),
                 ActionField("prefix", "Variable prefix", FieldType.TEXT, hint = "default HUAWEI_ — writes <prefix>Files and <prefix>Summary"),
                 ActionField("store", "Store the result in", FieldType.TEXT, hint = "a variable name to receive the per-file summary"),
@@ -1453,7 +1455,7 @@ fun registerActionMetadata() {
             description = "Push a captured watch face onto the watch. Faces are captured from Huawei Health's own upload — Health downloads them encrypted, decrypts, uploads and deletes, so the file that goes over the air exists nowhere on disk. This installs faces you already own, letting you rotate between them without re-pairing to the other phone; it cannot obtain new ones. The device verifies a SHA-256, so a truncated file is refused rather than installed broken",
             category = "Health",
             fields = listOf(
-                ActionField("file", "Face file", FieldType.TEXT, hint = "path to a captured face, e.g. /sdcard/〇/faces/7185695173_2.1.1.bin"),
+                ActionField("file", "Face file", FieldType.TEXT, hint = "path to a captured face, e.g. /sdcard/Download/7185695173_2.1.1.bin"),
                 ActionField("browse", "Or browse a directory", FieldType.TEXT, hint = "a directory of face ZIPs — opens the picker instead of installing. Blank = install the file above"),
                 ActionField("remove", "Remove only", FieldType.TEXT, hint = "<assetId>_<version> to delete from the watch, installing nothing. Making room is its own job — everything else here needs a face to send"),
                 ActionField("evict", "Remove first", FieldType.TEXT, hint = "<assetId>_<version> to delete from the watch before installing, in the same session. Needed when the watch is full, and when reinstalling a face it already holds — otherwise the install is short-circuited to an activate and no bytes move"),
@@ -1823,7 +1825,7 @@ fun registerActionMetadata() {
             category = "Health",
             fields = listOf(
                 ActionField("address", "Watch address", FieldType.TEXT, hint = "blank = the watch's known address"),
-                ActionField("out", "Write the report to", FieldType.TEXT, hint = "blank = /sdcard/tmp/huawei-probe_<millis>.txt. The path is also left in %HUAWEI_ProbeFile"),
+                ActionField("out", "Write the report to", FieldType.TEXT, hint = "blank = huawei-probe_<millis>.txt in the diagnostics directory chosen for 健康. The path is also left in %HUAWEI_ProbeFile"),
                 ActionField("store", "Store the path in", FieldType.TEXT, hint = "a variable name to receive the report's path, or the reason it failed"),
                 ActionField("full", "Full capability census", FieldType.CHECKBOX, hint = "default off. Asks the device about EVERY service id 0x01-0xFF, every command of each supported service and the expand bitmap — reads only, the same three questions Health asks on every connect — then stops. Saved per device and written beside the report as <out>_capabilities.json. For a new device (the Watch D3): the ordinary census only asks about the Band's 46 services"),
                 ActionField("sweep", "Also probe unknown commands", FieldType.CHECKBOX, hint = "default off. Sends a count-shaped payload to fitness commands whose meaning is unknown — on the Band 11 Pro five of them ACCEPTED it and returned nothing, so this may set something on the watch. Only turn it on deliberately"),

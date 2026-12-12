@@ -23,7 +23,7 @@ import androidx.core.content.edit
  * file channel was last used, what it said it supports — is kept per Bluetooth address, so a second
  * device can be paired without destroying the first one's bind. Every such function takes a `device`
  * address, defaulting to the ACTIVE one ([address]). The Band 11 Pro's values stay where they always
- * were, in the original prefs file ([BAND_ADDRESS]); any other device gets its own file. The
+ * were, in the original prefs file ([LEGACY_PREFS_ADDRESS]); any other device gets its own file. The
  * window/sync preferences (language, overlap, lookback, timeout, the 地図 token) are not per device.
  */
 object HuaweiSettings {
@@ -50,14 +50,16 @@ object HuaweiSettings {
     private const val KEY_CAPABILITIES = "capabilities"
 
     /**
-     * 白い熊's Band 11 Pro. A **public** address, unlike the Hume band's random one — so it survives
-     * a factory reset, and the key derivation that depends on it stays stable. Its settings live in
-     * the original prefs file; it is the active device until another one is chosen with [setAddress].
+     * The address whose settings live in the ORIGINAL prefs file — the first device this app ever
+     * talked to, before settings were kept per device (2026-10-17). It is a file key and nothing
+     * else: it selects which file [devicePrefs] opens for that one address.
+     *
+     * It is NOT a default any more (2026-12-11). Until then a phone that had never chosen a device
+     * talked to this address, which is one person's device; a fresh phone now has no active device
+     * until a pairing makes one ([setAddress]). A phone that had relied on the old default is
+     * carried over once, by [address] itself — see there.
      */
-    const val BAND_ADDRESS = "A4:AA:FE:34:29:0F"
-
-    /** The active device when none has been chosen — the Band, the only device before 2026-10-17. */
-    const val DEFAULT_ADDRESS = BAND_ADDRESS
+    const val LEGACY_PREFS_ADDRESS = "A4:AA:FE:34:29:0F"
 
     /** Re-request this much of what we already hold. Overlap is free: the dedupe key discards it. */
     const val DEFAULT_OVERLAP_MINUTES = 30
@@ -69,7 +71,7 @@ object HuaweiSettings {
 
     /** The prefs that hold [device]'s own settings: the original file for the Band, its own otherwise. */
     private fun devicePrefs(context: Context, device: String) =
-        if (device.trim().equals(BAND_ADDRESS, ignoreCase = true)) {
+        if (device.trim().equals(LEGACY_PREFS_ADDRESS, ignoreCase = true)) {
             prefs(context)
         } else {
             context.applicationContext.getSharedPreferences(devicePrefsName(device), Context.MODE_PRIVATE)
@@ -79,9 +81,72 @@ object HuaweiSettings {
     internal fun devicePrefsName(device: String): String =
         "huawei_device_" + device.trim().uppercase().filter { it.isLetterOrDigit() }
 
-    /** The ACTIVE device: the one every task without an explicit `address` talks to. */
-    fun address(context: Context): String =
-        prefs(context).getString(KEY_ADDRESS, null)?.trim()?.ifEmpty { null } ?: DEFAULT_ADDRESS
+    /**
+     * The ACTIVE device: the one every task without an explicit `address` talks to. Blank when
+     * this phone has none — nothing was ever paired here.
+     *
+     * **Carried over once:** before 2026-12-11 a phone without a stored choice used
+     * [LEGACY_PREFS_ADDRESS]. Such a phone is recognised by what that default left behind — a bind
+     * or a device name in the original prefs file, which only a pairing with that device writes —
+     * and the address is then STORED as its active device, so it goes on exactly as before. A
+     * phone with neither never talked to that device, and gets blank.
+     */
+    fun address(context: Context): String {
+        val p = prefs(context)
+        p.getString(KEY_ADDRESS, null)?.trim()?.ifEmpty { null }?.let { return it }
+        if (!usedLegacyDefault(p.getString(KEY_AUTH_ID, null), p.getString(KEY_AUTH_TOKEN, null), p.getString(KEY_DEVICE_NAME, null))) {
+            return ""
+        }
+        p.edit { putString(KEY_ADDRESS, LEGACY_PREFS_ADDRESS) }
+        return LEGACY_PREFS_ADDRESS
+    }
+
+    /** Whether the original prefs file shows that this phone used the old built-in default. */
+    internal fun usedLegacyDefault(authId: String?, authToken: String?, deviceName: String?): Boolean =
+        (!authId.isNullOrEmpty() && !authToken.isNullOrEmpty()) || !deviceName.isNullOrEmpty()
+
+    /**
+     * The device a step talks to: its own `address` argument when it has one, else the active
+     * device; null when there is neither, which the step reports with [noWatch]. An argument that
+     * is still an unfilled `%Variable` counts as none.
+     */
+    fun addressFor(context: Context, args: Map<String, String>): String? =
+        explicitAddress(args) ?: address(context).ifEmpty { null }
+
+    /** The `address` argument of a step, when it holds one. */
+    fun explicitAddress(args: Map<String, String>): String? =
+        args["address"]?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("%") }
+
+    private val NO_WATCH = com.sysadmindoc.ruledeck.ui.charts.Loc(
+        "No watch is paired on this phone — run 「%s」 first.",
+        "この電話にはまだ時計が接続されていません — 先に「%s」を実行してください。",
+        "V tomto telefonu nejsou spárované žádné hodinky — nejprve spusťte úlohu „%s“.",
+    )
+    private val NO_ADDRESS = com.sysadmindoc.ruledeck.ui.charts.Loc(
+        "No watch address is set — enter it in 「%s」 first.",
+        "時計のアドレスが設定されていません — 先に「%s」で入力してください。",
+        "Adresa hodinek není nastavena — nejprve ji zadejte v úloze „%s“.",
+    )
+
+    /** The language a text without a window is said in — the one the 「健康」 windows show now. */
+    private fun shownLanguage(context: Context) =
+        com.sysadmindoc.ruledeck.ui.charts.CzechDisplay.shown(language(context))
+
+    /** What a step says when there is no device to talk to; it names the pairing task. */
+    fun noWatch(context: Context): String = noWatchSaid(shownLanguage(context))
+
+    internal fun noWatchSaid(language: com.sysadmindoc.ruledeck.ui.charts.BandLanguage): String =
+        NO_WATCH[language].replace("%s", HealthTaskNames.shownShort(HealthTaskNames.PAIR))
+
+    /** What an action says when it needs a directory nobody chose; it names the task that chooses. */
+    fun noDirectory(context: Context): String =
+        com.sysadmindoc.ruledeck.ui.charts.huawei.noDirectorySaid(shownLanguage(context))
+
+    /** What the pairing itself says when it was given no address; it names the settings task. */
+    fun noAddress(context: Context): String = noAddressSaid(shownLanguage(context))
+
+    internal fun noAddressSaid(language: com.sysadmindoc.ruledeck.ui.charts.BandLanguage): String =
+        NO_ADDRESS[language].replace("%s", HealthTaskNames.shownShort(HealthTaskNames.SETTINGS))
 
     /**
      * 白い熊's Huawei account ID, the one Health sends in `0x1A/0x05` and `0x1A/0x01`. Private: it

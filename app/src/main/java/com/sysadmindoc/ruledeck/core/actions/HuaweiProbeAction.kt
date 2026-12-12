@@ -177,9 +177,13 @@ class HuaweiProbeAction : Action {
     }
 
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
-        val address = args["address"]?.trim()?.ifEmpty { null } ?: HuaweiSettings.address(ctx.app)
+        val address = HuaweiSettings.addressFor(ctx.app, args)
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
+        // No path given: into the diagnostics directory chosen on this phone. There is no default.
         val out = args["out"]?.trim()?.ifEmpty { null }
-            ?: "/sdcard/tmp/huawei-probe_${System.currentTimeMillis()}.txt"
+            ?: com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.diagnostics()
+                ?.let { File(it, "huawei-probe_${System.currentTimeMillis()}.txt").path }
+            ?: return ActionResult.Failure(HuaweiSettings.noDirectory(ctx.app))
         val report = StringBuilder()
         fun line(s: String = "") = report.append(s).append('\n')
 
@@ -253,7 +257,7 @@ class HuaweiProbeAction : Action {
         }
 
         if (args["census_only"]?.trim().equals("true", ignoreCase = true)) {
-            runCatching { File(out).writeText(report.toString()) }
+            runCatching { File(out).apply { parentFile?.mkdirs() }.writeText(report.toString()) }
             ctx.variables.set("HUAWEI_ProbeFile", out)
             args["store"]?.trim()?.ifEmpty { null }?.let { ctx.variables.set(it, out) }
             return ActionResult.Success
@@ -679,7 +683,7 @@ class HuaweiProbeAction : Action {
                             "1a05" -> session.request(
                                 HuaweiCommands.SVC_ACCOUNT, HuaweiCommands.ACC_EXTENDED_ACCOUNT,
                                 HuaweiCommands.extendedAccount(
-                                    HuaweiSettings.accountId(ctx.app) ?: throw IllegalStateException("no account ID — run 健康の設定 and a sync first"),
+                                    HuaweiSettings.accountId(ctx.app) ?: throw IllegalStateException("no account ID — run ${com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.shownShort(com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.SETTINGS)} and a sync first"),
                                 ),
                             )
                             else -> throw IllegalArgumentException("unknown warm-up step '$which'")
@@ -777,7 +781,7 @@ class HuaweiProbeAction : Action {
 
         return result.fold(
             onSuccess = { text ->
-                runCatching { File(out).writeText(text) }
+                runCatching { File(out).apply { parentFile?.mkdirs() }.writeText(text) }
                 ctx.variables.set("HUAWEI_ProbeFile", out)
                 ctx.logger("Huawei probe written to $out")
                 args["store"]?.trim()?.ifEmpty { null }?.let { ctx.variables.set(it, out) }

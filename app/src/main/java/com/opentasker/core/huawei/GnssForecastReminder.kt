@@ -250,7 +250,7 @@ object GnssForecastReminder {
         notify(
             context.applicationContext,
             titleSaid = GnssSay.arrivedTitle.of(newer),
-            textSaid = GnssSay.arrivedText.of(have, newer, runTask),
+            textSaid = GnssSay.arrivedText.of(have, newer, com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.shown(runTask)),
             ongoing = true,
             runTask = runTask,
         )
@@ -370,7 +370,7 @@ object GnssForecastReminder {
             // the main one, and it is a single indexed lookup.
             val id = runCatching {
                 kotlinx.coroutines.runBlocking {
-                    RuleDeckApp_NoHilt.readyDb?.taskDao()?.getByName(name)?.id
+                    RuleDeckApp_NoHilt.readyDb?.let { com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.find(it, name) }?.id
                 }
             }.getOrNull()
             if (id != null) {

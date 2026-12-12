@@ -252,7 +252,9 @@ class WorkspaceTransferReceiver : BroadcastReceiver() {
                         pending.setResultData(
                             "imported ${report.insertedTasks} tasks, ${report.insertedProfiles} profiles, " +
                                 "${report.insertedScenes} scenes, ${report.insertedVariables} variables, " +
-                                "${report.insertedTemplates} templates from ${file.name}"
+                                "${report.insertedTemplates} templates from ${file.name}" +
+                                (if (report.keptSettings > 0) " (${report.keptSettings} settings kept)" else "") +
+                                (if (report.updatedDescriptions > 0) " (${report.updatedDescriptions} project descriptions updated)" else "")
                         )
                         val warnings = report.warnings + report.lossyWarnings
                         if (warnings.isNotEmpty()) {

@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames
+import com.sysadmindoc.ruledeck.core.huawei.named
 import com.sysadmindoc.ruledeck.ui.charts.Loc
 
 /**
@@ -642,6 +644,12 @@ object HuaweiText {
     val hoursMinutes = Loc("%d h %d min", "%d時間%d分", "%d h %d min")
     /** The fallback when a failure carries no message of its own. */
     val failed = Loc("failed", "失敗", "selhalo")
+    /** A window needs a directory that was never chosen; `%s` is the task that chooses it. */
+    val noDirectory = Loc(
+        "No directory chosen yet — run “%s” first.",
+        "保存先がまだ選ばれていません — 先に「%s」を実行してください。",
+        "Adresář ještě není zvolen — nejprve spusťte úlohu „%s“.",
+    )
     val walksExportFailed = Loc("could not write the file", "書き出せなかった", "soubor se nepodařilo zapsat")
     /** Said plainly: this one is OURS, averaged from the synced samples, not the band's own number. */
     val walksHeartFromSamples = Loc(
@@ -872,7 +880,8 @@ object HuaweiText {
     val dayColumnSpo2 = Loc("blood oxygen", "血中酸素", "okysličení krve")
 
     // --- failures ------------------------------------------------------------------------------
-    val notPaired = Loc(
+    val notPaired get() = notPairedRaw.named(HealthTaskNames.PAIR)
+    private val notPairedRaw = Loc(
         "The watch is not paired with this phone. Run 時計接続（D3）.",
         "このスマホと時計が接続されていません。「時計接続（D3）」を実行してください。",
         "Hodinky nejsou s tímto telefonem spárovány. Spusťte 時計接続（D3）.",
@@ -880,3 +889,9 @@ object HuaweiText {
     val syncFailed = Loc("Sync failed: %s", "同期できませんでした: %s", "Synchronizace selhala: %s")
 
 }
+
+/** “No directory chosen yet — run … first”, naming the task as this phone calls it. */
+fun noDirectorySaid(lang: com.sysadmindoc.ruledeck.ui.charts.BandLanguage): String =
+    HuaweiText.noDirectory[lang].format(
+        com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.shown(com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.DIRECTORIES),
+    )

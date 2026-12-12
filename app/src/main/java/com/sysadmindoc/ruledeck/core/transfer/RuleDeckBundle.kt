@@ -175,6 +175,10 @@ data class BundleImportReport(
     val newProfileIds: List<Long> = emptyList(),
     val warnings: List<String> = emptyList(),
     val lossyWarnings: List<String> = emptyList(),
+    /** `var.set` steps whose value on this phone was kept ([ImportKeeps]). */
+    val keptSettings: Int = 0,
+    /** Fork: existing projects whose description the bundle replaced. */
+    val updatedDescriptions: Int = 0,
 )
 
 object RuleDeckBundleCodec {
@@ -274,6 +278,15 @@ object RuleDeckBundleCodec {
         // protection that belongs on this path. sanitizeForExport() stays for callers that are
         // genuinely sharing a bundle.
         return json.encodeToString(BundleFile.fromDomain(bundle))
+    }
+
+    /**
+     * The name-only file form of [bundle] — what [encode] writes, before it is text. A project
+     * exported in another language ([LocalizedProjectExport]) is converted in this form.
+     */
+    fun toFile(bundle: RuleDeckBundle): BundleFile {
+        require(bundle.variables.none { it.isSecret }) { "Secret variables must never be serialised into a bundle" }
+        return BundleFile.fromDomain(bundle)
     }
 
     /** Applies the same field-aware policy used by diagnostic serialization. */
@@ -631,6 +644,8 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
         fun backupName(name: String) = "$name.$backupStamp.bak"
 
         var insertedTasks = 0
+        var keptSettings = 0
+        var updatedDescriptions = 0
         var insertedProfiles = 0
         val writtenProfileIds = mutableListOf<Long>()
         val newProfileIds = mutableListOf<Long>()
@@ -677,7 +692,21 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
                 when (choice) {
                     ProjectImportChoice.UNFILED -> unfiledProjectIds += project.id
                     ProjectImportChoice.INTO_EXISTING ->
-                        if (existingId != null) projectIdMap[project.id] = existingId else createProject(project)
+                        if (existingId != null) {
+                            projectIdMap[project.id] = existingId
+                            // Fork: a bundle that brings a description for a project that exists
+                            // replaces the old one — an update of a project must be able to correct
+                            // what the project says about itself. A blank one changes nothing, so a
+                            // bundle that merely names the project keeps the text this phone has.
+                            val shipped = project.description
+                            val had = existingProjects.firstOrNull { it.id == existingId }
+                            if (shipped.isNotBlank() && had != null && had.description != shipped) {
+                                db.projectDao().update(had.copy(description = shipped))
+                                updatedDescriptions++
+                            }
+                        } else {
+                            createProject(project)
+                        }
                     ProjectImportChoice.CREATE -> createProject(project)
                 }
             }
@@ -699,15 +728,27 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
             // to ".bak" (freeing the name); RENAME leaves it (the incoming gets uniquified).
             val incomingTaskNames = bundle.tasks.mapTo(mutableSetOf()) { it.name.lowercase() }
             val reusableTaskIds = mutableMapOf<String, Long>()
+            // Fork: the steps of the task an incoming one replaces, for [ImportKeeps] — a `var.set`
+            // marked `keep_on_import` keeps the value this phone has. Both overwrites replace the
+            // task under its name (BACKUP only sets the old one aside as “.bak”), so both keep;
+            // RENAME imports a separate copy, which gets the shipped values.
+            val replacedActions = mutableMapOf<String, List<com.sysadmindoc.ruledeck.core.model.ActionSpec>>()
+            fun rememberSteps(name: String, row: com.sysadmindoc.ruledeck.core.storage.TaskEntity) {
+                row.toDomainDecodeResult().takeIf { it.issue == null }?.value?.let { replacedActions[name] = it.actions }
+            }
             db.taskDao().getAll().filter { it.name.lowercase() in incomingTaskNames }
                 .groupBy { it.name.lowercase() }
                 .forEach { (name, existing) ->
                     when (strategyFor("tasks", name)) {
                         ItemConflictStrategy.OVERWRITE_DELETE -> {
+                            rememberSteps(name, existing.first())
                             reusableTaskIds[name] = existing.first().id            // keep one row's id to overwrite in place
                             existing.drop(1).forEach { db.taskDao().delete(it) }  // collapse any same-name duplicates
                         }
-                        ItemConflictStrategy.OVERWRITE_BACKUP -> existing.forEach { db.taskDao().update(it.copy(name = backupName(it.name))) }
+                        ItemConflictStrategy.OVERWRITE_BACKUP -> {
+                            rememberSteps(name, existing.first())
+                            existing.forEach { db.taskDao().update(it.copy(name = backupName(it.name))) }
+                        }
                         ItemConflictStrategy.RENAME -> Unit
                     }
                 }
@@ -725,7 +766,10 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
                     task.iconData != null -> TaskIconStore.materializeIcon(task.iconData)
                     else -> null
                 }
-                val withIcon = task.copy(iconPath = iconPath)
+                val (keptActions, kept) = replacedActions[task.name.lowercase()]
+                    ?.let { ImportKeeps.merge(it, task.actions) } ?: (task.actions to 0)
+                keptSettings += kept
+                val withIcon = task.copy(iconPath = iconPath, actions = keptActions)
                 val reuseId = reusableTaskIds.remove(task.name.lowercase())
                 val resolvedId = if (reuseId != null) {
                     val old = db.taskDao().getById(reuseId)
@@ -1020,6 +1064,8 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
             newProfileIds = newProfileIds,
             warnings = importWarnings,
             lossyWarnings = lossyWarnings.distinct(),
+            keptSettings = keptSettings,
+            updatedDescriptions = updatedDescriptions,
         )
     }
 

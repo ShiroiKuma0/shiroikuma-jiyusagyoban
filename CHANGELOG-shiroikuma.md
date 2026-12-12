@@ -4,6 +4,51 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## Unreleased
+
+### 白い熊 自由作業盤
+
+- **A project can be exported in another language.** On the Projects screen the export icon of a
+  project that has a recipe (a project variable `Export_<language>`) offers “Export in another
+  language…”: the project is written under other names, with the texts of that language and
+  without this phone's private values, into the directory chosen there — the last one is offered.
+  A note for the receiving phone is written beside it. The export stops, and writes nothing, when
+  an item has no name in the recipe, when a task calls one that is left out, or when a private
+  value, a Bluetooth address or a path of this phone's own storage would be in the result. The
+  action “Export project” takes `language` and does the same from a task. 健康 has its first
+  recipe: Czech, as „Zdraví“. Details: `docs/project-export.md`.
+- **An import can keep a setting.** A “Set variable” step marked `keep_on_import` keeps the value
+  of the step it replaces, so an updated project does not overwrite what was entered on the
+  receiving phone. The import says how many settings were kept.
+- **An import corrects a project's description.** A bundle that brings a description for a project
+  that exists replaces the old one; a blank one changes nothing.
+- **健康's tasks are found under other names too.** The board, the sync dialog, the planned
+  satellite rebuild and the “pairing lost” notification find their tasks through the variable
+  `Huawei_TaskNames` when the Japanese name is not there — which is what a project exported under
+  other names needs.
+- **No watch address is built in any more.** A phone that never paired a watch says so and names
+  the task to run; a phone that has one keeps it.
+- **The directories of 健康 are chosen on the phone, never preset.** The new task 「保存先を選ぶ -- [727]」
+  asks which one — workout files, the blood-pressure file, the library of watch faces, diagnostic
+  files — and opens the directory picker; the choice is kept in `%Huawei_WalkDir`, `%Huawei_BpDir`,
+  `%Huawei_FaceDir`, `%Huawei_DiagDir`. The diagnostic tasks (the watch probe, the sleep-file pull,
+  the satellite records) write into the last of these instead of a fixed directory.
+  None has a default. A workout's track (GPX) and heart-rate file, and the blood-pressure file,
+  are written into the chosen directory, which the first save creates; when none was chosen the
+  window says so and names the task. The face library and the face on the board's card are empty
+  until a library is chosen. The settings task no longer sets a directory, and the windows open
+  without one in their step. The one-time move of the old workout archive renames it where it
+  stands. No path of one phone's own storage is left in the health code, and a test keeps it so.
+- **The satellite panels follow a Czech app**, like the health windows.
+- **白い熊 時間 may open 起動マネージャー at itself** through the automation door: one task, with
+  itself as the target, and nothing else — no export, no restore, no other task.
+- **A widget template can show the values of 白い熊 時間.** A template that names a variable
+  `%JIKAN_…` gets it from 時間's read-only values at every render, like the clock's `%DT_…`:
+  the key `time_ja` is `%JIKAN_TIME_JA`, `world_1_time` is `%JIKAN_WORLD_1_TIME`,
+  `alarm_next` is `%JIKAN_ALARM_NEXT`. When 時間 is not installed, does not know the key or
+  does not answer within a second and a half, the variable comes out empty. Only widget
+  templates read them; tasks and scenes do not.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+082 — 2026-12-11
 
 Built on upstream `734d4dbe` — **1.0.0**, as `+071`. The database stays at version 41. Version

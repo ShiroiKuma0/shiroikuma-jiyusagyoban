@@ -584,3 +584,57 @@
 : Klepnutím přenos znovu zobrazíte
 = Notifications are off for this app, so the dialog could not be brought back. It stays.
 : Oznámení jsou pro tuto aplikaci vypnutá, takže dialog nebylo možné vrátit. Zůstává zobrazen.
+
+# LocalizedProjectExportRun.kt — the note beside an export in another language, and what the export came to
+= %1$d left out
+: vynecháno: %1$d
+= %1$d settings keep their value on import
+: nastavení, která si při importu ponechají hodnotu: %1$d
+= 1. In 白い熊 自由作業盤 press “+” and choose “Import JSON…”.
+: 1. V aplikaci 白い熊 自由作業盤 stiskněte „+“ a zvolte „Importovat JSON…“.
+= 2. Pick this file.
+: 2. Vyberte tento soubor.
+= 3. On an update, choose “Into existing” for the project “%1$s” and leave the items on overwrite. The settings you entered are kept.
+: 3. Při aktualizaci zvolte u projektu „%1$s“ možnost „Do stávajícího“ a položky nechte na přepsání. Nastavení, která jste zadali, zůstanou zachována.
+= File: %1$s
+: Soubor: %1$s
+= How to import
+: Jak importovat
+= In the recipe, but gone from the project
+: V předpisu exportu, ale v projektu už není
+= It holds %1$d tasks, %2$d profiles and %3$d scenes.
+: Obsahuje úlohy (%1$d), profily (%2$d) a scény (%3$d).
+= Must not leave this phone
+: Nesmí opustit tento telefon
+= Names something that is not exported
+: Odkazuje na něco, co se neexportuje
+= No longer part of the project — delete these by hand:
+: Už nejsou součástí projektu — smažte je ručně:
+= No name in the recipe
+: Bez názvu v předpisu exportu
+= No note in the recipe
+: Bez poznámky v předpisu exportu
+= No text in this language
+: Bez textu v tomto jazyce
+= Nothing was written.
+: Nic nebylo zapsáno.
+= Run the task “%1$s” and follow its first-time steps.
+: Spusťte úlohu „%1$s“ a postupujte podle kroků pro první nastavení.
+= Still Japanese
+: Stále japonsky
+= Stopped by
+: Zastaveno kvůli
+= The first time
+: Poprvé
+= The same new name twice
+: Stejný nový název dvakrát
+= To delete by hand on the other phone
+: Ručně smazat na druhém telefonu
+= Too short to check
+: Příliš krátké na kontrolu
+= Written: %1$s
+: Zapsáno: %1$s
+= “%1$s” — a project for 白い熊 自由作業盤
+: „%1$s“ — projekt pro 白い熊 自由作業盤
+= “%1$s”: %2$d tasks, %3$d profiles, %4$d scenes
+: „%1$s“: úlohy %2$d, profily %3$d, scény %4$d

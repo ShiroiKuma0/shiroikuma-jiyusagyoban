@@ -36,8 +36,12 @@ class HuaweiFilesAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
-        val address = args["address"]?.trim()?.ifEmpty { null } ?: HuaweiSettings.address(ctx.app)
-        val outDir = args["out"]?.trim()?.ifEmpty { null } ?: "/sdcard/tmp"
+        val address = HuaweiSettings.addressFor(ctx.app, args)
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
+        // No directory given: the diagnostics directory chosen on this phone. There is no default.
+        val outDir = args["out"]?.trim()?.ifEmpty { null }
+            ?: com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.diagnostics()?.path
+            ?: return ActionResult.Failure(HuaweiSettings.noDirectory(ctx.app))
         val days = args["days"]?.trim()?.toIntOrNull()?.coerceIn(1, 30) ?: 3
         val ids = (args["ids"]?.trim()?.ifEmpty { null } ?: DEFAULT_IDS)
             .split(',').mapNotNull { it.trim().toIntOrNull() }

@@ -32,6 +32,13 @@ fun tr(text: String, vararg args: Any?): String = Translations.translate(null, t
 /** As [tr], for a word that needs different translations in different places ([context] tells them apart). */
 fun trc(context: String, text: String, vararg args: Any?): String = Translations.translate(context, text, args)
 
+/**
+ * As [tr], in [language] whatever the device speaks — for a text that is written for somebody else,
+ * like the note beside a project exported in another language. An unknown language, or one without
+ * a table, gives the English.
+ */
+fun trIn(language: String, text: String, vararg args: Any?): String = Translations.translate(null, text, args, language)
+
 internal object Translations {
     private val tables = ConcurrentHashMap<String, Map<String, String>>()
 
@@ -39,8 +46,8 @@ internal object Translations {
     @Volatile
     var forcedLanguage: String? = null
 
-    fun translate(context: String?, text: String, args: Array<out Any?>): String {
-        val language = forcedLanguage ?: Locale.getDefault().language
+    fun translate(context: String?, text: String, args: Array<out Any?>, inLanguage: String? = null): String {
+        val language = inLanguage ?: forcedLanguage ?: Locale.getDefault().language
         val found = if (language == "en" || text.isEmpty()) null else {
             val table = table(language)
             (if (context != null) table["$context|$text"] else null) ?: table[text]

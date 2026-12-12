@@ -62,9 +62,6 @@ private data class Loaded(
     val coverage: Map<String, com.sysadmindoc.ruledeck.core.huawei.maps.WalkTrack.Coverage>,
 )
 
-/** Everything this app writes for 白い熊 lands here — the probe, the exports, the bundles. */
-private const val EXPORT_DIR = "/sdcard/tmp"
-
 /**
  * Marks the busy state as "asking 地図 for an area", not "sharing a walk".
  *
@@ -272,9 +269,11 @@ class HuaweiWalksActivity : ComponentActivity() {
                         // it must not need 白い熊 to press anything for their history to survive.
                         LaunchedEffect(kind) {
                             withContext(Dispatchers.IO) {
-                                HuaweiWorkoutImport.runOnce(
-                                    applicationContext, dao, File(HuaweiWorkoutImport.LEGACY_DIR),
-                                )
+                                // The old archive was the walks directory of the settings; a
+                                // phone that names none never had one.
+                                com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.walks()?.let { old ->
+                                    HuaweiWorkoutImport.runOnce(applicationContext, dao, File(old))
+                                }
                             }
                             reload()
                         }
@@ -413,34 +412,42 @@ class HuaweiWalksActivity : ComponentActivity() {
                                         scope.launch { reload() }
                                     }
                                 },
-                                // Both write to /sdcard/tmp, where everything this app hands 白い熊
-                                // goes, and both report the path: a file nobody can find has not
+                                // Both write to the walks directory of the settings (created by
+                                // the first save, never before; when none was chosen the window
+                                // says which task chooses it),
+                                // and both report the path: a file nobody can find has not
                                 // been exported. On the runner's scope, so closing the window
                                 // mid-write does not abandon a half-written file.
                                 onExportHeart = {
                                     HuaweiSyncRunner.scope.launch {
+                                        val dir = com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.workoutFiles()
                                         val written = withContext(Dispatchers.IO) {
-                                            state.efforts[opened.id]?.let { e ->
-                                                HuaweiWorkoutStore.exportHeart(opened, e, File(EXPORT_DIR))
+                                            if (dir == null) null else state.efforts[opened.id]?.let { e ->
+                                                HuaweiWorkoutStore.exportHeart(opened, e, dir)
                                             }
                                         }
                                         scope.launch {
                                             state = state.copy(
-                                                exported = written?.absolutePath
-                                                    ?: HuaweiText.walksExportFailed[lang],
+                                                exported = written?.absolutePath ?: when (dir) {
+                                                    null -> noDirectorySaid(lang)
+                                                    else -> HuaweiText.walksExportFailed[lang]
+                                                },
                                             )
                                         }
                                     }
                                 },
                                 onExportGpx = {
                                     HuaweiSyncRunner.scope.launch {
+                                        val dir = com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.workoutFiles()
                                         val written = withContext(Dispatchers.IO) {
-                                            HuaweiWorkoutStore.exportGpx(dao, opened, File(EXPORT_DIR))
+                                            dir?.let { HuaweiWorkoutStore.exportGpx(dao, opened, it) }
                                         }
                                         scope.launch {
                                             state = state.copy(
-                                                exported = written?.absolutePath
-                                                    ?: HuaweiText.walksExportFailed[lang],
+                                                exported = written?.absolutePath ?: when (dir) {
+                                                    null -> noDirectorySaid(lang)
+                                                    else -> HuaweiText.walksExportFailed[lang]
+                                                },
                                             )
                                         }
                                     }

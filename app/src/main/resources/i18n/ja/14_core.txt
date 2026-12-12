@@ -584,3 +584,57 @@
 : タップで転送の表示に戻る
 = Notifications are off for this app, so the dialog could not be brought back. It stays.
 : このアプリの通知が切られているため、後で戻せません。ダイアログは表示したままにします。
+
+# LocalizedProjectExportRun.kt — the note beside an export in another language, and what the export came to
+= %1$d left out
+: 除外 %1$d 件
+= %1$d settings keep their value on import
+: インポートしても値が保たれる設定：%1$d 件
+= 1. In 白い熊 自由作業盤 press “+” and choose “Import JSON…”.
+: 1. 白い熊 自由作業盤で「+」を押し、「JSONをインポート…」を選びます。
+= 2. Pick this file.
+: 2. このファイルを選びます。
+= 3. On an update, choose “Into existing” for the project “%1$s” and leave the items on overwrite. The settings you entered are kept.
+: 3. 更新のときは、プロジェクト「%1$s」に「既存に追加」を選び、項目は上書きのままにします。入力済みの設定は保たれます。
+= File: %1$s
+: ファイル：%1$s
+= How to import
+: インポートのしかた
+= In the recipe, but gone from the project
+: エクスポート表にあるが、プロジェクトにはもう無いもの
+= It holds %1$d tasks, %2$d profiles and %3$d scenes.
+: タスク %1$d 件、プロファイル %2$d 件、シーン %3$d 件が入っています。
+= Must not leave this phone
+: この電話から出してはいけないもの
+= Names something that is not exported
+: エクスポートされないものを指している箇所
+= No longer part of the project — delete these by hand:
+: プロジェクトから外れたもの — 手で削除してください：
+= No name in the recipe
+: エクスポート表に名前が無いもの
+= No note in the recipe
+: エクスポート表にメモが無いもの
+= No text in this language
+: この言語の文が無いもの
+= Nothing was written.
+: 何も書き込んでいません。
+= Run the task “%1$s” and follow its first-time steps.
+: タスク「%1$s」を実行し、初回の案内に従ってください。
+= Still Japanese
+: 日本語のまま残っているもの
+= Stopped by
+: 中止の理由
+= The first time
+: 初めてのとき
+= The same new name twice
+: 同じ新しい名前が二つあるもの
+= To delete by hand on the other phone
+: 相手の電話で手で削除するもの
+= Too short to check
+: 短すぎて確認できないもの
+= Written: %1$s
+: 書き込み先：%1$s
+= “%1$s” — a project for 白い熊 自由作業盤
+: 「%1$s」 — 白い熊 自由作業盤のプロジェクト
+= “%1$s”: %2$d tasks, %3$d profiles, %4$d scenes
+: 「%1$s」：タスク %2$d 件、プロファイル %3$d 件、シーン %4$d 件

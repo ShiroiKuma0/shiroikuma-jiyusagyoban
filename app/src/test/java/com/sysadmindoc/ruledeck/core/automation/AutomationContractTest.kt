@@ -82,8 +82,9 @@ class AutomationContractTest {
         assertTrue("signatures are read", callers.contains("GET_SIGNING_CERTIFICATES"))
         assertTrue("and compared", callers.contains("MessageDigest.isEqual"))
         val pins = Regex("\"[0-9a-f]{64}\"").findAll(callers).count()
-        // 応用管理, 自由作業盤, and kxkb (言語島 intake only — see the next test).
-        assertEquals("one pin per named caller", 3, pins)
+        // 応用管理, 自由作業盤, kxkb (言語島 intake only) and 時間 (one task about itself) — the limits
+        // of the last two are the next test and AutomationCallerScopeTest.
+        assertEquals("one pin per named caller", 4, pins)
     }
 
     /**
@@ -92,8 +93,12 @@ class AutomationContractTest {
      */
     @Test
     fun `kxkb is limited to gengoshima intake`() {
-        assertTrue(provider.contains("callingPackage == KXKB && method != com.sysadmindoc.ruledeck.core.gengoshima.GengoshimaIntake.METHOD"))
-        assertTrue(provider.contains("const val KXKB = \"shiroikuma.kxkb\""))
+        // The limit is AutomationCallers.scopeRefusal (exercised in AutomationCallerScopeTest); what a
+        // source scan can still hold is that the provider asks it BEFORE it dispatches anything.
+        val asked = provider.indexOf("AutomationCallers.scopeRefusal(")
+        assertTrue("the provider asks for the caller's scope", asked >= 0)
+        assertTrue("before the dispatch", asked < provider.indexOf("return when (method)"))
+        assertTrue(callers.contains("KXKB -> if (method == METHOD_INTAKE) null"))
     }
 
     /**

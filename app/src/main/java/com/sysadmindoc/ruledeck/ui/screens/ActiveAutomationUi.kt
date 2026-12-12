@@ -1149,6 +1149,8 @@ fun ActiveAutomationUi(
             }
         },
     ) { innerPadding ->
+        // Read so the Projects screen looks again when a variable (an export recipe) appears or goes.
+        val variableRevision by com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope.revision.collectAsState()
         when (screen) {
             RuleDeckScreen.Projects -> ProjectsManagementScreen(
                 contentPadding = innerPadding,
@@ -1183,6 +1185,12 @@ fun ActiveAutomationUi(
                 },
                 currentProjectId = currentProjectId,
                 onSelectProject = { viewModel.selectProject(ProjectFilter.Of(it)) },
+                // A project with a recipe variable `Export_<language>` can be exported in that language.
+                exportLanguages = { projectId ->
+                    @Suppress("UNUSED_EXPRESSION") variableRevision
+                    com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope.snapshot(projectId).keys
+                        .mapNotNull(com.sysadmindoc.ruledeck.core.transfer.ExportRecipe::languageOf).sorted()
+                },
             )
 
             RuleDeckScreen.Profiles -> ProfilesScreen(

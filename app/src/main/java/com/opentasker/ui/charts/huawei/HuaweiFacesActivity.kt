@@ -66,7 +66,8 @@ class HuaweiFacesActivity : ComponentActivity() {
     }
 
     private fun renderFrom(intent: Intent?) {
-        val dir = intent?.getStringExtra(EXTRA_DIR)?.takeIf { it.isNotBlank() } ?: DEFAULT_DIR
+        val dir = intent?.getStringExtra(EXTRA_DIR)?.takeIf { it.isNotBlank() }
+            ?: com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.faces().orEmpty()
         val lang = CzechDisplay.shown(HuaweiSettings.language(applicationContext))
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
@@ -77,7 +78,15 @@ class HuaweiFacesActivity : ComponentActivity() {
                     LocalChartStyle provides chartStyle,
                 ) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                        var state by remember { mutableStateOf(HuaweiFacesState(dir = dir)) }
+                        var state by remember {
+                            mutableStateOf(
+                                HuaweiFacesState(
+                                    dir = dir,
+                                    // No library was ever chosen: say which task chooses it.
+                                    message = if (dir.isBlank()) plain(com.sysadmindoc.ruledeck.ui.charts.huawei.noDirectorySaid(lang)) else null,
+                                ),
+                            )
+                        }
                         // An AtomicBoolean rather than Compose state: the poll runs on
                         // HuaweiSyncRunner's scope and reads this from another thread every 100 ms,
                         // which is neither a recomposition nor something to make one.
@@ -328,10 +337,6 @@ class HuaweiFacesActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_DIR = "shiroikuma.jiyusagyoban.extra.HUAWEI_FACE_DIR"
-
-        /** Where the library lives unless a task says otherwise. */
-        const val DEFAULT_DIR =
-            "/sdcard/〇/[979] バックアップ/[979][60792][921] 白い熊 自由作業盤 Huawei Watch D3"
 
         fun open(context: Context, dir: String?) {
             context.startActivity(

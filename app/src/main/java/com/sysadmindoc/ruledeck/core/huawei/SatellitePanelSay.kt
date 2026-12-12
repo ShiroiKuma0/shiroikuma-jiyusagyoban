@@ -12,13 +12,13 @@ import java.util.Locale
  *
  * ## One language on a panel, and which one
  *
- * A panel's page is a scene element with `html` and `html_ja`, and the app picks the Japanese one
- * exactly when the APP's language is Japanese ([ArgLanguage.appLanguage], through `SceneLanguage`).
- * So the values written for it are decided by that same test, [language], and by nothing else:
+ * A panel's page is a scene element with `html`, `html_ja` and `html_cs`, and the app picks the
+ * variant of the APP's language ([ArgLanguage.appLanguage], through `SceneLanguage`). So the values
+ * written for it are decided by that same test, [language], and by nothing else:
  *
  * - app in Japanese → Japanese;
- * - app in English, in Czech, in anything else → English. The pages have no Czech, so a Czech app
- *   shows the English page, and Czech values in it would be the mix this exists to stop.
+ * - app in Czech → Czech (since 2026-12-11, when the pages got their Czech column);
+ * - app in English, or in anything else → English.
  *
  * This is NOT the language of the 「健康」 windows (`CzechDisplay.shown(HuaweiSettings.language(…))`,
  * which follows `%Huawei_Language` and turns Czech with the app): an English app with the health
@@ -37,16 +37,19 @@ import java.util.Locale
  * A variable that is only shown — the phase, the detail, the clocks, the almanac line — is written
  * in the panel's language directly.
  *
- * The Czech of every [Loc] is required by the type and by the tests; no panel shows it today.
+ * The Czech of every [Loc] is required by the type and by the tests.
  */
 object PanelSay {
 
     /** Appended to a variable's name for its display twin: `PgnssAlert` → `PgnssAlertShown`. */
     const val SHOWN = "Shown"
 
-    /** The language the satellite panels show: Japanese exactly when the app's language is. */
-    fun language(appLanguage: String = ArgLanguage.appLanguage()): BandLanguage =
-        if (appLanguage == "ja") BandLanguage.JA else BandLanguage.EN
+    /** The language the satellite panels show: the app's, where a page exists in it, else English. */
+    fun language(appLanguage: String = ArgLanguage.appLanguage()): BandLanguage = when (appLanguage) {
+        "ja" -> BandLanguage.JA
+        "cs" -> BandLanguage.CS
+        else -> BandLanguage.EN
+    }
 
     /** [loc] as a panel shows it now. */
     fun shown(loc: Loc): String = loc[language()]
@@ -62,12 +65,12 @@ object PanelSay {
     }
 
     /**
-     * `tr()` for a phase a panel shows: its Japanese from the app's tables when the panel is
-     * Japanese, and the English literal otherwise — also in a Czech app, where plain `tr()` would
-     * put a Czech phase on the English page.
+     * `tr()` for a phase a panel shows: its translation from the app's tables when the panel is
+     * not English, and the English literal otherwise — also in an app whose language has no page,
+     * where plain `tr()` could put a translated phase on the English page.
      */
     fun tr(text: String, vararg args: Any?): String = when {
-        language() == BandLanguage.JA -> com.sysadmindoc.ruledeck.i18n.tr(text, *args)
+        language() != BandLanguage.EN -> com.sysadmindoc.ruledeck.i18n.tr(text, *args)
         args.isEmpty() -> text
         else -> String.format(Locale.ROOT, text, *args)
     }
@@ -248,7 +251,8 @@ object PanelSay {
     )
 
     /** The hours the set on the phone has left, the hours the run wanted. */
-    val alertTooOld = Loc(
+    val alertTooOld get() = alertTooOldRaw.named(HealthTaskNames.BUILD)
+    private val alertTooOldRaw = Loc(
         "THE SET ON THE PHONE HAS ONLY %1\$d h LEFT, and this run wanted at least %2\$d. Nothing " +
             "was handed over. Rebuild with 衛星 生成.",
         "電話にある一式は残り %1\$d 時間しかありません（この実行には %2\$d 時間以上が必要）。" +

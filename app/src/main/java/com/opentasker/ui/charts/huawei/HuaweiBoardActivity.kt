@@ -175,7 +175,9 @@ class HuaweiBoardActivity : ComponentActivity() {
             val db = RuleDeckApp_NoHilt.db
             // By name, and decoded the way every other caller decodes: a task whose stored JSON no
             // longer parses is skipped rather than thrown from inside the runner.
-            val entity = db.taskDao().getByName(name)
+            // Through the alias map: in a project exported in another language the task carries
+            // another name, and [name] stays the Japanese one the board knows it by.
+            val entity = com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.find(db, name)
             val decoded = entity?.toDomainDecodeResult()
             if (decoded != null && decoded.issue == null) {
                 runCatching {
@@ -232,7 +234,7 @@ class HuaweiBoardActivity : ComponentActivity() {
      * search for something that merely looks nice.
      */
     private fun faceArt(): ByteArray? = runCatching {
-        val dir = File(HuaweiFacesActivity.DEFAULT_DIR)
+        val dir = File(com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.faces() ?: return null)
         val entry = HuaweiFaceLibrary.list(dir).firstOrNull {
             it.name.contains(FACE_ON_THE_CARD, ignoreCase = true)
         } ?: return null

@@ -160,7 +160,8 @@ object HuaweiSay {
         "時計で承認し、次に電話で承認してください",
         "potvrďte na hodinkách, potom v telefonu",
     )
-    val pairingForgotten = Loc(
+    val pairingForgotten get() = pairingForgottenRaw.named(HealthTaskNames.PAIR)
+    private val pairingForgottenRaw = Loc(
         "the watch no longer recognises this pairing — it was reset or " +
             "connected to something else. Run 時計接続（D3） to re-bind.",
         "時計がこのペアリングを認識しなくなりました — 初期化されたか、別の機器に接続されました。" +

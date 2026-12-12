@@ -261,4 +261,10 @@ settings (the API key above all) over from a fresh export — a settings re-impo
   and the third argument of every `Loc(en, ja, cs)` in the 健康 window. `TranslationCoverageTest`
   (one class per language) fails a build that misses one. Czech terms: úloha, profil, scéna,
   proměnná, projekt, akce, adresář (never „složka“).
+- **健康 is also exported in Czech as „Zdraví“ for another phone** (白い熊, 2026-12-12). A new or
+  reworded shown text in 健康 ships with its `_cs` variant, and a new task, profile or scene with
+  its Czech name and note in the recipe `%Export_cs` (or in its `drop`) — in the same change;
+  otherwise the next export stops. A shipped name never changes. The conversion runs in the app,
+  the Czech lives inside the workspace, the output goes to the directory chosen last and never to
+  a “〇” directory. Procedure, files and the PC dry run: `docs/project-export.md`.
 - `keystore.properties` and `*.jks` are gitignored — never commit them.

@@ -43,7 +43,7 @@ class HuaweiAlmanacWatchAction : Action {
             )
         }
         val task = ctx.variables.expand(args["task"].orEmpty()).trim()
-            .ifEmpty { "衛星 生成 -- [727]" }
+            .ifEmpty { com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.BUILD }
         AlmanacWatch.start(ctx.app, have, task)
         ctx.logger(
             "Searching for an almanac newer than $have — the publisher is checked every " +

@@ -6,6 +6,8 @@ import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
+import com.sysadmindoc.ruledeck.core.transfer.LocalizedProjectExportRun
+import com.sysadmindoc.ruledeck.core.transfer.ProjectExportDirectory
 import com.sysadmindoc.ruledeck.core.transfer.RuleDeckBundleCodec
 import com.sysadmindoc.ruledeck.core.transfer.RuleDeckBundleRepository
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +29,18 @@ import java.util.Locale
  *
  * The file is `<basename>_<yyyy-MM-dd_HH-mm-ss>.json` (never overwritten — a second export is a second
  * file), its path lands in `%<store>`.
+ *
+ * ## In another language (2026-12-11)
+ *
+ * With `language` (`cs`) the project is exported as its recipe `%Export_<language>` says
+ * ([com.sysadmindoc.ruledeck.core.transfer.LocalizedProjectExport]): new names, the texts of that
+ * language, no private values. The file is `<new project name>_<language>_<stamp>.json` with a note
+ * `….txt` beside it; `basename` is not used. `%<store>_note` gets the note's path, `%<store>_report`
+ * what the export came to, `%<store>_removed` the names to delete by hand on the other phone, one
+ * per line. A failed check writes nothing and fails the step with the list.
+ *
+ * `dir` may be blank in both forms: the directory chosen last is then used
+ * ([com.sysadmindoc.ruledeck.core.transfer.ProjectExportDirectory]).
  */
 class ProjectExportAction : Action {
     override val id = "project.export"
@@ -34,12 +48,41 @@ class ProjectExportAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val projectName = args["project"].orEmpty().trim()
         if (projectName.isEmpty()) return ActionResult.Failure("project name is required")
-        val dirArg = args["dir"].orEmpty().trim()
-        if (dirArg.isEmpty()) return ActionResult.Failure("directory is required")
+        val dirArg = args["dir"].orEmpty().trim().ifEmpty { ProjectExportDirectory.get(ctx.app) }
+        if (dirArg.isEmpty()) return ActionResult.Failure("directory is required — none was given and none was chosen before")
         val store = args["store"]?.trim()?.removePrefix("%")?.takeIf { it.isNotEmpty() } ?: "export_path"
         val basename = args["basename"]?.trim()?.takeIf { it.isNotEmpty() } ?: projectName
+        val language = args["language"].orEmpty().trim().lowercase()
 
         val db = RuleDeckApp_NoHilt.db
+        if (language.isNotEmpty()) {
+            return withContext(Dispatchers.IO) {
+                val outcome = LocalizedProjectExportRun.run(
+                    context = ctx.app,
+                    db = db,
+                    appVersion = BuildConfig.VERSION_NAME,
+                    projectName = projectName,
+                    language = language,
+                    directory = dirArg,
+                    removeStepNotes = args["step_notes"]?.trim()?.lowercase() != "keep",
+                )
+                val said = LocalizedProjectExportRun.describe(outcome).joinToString("\n")
+                ctx.variables.set("${store}_report", said)
+                ctx.variables.set("${store}_removed", outcome.report.removed.joinToString("\n"))
+                val file = outcome.file
+                if (file == null) {
+                    ctx.variables.set(store, "")
+                    return@withContext ActionResult.Failure(said)
+                }
+                ctx.variables.set(store, file.absolutePath)
+                ctx.variables.set("${store}_note", outcome.note?.absolutePath.orEmpty())
+                ctx.variables.set("${store}_tasks", outcome.report.tasks.toString())
+                ctx.variables.set("${store}_profiles", outcome.report.profiles.toString())
+                ctx.variables.set("${store}_scenes", outcome.report.scenes.toString())
+                ctx.logger("Exported project $projectName in $language as ${outcome.report.targetProject} → ${file.path}")
+                ActionResult.Success
+            }
+        }
         return withContext(Dispatchers.IO) {
             val project = db.projectDao().getAll().firstOrNull { it.name.equals(projectName, ignoreCase = true) }
                 ?: return@withContext ActionResult.Failure("no such project: $projectName")

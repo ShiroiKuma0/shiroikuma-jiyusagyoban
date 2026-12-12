@@ -919,8 +919,14 @@ class AutomationService : Service() {
                 is NotificationTaskReference.LegacyName -> db.taskDao().getAll()
                 is NotificationTaskReference.Invalid -> emptyList()
             }
+            // A task of 「健康」 the app names by its Japanese name (the planned satellite build, the
+            // “pairing lost” notification) may carry another name here — see HealthTaskNames. The
+            // exact name wins; the alias is asked only when no task has it.
+            val named = (reference as? NotificationTaskReference.LegacyName)?.taskName
+            val alias = named?.takeIf { name -> entities.none { it.name == name } }
+                ?.let { com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.aliasOf(it) }
             val resolution = NotificationTaskBindings.resolve(
-                reference = reference,
+                reference = if (alias != null) NotificationTaskReference.LegacyName(alias) else reference,
                 candidates = entities.map { NotificationTaskCandidate(it.id, it.name) },
             )
             if (resolution !is NotificationTaskResolution.Bound) {

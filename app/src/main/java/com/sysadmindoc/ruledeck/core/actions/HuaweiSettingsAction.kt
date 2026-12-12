@@ -53,7 +53,8 @@ class HuaweiSettingsAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
-        val address = args["address"]?.trim()?.ifEmpty { null } ?: HuaweiSettings.address(ctx.app)
+        val address = HuaweiSettings.addressFor(ctx.app, args)
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
 
         fun flag(key: String): Boolean? = when (args[key]?.trim()?.lowercase()) {
             "on", "true", "1", "yes" -> true

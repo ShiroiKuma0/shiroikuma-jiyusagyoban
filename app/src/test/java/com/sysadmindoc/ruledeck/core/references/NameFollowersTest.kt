@@ -166,4 +166,70 @@ class NameFollowersTest {
         assertEquals("音量 上", config["label_ja"])
         assertEquals(1, out.places)
     }
+
+    // ---- the recipes of an export in another language follow a rename ---------------------------
+
+    private val recipe = """
+        {
+          // names by present name
+          "project": "Zdraví",
+          "names": {"tasks": {"同期": "Synchronizovat", "他": "Jiné"}, "scenes": {"画面": "Obrazovka"}, "groups": {"同期": "Skupina"}},
+          "notes": {"tasks": {"同期": "Poznámka"}, "groups": {"同期": "O skupině"}},
+          "drop": ["同期", "棚卸し"],
+          "future": {"kept": true},
+          "shipped": ["Synchronizovat"],
+        }
+    """.trimIndent()
+
+    private fun recipes(vararg rows: Triple<Long, String, String>) =
+        rows.map { NameFollowers.RecipeVariable(it.first, it.second, it.third) }
+
+    @Test
+    fun aRenamedTaskIsFollowedByTheKeysOfTheRecipe() {
+        val out = NameFollowers.recipesFollow(
+            "tasks", 1, "同期", "同期 新",
+            recipes(Triple(1L, "Export_cs", recipe), Triple(2L, "Export_cs", recipe), Triple(1L, "Other", recipe)),
+        )
+        // Only the recipe of the task's own project, and only a variable that is a recipe.
+        assertEquals(listOf(1L to "Export_cs"), out.map { it.projectId to it.name })
+        val parsed = com.sysadmindoc.ruledeck.core.transfer.ExportRecipe.parse(out.single().value).getOrThrow()
+        assertEquals(mapOf("同期 新" to "Synchronizovat", "他" to "Jiné"), parsed.names.tasks)
+        assertEquals(listOf("同期 新", "他"), parsed.names.tasks.keys.toList())
+        assertEquals(mapOf("同期 新" to "Poznámka"), parsed.notes.tasks)
+        assertEquals(listOf("同期 新", "棚卸し"), parsed.drop)
+        // A group of the same name is another thing, and so is what was shipped under the new name.
+        assertEquals(mapOf("同期" to "Skupina"), parsed.names.groups)
+        assertEquals(listOf("Synchronizovat"), parsed.shipped)
+        // What the app does not know stays.
+        assertTrue("\"future\"" in out.single().value)
+    }
+
+    @Test
+    fun groupsScenesAndProfilesFollowInTheirOwnTables() {
+        val group = NameFollowers.recipesFollow("groups", 1, "同期", "同期の群", recipes(Triple(1L, "Export_cs", recipe))).single()
+        val parsed = com.sysadmindoc.ruledeck.core.transfer.ExportRecipe.parse(group.value).getOrThrow()
+        assertEquals(mapOf("同期の群" to "Skupina"), parsed.names.groups)
+        assertEquals(mapOf("同期の群" to "O skupině"), parsed.notes.groups)
+        // A group is never in `drop`, and the task of that name keeps its entries.
+        assertEquals(listOf("同期", "棚卸し"), parsed.drop)
+        assertEquals("Synchronizovat", parsed.names.tasks["同期"])
+
+        val scene = NameFollowers.recipesFollow("scenes", 1, "画面", "画面 二", recipes(Triple(1L, "Export_cs", recipe))).single()
+        assertEquals(mapOf("画面 二" to "Obrazovka"), com.sysadmindoc.ruledeck.core.transfer.ExportRecipe.parse(scene.value).getOrThrow().names.scenes)
+    }
+
+    @Test
+    fun aRecipeThatDoesNotNameTheItemIsLeftAlone() {
+        assertEquals(emptyList<NameFollowers.RecipeVariable>(), NameFollowers.recipesFollow("tasks", 1, "無い", "新", recipes(Triple(1L, "Export_cs", recipe))))
+        assertEquals(emptyList<NameFollowers.RecipeVariable>(), NameFollowers.recipesFollow("tasks", null, "同期", "新", recipes(Triple(1L, "Export_cs", recipe))))
+        assertEquals(emptyList<NameFollowers.RecipeVariable>(), NameFollowers.recipesFollow("tasks", 1, "同期", "新", recipes(Triple(1L, "Export_cs", "not json"))))
+    }
+
+    @Test
+    fun theRewrittenRecipeIsStable() {
+        val once = NameFollowers.recipesFollow("tasks", 1, "同期", "A", recipes(Triple(1L, "Export_cs", recipe))).single().value
+        val back = NameFollowers.recipesFollow("tasks", 1, "A", "同期", recipes(Triple(1L, "Export_cs", once))).single().value
+        val again = NameFollowers.recipesFollow("tasks", 1, "同期", "A", recipes(Triple(1L, "Export_cs", back))).single().value
+        assertEquals(once, again)
+    }
 }

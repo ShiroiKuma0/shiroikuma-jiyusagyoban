@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Upload
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import com.sysadmindoc.ruledeck.ui.components.DropdownMenuItem
@@ -173,9 +174,12 @@ fun ProjectsManagementScreen(
     onExportProject: (Project) -> Unit,
     currentProjectId: Long? = null,
     onSelectProject: (Long) -> Unit = {},
+    /** The languages a project has an export recipe for (`Export_<language>`); none = no such export. */
+    exportLanguages: (Long) -> List<String> = { emptyList() },
 ) {
     val manual = sortMethod == SortMethod.MANUAL
     var editing by remember { mutableStateOf<Project?>(null) }
+    var exportingLocalized by remember { mutableStateOf<Project?>(null) }
     var creating by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Project?>(null) }
     // The shell "+" menu's "New project" action ticks createSignal to open the create dialog here
@@ -234,6 +238,8 @@ fun ProjectsManagementScreen(
                         onEdit = { editing = project },
                         onDelete = { deleting = project },
                         onExport = { onExportProject(project) },
+                        hasExportLanguages = exportLanguages(project.id).isNotEmpty(),
+                        onExportLocalized = { exportingLocalized = project },
                         dragHandle = {
                             Icon(
                                 Icons.Filled.DragIndicator,
@@ -278,6 +284,13 @@ fun ProjectsManagementScreen(
             onConfirm = { name, color -> onCreate(name, color); creating = false },
         )
     }
+    exportingLocalized?.let { project ->
+        LocalizedExportDialog(
+            project = project,
+            languages = exportLanguages(project.id),
+            onDismiss = { exportingLocalized = null },
+        )
+    }
     editing?.let { project ->
         ProjectEditDialog(
             initial = project,
@@ -313,8 +326,11 @@ private fun ProjectManagementRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onExport: () -> Unit,
+    hasExportLanguages: Boolean = false,
+    onExportLocalized: () -> Unit = {},
     dragHandle: @Composable () -> Unit,
 ) {
+    var exportMenu by remember { mutableStateOf(false) }
     // Tapping the row makes this the active project (filter). The current one is clearly highlighted with an
     // accent border + tint. In manual sort the drag handle lifts the row (translationY) to reorder. 白い熊
     Row(
@@ -360,7 +376,28 @@ private fun ProjectManagementRow(
         if (reorderable) {
             dragHandle()
         }
-        IconButton(onClick = onExport) { Icon(Icons.Filled.Upload, contentDescription = tr("Export project")) }
+        // A project with an export recipe has two exports; the icon then opens the choice.
+        Box {
+            IconButton(onClick = { if (hasExportLanguages) exportMenu = true else onExport() }) {
+                Icon(Icons.Filled.Upload, contentDescription = tr("Export project"))
+            }
+            ThemedDropdownMenu(expanded = exportMenu, onDismissRequest = { exportMenu = false }) {
+                DropdownMenuItem(
+                    text = { Text(tr("Export project…")) },
+                    icon = Icons.Filled.Upload,
+                    role = IconRole.SHARE,
+                    opens = true,
+                    onClick = { exportMenu = false; onExport() },
+                )
+                DropdownMenuItem(
+                    text = { Text(tr("Export in another language…")) },
+                    icon = Icons.Filled.Translate,
+                    role = IconRole.SHARE,
+                    opens = true,
+                    onClick = { exportMenu = false; onExportLocalized() },
+                )
+            }
+        }
         IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = tr("Edit")) }
         IconButton(onClick = onDelete) {
             Icon(Icons.Filled.Delete, contentDescription = tr("Delete"), tint = MaterialTheme.colorScheme.error)

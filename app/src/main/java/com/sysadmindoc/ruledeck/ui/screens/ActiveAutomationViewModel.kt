@@ -369,6 +369,10 @@ class ActiveAutomationViewModel(
 
     fun renameGroup(group: ItemGroupEntity, name: String) = viewModelScope.launch {
         db.itemGroupDao().upsert(group.copy(name = name.trim()))
+        // The export recipes of the project name the group by its name: they follow.
+        runCatching {
+            com.sysadmindoc.ruledeck.core.references.NameFollowerStore.itemRenamed(db, "groups", group.projectId, group.name, name.trim())
+        }
     }
 
     fun deleteGroup(group: ItemGroupEntity) = launchWithMessage(tr("Group “%1\$s” deleted", group.name)) { offer ->
@@ -818,7 +822,12 @@ class ActiveAutomationViewModel(
     }
 
     fun updateScene(scene: Scene, message: String = tr("Scene updated")) = launchWithMessage(message) {
+        val before = db.sceneDao().getById(scene.id)?.name
         db.sceneDao().update(scene.toEntity())
+        // A renamed scene: the export recipes of its project follow.
+        if (before != null && before != scene.name && scene.name.isNotBlank()) {
+            com.sysadmindoc.ruledeck.core.references.NameFollowerStore.itemRenamed(db, "scenes", scene.projectId, before, scene.name)
+        }
         // A scene save writes no edit-history row here, so the stamp is its only date.
         edited(EditHistoryDao.TYPE_SCENE, scene.id)
     }
@@ -900,6 +909,10 @@ class ActiveAutomationViewModel(
                     }
                 }
                 db.profileDao().update(profile.toEntity())
+                // A renamed profile: the export recipes of its project follow.
+                if (previous != null && previous.name != profile.name && profile.name.isNotBlank()) {
+                    com.sysadmindoc.ruledeck.core.references.NameFollowerStore.itemRenamed(db, "profiles", profile.projectId, previous.name, profile.name)
+                }
             }
         }
 
@@ -1100,7 +1113,9 @@ class ActiveAutomationViewModel(
                             countTasks(importReport.insertedTasks),
                             countDisabledProfiles(importReport.insertedProfiles),
                             countScenes(importReport.insertedScenes),
-                        )
+                        ) + if (importReport.keptSettings > 0) {
+                            " · " + tr("%1\$d settings kept", importReport.keptSettings)
+                        } else ""
                     ))
                 }
                 .onFailure { events.send(UiMessage(tr("Error: %1\$s", it.message ?: tr("import failed")))) }

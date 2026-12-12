@@ -31,7 +31,8 @@ class HuaweiTimeAction : DeclaredAction(ActionCatalog.require("huawei.time")) {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
-        val address = args["address"]?.trim()?.ifEmpty { null } ?: HuaweiSettings.address(ctx.app)
+        val address = HuaweiSettings.addressFor(ctx.app, args)
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
 
         // The window, rather than a time. Opening it is the whole action: what it then sends is
         // 白い熊's to choose, including the phone's own time, so this is also the reset.

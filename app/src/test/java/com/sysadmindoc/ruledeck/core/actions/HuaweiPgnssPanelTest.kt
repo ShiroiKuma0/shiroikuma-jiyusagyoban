@@ -164,14 +164,24 @@ class HuaweiPgnssPanelTest {
             assertEquals("", v("PgnssFailed"))
             assertEquals("", v("PgnssFailedShown"))
 
-            // Czech has no page of its own: the English page is shown, and English is written.
+            // Czech has a page of its own since 2026-12-11: what is shown is Czech, what is
+            // matched stays English.
             java.util.Locale.setDefault(java.util.Locale.forLanguageTag("cs-CZ"))
             val czech = HuaweiPgnssAction.Panel(ctx, "HUAWEI_")
             czech.start()
-            assertEquals("Starting", v("PgnssPhase"))
+            assertEquals(com.sysadmindoc.ruledeck.i18n.trIn("cs", "Starting"), v("PgnssPhase"))
+            assertTrue("Starting" != v("PgnssPhase"))
             czech.fail(null, 1, com.sysadmindoc.ruledeck.core.huawei.PanelSay.whyBattery.of(15))
-            assertEquals(v("PgnssFailed"), v("PgnssFailedShown"))
             assertTrue(v("PgnssFailed")!!.startsWith("Download: the battery is at 15 % and this is several minutes"))
+            assertTrue("the twin is Czech: ${v("PgnssFailedShown")}", v("PgnssFailed") != v("PgnssFailedShown"))
+
+            // A language without a page shows the English page, and English is written.
+            java.util.Locale.setDefault(java.util.Locale.GERMANY)
+            val german = HuaweiPgnssAction.Panel(ctx, "HUAWEI_")
+            german.start()
+            assertEquals("Starting", v("PgnssPhase"))
+            german.fail(null, 1, com.sysadmindoc.ruledeck.core.huawei.PanelSay.whyBattery.of(15))
+            assertEquals(v("PgnssFailed"), v("PgnssFailedShown"))
         } finally {
             java.util.Locale.setDefault(before)
         }

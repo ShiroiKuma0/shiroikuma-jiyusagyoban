@@ -175,6 +175,9 @@
         <!-- 白い熊 地図 (OsmAnd fork): a speed-test history row opens its fix with
              VIEW geo:<lat>,<lon>, handled by net.osmand.plus.activities.search.GeoIntentActivity. -->
         <package android:name="shiroikuma.chizu" />
+        <!-- 白い熊 時間: its read-only values provider (content://shiroikuma.jikan.values) fills the
+             %JIKAN_* variables of a widget template. -->
+        <package android:name="shiroikuma.jikan" />
         <!--
           Broad visibility for the generic Send Intent action. Package visibility is
           all-or-nothing per package, so matching any launchable app's MAIN/LAUNCHER

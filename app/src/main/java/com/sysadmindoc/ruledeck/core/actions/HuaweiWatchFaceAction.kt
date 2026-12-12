@@ -33,12 +33,14 @@ class HuaweiWatchFaceAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
-        val address = args["address"]?.trim()?.ifEmpty { null } ?: HuaweiSettings.address(ctx.app)
+        val address = HuaweiSettings.addressFor(ctx.app, args)
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
         // A directory instead of a file opens the library rather than installing anything. Kept on
         // this action rather than given its own id because it is the same job seen from the other
         // end — 白い熊 picking the face instead of a task naming it.
+        // Anything that is not a path ("1", an unset variable) means the library of the settings.
         args["browse"]?.trim()?.ifEmpty { null }?.let { dir ->
-            com.opentasker.ui.charts.huawei.HuaweiFacesActivity.open(ctx.app, dir)
+            com.opentasker.ui.charts.huawei.HuaweiFacesActivity.open(ctx.app, dir.takeIf { it.startsWith("/") })
             ctx.variables.set("${prefix}Summary", "opened the watch-face library")
             return ActionResult.Success
         }

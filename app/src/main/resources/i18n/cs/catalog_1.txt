@@ -928,3 +928,19 @@
 : prázdné = největší písmo na stránce. Zároveň název souboru
 = blank = mobile, the fast 16 MB model — an article is dozens of recognition passes, and the text is corrected by hand afterwards. server = the accurate 81 MB one. settings = follow the app-wide toggle
 : prázdné = mobile, rychlý model 16 MB — článek je desítky průchodů rozpoznávání a text se potom opravuje ručně. server = přesný model 81 MB. settings = řídit se přepínačem pro celou aplikaci
+
+# project.export — the arguments of an export in another language (2026-12-11)
+= e.g. the variable a Pick Directory action filled. Blank = the directory chosen last
+: např. proměnná, kterou vyplnila akce Vybrat adresář. Prázdné = naposledy vybraný adresář
+= Export in another language
+: Exportovat v jiném jazyce
+= e.g. cs — the project is exported as its variable %Export_<language> says: new names, the texts of that language, nothing private; a note is written beside the file. Blank = exported as it is
+: např. cs — projekt se exportuje podle své proměnné %Export_<language>: nové názvy, texty v daném jazyce, nic soukromého; vedle souboru se zapíše poznámka. Prázdné = exportuje se tak, jak je
+= Step notes in another language
+: Poznámky u kroků v jiném jazyce
+= blank = step labels and comment steps are left out of an export in another language; keep = they stay
+: prázdné = popisky kroků a kroky s komentářem se při exportu v jiném jazyce vynechají; keep = zůstanou
+= the file is <stem>_<yyyy-MM-dd_HH-mm-ss>.json. Default: the project name. Not used with a language
+: soubor bude <stem>_<yyyy-MM-dd_HH-mm-ss>.json. Výchozí: název projektu. S jazykem se nepoužívá
+= gets the file's path; %<name>_tasks / _profiles / _scenes get the counts. With a language also %<name>_note, %<name>_report and %<name>_removed. Default 'export_path'
+: dostane cestu k souboru; %<name>_tasks / _profiles / _scenes dostanou počty. S jazykem také %<name>_note, %<name>_report a %<name>_removed. Výchozí 'export_path'

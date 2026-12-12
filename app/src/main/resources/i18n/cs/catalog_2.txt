@@ -94,8 +94,8 @@
 : stáhnout hned bez ohledu na odstup. Lhůta je odhad z pozorování jednoho rána, ne měření, takže nesmí být nikdy nepřekročitelnou zdí
 = Write the files to
 : Zapsat soubory do
-= a directory. Default /sdcard/tmp
-: adresář. Výchozí /sdcard/tmp
+= a directory. Blank = the diagnostics directory chosen for 健康
+: adresář. Prázdné = diagnostický adresář zvolený pro 健康
 = default HUAWEI_ — writes <prefix>Files and <prefix>Summary
 : výchozí HUAWEI_ — zapisuje <prefix>Files a <prefix>Summary
 = a variable name to receive the per-file summary
@@ -120,8 +120,8 @@
 : Nahraje do hodinek zachycený ciferník. Ciferníky se zachytávají při nahrávání samotnou Huawei Health — Health je stáhne zašifrované, dešifruje, nahraje a smaže, takže soubor posílaný vzduchem neexistuje nikde na disku. Tato akce instaluje ciferníky, které už vlastníte, takže je můžete střídat bez nového párování s druhým telefonem; nové získat nedokáže. Zařízení ověřuje SHA-256, takže zkrácený soubor se odmítne, místo aby se nainstaloval poškozený
 = Face file
 : Soubor ciferníku
-= path to a captured face, e.g. /sdcard/〇/faces/7185695173_2.1.1.bin
-: cesta k zachycenému ciferníku, např. /sdcard/〇/faces/7185695173_2.1.1.bin
+= path to a captured face, e.g. /sdcard/Download/7185695173_2.1.1.bin
+: cesta k zachycenému ciferníku, např. /sdcard/Download/7185695173_2.1.1.bin
 = Or browse a directory
 : Nebo procházet adresář
 = a directory of face ZIPs — opens the picker instead of installing. Blank = install the file above
@@ -592,8 +592,8 @@
 : Zeptá se hodinek, co skutečně podporují, a odpověď zapíše do souboru — soupis služeb, soupis příkazů a které příkazy počtů fitness odpovídají. Diagnostika: jen čte a počítá, na hodinkách nic nemění. Po aktualizaci firmwaru ji spusťte znovu
 = Write the report to
 : Zapsat zprávu do
-= blank = /sdcard/tmp/huawei-probe_<millis>.txt. The path is also left in %HUAWEI_ProbeFile
-: prázdné = /sdcard/tmp/huawei-probe_<millis>.txt. Cesta se také uloží do %HUAWEI_ProbeFile
+= blank = huawei-probe_<millis>.txt in the diagnostics directory chosen for 健康. The path is also left in %HUAWEI_ProbeFile
+: prázdné = huawei-probe_<millis>.txt v diagnostickém adresáři zvoleném pro 健康. Cesta se také uloží do %HUAWEI_ProbeFile
 = Store the path in
 : Uložit cestu do
 = a variable name to receive the report's path, or the reason it failed

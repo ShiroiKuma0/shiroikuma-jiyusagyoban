@@ -59,7 +59,7 @@ import java.time.format.DateTimeFormatter
 object GnssRebuildSchedule {
 
     /** The task the alarm runs. It builds and sends nothing; the next sync hands the set over. */
-    const val TASK_NAME = "衛星 予定生成 -- [727]"
+    const val TASK_NAME = com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.PLANNED_BUILD
 
     /** The sync profile's interval. Slots are local minutes-of-day divisible by it, as `clock_tick` reads them. */
     const val SYNC_EVERY_MIN = 240

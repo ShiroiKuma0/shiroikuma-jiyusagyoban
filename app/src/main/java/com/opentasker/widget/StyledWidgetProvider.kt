@@ -55,7 +55,7 @@ class StyledWidgetProvider : AppWidgetProvider() {
             // persisted globals (`%DT_*` etc.) right here — no task run needed. Otherwise the static layout.
             val templateName = StyledWidgetStore.getTemplate(context, id)
             val layoutJson = if (templateName != null) {
-                TemplateStore.get(templateName)?.let { expandGlobals(it) }
+                TemplateStore.get(templateName)?.let { expandGlobals(it, context) }
             } else {
                 StyledWidgetStore.getLayout(context, id)
             }
@@ -118,10 +118,17 @@ class StyledWidgetProvider : AppWidgetProvider() {
             return ids.size
         }
 
-        /** Expand `%vars` in a template against all persisted globals (super + every project), merged. */
-        internal fun expandGlobals(raw: String): String {
+        /**
+         * Expand `%vars` in a template against all persisted globals (super + every project), merged.
+         * With a [context], a template naming `%JIKAN_*` also gets 白い熊 時間's values ([JikanValues]).
+         */
+        internal fun expandGlobals(raw: String, context: Context? = null): String {
             val scope = InMemoryGlobalScope()
             PersistentGlobalScope.snapshotAll().forEach { (k, v) -> scope.set(SUPER_GLOBAL_PROJECT_ID, k, v) }
+            if (context != null) {
+                com.sysadmindoc.ruledeck.core.widget.JikanValues.resolve(context, raw)
+                    .forEach { (k, v) -> scope.set(SUPER_GLOBAL_PROJECT_ID, k, v) }
+            }
             return runCatching { VariableStore(scope, SUPER_GLOBAL_PROJECT_ID).expand(raw) }.getOrDefault(raw)
         }
     }

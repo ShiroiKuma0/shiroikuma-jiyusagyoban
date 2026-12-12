@@ -94,8 +94,8 @@
 : 間隔にかかわらず今すぐ取得します。この時間はある朝の観察だけから決めた目安で、測定値ではないため、決して越えられない壁にしてはいけません。
 = Write the files to
 : ファイルの書き込み先
-= a directory. Default /sdcard/tmp
-: ディレクトリ。既定は /sdcard/tmp
+= a directory. Blank = the diagnostics directory chosen for 健康
+: ディレクトリ。空欄＝健康のために選んだ診断用ディレクトリ
 = default HUAWEI_ — writes <prefix>Files and <prefix>Summary
 : 既定は HUAWEI_。<prefix>Files と <prefix>Summary を書き込みます。
 = a variable name to receive the per-file summary
@@ -120,8 +120,8 @@
 : 取り込み済みの文字盤をウォッチに送ります。文字盤はHuawei Health自身のアップロードから取り込んだものです。Healthは暗号化された状態でダウンロードし、復号してアップロードし、削除するため、無線で送られるファイルはディスク上のどこにも残りません。このアクションはすでに持っている文字盤をインストールするもので、もう一方の端末とペアリングし直さずに文字盤を入れ替えられます。新しい文字盤を入手することはできません。デバイスはSHA-256を検証するので、途中で切れたファイルは壊れたままインストールされず、拒否されます。
 = Face file
 : 文字盤ファイル
-= path to a captured face, e.g. /sdcard/〇/faces/7185695173_2.1.1.bin
-: 取り込み済みの文字盤のパス。例：/sdcard/〇/faces/7185695173_2.1.1.bin
+= path to a captured face, e.g. /sdcard/Download/7185695173_2.1.1.bin
+: 取り込み済みの文字盤のパス。例：/sdcard/Download/7185695173_2.1.1.bin
 = Or browse a directory
 : またはディレクトリを参照
 = a directory of face ZIPs — opens the picker instead of installing. Blank = install the file above
@@ -592,8 +592,8 @@
 : ウォッチが実際に何に対応しているかを問い合わせ、その答えをファイルに書き出します。サービスの全数調査、コマンドの全数調査、応答するフィットネス件数コマンドの一覧です。診断用：読み取って数えるだけで、ウォッチ上のものは何も変更しません。ファームウェア更新の後にもう一度実行してください。
 = Write the report to
 : レポートの書き込み先
-= blank = /sdcard/tmp/huawei-probe_<millis>.txt. The path is also left in %HUAWEI_ProbeFile
-: 空欄＝/sdcard/tmp/huawei-probe_<millis>.txt。パスは %HUAWEI_ProbeFile にも残ります。
+= blank = huawei-probe_<millis>.txt in the diagnostics directory chosen for 健康. The path is also left in %HUAWEI_ProbeFile
+: 空欄＝健康のために選んだ診断用ディレクトリの huawei-probe_<millis>.txt。パスは %HUAWEI_ProbeFile にも残ります。
 = Store the path in
 : パスの格納先
 = a variable name to receive the report's path, or the reason it failed

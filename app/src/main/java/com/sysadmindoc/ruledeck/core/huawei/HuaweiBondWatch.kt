@@ -15,6 +15,8 @@ import com.opentasker.core.actions.NotificationActionReceiver
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
 import com.sysadmindoc.ruledeck.core.shizuku.ShizukuShell
 import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.ui.charts.BandLanguage
+import com.sysadmindoc.ruledeck.ui.charts.Loc
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -53,7 +55,7 @@ import java.util.Locale
  */
 object HuaweiBondWatch {
 
-    const val RECONNECT_TASK = "時計接続（D3） -- [727]"
+    const val RECONNECT_TASK = HealthTaskNames.PAIR
     const val LOG_NAME = "bond-log.txt"
     private const val LOG_LINES = 300
 
@@ -223,29 +225,24 @@ object HuaweiBondWatch {
         )
         val seen = if (change.seenMs > 0) hhmm(change.seenMs) else "—"
         val at = hhmm(change.noticedMs)
-        val text = buildString {
-            append("$at に時計の接続が外れているのに気づきました（最後に確認できたのは $seen）。")
-            append("同期はできません。押すと「$RECONNECT_TASK」が走ります。\n")
-            append(if (file != null) "記録は ${file.name} に保存済み — Bluetooth を切り替えても大丈夫です。\n\n"
-            else "記録は保存できませんでした。\n\n")
-            append("The watch was found unpaired at $at (last seen paired $seen). No sync can run until ")
-            append("it is paired again — tapping this runs 「$RECONNECT_TASK」.\n")
-            append(if (file != null) "The evidence is saved in ${file.name}, so toggling Bluetooth loses nothing."
-            else "The evidence could not be saved.")
-        }
+        // ONE language, the one the 「健康」 windows show now (as GnssForecastReminder.language()),
+        // and the pairing task under the name it has on this phone.
+        val lang = com.sysadmindoc.ruledeck.ui.charts.CzechDisplay.shown(HuaweiSettings.language(context))
+        val task = HealthTaskNames.shown(RECONNECT_TASK)
+        val text = lostText(lang, at, seen, task, file?.name)
         val tap = PendingIntent.getBroadcast(
             context,
             REQUEST_TASK,
             Intent(context, NotificationActionReceiver::class.java)
                 .setAction(NotificationActionReceiver.ACTION_NOTIFICATION_BUTTON)
                 .putExtra(NotificationActionReceiver.EXTRA_TASK_NAME, RECONNECT_TASK)
-                .putExtra(NotificationActionReceiver.EXTRA_BUTTON_LABEL, RECONNECT_TASK),
+                .putExtra(NotificationActionReceiver.EXTRA_BUTTON_LABEL, task),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(com.sysadmindoc.ruledeck.ui.theme.UiRoles.argb(com.sysadmindoc.ruledeck.ui.theme.UiRole.NOTIFICATION_ACCENT))
-            .setContentTitle("時計の接続が外れました（$at）/ Watch unpaired")
+            .setContentTitle(LOST_TITLE[lang].replace("%s", at))
             .setContentText(text.lineSequence().first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(tap)
@@ -253,6 +250,35 @@ object HuaweiBondWatch {
             .build()
         nm.notify(NOTIFICATION_ID, notification)
     }
+
+    private val LOST_TITLE = Loc("Watch unpaired (%s)", "時計の接続が外れました（%s）", "Párování hodinek zrušeno (%s)")
+
+    /** When it was noticed, when the watch was last seen paired, the pairing task. */
+    private val LOST_TEXT = Loc(
+        "The watch was found unpaired at %1\$s (last seen paired %2\$s). No sync can run until it is " +
+            "paired again — tapping this runs 「%3\$s」.",
+        "%1\$s に時計の接続が外れているのに気づきました（最後に確認できたのは %2\$s）。" +
+            "同期はできません。押すと「%3\$s」が走ります。",
+        "V %1\$s bylo zjištěno, že hodinky nejsou spárované (naposledy spárované ve %2\$s). Dokud je " +
+            "znovu nespárujete, synchronizace neproběhne — klepnutím spustíte úlohu „%3\$s“.",
+    )
+
+    /** The name of the file the evidence is in. */
+    private val LOST_SAVED = Loc(
+        "The evidence is saved in %s, so toggling Bluetooth loses nothing.",
+        "記録は %s に保存済み — Bluetooth を切り替えても大丈夫です。",
+        "Záznam je uložen v souboru %s, takže vypnutím a zapnutím Bluetooth o nic nepřijdete.",
+    )
+    private val LOST_NOT_SAVED = Loc(
+        "The evidence could not be saved.",
+        "記録は保存できませんでした。",
+        "Záznam se nepodařilo uložit.",
+    )
+
+    /** The notification's text in [lang]: one language, the punchline first. Pure — under test. */
+    internal fun lostText(lang: BandLanguage, at: String, seen: String, task: String, fileName: String?): String =
+        String.format(Locale.ROOT, LOST_TEXT[lang], at, seen, task) + "\n" +
+            (if (fileName != null) LOST_SAVED[lang].replace("%s", fileName) else LOST_NOT_SAVED[lang])
 
     private fun log(context: Context, message: String) {
         AppLogger.warn(TAG, message)

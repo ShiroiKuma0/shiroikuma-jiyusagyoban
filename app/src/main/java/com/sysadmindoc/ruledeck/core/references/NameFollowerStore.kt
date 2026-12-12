@@ -14,14 +14,34 @@ import com.sysadmindoc.ruledeck.core.storage.toEntity
  */
 object NameFollowerStore {
 
-    suspend fun taskRenamed(db: AppDatabase, renamedId: Long, projectId: Long?, oldName: String, newName: String): Int =
-        db.withTransaction {
+    suspend fun taskRenamed(db: AppDatabase, renamedId: Long, projectId: Long?, oldName: String, newName: String): Int {
+        val places = db.withTransaction {
             val changes = NameFollowers.taskRenamed(
                 renamedId, projectId, oldName, newName,
                 tasks = readableTasks(db), scenes = readableScenes(db), projectNames = projectNames(db),
             )
             store(db, changes)
         }
+        return places + itemRenamed(db, "tasks", projectId, oldName, newName)
+    }
+
+    /**
+     * A task, profile, scene or group ([kind]: `tasks`, `profiles`, `scenes`, `groups`) of project
+     * [projectId] was renamed: the project's export recipes (`Export_<language>`) follow. Returns
+     * the number of recipes rewritten.
+     */
+    suspend fun itemRenamed(db: AppDatabase, kind: String, projectId: Long?, oldName: String, newName: String): Int {
+        if (projectId == null) return 0
+        val recipes = db.variableDao().getAll()
+            .filter { it.projectId == projectId && !it.isSecret }
+            .map { NameFollowers.RecipeVariable(it.projectId, it.name, it.value) }
+        val changed = NameFollowers.recipesFollow(kind, projectId, oldName, newName, recipes)
+        // Through the variable cache, so a task that reads the recipe next sees the new text.
+        changed.forEach {
+            com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope.setByHand(it.projectId, it.name, it.value)
+        }
+        return changed.size
+    }
 
     suspend fun projectRenamed(context: Context, db: AppDatabase, projectId: Long, oldName: String, newName: String): Int {
         val places = db.withTransaction {
@@ -30,6 +50,10 @@ object NameFollowerStore {
                 tasks = readableTasks(db), scenes = readableScenes(db), projectNames = projectNames(db),
             )
             store(db, changes)
+        }
+        // The guide task took the new name: the export recipes that name it follow.
+        if (oldName != newName) {
+            itemRenamed(db, "tasks", projectId, NameFollowers.guideName(oldName), NameFollowers.guideName(newName))
         }
         // The open sections of the guide are remembered under the project's name; they follow too.
         if (oldName != newName) runCatching {

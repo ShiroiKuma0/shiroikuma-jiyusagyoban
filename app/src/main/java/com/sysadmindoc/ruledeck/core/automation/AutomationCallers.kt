@@ -51,7 +51,39 @@ object AutomationCallers {
         // 白い熊 kxkb hands reviewed walk-capture sentences to 言語島 (`gengoshima_intake` only in
         // practice; docs/sister-app-contract-kxkb-gengoshima.md). Pin from its release key.
         "shiroikuma.kxkb" to "346ab2a36c617138f6259688aba61feb8a84f9fdf2d207b2636b07ddb2688acb",
+        // 白い熊 時間 opens EMUI's 起動マネージャー at itself, and nothing else ([scopeRefusal]).
+        // Pin read from its signed 0.0.0+010 APK (2026-12-12).
+        JIKAN to "ac6ba976ac2102d68935f8ae14ae1469a841f8bfcfcaaceddaf856d274dbec49",
     )
+
+    const val KXKB = "shiroikuma.kxkb"
+    const val JIKAN = "shiroikuma.jikan"
+    const val METHOD_INTAKE = "gengoshima_intake"
+    const val METHOD_RUN_TASK = "run_task"
+
+    /** The one task 時間 may run, about itself only. */
+    const val JIKAN_TASK = "起動マネージャーを開く"
+    const val JIKAN_PROJECT = "アプリ起動"
+
+    /**
+     * What an identified caller may ask for: null when [method] is within its scope, otherwise the
+     * refusal. 応用管理 and this app itself have the whole door. kxkb has one method. 時間 has one
+     * method, for one task, about one package — its own; it must never reach the export or restore
+     * half of this door, nor run any other task, nor point that task at another app.
+     */
+    fun scopeRefusal(caller: String?, method: String, task: String?, project: String?, targetPackage: String?): String? =
+        when (caller) {
+            KXKB -> if (method == METHOD_INTAKE) null else "ERROR:caller not allowed for $method"
+            JIKAN -> when {
+                method != METHOD_RUN_TASK -> "ERROR:caller not allowed for $method"
+                task?.trim() != JIKAN_TASK -> "ERROR:caller not allowed for task: ${task.orEmpty()}"
+                !project.isNullOrBlank() && project.trim() != JIKAN_PROJECT ->
+                    "ERROR:caller not allowed for project: $project"
+                targetPackage != JIKAN -> "ERROR:caller may only name itself as target"
+                else -> null
+            }
+            else -> null
+        }
 
     /**
      * Where those hashes come from, so the next person can re-derive them rather than trust them.

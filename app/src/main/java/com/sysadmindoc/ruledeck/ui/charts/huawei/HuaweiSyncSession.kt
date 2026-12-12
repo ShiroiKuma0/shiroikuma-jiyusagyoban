@@ -249,7 +249,7 @@ object HuaweiSyncSession {
         val db = RuleDeckApp_NoHilt.db
         // By name, and decoded the way every other caller decodes: a task whose stored JSON no
         // longer parses is skipped rather than thrown from inside the runner.
-        val decoded = db.taskDao().getByName(name)?.toDomainDecodeResult() ?: return
+        val decoded = com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.find(db, name)?.toDomainDecodeResult() ?: return
         if (decoded.issue != null) return
         executeAndLogTask(
             appContext = context, db = db, task = decoded.value,

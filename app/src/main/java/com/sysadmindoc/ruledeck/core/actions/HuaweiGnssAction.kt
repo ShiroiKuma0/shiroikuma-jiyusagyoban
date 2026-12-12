@@ -6,6 +6,7 @@ import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
 import com.opentasker.core.huawei.GnssForecastReminder
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PredictedSet
+import com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSettings
 import com.sysadmindoc.ruledeck.core.huawei.HuaweiSyncRunner
 import com.sysadmindoc.ruledeck.core.huawei.NO_LOC
@@ -46,7 +47,8 @@ class HuaweiGnssAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
-        val address = args["address"]?.trim()?.ifEmpty { null } ?: HuaweiSettings.address(ctx.app)
+        val address = HuaweiSettings.addressFor(ctx.app, args)
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
 
         val dir = args["dir"]?.trim()?.ifEmpty { null }
             ?: return fail(ctx, prefix, store, "no dir given")
@@ -236,7 +238,8 @@ class HuaweiGnssAction : Action {
                 ctx, prefix, store,
                 "NOT HANDED OVER — the build did not produce a set ($standingAlert) and the watch " +
                     "must not be given the old one as though it were new. Fix the build and run " +
-                    "衛星 生成 again, or use 衛星 再送 to hand over the old set deliberately.",
+                    "${HealthTaskNames.shownShort(HealthTaskNames.BUILD)} again, or use " +
+                    "${HealthTaskNames.shownShort(HealthTaskNames.RESEND)} to hand over the old set deliberately.",
             )
         }
 

@@ -13,8 +13,8 @@ import org.junit.Test
 
 /**
  * What the app writes for the two satellite panels: one language on a panel, decided by the test
- * that picks the page (`html_ja` exactly when the app is in Japanese), and English, word for word,
- * in every variable that something matches or writes to a report.
+ * that picks the page (`html_ja` when the app is in Japanese, `html_cs` when it is in Czech), and
+ * English, word for word, in every variable that something matches or writes to a report.
  */
 class SatellitePanelSayTest {
 
@@ -26,20 +26,22 @@ class SatellitePanelSayTest {
     private fun app(tag: String) = Locale.setDefault(Locale.forLanguageTag(tag))
 
     @Test
-    fun `the panel is Japanese exactly when the app is, and English in every other language`() {
+    fun `the panel follows the app in Japanese and Czech, and is English in every other language`() {
         assertEquals(BandLanguage.JA, PanelSay.language("ja"))
         assertEquals(BandLanguage.EN, PanelSay.language("en"))
-        // The pages have no Czech: a Czech app shows the English page, so the values are English.
-        assertEquals(BandLanguage.EN, PanelSay.language("cs"))
+        // The pages have a Czech column since 2026-12-11: a Czech app shows it, with Czech values.
+        assertEquals(BandLanguage.CS, PanelSay.language("cs"))
         assertEquals(BandLanguage.EN, PanelSay.language("de"))
         app("ja-JP")
         assertEquals(BandLanguage.JA, PanelSay.language())
         app("cs-CZ")
+        assertEquals(BandLanguage.CS, PanelSay.language())
+        app("de-DE")
         assertEquals(BandLanguage.EN, PanelSay.language())
     }
 
     @Test
-    fun `a phase from the app's tables is Japanese on the Japanese panel and never Czech`() {
+    fun `a phase from the app's tables follows the panel's language`() {
         app("en-US")
         assertEquals("Waiting for the watch", PanelSay.tr("Waiting for the watch"))
         assertEquals("Fitting GPS", PanelSay.tr("Fitting %1\$s", "GPS"))
@@ -47,14 +49,14 @@ class SatellitePanelSayTest {
         assertEquals("時計を待っています", PanelSay.tr("Waiting for the watch"))
         assertEquals("GPSを当てはめ中", PanelSay.tr("Fitting %1\$s", "GPS"))
         app("cs-CZ")
-        assertEquals("Waiting for the watch", PanelSay.tr("Waiting for the watch"))
-        assertEquals("Fitting GPS", PanelSay.tr("Fitting %1\$s", "GPS"))
+        assertEquals("Čeká se na hodinky", PanelSay.tr("Waiting for the watch"))
+        assertEquals("Prokládání GPS", PanelSay.tr("Fitting %1\$s", "GPS"))
     }
 
     @Test
     fun `a matched variable keeps its English and its twin follows the panel`() {
         val alert = PanelSay.alertRanOut.of(16L)
-        for ((tag, shown) in listOf("en-US" to alert.en, "ja-JP" to alert.ja, "cs-CZ" to alert.en)) {
+        for ((tag, shown) in listOf("en-US" to alert.en, "ja-JP" to alert.ja, "cs-CZ" to alert.cs, "de-DE" to alert.en)) {
             app(tag)
             val variables = VariableStore()
             PanelSay.set(variables, "HUAWEI_PgnssAlert", alert)

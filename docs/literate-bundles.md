@@ -193,3 +193,9 @@ appear, it goes into `SceneLanguage.DECLARED_KEYS`, and `SceneLanguageTest` fail
 In the element editor the text's variants are shown under its field (“Text — 日本語”), **Texts in
 other languages** opens the empty ones, and a blank one is not stored. A task rename follows into a
 gesture key's variant. The code is `core/scenes/SceneLanguage.kt`.
+
+## A project exported in another language
+
+A project that has a recipe variable `Export_<lang>` is also handed to another phone in that
+language. For such a project every new or reworded shown text ships with its `_<lang>` variant, and
+every new item with its name and note in the recipe, in the same bundle. See `docs/project-export.md`.

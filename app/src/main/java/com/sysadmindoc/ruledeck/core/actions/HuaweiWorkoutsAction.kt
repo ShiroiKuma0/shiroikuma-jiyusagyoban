@@ -29,7 +29,8 @@ class HuaweiWorkoutsAction : Action {
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val prefix = args["prefix"]?.trim()?.ifEmpty { null } ?: "HUAWEI_"
         val store = args["store"]?.trim()?.ifEmpty { null }
-        val address = args["address"]?.trim()?.ifEmpty { null } ?: HuaweiSettings.address(ctx.app)
+        val address = HuaweiSettings.addressFor(ctx.app, args)
+            ?: return ActionResult.Failure(HuaweiSettings.noWatch(ctx.app))
         val days = args["days"]?.trim()?.toIntOrNull()?.coerceIn(1, 30) ?: 7
 
         // The 地図 token is carried by the task and kept, because the window's Send button runs

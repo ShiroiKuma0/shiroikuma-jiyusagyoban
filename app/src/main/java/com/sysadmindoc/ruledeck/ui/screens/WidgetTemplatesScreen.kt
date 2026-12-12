@@ -258,8 +258,9 @@ private fun TemplateRow(
  *  against the live globals, then scales the bitmap down to fit. */
 @Composable
 private fun TemplatePreview(layout: String) {
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val node = remember(layout) {
-        val expanded = runCatching { StyledWidgetProvider.expandGlobals(layout) }.getOrDefault(layout)
+        val expanded = runCatching { StyledWidgetProvider.expandGlobals(layout, appContext) }.getOrDefault(layout)
         WidgetLayoutCodec.decode(expanded)
     }
     Box(

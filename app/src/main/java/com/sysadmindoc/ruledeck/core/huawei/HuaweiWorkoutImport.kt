@@ -60,12 +60,6 @@ object HuaweiWorkoutImport {
     private const val PREFS = "huawei_workout_import"
     private const val KEY_DONE = "imported"
 
-    /** Where the archive is parked once its contents are in the database. */
-    const val ARCHIVE_ROOT = "/sdcard/〇/[979] バックアップ"
-
-    /** Where workouts used to live. Read once, then moved; never written to again. */
-    const val LEGACY_DIR = "/sdcard/〇/[666] 私資料/[666][147] tracks"
-
     /** Legacy decoded effort, kept verbatim. Named so its provenance is unmistakable. */
     const val BLOB_LEGACY_EFFORT = "legacy/effort.json"
 
@@ -207,7 +201,7 @@ object HuaweiWorkoutImport {
     }
 
     /**
-     * Move the imported tree into the backup archive, under a name that says when and why.
+     * Rename the imported tree where it stands, to a name that says when and why.
      *
      * A rename inside `/sdcard` is atomic and instant. If it fails — a different mount, a card that
      * will not take the name — nothing is deleted and the caller is told, because the alternative
@@ -215,8 +209,10 @@ object HuaweiWorkoutImport {
      */
     private fun park(dir: File): File? {
         val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
-        val archive = File(ARCHIVE_ROOT).apply { mkdirs() }
-        val target = File(archive, "${dir.name} (取り込み済 $stamp)")
+        // Beside where it was, under a name that says it is done with: no directory of one
+        // phone's own is named in the code, and none is created for this.
+        val parent = dir.absoluteFile.parentFile ?: return null
+        val target = File(parent, "${dir.name} (取り込み済 $stamp)")
         return if (dir.renameTo(target)) target else null
     }
 

@@ -41,12 +41,14 @@ object GnssSay {
     // --- the window: the text of the notification -----------------------------------------------
 
     /** UTC end, the same instant on the phone's clock, what is left. */
-    val statusAlive = Loc(
+    val statusAlive get() = statusAliveRaw.named(HealthTaskNames.BUILD)
+    private val statusAliveRaw = Loc(
         "The watch's forecast runs to %1\$s UTC (%2\$s) — %3\$s. Rebuild with 「衛星 生成」 before then.",
         "時計の予測暦は %1\$s UTC（%2\$s）まで。%3\$s。切れる前に「衛星 生成」を。",
         "Předpověď v hodinkách platí do %1\$s UTC (%2\$s) — %3\$s. Do té doby ji znovu sestavte úlohou „衛星 生成“.",
     )
-    val statusDead = Loc(
+    val statusDead get() = statusDeadRaw.named(HealthTaskNames.BUILD)
+    private val statusDeadRaw = Loc(
         "The forecast ENDED %1\$s UTC (%2\$s). Run 「衛星 生成」 before you walk.",
         "予測暦は %1\$s UTC（%2\$s）で切れました。歩く前に「衛星 生成」を。",
         "Předpověď VYPRŠELA %1\$s UTC (%2\$s). Než vyrazíte, spusťte úlohu „衛星 生成“.",
@@ -82,12 +84,14 @@ object GnssSay {
         "Band 11 Pro počítal **%1\$d h od chvíle, kdy sadu PŘEVZAL** (%2\$s UTC), ne podle okna, které " +
             "data pokrývají — nadsadil tedy přesně o prodlevu mezi sestavením sady a jejím předáním.",
     )
-    val markupDoAlive = Loc(
+    val markupDoAlive get() = markupDoAliveRaw.named(HealthTaskNames.BUILD)
+    private val markupDoAliveRaw = Loc(
         "Rebuild with 「衛星 生成」 before it runs out",
         "切れる前に「衛星 生成」を",
         "Než vyprší, spusťte úlohu „衛星 生成“",
     )
-    val markupDoDead = Loc("Run 「衛星 生成」 now", "いま「衛星 生成」を", "Spusťte úlohu „衛星 生成“ hned")
+    val markupDoDead get() = markupDoDeadRaw.named(HealthTaskNames.BUILD)
+    private val markupDoDeadRaw = Loc("Run 「衛星 生成」 now", "いま「衛星 生成」を", "Spusťte úlohu „衛星 生成“ hned")
 
     // --- a build or a hand-over that did not happen ---------------------------------------------
 
@@ -110,7 +114,8 @@ object GnssSay {
         "衛星：時計には渡していません",
         "Satelity: hodinkám nebylo nic předáno",
     )
-    val refusedText = Loc(
+    val refusedText get() = refusedTextRaw.named(HealthTaskNames.BUILD)
+    private val refusedTextRaw = Loc(
         "%s\n\nNothing was handed to the watch — an old set is not passed off as a new one. " +
             "It still wears the previous forecast. Run 「衛星 生成」 again.",
         "%s\n\n古い一式を新しいふりをして渡すことはしません。時計は前のものを着けたままです。\n" +

@@ -121,6 +121,32 @@ object NameFollowers {
         return Changes(changedTasks, changedScenes, places)
     }
 
+    /** A project variable `Export_<language>` — the recipe of an export in another language — as it stands. */
+    data class RecipeVariable(val projectId: Long, val name: String, val value: String)
+
+    /**
+     * The item [oldName] of [kind] (`tasks`, `profiles`, `scenes`, `groups`) in project [projectId]
+     * is now [newName]: every recipe of that project ([RecipeVariable], see
+     * [com.sysadmindoc.ruledeck.core.transfer.ExportRecipe]) that named it — as a key of `names` or
+     * `notes`, as an entry of `drop` — names it anew, so the table never points at a name that is
+     * gone. Returns only the recipes that changed, with their new text.
+     */
+    fun recipesFollow(
+        kind: String,
+        projectId: Long?,
+        oldName: String,
+        newName: String,
+        recipes: List<RecipeVariable>,
+    ): List<RecipeVariable> {
+        if (projectId == null || oldName == newName || oldName.isBlank() || newName.isBlank()) return emptyList()
+        return recipes.mapNotNull { recipe ->
+            if (recipe.projectId != projectId) return@mapNotNull null
+            if (com.sysadmindoc.ruledeck.core.transfer.ExportRecipe.languageOf(recipe.name) == null) return@mapNotNull null
+            com.sysadmindoc.ruledeck.core.transfer.ExportRecipe.renamed(recipe.value, kind, oldName, newName)
+                ?.let { recipe.copy(value = it) }
+        }
+    }
+
     /** The name of a project's guide task. */
     fun guideName(project: String): String = "$project -- [000]"
 

@@ -318,10 +318,15 @@ private fun BpExportCard(readings: List<HuaweiBpReading>, accent: Color) {
             onClick = {
                 busy = true
                 scope.launch {
+                    // The directory is the one chosen for it; created by this write, never before.
+                    val dir = com.sysadmindoc.ruledeck.core.huawei.HealthDirectories.bloodPressure()
                     val file = withContext(Dispatchers.IO) {
-                        HuaweiBpExport.write(readings, format, newestFirst, File(BP_EXPORT_DIR))
+                        dir?.let { HuaweiBpExport.write(readings, format, newestFirst, it) }
                     }
-                    result = file?.absolutePath ?: HuaweiD3Text.bpExportFailed[lang]
+                    result = file?.absolutePath ?: when (dir) {
+                        null -> noDirectorySaid(lang)
+                        else -> HuaweiD3Text.bpExportFailed[lang]
+                    }
                     busy = false
                 }
             },
@@ -329,8 +334,6 @@ private fun BpExportCard(readings: List<HuaweiBpReading>, accent: Color) {
         result?.let { NoteText(it) }
     }
 }
-
-private const val BP_EXPORT_DIR = "/sdcard/tmp"
 
 // --- ECG ---------------------------------------------------------------------------------------
 

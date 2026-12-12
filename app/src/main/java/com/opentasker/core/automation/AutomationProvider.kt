@@ -67,11 +67,12 @@ class AutomationProvider : ContentProvider() {
             is AutomationCallers.Verdict.Refused -> return fail(verdict.why)
             AutomationCallers.Verdict.Allowed -> Unit
         }
-        // kxkb is a caller for ONE thing — handing 言語島 its reviewed sentences. It must never be able
-        // to export or restore this app's data, which the rest of this door does.
-        if (callingPackage == KXKB && method != com.sysadmindoc.ruledeck.core.gengoshima.GengoshimaIntake.METHOD) {
-            return fail("ERROR:caller not allowed for $method")
-        }
+        // WHAT this caller may ask for. kxkb hands 言語島 its reviewed sentences and nothing else; 時間
+        // runs one task about itself. Neither may export or restore this app's data.
+        AutomationCallers.scopeRefusal(
+            callingPackage, method,
+            extras?.getString(KEY_TASK), extras?.getString(KEY_PROJECT), extras?.getString(KEY_TARGET_PACKAGE),
+        )?.let { return fail(it) }
         // Then the app's own switches — a token is ignored unless this app asks for one.
         AutomationAuth.refuse(ctx, extras?.getString(KEY_TOKEN))?.let { return fail(it) }
 
@@ -210,7 +211,6 @@ class AutomationProvider : ContentProvider() {
         private const val RUN_REPLY_BY_MS = 6_000L
 
         /** The only caller limited to one method (`gengoshima_intake`). */
-        private const val KXKB = "shiroikuma.kxkb"
 
         const val KEY_RESULT = "result"
         const val KEY_FD = "fd"
