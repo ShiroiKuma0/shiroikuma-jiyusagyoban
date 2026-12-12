@@ -7,7 +7,7 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.0.0+2026-11-26.20-07.g734d4dbe+082`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.0.0+2026-11-26.20-07.g734d4dbe+088`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
 [![version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -47,6 +47,9 @@ A build cannot ship a gap: a test compares the key sets on every run — every r
 
 ### 🇨🇿 Čeština — the whole app as well
 Since 2026-12-10 the app is translated into Czech in full, by the same means: upstream's string resources, the fork's own tables keyed by their English, and a third language in every text of the 「健康」 windows. The same test runs once per language, so a string that lacks its Czech fails the build exactly as one that lacks its Japanese. The 「健康」 windows follow suit: Czech while the app is in Czech, otherwise their own English-or-Japanese setting.
+
+### 📦 A project for another phone, in another language
+A whole project can be handed to someone else's phone in their language. A project that carries a recipe is written under other names, with that language's texts, and **without anything private of the phone it comes from** — no watch address, no account, no token, no place, no path. The export refuses to write a file in which one of those would remain. The other phone imports it, and later imports a newer one over it: what was entered there is kept. First use: 「健康」, the Huawei watch project, exported in Czech as „Zdraví“. Nothing in it is preset — the directories it saves into are chosen on the receiving phone with the directory picker, and are created only when the first file is saved.
 
 ---
 

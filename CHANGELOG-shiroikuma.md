@@ -4,7 +4,7 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
-## Unreleased
+## 1.0.0+2026-11-26.20-07.g734d4dbe+088 — 2026-12-12
 
 ### 白い熊 自由作業盤
 
