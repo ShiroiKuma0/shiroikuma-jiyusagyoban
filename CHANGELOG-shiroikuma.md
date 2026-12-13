@@ -4,6 +4,25 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+089 — 2026-12-13
+
+### 白い熊 自由作業盤
+
+- **The charging flame of 電池線 no longer keeps the phone busy.** It drew a new frame at every
+  screen refresh for as long as the phone was on the charger with the screen on — half a processor
+  core in the app, and a compositor that never came to rest. It now draws about 20 frames a second
+  (24 on a 120 Hz screen) from one clock of its own, and nothing is scheduled between two frames.
+- **A warm phone gets a red line in place of the flame.** While the phone reports thermal
+  throttling, the flame is not drawn at all and the line is plain red, so it still says that the
+  phone is charging. The flame returns two minutes after the phone has cooled.
+- **No flame at 100 %, decided by the line itself.** The update task already switched the flame
+  off at a full battery; the line now also does so by its own value, between two updates.
+- The guide 「電池線 -- [000]」 explains the red line, in English and Japanese.
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27, and the base is still `734d4dbe`.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+088 — 2026-12-12
 
 ### 白い熊 自由作業盤
