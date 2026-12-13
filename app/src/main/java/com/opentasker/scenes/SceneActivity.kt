@@ -1062,14 +1062,17 @@ internal fun SceneElementView(
             // Two more gates (白い熊, 2026-12-13 — the flame kept half a core and the compositor busy for
             // as long as the phone sat on the cable): no flame at 100 %, where nothing is filling any
             // more; and no flame while the phone reports thermal throttling — the line is then plain red,
-            // so that it still says "charging" without drawing a single extra frame.
+            // so that it still says "charging" without drawing a single extra frame. `hotStatus` is the
+            // thermal status from which that holds (%Denchi_Netsu; 3 = severe by default, 0 = never):
+            // the Mate XT reports 2 at a casing temperature of 37 °C, which is every ordinary charge.
             val pct = ((v("value").toFloatOrNull() ?: 0f).coerceIn(0f, 100f)) / 100f
             val fillColor = sceneColor(v("fillColor")) ?: MaterialTheme.colorScheme.primary
             val trackColor = sceneColor(v("trackColor")) ?: Color.Transparent
             val charging = sceneBool(v("charging"))
             val screenOn = rememberScreenOn()
             val filling = charging && pct < 1f
-            val hot = if (filling && screenOn) rememberThermalHot() else false
+            val hotStatus = (v("hotStatus").toIntOrNull() ?: 3).coerceIn(0, 6)
+            val hot = if (filling && screenOn && hotStatus > 0) rememberThermalHot(hotStatus) else false
             val barThickness = (v("barThickness").toIntOrNull() ?: 3).dp
             // Charging-effect tunables, all %var-drivable from the scene config (see 電池線の設定 [01]):
             // flameCycle (s) = one converge-and-return breath; emberCount / glintCount per flame tip;
@@ -1437,6 +1440,7 @@ private fun ChargingFlame(
     // [trailMs] before fading back. 64 bins across the line width.
     val heat = remember { FloatArray(64) }
     val bodySprite = remember { CometBodySprite() }
+    val tools = remember { FlameTools() }
     // The clock: elapsed ms since the flame appeared. Read only inside the Canvas, so a tick redraws and
     // never recomposes. The delay comes BEFORE the frame request, so no frame callback is scheduled in
     // between — the main thread and the RenderThread sleep through the skipped refreshes.
@@ -1489,7 +1493,7 @@ private fun ChargingFlame(
             // 0) lingering red heat-trail on the bar itself — drawn first so the comets/embers sit on top.
             val binW = w / heat.size
             val strip = lineHalf * 2f
-            val tint = android.graphics.Paint()
+            val tint = tools.tint
             for (i in heat.indices) {
                 val hv = heat[i]
                 if (hv <= 0.02f) continue
@@ -1498,23 +1502,19 @@ private fun ChargingFlame(
                 nc.drawRect(i * binW, 0f, (i + 1) * binW + 1f, strip, tint)
             }
             // left comet: head glides 0 → centre; right comet: head glides w → centre (mirror).
-            drawDenchiComet(nc, bodySprite, s * center, 1f, tail, lineCy, lineHalf, fallRange, flicker, ember, 0.0, emberCount, glintCount)
-            drawDenchiComet(nc, bodySprite, w - s * center, -1f, tail, lineCy, lineHalf, fallRange, flicker, ember, 3.3, emberCount, glintCount)
+            drawDenchiComet(nc, bodySprite, s * center, 1f, tail, lineCy, lineHalf, fallRange, flicker, ember, 0.0, emberCount, glintCount, tools)
+            drawDenchiComet(nc, bodySprite, w - s * center, -1f, tail, lineCy, lineHalf, fallRange, flicker, ember, 3.3, emberCount, glintCount, tools)
             // collision bloom where they meet in the middle (grows as s → 1) — deep-red/orange.
             val meet = s * s
             if (meet > 0.03f) {
                 val r = (h * 0.85f).coerceAtLeast(lineHalf * 4f)
-                val bloom = android.graphics.Paint().apply {
-                    isAntiAlias = true
-                    shader = android.graphics.RadialGradient(
-                        center, lineCy, r,
-                        intArrayOf(0xFFFFA84E.toInt(), 0xCCE52424.toInt(), 0x00A00010),
-                        floatArrayOf(0f, 0.4f, 1f),
-                        android.graphics.Shader.TileMode.CLAMP,
-                    )
-                    alpha = (210 * meet * flicker).toInt().coerceIn(0, 255)
-                }
-                nc.drawCircle(center, lineCy, r, bloom)
+                val bloom = tools.bloom
+                bloom.alpha = (210 * meet * flicker).toInt().coerceIn(0, 255)
+                nc.save()
+                nc.translate(center, lineCy)
+                nc.scale(r, r)
+                nc.drawCircle(0f, 0f, 1f, bloom)
+                nc.restore()
             }
         }
     }
@@ -1554,6 +1554,7 @@ private fun drawDenchiComet(
     seed: Double,
     emberCount: Int = 14,
     glintCount: Int = 7,
+    tools: FlameTools,
 ) {
     val tailX = headX - dir * tail
     val bodyH = (lineHalf * 1.6f).coerceAtLeast(1.5f)
@@ -1570,27 +1571,19 @@ private fun drawDenchiComet(
     nc.restore()
     // 2) head glow — hot orange-red core into deep red, fading to transparent dark red.
     val glowR = bodyH * 3.2f
-    val glow = android.graphics.Paint().apply {
-        isAntiAlias = true
-        shader = android.graphics.RadialGradient(
-            headX, lineCy, glowR,
-            intArrayOf(0xFFFF8A40.toInt(), 0xE6E52020.toInt(), 0x00A00010),
-            floatArrayOf(0f, 0.4f, 1f),
-            android.graphics.Shader.TileMode.CLAMP,
-        )
-        alpha = (255 * flicker).toInt().coerceIn(0, 255)
-    }
-    nc.drawCircle(headX, lineCy, glowR, glow)
+    val glow = tools.glow
+    glow.alpha = (255 * flicker).toInt().coerceIn(0, 255)
+    nc.save()
+    nc.translate(headX, lineCy)
+    nc.scale(glowR, glowR)
+    nc.drawCircle(0f, 0f, 1f, glow)
+    nc.restore()
     // 3) RED GLINTS at the tip — the "sparkle". Not a solid core (that read as a plain white dot): tiny
     //    star-crosses (two crossing strokes) around the head that flash in and out on a fast cycle, in
     //    bright red-orange. Twinkle comes from the rapid appear/disappear + the star shape, so it reads
     //    as sparkling while staying firmly RED.
-    val glintPaint = android.graphics.Paint().apply {
-        isAntiAlias = true
-        strokeCap = android.graphics.Paint.Cap.ROUND
-        strokeWidth = (lineHalf * 0.7f).coerceAtLeast(1.2f)
-        style = android.graphics.Paint.Style.STROKE
-    }
+    val glintPaint = tools.glint
+    glintPaint.strokeWidth = (lineHalf * 0.7f).coerceAtLeast(1.2f)
     for (i in 0 until glintCount) {
         // Each glint runs its own fast phase (~3 cycles per ember loop, offset per glint) and is only
         // visible near the peak of its cycle → a scatter of brief red flashes around the tip.
@@ -1611,7 +1604,7 @@ private fun drawDenchiComet(
     // 4) ember burst — 14 red sparks fired in ALL directions from the tip (bright red-orange at birth,
     //    cooling to deep crimson), then pulled down by "gravity" so they arc and rain below the line.
     val twoPi = 6.2831855f
-    val spark = android.graphics.Paint().apply { isAntiAlias = true }
+    val spark = tools.spark
     for (i in 0 until emberCount) {
         val la = ((ember + i * 0.6180339887 + seed) % 1.0).toFloat()      // 0..1 life, golden-ratio staggered
         val h1 = hashUnit(i * 12.9898 + seed * 78.233)                    // angle hash
@@ -1679,6 +1672,40 @@ private class CometBodySprite {
     }
 }
 
+/**
+ * The flame's paints and its two radial glows, made once and reused for every frame. Each frame used to
+ * allocate five paints and three gradient shaders (白い熊, 2026-12-13: the main thread was the largest
+ * part of the flame's cost). The gradients are of radius 1 around the origin and are placed and sized
+ * with the canvas matrix.
+ */
+private class FlameTools {
+    val tint = android.graphics.Paint()
+    val glow = android.graphics.Paint().apply {
+        isAntiAlias = true
+        shader = android.graphics.RadialGradient(
+            0f, 0f, 1f,
+            intArrayOf(0xFFFF8A40.toInt(), 0xE6E52020.toInt(), 0x00A00010),
+            floatArrayOf(0f, 0.4f, 1f),
+            android.graphics.Shader.TileMode.CLAMP,
+        )
+    }
+    val bloom = android.graphics.Paint().apply {
+        isAntiAlias = true
+        shader = android.graphics.RadialGradient(
+            0f, 0f, 1f,
+            intArrayOf(0xFFFFA84E.toInt(), 0xCCE52424.toInt(), 0x00A00010),
+            floatArrayOf(0f, 0.4f, 1f),
+            android.graphics.Shader.TileMode.CLAMP,
+        )
+    }
+    val glint = android.graphics.Paint().apply {
+        isAntiAlias = true
+        strokeCap = android.graphics.Paint.Cap.ROUND
+        style = android.graphics.Paint.Style.STROKE
+    }
+    val spark = android.graphics.Paint().apply { isAntiAlias = true }
+}
+
 /** Deterministic hash → [0,1) from a seed (classic fract(sin·k)); used to scatter sparks reproducibly. */
 private fun hashUnit(x: Double): Float {
     val v = sin(x) * 43758.5453
@@ -1703,7 +1730,8 @@ private fun emberColor(la: Float): Int {
 }
 
 /** The gap between two frames of the charging flame: 36 ms lands on every third refresh at 60 Hz (20 fps)
- *  and on every fifth at 120 Hz (24 fps). */
+ *  and on every fifth at 120 Hz (24 fps). 60 ms (15 fps, build +091) measured no cheaper on the main
+ *  thread and was given up. */
 private const val DENCHI_FRAME_GAP_MS = 36L
 
 /** The battery line's colour while the phone charges but is too warm for the flame. */
@@ -1714,22 +1742,20 @@ private val DENCHI_HOT_RED = Color(0xFFE01A18)
 private const val DENCHI_COOL_HOLD_MS = 120_000L
 
 /**
- * True while the phone reports thermal throttling ([PowerManager.THERMAL_STATUS_LIGHT] or worse), and for
- * [DENCHI_COOL_HOLD_MS] after it stopped. Always false below API 29, which has no such report.
+ * True while the phone's thermal status is [from] or worse (1 light, 2 moderate, 3 severe, 4 critical …,
+ * the PowerManager.THERMAL_STATUS_* scale), and for [DENCHI_COOL_HOLD_MS] after it fell below. Always
+ * false below API 29, which has no such report.
  */
 @Composable
-private fun rememberThermalHot(): Boolean {
+private fun rememberThermalHot(from: Int): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
     val context = LocalContext.current
     val pm = remember { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
-    var throttling by remember {
-        mutableStateOf(runCatching { pm.currentThermalStatus }.getOrDefault(0) >= PowerManager.THERMAL_STATUS_LIGHT)
-    }
+    var status by remember { mutableStateOf(runCatching { pm.currentThermalStatus }.getOrDefault(0)) }
+    val throttling = status >= from
     var hot by remember { mutableStateOf(throttling) }
     DisposableEffect(Unit) {
-        val listener = PowerManager.OnThermalStatusChangedListener { status ->
-            throttling = status >= PowerManager.THERMAL_STATUS_LIGHT
-        }
+        val listener = PowerManager.OnThermalStatusChangedListener { status = it }
         runCatching { pm.addThermalStatusListener(context.mainExecutor, listener) }
         onDispose { runCatching { pm.removeThermalStatusListener(listener) } }
     }
