@@ -4,6 +4,27 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+092 — 2026-12-13
+
+### 白い熊 自由作業盤
+
+- **How hot the phone must be for the charging flame to rest is a setting.** 電池線 has
+  `%Denchi_Netsu` in 「電池線の設定 -- [126][01]」: the thermal status from which the flame is not
+  drawn and the line is plain red — 1 light, 2 moderate, 3 severe, 4 critical, 0 never. It is 3
+  where nothing is set. Build +089 rested the flame from status 1, and the Mate XT reports 2 at
+  a casing temperature of 37 °C, which is every ordinary charge: the flame was hardly ever seen.
+  The scene 「電池線」 passes the setting to the line as `hotStatus`.
+- **The flame's paints and its two glows are made once**, not anew for every frame.
+- The frame rate stays at about 20 a second. 15 a second (build +091) measured no cheaper and was
+  given up.
+- Measured on the charger: the app takes about 29 % of a processor core with the flame running,
+  against 50–60 % before +089, and 5–8 % on its main thread while the flame rests.
+- The guide 「電池線 -- [000]」 names the setting, in English and Japanese.
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27, and the base is still `734d4dbe`.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+089 — 2026-12-13
 
 ### 白い熊 自由作業盤
