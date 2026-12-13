@@ -17,12 +17,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.sysadmindoc.ruledeck.core.shizuku.ShizukuShell
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -93,6 +87,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -1064,11 +1059,17 @@ internal fun SceneElementView(
             // red embers below the line (see [ChargingFlame]). It is gated on the screen so it recomputes ONLY
             // while visible — pulling the charger or blanking the screen drops it out of composition and the
             // animation clock stops dead (no off-screen CPU).
+            // Two more gates (白い熊, 2026-12-13 — the flame kept half a core and the compositor busy for
+            // as long as the phone sat on the cable): no flame at 100 %, where nothing is filling any
+            // more; and no flame while the phone reports thermal throttling — the line is then plain red,
+            // so that it still says "charging" without drawing a single extra frame.
             val pct = ((v("value").toFloatOrNull() ?: 0f).coerceIn(0f, 100f)) / 100f
             val fillColor = sceneColor(v("fillColor")) ?: MaterialTheme.colorScheme.primary
             val trackColor = sceneColor(v("trackColor")) ?: Color.Transparent
             val charging = sceneBool(v("charging"))
             val screenOn = rememberScreenOn()
+            val filling = charging && pct < 1f
+            val hot = if (filling && screenOn) rememberThermalHot() else false
             val barThickness = (v("barThickness").toIntOrNull() ?: 3).dp
             // Charging-effect tunables, all %var-drivable from the scene config (see 電池線の設定 [01]):
             // flameCycle (s) = one converge-and-return breath; emberCount / glintCount per flame tip;
@@ -1091,9 +1092,9 @@ internal fun SceneElementView(
                             .align(Alignment.TopCenter)
                             .fillMaxWidth()
                             .height(barThickness)
-                            .background(fillColor),
+                            .background(if (hot) DENCHI_HOT_RED else fillColor),
                     )
-                    if (charging && screenOn) {
+                    if (filling && screenOn && !hot) {
                         ChargingFlame(Modifier.fillMaxSize(), barThickness, flameCycleMs, emberCount, glintCount, trailLingerMs)
                     }
                 }
@@ -1411,10 +1412,12 @@ private suspend fun AwaitPointerEventScope.drainPressed(id: PointerId) {
  * blurred tail, and a fountain of red embers that spray up-and-out and rain down well below the thin line
  * (into the scene's deliberately tall head-room). Two out-of-phase flicker sines make it dance like fire.
  *
- * It is driven by [rememberInfiniteTransition], whose clock ticks ONLY while this composable is in
- * composition — and the caller composes it exclusively while `charging && screen-on`. So the moment the
- * charger is pulled or the screen sleeps, it leaves composition and the animation stops dead: nothing is
- * recomputed off-screen. Everything is derived from the animation phases (no state across frames).
+ * It is driven by one clock of its own, which asks for a frame only every [DENCHI_FRAME_GAP_MS] — about
+ * 20–24 frames a second instead of every screen refresh (白い熊, 2026-12-13: at every refresh the flame
+ * cost half a core here and kept the compositor from ever idling). The clock lives ONLY while this
+ * composable is in composition — and the caller composes it exclusively while the battery is filling,
+ * the screen is on and the phone is not throttling. Otherwise it leaves composition and the animation
+ * stops dead: nothing is recomputed off-screen. The three phases are derived from the clock's time.
  *
  * [barThickness] is the thin visible line's thickness; the comets ride along it (near the top of [modifier]).
  * [cycleMs] = one converge-and-return breath; [emberCount]/[glintCount] per flame tip; [trailMs] = the
@@ -1429,46 +1432,34 @@ private fun ChargingFlame(
     glintCount: Int = 7,
     trailMs: Float = 1300f,
 ) {
-    val tr = rememberInfiniteTransition(label = "denchiFlame")
-    // Slow breathing convergence: a single linear phase mapped through a cosine so the ends (comets at the
-    // edges) and the middle (comets meeting) are BOTH zero-velocity turnarounds → a seamless loop, no jump.
-    val phase by tr.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(cycleMs, easing = LinearEasing), RepeatMode.Restart),
-        label = "breath",
-    )
-    // A fast phase to flicker the flame brightness.
-    val flick by tr.animateFloat(
-        initialValue = 0f,
-        targetValue = (2.0 * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(430, easing = LinearEasing), RepeatMode.Restart),
-        label = "flicker",
-    )
-    // An independent looping driver for the ember fountain (staggered per spark → a continuous spray).
-    val ember by tr.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),
-        label = "ember",
-    )
     // A decaying "heat" field along the line: each comet deposits heat at its current position every frame,
     // and every bin cools exponentially — so where a comet just ran, the line glows red and lingers for
-    // [trailMs] before fading back. Driven by real frame time in a LaunchedEffect that lives ONLY while
-    // composed (charging && screen-on), so it stops dead off-screen. 64 bins across the line width.
+    // [trailMs] before fading back. 64 bins across the line width.
     val heat = remember { FloatArray(64) }
     val bodySprite = remember { CometBodySprite() }
-    if (trailMs > 0f) LaunchedEffect(trailMs) {
+    // The clock: elapsed ms since the flame appeared. Read only inside the Canvas, so a tick redraws and
+    // never recomposes. The delay comes BEFORE the frame request, so no frame callback is scheduled in
+    // between — the main thread and the RenderThread sleep through the skipped refreshes.
+    var timeMs by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(trailMs, cycleMs) {
+        var first = 0L
         var last = 0L
         while (true) {
+            delay(DENCHI_FRAME_GAP_MS)
             withFrameNanos { now ->
-                val dt = if (last == 0L) 16f else ((now - last) / 1_000_000f).coerceIn(0f, 100f)
+                if (first == 0L) first = now
+                val dt = if (last == 0L) 16f else ((now - last) / 1_000_000f).coerceIn(0f, 200f)
                 last = now
-                val decay = exp(-dt / trailMs)                 // heat time-constant (the "lingering")
-                for (i in heat.indices) heat[i] *= decay
-                val ss = (0.5 - 0.5 * cos(phase * 2.0 * Math.PI)).toFloat()
-                depositHeat(heat, 0.5f * ss)                   // left comet head fraction
-                depositHeat(heat, 1f - 0.5f * ss)              // right comet head fraction
+                val t = (now - first) / 1_000_000L
+                if (trailMs > 0f) {
+                    val decay = exp(-dt / trailMs)             // heat time-constant (the "lingering")
+                    for (i in heat.indices) heat[i] *= decay
+                    val ph = (t % cycleMs).toFloat() / cycleMs
+                    val ss = (0.5 - 0.5 * cos(ph * 2.0 * Math.PI)).toFloat()
+                    depositHeat(heat, 0.5f * ss)               // left comet head fraction
+                    depositHeat(heat, 1f - 0.5f * ss)          // right comet head fraction
+                }
+                timeMs = t
             }
         }
     }
@@ -1476,6 +1467,14 @@ private fun ChargingFlame(
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
+        val t = timeMs
+        // Slow breathing convergence: a linear phase mapped through a cosine below, so the ends (comets at
+        // the edges) and the middle (comets meeting) are BOTH zero-velocity turnarounds → a seamless loop.
+        val phase = (t % cycleMs).toFloat() / cycleMs
+        // A fast phase to flicker the flame brightness, and a looping driver for the ember fountain
+        // (staggered per spark → a continuous spray).
+        val flick = (t % 430L).toFloat() / 430f * (2.0 * Math.PI).toFloat()
+        val ember = (t % 900L).toFloat() / 900f
         val lineHalf = (barThickness.toPx() / 2f).coerceAtMost(h / 2f)
         val lineCy = lineHalf                                  // the bar hugs the top edge; embers fall below
         val center = w / 2f
@@ -1701,6 +1700,44 @@ private fun emberColor(la: Float): Int {
         r = (255 - 115 * t).toInt(); g = (70 - 55 * t).toInt(); b = (20 - 12 * t).toInt()  // red → deep crimson
     }
     return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+}
+
+/** The gap between two frames of the charging flame: 36 ms lands on every third refresh at 60 Hz (20 fps)
+ *  and on every fifth at 120 Hz (24 fps). */
+private const val DENCHI_FRAME_GAP_MS = 36L
+
+/** The battery line's colour while the phone charges but is too warm for the flame. */
+private val DENCHI_HOT_RED = Color(0xFFE01A18)
+
+/** How long the flame stays away after the phone stopped reporting throttling — without it the flame
+ *  itself would warm the phone back over the line and flicker on and off. */
+private const val DENCHI_COOL_HOLD_MS = 120_000L
+
+/**
+ * True while the phone reports thermal throttling ([PowerManager.THERMAL_STATUS_LIGHT] or worse), and for
+ * [DENCHI_COOL_HOLD_MS] after it stopped. Always false below API 29, which has no such report.
+ */
+@Composable
+private fun rememberThermalHot(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    val context = LocalContext.current
+    val pm = remember { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
+    var throttling by remember {
+        mutableStateOf(runCatching { pm.currentThermalStatus }.getOrDefault(0) >= PowerManager.THERMAL_STATUS_LIGHT)
+    }
+    var hot by remember { mutableStateOf(throttling) }
+    DisposableEffect(Unit) {
+        val listener = PowerManager.OnThermalStatusChangedListener { status ->
+            throttling = status >= PowerManager.THERMAL_STATUS_LIGHT
+        }
+        runCatching { pm.addThermalStatusListener(context.mainExecutor, listener) }
+        onDispose { runCatching { pm.removeThermalStatusListener(listener) } }
+    }
+    LaunchedEffect(throttling) {
+        if (throttling) hot = true
+        else if (hot) { delay(DENCHI_COOL_HOLD_MS); hot = false }
+    }
+    return hot
 }
 
 /** Tracks the screen on/off state via the system broadcasts, so an overlay animation can pause itself
