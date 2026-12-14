@@ -52,25 +52,34 @@ importable ZIP from any commit. The repo has no remote, ever. Canonical procedur
 | namespace (R/BuildConfig pkg) | `com.sysadmindoc.ruledeck` (upstream's, since the 1.0.0 rename) | `app/build.gradle.kts` |
 | App label | `白い熊 自由作業盤` | `app_name` in `app/src/main/res/values/strings.xml` |
 | App icon | black-yellow (yellow foreground + black background) | `app/src/main/res/mipmap/*`, `values/colors.xml` |
-| Version | `versionName = "<base>+<base date>.<HH-MM>.g<sha8>+NNN"`, `versionCode = FORK_VERSION_CODE` | `app/build.gradle.kts` fork blocks, `gradle.properties` |
+| Version | `versionName = "<OWN_VERSION>+NNN"` (our own, e.g. `1.1.0+000`), `versionCode = FORK_VERSION_CODE` | `app/build.gradle.kts` fork blocks, `gradle.properties` |
 | Signing | gitignored `keystore.properties` → `~/.android-keystores/shiroikuma-jiyusagyoban.jks` (alias `sagyoban`) | `app/build.gradle.kts` |
 
 ### Versioning & APK naming
-- **Upstream tracking: `tip`** — `custom` is rebased onto every upstream commit, so the fork
-  versionName pins the upstream base: `<upstream>+<base date>.<HH-MM>.g<sha>+<BUILD_NUMBER, 3 digits>`.
-  See the global **`git-versioning`** skill — upstream's version literal alone says nothing about how
-  current we are.
-- Upstream base lives in `app/build.gradle.kts` as `appVersionName` (`1.0.0`) / `appVersionCode`
-  (`100`) — these track upstream and update automatically on rebase. **Never hand-edit them.**
-- The pin is `git merge-base HEAD master` (the upstream commit our patches sit on — not our HEAD, not
-  `master`'s tip) shortened to 8 chars, plus that commit's own committer date **and time, in UTC**
-  (`%ct` epoch → `yyyy-MM-dd.HH-mm`; never `--date=format:`, which renders the commit's own zone).
-  It moves only on a sync. The time is not decoration: two syncs on one day used to leave the random
-  sha as the deciding sort field, so the newer APK landed anywhere in the list (白い熊, 2026-08-12).
-- `gradle.properties` holds the NEXT build's numbers, and `buildFork` raises them: `BUILD_NUMBER`
-  (the `+NNN`, zero-padded in the name only; it starts again at `+000` when the pin differs from
-  `LAST_BUILT_PIN`) and `FORK_VERSION_CODE` (the versionCode — a plain number, one higher with every
-  build, never reset, computed from nothing; it started at 1000063 on 2026-12-08).
+- **The version is our own since 2026-12-14** (白い熊: “Let's bump to 1.1.0+000”): `<X.Y.Z>+<NNN>`,
+  first build `1.1.0+000`. Upstream has been private since 2026-11-27, so the upstream pin
+  (`1.0.0+2026-11-26.20-07.g734d4dbe+NNN`, last build `+093`) left the name. `1.1.0` sorts after
+  every pinned name.
+- **Before every build, propose the step and wait** (白い熊, 2026-12-14). When 白い熊 tells you to
+  build something, first say which the next build should be, with the reason, and build only after
+  the confirmation:
+  - `+001` — the counter alone: a fix, a refinement, a rebuild of the same thing;
+  - `0.0.1+000` — the third number: a new, self-contained piece of functionality;
+  - `0.1.0+000` — the second number: a new area of the app, or a change one has to relearn;
+  - `1.0.0+000` — the first number: a break — data, format or contract no longer compatible.
+  A raised number sets every number to its right to 0 and the counter to `+000`.
+- `gradle.properties` holds the NEXT build: `OWN_VERSION` (the three numbers, changed by hand on a
+  confirmed step, together with `BUILD_NUMBER=0`), `BUILD_NUMBER` (the `+NNN`, zero-padded in the
+  name only; `buildFork` raises it by one) and `FORK_VERSION_CODE` (the versionCode — a plain
+  number, one higher with every build, never reset, computed from nothing; it started at 1000063 on
+  2026-12-08, and went on unchanged across the change of scheme).
+- Upstream's own literals in `app/build.gradle.kts`, `appVersionName` (`1.0.0`) / `appVersionCode`
+  (`100`), stay as upstream wrote them and are **never hand-edited**; they are no longer in our name.
+- **If upstream returns:** empty `OWN_VERSION`, and the pinned name is back —
+  `<upstream>+<base date>.<HH-MM>.g<sha8>+NNN`, the pin being `git merge-base HEAD master` shortened
+  to 8 characters with that commit's committer date and time in UTC (`%ct` epoch →
+  `yyyy-MM-dd.HH-mm`; never `--date=format:`), the counter starting again at `+000` on every new
+  pin (`LAST_BUILT_PIN`). The code for it is kept in the fork blocks.
 - `adb install -r -d` (`-d` allows a version-code downgrade) is only for a *deliberate* rollback to an
   older APK. Never `adb uninstall` — that wipes the workspace database.
 - APK: `shiroikuma-jiyusagyoban_<versionName>_arm64-v8a.apk`, copied to `~/tmp/`. The versionName
@@ -156,8 +165,8 @@ re-rooted onto the oldest surviving one, `vaimalaviya1233/OpenTasker`. The autho
 - **Never rebase onto a third-party fork as if it were upstream.** `dhyankrishna24/RuleDeck` is ahead
   of `734d4dbe`, but by that person's own redesign, not by upstream's work. A different source for
   upstream is 白い熊's decision.
-- Until upstream returns the fork continues on its own; the counter keeps counting and the pin
-  stays at `734d4dbe`.
+- Until upstream returns the fork continues on its own, **under a version of its own since
+  2026-12-14** (`1.1.0+000` onwards — see “Versioning & APK naming”). `master` stays at `734d4dbe`.
 
 ## Upstream is RuleDeck now — which names follow it and which never do (1.0.0, 2026-11-26)
 Upstream renamed OpenTasker → RuleDeck in one commit (`15667b5f8`): packages `com.opentasker…` →

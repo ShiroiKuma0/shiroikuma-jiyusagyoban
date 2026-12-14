@@ -234,13 +234,29 @@ val upstreamPin = when {
     else -> "+g$upstreamBaseSha"          // git present but the timestamp lookup failed
 }
 
+// shiroikuma fork: OUR OWN VERSION (白い熊, 2026-12-14). Upstream took its repository private on
+// 2026-11-27 and has not returned, so the pin stood still at g734d4dbe and said nothing any more.
+// While OWN_VERSION (gradle.properties) is set, the name is "<OWN_VERSION>+NNN" — three numbers of
+// ours and the counter, e.g. 1.1.0+000 — and neither upstream's literal nor the pin is in it.
+// 白い熊 decides every step before a build: the counter alone (+001), or one of the three numbers
+// raised, which sets the counter back to 000. The counter never restarts by itself here.
+// Should upstream return: empty OWN_VERSION, and the pinned name below is back as it was.
+val ownVersion = (project.findProperty("OWN_VERSION") as String?)?.trim().orEmpty()
+if (ownVersion.isNotEmpty() && !Regex("""\d+\.\d+\.\d+""").matches(ownVersion)) {
+    error("gradle.properties: OWN_VERSION must be three numbers, like 1.1.0 — it is “$ownVersion”")
+}
+
 // A pin other than the last build's is a new base: the counter starts again at 000.
 val pinText = upstreamPin.removePrefix("+")
-val forkBuildNumber = if (pinText.isNotEmpty() && lastBuiltPin.isNotEmpty() && pinText != lastBuiltPin) 0 else storedBuildNumber
+val forkBuildNumber = when {
+    ownVersion.isNotEmpty() -> storedBuildNumber
+    pinText.isNotEmpty() && lastBuiltPin.isNotEmpty() && pinText != lastBuiltPin -> 0
+    else -> storedBuildNumber
+}
 
 // Zero-padded in the NAME only, so +002 sorts before +010.
 val paddedBuild = forkBuildNumber.toString().padStart(3, '0')
-val forkVersionName = "$appVersionName$upstreamPin+$paddedBuild"
+val forkVersionName = if (ownVersion.isNotEmpty()) "$ownVersion+$paddedBuild" else "$appVersionName$upstreamPin+$paddedBuild"
 
 // --- shiroikuma fork: release signing from a gitignored keystore.properties ---
 // (falls back to the upstream RULEDECK_* env vars when the file is absent).
@@ -2264,11 +2280,11 @@ tasks.register("buildFork") {
     val propsFile = rootProject.file("gradle.properties")
     val versionCode = forkVersionCode
     val builtPin = pinText
+    // With a version of our own there is no pin to remember; LAST_BUILT_PIN keeps what it holds.
     val next = mapOf(
         "BUILD_NUMBER" to (forkBuildNumber + 1).toString(),
         "FORK_VERSION_CODE" to (forkVersionCode + 1).toString(),
-        "LAST_BUILT_PIN" to builtPin,
-    )
+    ) + if (ownVersion.isEmpty()) mapOf("LAST_BUILT_PIN" to builtPin) else emptyMap()
     doLast {
         val outputDir = outputDirProvider.get().asFile
         val targetDir = File(System.getProperty("user.home"), "tmp").apply { mkdirs() }
