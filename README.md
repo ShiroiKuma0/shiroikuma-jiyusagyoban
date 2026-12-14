@@ -7,15 +7,15 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.0.0+2026-11-26.20-07.g734d4dbe+093`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.1.0+000`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
-[![version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
+[![version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
-> The version names the upstream commit the fork is rebased on:
-> `<upstream version>+<base commit date>.<HH-MM>.g<8-char upstream sha>+<build>`. Upstream's own
-> version string stands still for months between releases, so the sha is what says how current this
-> fork is — and the time is there because two syncs on one day would otherwise sort by the sha.
+> The version is the fork's own since 2026-12-14: `<three numbers>+<build>`, from `1.1.0+000`.
+> Upstream took its repository private on 2026-11-27, so the earlier names, which carried the
+> upstream commit the fork was rebased on (`1.0.0+2026-11-26.20-07.g734d4dbe+093` was the last),
+> had nothing left to say. The fork stands on upstream's last public commit, `734d4dbe`.
 
 </div>
 
@@ -490,7 +490,7 @@ JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew assembleRelease
 
 ## Built on RuleDeck
 
-A fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) by SysAdminDoc. `master` mirrors upstream (fast-forward only); `custom` carries this fork's work, rebased onto each new upstream release.
+A fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) by SysAdminDoc. Upstream's repository has been private since 2026-11-27: `master` holds its last public state (`734d4dbe`, the 1.0.0 release), and `custom` carries this fork's work on top of it, which now continues on its own.
 
 ## License
 

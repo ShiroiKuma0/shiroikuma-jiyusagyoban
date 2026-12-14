@@ -1,8 +1,33 @@
 # Changelog — 白い熊 自由作業盤
 
-The fork's own releases, newest first, each naming the upstream commit it is built on.
+The fork's own releases, newest first. Up to `1.0.0+2026-11-26.20-07.g734d4dbe+093` a version names the
+upstream commit the release is built on; from `1.1.0+000` the version is the fork's own.
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
+
+## 1.1.0+000 — 2026-12-14
+
+### 白い熊 自由作業盤
+
+- **The fork has a version of its own.** From this build the name is three numbers of ours and
+  the build counter — `1.1.0+000` — in place of the upstream commit the fork was rebased on
+  (`1.0.0+2026-11-26.20-07.g734d4dbe+093` was the last of those). Upstream took its repository
+  private on 2026-11-27 and has not come back, so that pin had stood still since and said nothing
+  any more.
+- `1.1.0`, not `1.0.0`: the app has long left upstream's 1.0.0 behind, and the new names sort
+  after every earlier one.
+- The version code goes on as before (this build: 1000094), so the build installs over
+  `…g734d4dbe+093` like any other update.
+- Nothing else is changed: the app is the one of `…g734d4dbe+093`.
+- For the build: `gradle.properties` has `OWN_VERSION`; emptying it brings the pinned name back,
+  should upstream return. Which number a build raises — the counter alone, or the third, second
+  or first number — is decided before each build.
+
+### Upstream RuleDeck
+
+Nothing new, and nothing expected: upstream has been private since 2026-11-27. The fork stands on
+its last public commit, `734d4dbe` (“record the v1.0.0 release tag”, 2026-11-26), which `master`
+keeps.
 
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+093 — 2026-12-14
 
