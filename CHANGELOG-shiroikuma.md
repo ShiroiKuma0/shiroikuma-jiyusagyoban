@@ -4,6 +4,48 @@ The fork's own releases, newest first, each naming the upstream commit it is bui
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.0.0+2026-11-26.20-07.g734d4dbe+093 — 2026-12-14
+
+### 白い熊 自由作業盤
+
+- **The transfer dialog is drawn, not written.** The window that 「端末へ送る」 shows while files
+  travel was four lines of yellow figures and two thin bars. It now has:
+  - a **ring** for the share that is through, with the percentage in large digits inside it, a
+    glowing arc and a bright head, and the amount beneath;
+  - a **speed graph** of the last minute and a half, with the average across it as a dashed line;
+  - four **tiles with icons**: speed, time left, time gone, start;
+  - a **route strip**: the phone at one end, the PC at the other, the way named in the middle —
+    a Wi-Fi sign for the short way, a shield for the hub — and dots that travel along it while
+    bytes move and stand still when none have come for four seconds;
+  - a **card per file**, with a sheet that carries the file's extension, and the mark of its
+    state at the right.
+- **States have colours, and never colours alone.** Done is green with a tick, failed is red with
+  a warning triangle, waiting is amber and dim with a dashed clock, and the file in flight has a
+  thick yellow frame, a ring that fills, and its own bar — dim to bright, with a sheen running
+  over it.
+- **The dialog ends under the last file.** It used to be nearly as high as the screen whatever it
+  held, so three files left the lower half empty. It is now as high as its content; what does not
+  fit scrolls as one, and the percentage then appears beside the title.
+- **A narrow screen gets a compact head**: the ring at the left, the amount and the graph beside
+  it, the tiles two by two — so that the cards begin on the first screen of the folded phone.
+- **A finished state.** A transfer that has gone through turns the dialog into a green tick with
+  how many files, how much and in what time, for two seconds or until a tap.
+- **Files that did not arrive are marked in red.** When the long way has failed too,
+  「端末へ送る」 compares each file's size with what reached the PC and reports the short ones.
+  A failure on the short way still sends everything again through the hub first.
+- New arguments of the actions: `route` on “Transfer Dialog — Show” and “— Update” (three words:
+  from, way, to — `phone direct pc`), and `file_failed` on “— Update”. Translated into Japanese
+  and Czech with every new word of the dialog.
+- Nothing in the dialog blurs; gradients are made once per size, and what moves is redrawn about
+  thirty times a second.
+- Four screenshot previews render the real panel (unfolded, folded, one file through the hub,
+  finished), because the phone's screen cannot be read from the PC.
+- The guide 「隧道 -- [000]」 describes the dialog and the red files, in English and Japanese.
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27, and the base is still `734d4dbe`.
+
 ## 1.0.0+2026-11-26.20-07.g734d4dbe+092 — 2026-12-13
 
 ### 白い熊 自由作業盤
