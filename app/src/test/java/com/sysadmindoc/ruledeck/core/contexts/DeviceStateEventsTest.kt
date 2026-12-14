@@ -36,4 +36,22 @@ class DeviceStateEventsTest {
         assertEquals("cellular", state["network_type"])
         assertEquals("true", state["vpn"])
     }
+
+    /**
+     * A fresh process records nothing and is not in capture mode, and has to say so: a context on
+     * a key nobody has published is unread, and an unread context is off even when inverted.
+     */
+    @Test
+    fun aFreshProcessAlreadyKnowsItIsNeitherRecordingNorCapturing() {
+        assertEquals("false", DeviceStateEvents.initialState["recording"])
+        assertEquals("false", DeviceStateEvents.initialState["gengoshima_capture"])
+        for (key in listOf("recording", "gengoshima_capture")) {
+            val spec = com.sysadmindoc.ruledeck.core.model.ContextSpec(
+                type = com.sysadmindoc.ruledeck.core.model.ContextType.STATE,
+                config = mapOf("predicate" to "$key=true"),
+                invert = true,
+            )
+            assertEquals(true, com.sysadmindoc.ruledeck.core.engine.readsContext(spec, DeviceStateEvents.initialState))
+        }
+    }
 }

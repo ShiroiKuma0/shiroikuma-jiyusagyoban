@@ -17,7 +17,20 @@ import kotlinx.coroutines.flow.update
  * and the exit task never ran.
  */
 object DeviceStateEvents {
-    private val state = MutableStateFlow<Map<String, String>>(emptyMap())
+    /**
+     * What the app itself decides is known from the first moment: a recorder and the 言語島 capture
+     * mode both die with the process, so a fresh process is doing neither. Left out, the two keys
+     * did not exist until the first recording and the first capture, and a context on a key that
+     * was never read stays unknown — which keeps its inverted form off as well. `NOT recording=true`
+     * therefore never held after a restart, and the volume-down single press, which carries both
+     * inverted contexts, fired nothing at all (found 2026-12-14 on a doorbell ring).
+     */
+    internal val initialState: Map<String, String> = mapOf(
+        "recording" to "false",
+        "gengoshima_capture" to "false",
+    )
+
+    private val state = MutableStateFlow(initialState)
 
     /** Everything published so far, so a late collector starts with the full picture. */
     val events: StateFlow<Map<String, String>> = state.asStateFlow()
