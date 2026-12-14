@@ -638,3 +638,17 @@
 : „%1$s“ — projekt pro 白い熊 自由作業盤
 = “%1$s”: %2$d tasks, %3$d profiles, %4$d scenes
 : „%1$s“: úlohy %2$d, profily %3$d, scény %4$d
+= transfer|Speed
+: Rychlost
+= transfer|Left
+: Zbývá
+= transfer|Elapsed
+: Uplynulo
+= transfer|Started
+: Začátek
+= transfer|Failed
+: selhalo
+= Transfer complete
+: Přenos dokončen
+= %1$d failed
+: selhalo: %1$d

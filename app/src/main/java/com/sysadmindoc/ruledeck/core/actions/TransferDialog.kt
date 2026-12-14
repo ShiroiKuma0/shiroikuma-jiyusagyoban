@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.actions
 
+import android.animation.ValueAnimator
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -8,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -22,8 +22,10 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.LinearInterpolator
+import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -34,6 +36,7 @@ import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
 import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.i18n.trc
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -52,9 +55,12 @@ import kotlinx.coroutines.withContext
  * its own amount and bar, the rest waiting — so that "3 files" is never one anonymous bar (白い熊,
  * 2026-12-06: “we need not just one progress line then”).
  *
- * It is nearly as large as the screen, because it is there to be read: every file with its full name,
- * its own amount and bar, and under the overall bar how many files are through, the time gone and
- * the average speed (白い熊, 2026-12-08). The screen is given back by “Continue in the background”:
+ * It is there to be read: every file with its full name, its own amount and bar, how many files
+ * are through, the time gone and the average speed (白い熊, 2026-12-08). And it is there to be looked
+ * at (白い熊, 2026-12-14): the share that is through is a ring with the percentage in it, the speed a
+ * graph, the figures tiles with icons, the way a strip from the phone to where the files go, each
+ * file a card with the icon of its kind, and the states have colours — green done, red failed, amber
+ * waiting. It is as high as its content and no higher. The screen is given back by “Continue in the background”:
  * the window goes, a notification with the same figures takes its place, and a tap on that brings
  * the window back. The transfer itself is the task's and never notices either step.
  *
@@ -94,6 +100,7 @@ class TransferDialogShowAction : Action {
                 sizes = sizes,
                 seconds = seconds,
                 onCancel = if (cancelVar.isEmpty()) null else ({ variables.set(cancelVar, "1") }),
+                route = TransferDialog.route(args["route"]),
             )
         }
         return if (shown) ActionResult.Success else ActionResult.Failure("the transfer dialog could not be shown")
@@ -115,20 +122,25 @@ class TransferDialogUpdateAction : Action {
                 name = args["name"]?.trim()?.takeIf { it.isNotEmpty() },
                 note = args["note"]?.trim(),
                 fileBytes = args["file_bytes"]?.takeIf { it.isNotBlank() }?.let { TransferDialog.numbers(it) },
+                route = args["route"]?.trim()?.takeIf { it.isNotEmpty() },
+                failed = args["file_failed"]?.takeIf { it.isNotBlank() }?.let { TransferDialog.numbers(it) },
             )
         }
         return ActionResult.Success
     }
 }
 
-/** `Transfer Dialog — Hide`: takes the dialog of one key down, or every one when no key is given. */
+/**
+ * `Transfer Dialog — Hide`: takes the dialog of one key down, or every one when no key is given. A
+ * transfer that has gone through shows its finished state for a moment first.
+ */
 class TransferDialogHideAction : Action {
     override val id = "dialog.transfer.hide"
     override val category = ActionCategory.SYSTEM
 
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val key = args["key"].orEmpty().trim()
-        withContext(Dispatchers.Main) { TransferDialog.hide(ctx.app, key.ifEmpty { null }) }
+        withContext(Dispatchers.Main) { TransferDialog.finish(ctx.app, key.ifEmpty { null }) }
         return ActionResult.Success
     }
 }
@@ -141,119 +153,348 @@ internal object TransferDialog {
     /** The speed is taken over this much of the recent past: steady enough to read, quick to follow. */
     private const val SPEED_WINDOW_MS = 8_000L
 
+    /** Bytes count as moving for this long after the last report that brought more of them. */
+    private const val MOVING_MS = 4_000L
+
+    /** How long the finished state stays before the window goes. A tap takes it away at once. */
+    private const val FINISH_MS = 2_200L
+
     private const val CHANNEL_ID = "opentasker.transfer"
     private const val NOTIFICATION_TAG = "transfer"
     private const val ACTION_RESTORE = "com.sysadmindoc.ruledeck.action.TRANSFER_DIALOG_RESTORE"
     private const val EXTRA_KEY = "key"
 
+    private const val WAITING = 0
+    private const val FLYING = 1
+    private const val DONE = 2
+    private const val FAILED = 3
+
     /** “12,0,4096” → the numbers; anything that is no number counts as 0, so positions are kept. */
     fun numbers(text: String?): List<Long> =
         text.orEmpty().split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() }.map { it.toDoubleOrNull()?.toLong() ?: 0L }
 
-    /** One file's line in the list: its mark, its amount and its own thin bar. */
-    private class Row(val view: View, val mark: TextView, val name: TextView, val amount: TextView, val bar: ProgressBar, val size: Long)
+    /** “phone direct pc” → the icons of the route's two ends and of the way between them. */
+    class Route(val from: TransferIcon?, val way: TransferIcon?, val to: TransferIcon?)
+
+    /** Three words, apart by spaces or “>”. Anything else is no route, and the note stays a plain line. */
+    fun route(text: String?): Route? {
+        val words = text.orEmpty().split(' ', '>', ',').map { it.trim() }.filter { it.isNotEmpty() }
+        return if (words.size != 3) null else Route(TransferIcon.of(words[0]), TransferIcon.of(words[1]), TransferIcon.of(words[2]))
+    }
+
+    /** One file's card: its sheet, its name and amount, its own bar, and the mark of its state at the right. */
+    private class Row(
+        val view: View,
+        val frame: GradientDrawable,
+        val icon: TransferFileIconView,
+        val name: TextView,
+        val amount: TextView,
+        val bar: TransferBarView,
+        val badge: TransferIconView,
+        val ring: TransferRingView,
+        val size: Long,
+    ) {
+        var state = -1
+    }
+
+    /** The views the figures are written into. */
+    private class Ui(
+        val name: TextView,
+        val headPercent: TextView,
+        val ring: TransferRingView,
+        val amount: TextView,
+        val filesLine: TextView,
+        val graph: TransferGraphView,
+        val speed: TextView,
+        val left: TextView,
+        val elapsed: TextView,
+        val routeBox: LinearLayout,
+        val routeFrame: GradientDrawable,
+        val from: TransferIconView,
+        val way: TransferIconView,
+        val to: TransferIconView,
+        val flows: List<TransferFlowView>,
+        val note: TextView,
+        val body: ScrollView,
+        val cards: View?,
+    )
 
     private class Shown(
         val key: String,
         val title: String,
-        val view: View,
+        val view: LinearLayout,
         val params: WindowManager.LayoutParams,
         val expire: Runnable,
         val seconds: Long,
-        val name: TextView,
-        val bar: ProgressBar,
-        val figures: TextView,
-        val detail: TextView,
-        val note: TextView,
+        val ui: Ui,
         var total: Long,
         val rows: List<Row> = emptyList(),
-        val list: android.widget.ScrollView? = null,
+        var route: Route? = null,
         var active: Int = -1,
         var done: Long = 0L,
         var filesDone: Int = 0,
+        var fileBytes: List<Long>? = null,
+        var failed: Set<Int> = emptySet(),
         /** False while it runs in the background: the views live on, only the window is gone. */
         var attached: Boolean = true,
         val startedAt: Long = SystemClock.elapsedRealtime(),
         val startedWall: Long = System.currentTimeMillis(),
+        var movedAt: Long = SystemClock.elapsedRealtime(),
         var firstSample: Pair<Long, Long>? = null,
         val samples: ArrayDeque<Pair<Long, Long>> = ArrayDeque(),
     ) {
         /** Redraws the time gone once a second, between the task's reports. */
         var tick: Runnable? = null
+
+        /** What moves by itself — the dots on the route, the sheen on the bar. Runs only while the window is up. */
+        var motion: ValueAnimator? = null
     }
 
     private val handler = Handler(Looper.getMainLooper())
     private val shown = HashMap<String, Shown>()
+
+    /** Windows that show their finished state and are about to go: key → what takes each down. */
+    private val leaving = HashMap<String, Runnable>()
     private var receiverRegistered = false
 
     /**
-     * Nearly the whole screen. A WRAP_CONTENT overlay is capped at 320 dp wide on this system, and a
-     * panel that follows its text would jump as the figures change — so both sides are fixed. Without
-     * a list of files there is nothing to fill the height with, and the panel is as high as its text.
+     * Nearly the whole width. A WRAP_CONTENT overlay is capped at 320 dp wide on this system, so the
+     * width is fixed. The height is the content's: the panel ends under the last file (白い熊,
+     * 2026-12-14 — three files used to leave the lower half of the screen an empty black), and is
+     * capped by the panel itself, which then scrolls (see the panel's onMeasure).
      */
-    private fun sizeFor(context: Context, withList: Boolean): Pair<Int, Int> {
+    private fun widthFor(context: Context): Int {
         val metrics = context.resources.displayMetrics
-        fun dp(value: Int) = (value * metrics.density).toInt()
-        val width = metrics.widthPixels - dp(24)
-        val height = if (withList) metrics.heightPixels - dp(120) else WindowManager.LayoutParams.WRAP_CONTENT
-        return width to height
+        return metrics.widthPixels - (24 * metrics.density).toInt()
     }
+
+    /** The panel as built, before it is put on the screen. */
+    private class Built(val panel: LinearLayout, val params: WindowManager.LayoutParams, val ui: Ui, val rows: List<Row>, val started: TextView)
 
     /** Main thread. A dialog already up under [key] is replaced. */
     fun show(
         context: Context, key: String, title: String, name: String, total: Long, seconds: Long, onCancel: (() -> Unit)?,
-        files: List<String> = emptyList(), sizes: List<Long> = emptyList(),
+        files: List<String> = emptyList(), sizes: List<Long> = emptyList(), route: Route? = null,
     ): Boolean {
         hide(context, key)
         val app = context.applicationContext
+        val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        return try {
+            val built = build(context, key, title, name, onCancel, files, sizes)
+            wm.addView(built.panel, built.params)
+            val expire = Runnable { hide(app, key) }
+            val dialog = Shown(key, title, built.panel, built.params, expire, seconds, built.ui, total, built.rows, route)
+            built.started.text = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date(dialog.startedWall))
+            shown[key] = dialog
+            drawRoute(dialog)
+            drawRows(dialog, null)
+            draw(dialog)
+            handler.postDelayed(expire, seconds * 1000L)
+            val tick = object : Runnable {
+                override fun run() {
+                    if (shown[key] !== dialog) return
+                    if (dialog.attached) draw(dialog)
+                    handler.postDelayed(this, 1000L)
+                }
+            }
+            dialog.tick = tick
+            handler.postDelayed(tick, 1000L)
+            startMotion(dialog)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * The panel alone, at a given moment of a transfer and never put on the screen — for the
+     * screenshot previews, which is how the dialog gets looked at without the phone. [reports] are
+     * the bytes done at one report after another, a second and a half apart.
+     */
+    internal fun preview(
+        context: Context, title: String, name: String, total: Long, files: List<String>, sizes: List<Long>, route: String?, note: String,
+        reports: List<Long>, fileBytes: List<Long>?, failed: Set<Int> = emptySet(), finished: Boolean = false,
+    ): View {
+        val built = build(context, "preview", title, name, {}, files, sizes)
+        val dialog = Shown("preview", title, built.panel, built.params, Runnable { }, 60L, built.ui, total, built.rows, route(route))
+        built.started.text = "08:23:35"
+        built.ui.note.text = note
+        dialog.failed = failed
+        drawRoute(dialog)
+        drawRows(dialog, fileBytes)
+        val start = dialog.startedAt - reports.size * 1_500L
+        reports.forEachIndexed { i, done -> report(dialog, start + i * 1_500L, done) }
+        draw(dialog)
+        dialog.ui.flows.forEach {
+            it.moving = true
+            it.phase = 0.35f
+        }
+        dialog.rows.getOrNull(dialog.active)?.bar?.let {
+            it.moving = true
+            it.phase = 0.6f
+        }
+        if (finished) finished(dialog)
+        return built.panel
+    }
+
+    private fun build(
+        context: Context, key: String, title: String, name: String, onCancel: (() -> Unit)?, files: List<String>, sizes: List<Long>,
+    ): Built {
+        val app = context.applicationContext
         val prefs = ThemeStore.state.value
         val accent = prefs.flashBorder
+        val plain = prefs.flashText
         val density = context.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val dim = (plain and 0x00FFFFFF) or 0x99000000.toInt()
+        val faint = TransferLook.alpha(accent, 0x70)
+        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+        val match = LinearLayout.LayoutParams.MATCH_PARENT
+        val boldMono = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
 
         val nameView = TextView(context).apply {
             text = name
-            setTextColor(prefs.flashText)
+            setTextColor(plain)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             maxLines = 3
             ellipsize = TextUtils.TruncateAt.END
             visibility = if (name.isEmpty()) View.GONE else View.VISIBLE
         }
-        val bar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 1000
-            // Nothing measured yet → the bar runs to and fro; the first update makes it a measure.
-            isIndeterminate = true
-            indeterminateTintList = ColorStateList.valueOf(accent)
-            progressTintList = ColorStateList.valueOf(accent)
-            progressBackgroundTintList = ColorStateList.valueOf((accent and 0x00FFFFFF) or 0x55000000)
+        // The percentage once more, beside the title: only while the ring is scrolled out of sight.
+        val headPercent = TextView(context).apply {
+            setTextColor(accent)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            typeface = boldMono
+            visibility = View.INVISIBLE
         }
-        val figures = TextView(context).apply {
-            setTextColor(prefs.flashText)
-            // Always two lines high, so that the panel does not jump when the speed first appears.
-            minLines = 2
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            typeface = Typeface.MONOSPACE
+        val ring = TransferRingView(context, accent)
+        val amountView = TextView(context).apply {
+            setTextColor(plain)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            typeface = boldMono
+            gravity = Gravity.CENTER
+            maxLines = 1
         }
-        val dim = (prefs.flashText and 0x00FFFFFF) or 0x99000000.toInt()
-        val detail = TextView(context).apply {
+        val filesLine = TextView(context).apply {
             setTextColor(dim)
-            minLines = 2
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            typeface = Typeface.MONOSPACE
+            gravity = Gravity.CENTER
+            maxLines = 1
+            visibility = if (files.size < 2) View.GONE else View.VISIBLE
         }
-        val note = TextView(context).apply {
-            setTextColor(prefs.flashText)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            visibility = View.GONE
-        }
-        // The list: only for more than one file — a single file is the overall line itself.
-        val rows = if (files.size < 2) emptyList() else files.mapIndexed { i, file ->
-            val mark = TextView(context).apply {
-                setTextColor(accent)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                gravity = Gravity.CENTER
+        val graph = TransferGraphView(context, accent)
+        // A narrow panel (the folded screen) has no height to spare: there the ring stands at the left
+        // with the amount and the speed graph beside it, so that the files' cards begin on the first
+        // screen. A wide one has the ring in the middle and the graph across under it. Decided when the
+        // dialog is built; one unfolded while it is up keeps its arrangement and only grows wider.
+        val narrow = widthFor(context) < dp(540)
+        val hero = LinearLayout(context).apply {
+            if (narrow) {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                amountView.gravity = Gravity.START
+                amountView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                filesLine.gravity = Gravity.START
+                addView(ring, LinearLayout.LayoutParams(dp(104), dp(104)))
+                addView(
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(amountView, LinearLayout.LayoutParams(match, wrap))
+                        addView(filesLine, LinearLayout.LayoutParams(match, wrap))
+                        addView(graph, LinearLayout.LayoutParams(match, dp(38)).apply { topMargin = dp(6) })
+                    },
+                    LinearLayout.LayoutParams(0, wrap, 1f).apply { leftMargin = dp(12) },
+                )
+            } else {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(ring, LinearLayout.LayoutParams(dp(150), dp(150)))
+                addView(amountView, LinearLayout.LayoutParams(match, wrap))
+                addView(filesLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+                addView(graph, LinearLayout.LayoutParams(match, dp(44)).apply { topMargin = dp(10) })
             }
+        }
+
+        fun tile(icon: TransferIcon, caption: String): Pair<View, TextView> {
+            val value = TextView(context).apply {
+                text = "—"
+                setTextColor(plain)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                typeface = boldMono
+                maxLines = 1
+            }
+            val box = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), dp(8), dp(6), dp(8))
+                background = GradientDrawable().apply {
+                    setColor(Color.TRANSPARENT)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(maxOf(1, density.toInt()), faint)
+                }
+                addView(TransferIconView(context, icon, accent), LinearLayout.LayoutParams(dp(22), dp(22)))
+                addView(
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(TextView(context).apply {
+                            text = caption
+                            setTextColor(dim)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                            maxLines = 1
+                        })
+                        addView(value)
+                    },
+                    LinearLayout.LayoutParams(0, wrap, 1f).apply { leftMargin = dp(8) },
+                )
+            }
+            return box to value
+        }
+        val (speedTile, speedValue) = tile(TransferIcon.GAUGE, trc("transfer", "Speed"))
+        val (leftTile, leftValue) = tile(TransferIcon.HOURGLASS, trc("transfer", "Left"))
+        val (elapsedTile, elapsedValue) = tile(TransferIcon.STOPWATCH, trc("transfer", "Elapsed"))
+        val (startedTile, startedValue) = tile(TransferIcon.CLOCK, trc("transfer", "Started"))
+        val tiles = TransferTileGrid(context, dp(8), dp(540)).apply {
+            addView(speedTile)
+            addView(leftTile)
+            addView(elapsedTile)
+            addView(startedTile)
+        }
+
+        // The route: where from, which way, where to. Without a route it is the plain note line.
+        val note = TextView(context).apply {
+            setTextColor(plain)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        val fromIcon = TransferIconView(context, TransferIcon.PHONE, accent)
+        val wayIcon = TransferIconView(context, TransferIcon.WIFI, accent)
+        val toIcon = TransferIconView(context, TransferIcon.PC, accent)
+        val flows = listOf(TransferFlowView(context, accent), TransferFlowView(context, accent))
+        val routeFrame = GradientDrawable().apply {
+            setColor(Color.TRANSPARENT)
+            cornerRadius = dp(100).toFloat()
+            setStroke(maxOf(1, density.toInt()), faint)
+        }
+        val routeBox = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(fromIcon, LinearLayout.LayoutParams(dp(if (narrow) 24 else 28), dp(if (narrow) 24 else 28)))
+            addView(flows[0], LinearLayout.LayoutParams(0, dp(12), 1f).apply { leftMargin = dp(6); rightMargin = dp(6) })
+            addView(wayIcon, LinearLayout.LayoutParams(dp(20), dp(20)).apply { rightMargin = dp(6) })
+            addView(note, LinearLayout.LayoutParams(wrap, wrap))
+            addView(flows[1], LinearLayout.LayoutParams(0, dp(12), 1f).apply { leftMargin = dp(6); rightMargin = dp(6) })
+            addView(toIcon, LinearLayout.LayoutParams(dp(if (narrow) 24 else 28), dp(if (narrow) 24 else 28)))
+        }
+
+        // The cards: only for more than one file — a single file is the overall figures themselves.
+        val rows = if (files.size < 2) emptyList() else files.mapIndexed { i, file ->
+            val frame = GradientDrawable().apply {
+                setColor(Color.TRANSPARENT)
+                cornerRadius = dp(14).toFloat()
+            }
+            val sheet = TransferFileIconView(context, file, dim)
             // The whole name: this is the place where a file is told from its neighbour.
             val label = TextView(context).apply {
                 text = file
@@ -262,43 +503,62 @@ internal object TransferDialog {
                 maxLines = 3
                 ellipsize = TextUtils.TruncateAt.END
             }
-            val amountView = TextView(context).apply {
+            val amountOfFile = TextView(context).apply {
                 setTextColor(dim)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 typeface = Typeface.MONOSPACE
             }
-            val own = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
-                max = 1000
-                progressTintList = ColorStateList.valueOf(accent)
-                progressBackgroundTintList = ColorStateList.valueOf((accent and 0x00FFFFFF) or 0x33000000)
-            }
+            // Kept in the layout while it is not shown, so that a card is as high in every state.
+            val own = TransferBarView(context, accent).apply { visibility = View.INVISIBLE }
+            val badge = TransferIconView(context, TransferIcon.WAIT, TransferLook.WAITING)
+            val small = TransferRingView(context, accent, withFigure = false).apply { visibility = View.GONE }
             val texts = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(label)
-                addView(amountView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
-                addView(own, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(4)).apply { topMargin = dp(4) })
+                addView(amountOfFile, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+                addView(own, LinearLayout.LayoutParams(match, dp(6)).apply { topMargin = dp(5) })
             }
             val box = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
-                setPadding(0, dp(7), dp(8), dp(7))
-                addView(mark, LinearLayout.LayoutParams(dp(22), LinearLayout.LayoutParams.WRAP_CONTENT))
-                addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(4) })
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(9), dp(12), dp(8))
+                background = frame
+                addView(sheet, LinearLayout.LayoutParams(dp(30), dp(36)))
+                addView(texts, LinearLayout.LayoutParams(0, wrap, 1f).apply { leftMargin = dp(12) })
+                addView(
+                    FrameLayout(context).apply {
+                        addView(badge, FrameLayout.LayoutParams(dp(26), dp(26)))
+                        addView(small, FrameLayout.LayoutParams(dp(26), dp(26)))
+                    },
+                    LinearLayout.LayoutParams(dp(26), dp(26)).apply { leftMargin = dp(10) },
+                )
             }
-            Row(box, mark, label, amountView, own, sizes.getOrElse(i) { 0L })
+            Row(box, frame, sheet, label, amountOfFile, own, badge, small, sizes.getOrElse(i) { 0L })
         }
-        val list = if (rows.isEmpty()) null else android.widget.ScrollView(context).apply {
+        val cards = if (rows.isEmpty()) null else LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            rows.forEachIndexed { i, row -> addView(row.view, LinearLayout.LayoutParams(match, wrap).apply { if (i > 0) topMargin = dp(8) }) }
+        }
+        // Everything between the title and the pills scrolls as one, so that the panel is usable on
+        // every screen: the unfolded one shows it all, the folded one turned on its side scrolls.
+        val body = ScrollView(context).apply {
             isScrollbarFadingEnabled = false
             isVerticalFadingEdgeEnabled = true
             setFadingEdgeLength(dp(16))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                rows.forEach { addView(it.view) }
+                addView(hero, LinearLayout.LayoutParams(match, wrap))
+                addView(tiles, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
+                addView(routeBox, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
+                if (cards != null) addView(cards, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
             })
+            setOnScrollChangeListener { _, _, scrollY, _, _ ->
+                headPercent.visibility = if (scrollY > hero.top + ring.bottom - dp(24)) View.VISIBLE else View.INVISIBLE
+            }
         }
-        val (width, height) = sizeFor(context, list != null)
         val params = WindowManager.LayoutParams(
-            width,
-            height,
+            widthFor(context),
+            WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT,
@@ -323,15 +583,22 @@ internal object TransferDialog {
             setOnClickListener { onClick(this) }
         }
 
-        // The panel follows a turned or unfolded screen: its size is the screen's, not a constant.
+        // The panel follows a turned or unfolded screen: its width is the screen's, not a constant,
+        // and it is never higher than the screen less a margin — what does not fit scrolls.
         val panel = object : LinearLayout(context) {
             override fun onConfigurationChanged(newConfig: Configuration?) {
                 super.onConfigurationChanged(newConfig)
-                val (w, h) = sizeFor(context, list != null)
-                if (w == params.width && h == params.height) return
+                val w = widthFor(context)
+                if (w == params.width) return
                 params.width = w
-                params.height = h
                 if (isAttachedToWindow) runCatching { wm.updateViewLayout(this, params) }
+            }
+
+            override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+                val cap = resources.displayMetrics.heightPixels - dp(120)
+                val given = MeasureSpec.getSize(heightSpec)
+                val most = if (MeasureSpec.getMode(heightSpec) == MeasureSpec.UNSPECIFIED) cap else minOf(cap, given)
+                super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(maxOf(most, dp(200)), MeasureSpec.AT_MOST))
             }
         }.apply {
             orientation = LinearLayout.VERTICAL
@@ -341,22 +608,24 @@ internal object TransferDialog {
                 cornerRadius = dp(22).toFloat()
                 setStroke(dp(2), accent)
             }
-            if (title.isNotEmpty()) addView(TextView(context).apply {
-                text = title
-                setTextColor(accent)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-                typeface = Typeface.DEFAULT_BOLD
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(
+                    TextView(context).apply {
+                        text = title
+                        setTextColor(accent)
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+                        typeface = Typeface.DEFAULT_BOLD
+                    },
+                    LinearLayout.LayoutParams(0, wrap, 1f),
+                )
+                addView(headPercent, LinearLayout.LayoutParams(wrap, wrap).apply { leftMargin = dp(12) })
             })
-            addView(nameView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
-            addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(14)).apply { topMargin = dp(12) })
-            addView(figures, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
-            addView(detail, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
-            addView(note, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
-            if (list != null) {
-                // The list takes all the height that is left; more files than fit scroll, and the one
-                // in flight is kept in view.
-                addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(12) })
-            }
+            addView(nameView, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+            // The weight lets the body give way when the panel has reached its greatest height; while
+            // everything fits, it is as high as its content and the panel ends under it.
+            addView(body, LinearLayout.LayoutParams(match, wrap, 1f).apply { topMargin = dp(8) })
             // Going on is what one wants of a running transfer, so this is the main action.
             val goOn = pill(tr("Continue in the background"), main = true) { toBackground(app, key) }
             val cancel = if (onCancel == null) null else pill(tr("Cancel"), main = false) { button ->
@@ -395,65 +664,36 @@ internal object TransferDialog {
                 }.apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER
-                    addView(goOn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-                    if (cancel != null) {
-                        addView(
-                            cancel,
-                            LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(12) },
-                        )
-                    }
+                    addView(goOn, LinearLayout.LayoutParams(wrap, wrap))
+                    if (cancel != null) addView(cancel, LinearLayout.LayoutParams(wrap, wrap).apply { leftMargin = dp(12) })
                 },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) },
+                LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(14) },
             )
         }
-        return try {
-            wm.addView(panel, params)
-            val expire = Runnable { hide(app, key) }
-            val dialog = Shown(key, title, panel, params, expire, seconds, nameView, bar, figures, detail, note, total, rows, list)
-            shown[key] = dialog
-            draw(dialog)
-            drawRows(dialog, null)
-            handler.postDelayed(expire, seconds * 1000L)
-            val tick = object : Runnable {
-                override fun run() {
-                    if (shown[key] !== dialog) return
-                    if (dialog.attached) draw(dialog)
-                    handler.postDelayed(this, 1000L)
-                }
-            }
-            dialog.tick = tick
-            handler.postDelayed(tick, 1000L)
-            true
-        } catch (_: Exception) {
-            false
-        }
+        val ui = Ui(
+            nameView, headPercent, ring, amountView, filesLine, graph, speedValue, leftValue, elapsedValue,
+            routeBox, routeFrame, fromIcon, wayIcon, toIcon, flows, note, body, cards,
+        )
+        return Built(panel, params, ui, rows, startedValue)
     }
 
     /** Main thread. False when no dialog is up under [key]. A null argument leaves that part alone. */
-    fun update(key: String, done: Long?, total: Long?, name: String?, note: String?, fileBytes: List<Long>? = null): Boolean {
+    fun update(
+        key: String, done: Long?, total: Long?, name: String?, note: String?, fileBytes: List<Long>? = null,
+        route: String? = null, failed: List<Long>? = null,
+    ): Boolean {
         val dialog = shown[key] ?: return false
-        if (fileBytes != null) drawRows(dialog, fileBytes)
+        if (failed != null) dialog.failed = failed.withIndex().filter { it.value != 0L }.map { it.index }.toSet()
+        if (fileBytes != null || failed != null) drawRows(dialog, fileBytes ?: dialog.fileBytes)
         if (total != null && total > 0) dialog.total = total
         if (name != null) {
-            dialog.name.text = name
-            dialog.name.visibility = View.VISIBLE
+            dialog.ui.name.text = name
+            dialog.ui.name.visibility = View.VISIBLE
         }
-        if (note != null) {
-            dialog.note.text = note
-            dialog.note.visibility = if (note.isEmpty()) View.GONE else View.VISIBLE
-        }
-        if (done != null) {
-            val now = SystemClock.elapsedRealtime()
-            // A count that went DOWN is a new file or a restart: the old samples say nothing about it.
-            if (done < dialog.done) {
-                dialog.samples.clear()
-                dialog.firstSample = null
-            }
-            dialog.done = done
-            if (dialog.firstSample == null) dialog.firstSample = now to done
-            dialog.samples.addLast(now to done)
-            while (dialog.samples.size > 2 && now - dialog.samples.first().first > SPEED_WINDOW_MS) dialog.samples.removeFirst()
-        }
+        if (route != null) dialog.route = route(route)
+        if (note != null) dialog.ui.note.text = note
+        if (note != null || route != null) drawRoute(dialog)
+        if (done != null) report(dialog, SystemClock.elapsedRealtime(), done)
         draw(dialog)
         handler.removeCallbacks(dialog.expire)
         handler.postDelayed(dialog.expire, dialog.seconds * 1000L)
@@ -461,19 +701,76 @@ internal object TransferDialog {
         return true
     }
 
+    /** One report of the bytes done, taken at [now]: the samples the speed is worked out from, and the graph. */
+    private fun report(dialog: Shown, now: Long, done: Long) {
+        // A count that went DOWN is a new file or a restart: the old samples say nothing about it.
+        if (done < dialog.done) {
+            dialog.samples.clear()
+            dialog.firstSample = null
+            dialog.ui.graph.clear()
+        }
+        if (done > dialog.done) dialog.movedAt = now
+        dialog.done = done
+        if (dialog.firstSample == null) dialog.firstSample = now to done
+        dialog.samples.addLast(now to done)
+        while (dialog.samples.size > 2 && now - dialog.samples.first().first > SPEED_WINDOW_MS) dialog.samples.removeFirst()
+        speed(dialog)?.let { pace ->
+            val mean = average(dialog)
+            dialog.ui.graph.push(pace.toFloat(), mean?.toFloat(), mean?.let { tr("average %1\$s/s", amount(it.toLong())) }.orEmpty())
+        }
+    }
+
     private fun draw(dialog: Shown) {
+        val ui = dialog.ui
         val total = dialog.total
         val done = if (total > 0) dialog.done.coerceAtMost(total) else dialog.done
         val measured = dialog.samples.isNotEmpty()
-        dialog.bar.isIndeterminate = !(measured && total > 0)
-        if (measured && total > 0) dialog.bar.progress = (done * 1000L / total).toInt()
-        dialog.figures.text = figures(done, total, speed(dialog), measured)
-        dialog.detail.text = detail(dialog)
+        val known = measured && total > 0
+        // Nothing measured yet → a short arc goes round; the first report makes it a measure.
+        ui.ring.fraction = if (known) done.toFloat() / total else -1f
+        ui.headPercent.text = if (known) "${done * 100L / total} %" else ""
+        ui.amount.text = when {
+            known -> amountOf(done, total)
+            total > 0 -> amount(total)
+            measured -> amount(done)
+            else -> ""
+        }
+        if (dialog.rows.isNotEmpty()) ui.filesLine.text = tr("%1\$d of %2\$d files done", dialog.filesDone, dialog.rows.size)
+        val pace = speed(dialog)?.takeIf { it >= 0 }
+        ui.speed.text = if (pace == null) "—" else amount(pace.toLong()) + "/s"
+        ui.left.text = if (pace != null && total > 0 && pace > 1.0 && done < total) clock(((total - done) / pace).toLong()) else "—"
+        ui.elapsed.text = clock((SystemClock.elapsedRealtime() - dialog.startedAt) / 1000L)
+    }
+
+    /**
+     * The route strip. With a route: the two ends as icons, dashes between them, and in the middle the
+     * way with the note as its name. Without one the note is a plain line, and with neither there is
+     * nothing.
+     */
+    private fun drawRoute(dialog: Shown) {
+        val ui = dialog.ui
+        val route = dialog.route
+        val words = ui.note.text.isNotEmpty()
+        val density = ui.routeBox.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        ui.routeBox.visibility = if (route == null && !words) View.GONE else View.VISIBLE
+        ui.routeBox.background = if (route == null) null else ui.routeFrame
+        if (route == null) ui.routeBox.setPadding(0, 0, 0, 0) else ui.routeBox.setPadding(dp(16), dp(7), dp(16), dp(7))
+        fun put(view: TransferIconView, icon: TransferIcon?) {
+            view.visibility = if (route == null || icon == null) View.GONE else View.VISIBLE
+            if (icon != null) view.icon = icon
+        }
+        put(ui.from, route?.from)
+        put(ui.way, route?.way)
+        put(ui.to, route?.to)
+        ui.flows.forEach { it.visibility = if (route == null) View.GONE else View.VISIBLE }
+        ui.note.visibility = if (words) View.VISIBLE else View.GONE
     }
 
     /**
      * Under the figures, what a glance at the bar does not tell: how many files are through, the time
-     * gone, the speed over the whole transfer, and when it began.
+     * gone, the speed over the whole transfer, and when it began. For the notification; the window
+     * shows the same in its tiles.
      */
     private fun detail(dialog: Shown): String {
         val first = ArrayList<String>()
@@ -486,42 +783,128 @@ internal object TransferDialog {
     }
 
     /**
-     * The files' own lines. A file is done when all of it has arrived, in flight when part of it has,
-     * and waiting otherwise; with no numbers yet ([bytes] null) every one waits.
+     * The files' own cards. A file is done when all of it has arrived, in flight when part of it has,
+     * failed when the task said so, and waiting otherwise; with no numbers yet ([bytes] null) every
+     * one waits. Each state has its colour AND its own mark and frame, so that none is told by hue
+     * alone: done a green tick, in flight a thick frame with a filling ring, failed a red warning
+     * triangle, waiting a dim dashed clock.
      */
     private fun drawRows(dialog: Shown, bytes: List<Long>?) {
         if (dialog.rows.isEmpty()) return
+        if (bytes != null) dialog.fileBytes = bytes
         val accent = ThemeStore.state.value.flashBorder
         val plain = ThemeStore.state.value.flashText
         val dim = (plain and 0x00FFFFFF) or 0x99000000.toInt()
+        val density = dialog.view.resources.displayMetrics.density
         var active = -1
         var through = 0
         dialog.rows.forEachIndexed { i, row ->
             val got = bytes?.getOrNull(i) ?: 0L
-            val done = row.size > 0 && got >= row.size
-            val flying = !done && got > 0
-            if (done) through++
-            if (flying && active < 0) active = i
-            row.mark.text = if (done) "✓" else if (flying) "▸" else ""
-            row.name.setTextColor(if (flying) accent else if (done) plain else dim)
-            row.name.typeface = if (flying) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            row.amount.setTextColor(if (flying) plain else dim)
+            val state = when {
+                i in dialog.failed -> FAILED
+                row.size > 0 && got >= row.size -> DONE
+                got > 0 -> FLYING
+                else -> WAITING
+            }
+            if (state == DONE) through++
+            if (state == FLYING && active < 0) active = i
             row.amount.text = when {
-                flying && row.size > 0 -> amountOf(got, row.size) + " · ${got * 100L / row.size} %"
-                done -> amount(row.size) + " · " + tr("Done")
+                state == FAILED -> (if (row.size > 0) amount(row.size) + " · " else "") + trc("transfer", "Failed")
+                state == FLYING && row.size > 0 -> amountOf(got, row.size) + " · ${got * 100L / row.size} %"
+                state == DONE -> amount(row.size) + " · " + tr("Done")
                 row.size > 0 -> amount(row.size) + " · " + tr("Waiting")
                 got > 0 -> amount(got)
                 else -> tr("Waiting")
             }
-            row.bar.progress = if (done) 1000 else if (row.size > 0) (got.coerceAtMost(row.size) * 1000L / row.size).toInt() else 0
+            val share = if (row.size > 0) got.coerceAtMost(row.size).toFloat() / row.size else 0f
+            row.bar.fraction = share
+            row.ring.fraction = share
+            if (state == row.state) return@forEachIndexed
+            row.state = state
+            val mark = when (state) {
+                DONE -> TransferLook.DONE
+                FAILED -> TransferLook.FAILED
+                FLYING -> accent
+                else -> TransferLook.WAITING
+            }
+            row.frame.setStroke(
+                if (state == FLYING) (2.5f * density).toInt() else maxOf(1, (1.25f * density).toInt()),
+                if (state == WAITING) TransferLook.alpha(accent, 0x4A) else mark,
+            )
+            row.icon.color = mark
+            row.name.setTextColor(
+                when (state) {
+                    FLYING -> accent
+                    DONE -> plain
+                    FAILED -> TransferLook.FAILED
+                    else -> dim
+                },
+            )
+            row.name.typeface = if (state == FLYING) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            row.amount.setTextColor(if (state == FLYING) plain else mark)
+            row.bar.visibility = if (state == FLYING) View.VISIBLE else View.INVISIBLE
+            if (state != FLYING) row.bar.moving = false
+            row.ring.visibility = if (state == FLYING) View.VISIBLE else View.GONE
+            row.badge.visibility = if (state == FLYING) View.GONE else View.VISIBLE
+            row.badge.color = mark
+            row.badge.icon = when (state) {
+                DONE -> TransferIcon.CHECK
+                FAILED -> TransferIcon.FAIL
+                else -> TransferIcon.WAIT
+            }
         }
         dialog.filesDone = through
-        // Between two files none is in flight for a moment: the view then stays where it is.
+        // Between two files none is in flight for a moment: the view then stays where it is. The card
+        // in flight is brought into view by the least scrolling that shows it whole, so that the ring
+        // stays in sight for as long as the screen allows.
         if (active >= 0 && active != dialog.active) {
             dialog.active = active
             val view = dialog.rows[active].view
-            dialog.list?.post { dialog.list.smoothScrollTo(0, maxOf(0, view.top - view.height)) }
+            val body = dialog.ui.body
+            val cards = dialog.ui.cards
+            if (cards != null) body.post {
+                val bottom = cards.top + view.bottom + (8 * density).toInt()
+                if (bottom > body.scrollY + body.height) body.smoothScrollTo(0, bottom - body.height)
+                else if (cards.top + view.top < body.scrollY) body.smoothScrollTo(0, cards.top + view.top)
+            }
         }
+    }
+
+    /**
+     * Starts what moves by itself. At most some thirty frames a second, and only small views are
+     * redrawn; the dots and the sheen stand still when no bytes have come for [MOVING_MS], so that a
+     * stalled transfer looks stalled.
+     */
+    private fun startMotion(dialog: Shown) {
+        if (dialog.motion != null) return
+        dialog.motion = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 1_600L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
+            var last = 0L
+            addUpdateListener { animator ->
+                val now = SystemClock.uptimeMillis()
+                if (now - last < 33L) return@addUpdateListener
+                last = now
+                val phase = animator.animatedValue as Float
+                val moving = SystemClock.elapsedRealtime() - dialog.movedAt < MOVING_MS
+                dialog.ui.ring.phase = phase
+                dialog.ui.flows.forEach {
+                    it.moving = moving
+                    it.phase = phase
+                }
+                dialog.rows.getOrNull(dialog.active)?.let { row ->
+                    row.bar.moving = moving && row.state == FLYING
+                    row.bar.phase = phase
+                }
+            }
+            start()
+        }
+    }
+
+    private fun stopMotion(dialog: Shown) {
+        dialog.motion?.cancel()
+        dialog.motion = null
     }
 
     /** Bytes a second over the recent window, or null while there is too little to go by. */
@@ -604,6 +987,7 @@ internal object TransferDialog {
         val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         runCatching { wm.removeViewImmediate(dialog.view) }
         dialog.attached = false
+        stopMotion(dialog)
     }
 
     /** Main thread. The window again, from its notification. */
@@ -616,13 +1000,12 @@ internal object TransferDialog {
         }
         if (dialog.attached) return
         val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        val (w, h) = sizeFor(app, dialog.list != null)
-        dialog.params.width = w
-        dialog.params.height = h
+        dialog.params.width = widthFor(app)
         val added = runCatching { wm.addView(dialog.view, dialog.params) }.isSuccess
         if (!added) return
         dialog.attached = true
         draw(dialog)
+        startMotion(dialog)
         cancelNotification(app, key)
     }
 
@@ -667,7 +1050,7 @@ internal object TransferDialog {
         val builder = NotificationCompat.Builder(app, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(com.sysadmindoc.ruledeck.ui.theme.UiRoles.argb(com.sysadmindoc.ruledeck.ui.theme.UiRole.NOTIFICATION_ACCENT))
-            .setContentTitle(dialog.title.ifEmpty { dialog.name.text.toString() })
+            .setContentTitle(dialog.title.ifEmpty { dialog.ui.name.text.toString() })
             .setContentText(lines.joinToString(" · ").ifEmpty { tr("Tap to show the transfer again") })
             .setSubText(tr("Tap to show the transfer again"))
             .setStyle(NotificationCompat.BigTextStyle().bigText((lines + detail(dialog).lines()).joinToString("\n")))
@@ -690,14 +1073,110 @@ internal object TransferDialog {
         runCatching { app.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_TAG, notificationId(key)) }
     }
 
-    /** Main thread. [key] null takes every transfer dialog down — window or notification. */
-    fun hide(context: Context, key: String?) {
+    /** Turns the panel into its finished state: a full ring around a tick, and how much went in what time. */
+    private fun finished(dialog: Shown) {
+        val panel = dialog.view
+        val shownContext = panel.context
+        val density = shownContext.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        val prefs = ThemeStore.state.value
+        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+        val failures = dialog.failed.size
+        // Two short lines, not one long one: beside the ring there is little width on the folded screen.
+        val count = if (dialog.rows.isNotEmpty()) tr("%1\$d files", dialog.filesDone) + "\n" else ""
+        val parts = ArrayList<String>()
+        parts += amount(if (dialog.total > 0) dialog.done.coerceAtMost(dialog.total) else dialog.done)
+        parts += clock((SystemClock.elapsedRealtime() - dialog.startedAt) / 1000L)
+        panel.removeAllViews()
+        panel.orientation = LinearLayout.HORIZONTAL
+        panel.gravity = Gravity.CENTER
+        panel.addView(
+            TransferRingView(shownContext, prefs.flashBorder).apply { doneColor = TransferLook.DONE },
+            LinearLayout.LayoutParams(dp(96), dp(96)),
+        )
+        panel.addView(
+            LinearLayout(shownContext).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(TextView(shownContext).apply {
+                    text = tr("Transfer complete")
+                    setTextColor(TransferLook.DONE)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+                    typeface = Typeface.DEFAULT_BOLD
+                })
+                addView(TextView(shownContext).apply {
+                    text = count + parts.joinToString(" · ")
+                    setTextColor(prefs.flashText)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                    typeface = Typeface.MONOSPACE
+                }, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(4) })
+                if (failures > 0) addView(
+                    LinearLayout(shownContext).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        addView(TransferIconView(shownContext, TransferIcon.FAIL, TransferLook.FAILED), LinearLayout.LayoutParams(dp(18), dp(18)))
+                        addView(TextView(shownContext).apply {
+                            text = tr("%1\$d failed", failures)
+                            setTextColor(TransferLook.FAILED)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                        }, LinearLayout.LayoutParams(wrap, wrap).apply { leftMargin = dp(6) })
+                    },
+                    LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(4) },
+                )
+            },
+            LinearLayout.LayoutParams(wrap, wrap).apply { leftMargin = dp(20) },
+        )
+    }
+
+    /** All of it has arrived — or every file is through or has failed, and at least one is through. */
+    private fun complete(dialog: Shown): Boolean {
+        if (dialog.total > 0 && dialog.done >= dialog.total) return true
+        return dialog.rows.isNotEmpty() && dialog.rows.all { it.state == DONE || it.state == FAILED } && dialog.rows.any { it.state == DONE }
+    }
+
+    /**
+     * Main thread. The end of a transfer, as the task's Hide asks for it: one that has gone through
+     * shows its finished state for a moment — a full green ring around a tick, how much went in what
+     * time — and goes then, or at a tap. Anything else (cancelled, failed, in the background) goes at
+     * once, as with [hide]; what went wrong is the task's to say.
+     */
+    fun finish(context: Context, key: String?) {
         val keys = if (key == null) shown.keys.toList() else listOf(key)
+        keys.forEach { k ->
+            val dialog = shown[k]
+            if (dialog == null || !dialog.attached || !complete(dialog)) {
+                hide(context, k)
+                return@forEach
+            }
+            shown.remove(k)
+            handler.removeCallbacks(dialog.expire)
+            dialog.tick?.let { handler.removeCallbacks(it) }
+            stopMotion(dialog)
+            val panel = dialog.view
+            finished(dialog)
+            val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val leave = object : Runnable {
+                override fun run() {
+                    if (leaving[k] === this) leaving.remove(k)
+                    handler.removeCallbacks(this)
+                    runCatching { wm.removeViewImmediate(panel) }
+                }
+            }
+            leaving[k] = leave
+            panel.setOnClickListener { leave.run() }
+            handler.postDelayed(leave, FINISH_MS)
+        }
+    }
+
+    /** Main thread. [key] null takes every transfer dialog down — window or notification — at once. */
+    fun hide(context: Context, key: String?) {
+        val keys = if (key == null) (shown.keys + leaving.keys).toList() else listOf(key)
         val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         keys.forEach { k ->
+            leaving[k]?.run()
             val dialog = shown.remove(k) ?: return@forEach
             handler.removeCallbacks(dialog.expire)
             dialog.tick?.let { handler.removeCallbacks(it) }
+            stopMotion(dialog)
             if (dialog.attached) runCatching { wm.removeViewImmediate(dialog.view) }
             else cancelNotification(context.applicationContext, k)
         }

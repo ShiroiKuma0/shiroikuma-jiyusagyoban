@@ -1272,3 +1272,11 @@
 : Zeptá se Androidu, která pásma a standardy Wi-Fi tento firmware používá — 2,4, 5, 6 a 60 GHz, Wi-Fi 6 a Wi-Fi 7. Hodnota false znamená, že je firmware nepoužije nikdy, ať čip umí cokoli
 = %wifi — writes %wifi_24, %wifi_5, %wifi_6, %wifi_60, %wifi_ax, %wifi_be: true, false, or unknown where this build cannot answer
 : %wifi — zapíše %wifi_24, %wifi_5, %wifi_6, %wifi_60, %wifi_ax, %wifi_be: true, false, nebo unknown, pokud toto sestavení odpovědět neumí
+= three words: from, way, to — e.g. phone direct pc. Draws the route as a strip of icons with the note line as the name of the way. Ends: phone, pc. Ways: direct (Wi-Fi), hub (a shield). Blank = no strip
+: tři slova: odkud, kudy, kam — např. phone direct pc. Vykreslí trasu jako pás ikon a řádek poznámky jako název cesty. Konce: phone, pc. Cesty: direct (Wi-Fi), hub (štít). Prázdné = bez pásu
+= only to set or change it — three words: from, way, to, e.g. phone hub pc
+: jen pro nastavení nebo změnu — tři slova: odkud, kudy, kam, např. phone hub pc
+= Files that failed
+: Soubory, které selhaly
+= comma-separated, in the order of Files: 1 = this file failed, 0 = it did not. A failed file is marked in red and counted at the end
+: oddělené čárkou, v pořadí Souborů: 1 = tento soubor selhal, 0 = neselhal. Soubor, který selhal, je označen červeně a na konci započítán

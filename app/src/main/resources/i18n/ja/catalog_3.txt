@@ -1272,3 +1272,11 @@
 : このファームウェアが使うWi-Fiの周波数帯と規格をAndroidに尋ねます — 2.4、5、6、60 GHz、Wi-Fi 6、Wi-Fi 7。false は、チップの性能にかかわらず、ファームウェアがそれを決して使わないという意味です
 = %wifi — writes %wifi_24, %wifi_5, %wifi_6, %wifi_60, %wifi_ax, %wifi_be: true, false, or unknown where this build cannot answer
 : %wifi — %wifi_24、%wifi_5、%wifi_6、%wifi_60、%wifi_ax、%wifi_be に書き込みます: true、false、またはこのビルドが答えられない場合は unknown
+= three words: from, way, to — e.g. phone direct pc. Draws the route as a strip of icons with the note line as the name of the way. Ends: phone, pc. Ways: direct (Wi-Fi), hub (a shield). Blank = no strip
+: 三語で：どこから、どの道で、どこへ — 例：phone direct pc。経路をアイコンの帯として描き、注記の行がその道の名前になります。両端：phone、pc。道：direct（Wi-Fi）、hub（盾）。空欄 = 帯なし
+= only to set or change it — three words: from, way, to, e.g. phone hub pc
+: 設定する時、または変える時だけ — 三語で：どこから、どの道で、どこへ。例：phone hub pc
+= Files that failed
+: 失敗したファイル
+= comma-separated, in the order of Files: 1 = this file failed, 0 = it did not. A failed file is marked in red and counted at the end
+: コンマ区切りで、「ファイル」と同じ順に：1 = そのファイルは失敗、0 = 失敗していない。失敗したファイルは赤で示され、終わりに数えられます

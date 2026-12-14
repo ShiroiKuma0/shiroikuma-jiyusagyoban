@@ -638,3 +638,17 @@
 : 「%1$s」 — 白い熊 自由作業盤のプロジェクト
 = “%1$s”: %2$d tasks, %3$d profiles, %4$d scenes
 : 「%1$s」：タスク %2$d 件、プロファイル %3$d 件、シーン %4$d 件
+= transfer|Speed
+: 速度
+= transfer|Left
+: 残り
+= transfer|Elapsed
+: 経過
+= transfer|Started
+: 開始
+= transfer|Failed
+: 失敗
+= Transfer complete
+: 転送完了
+= %1$d failed
+: %1$d 件失敗

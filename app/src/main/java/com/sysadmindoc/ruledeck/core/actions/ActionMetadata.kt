@@ -1183,6 +1183,7 @@ fun registerActionMetadata() {
                 ActionField("sizes", "File sizes", hint = "their sizes in bytes, comma-separated, in the order of Files"),
                 ActionField("bytes_total", "Bytes in all", FieldType.NUMBER, hint = "blank or 0 when not known — the bar then runs to and fro"),
                 ActionField("cancel_var", "Cancel variable", hint = "set to 1 when Cancel is pressed; the task looks at it between reports and stops the transfer. Blank = no button"),
+                ActionField("route", "Route", hint = "three words: from, way, to — e.g. phone direct pc. Draws the route as a strip of icons with the note line as the name of the way. Ends: phone, pc. Ways: direct (Wi-Fi), hub (a shield). Blank = no strip"),
                 ActionField("timeout", "Seconds until it goes away by itself", FieldType.NUMBER, hint = "counted from the last update. Default 60, at most 600 — so that a task that stopped half-way leaves no dialog behind")
             )
         )
@@ -1200,7 +1201,9 @@ fun registerActionMetadata() {
                 ActionField("file_bytes", "Bytes done per file", hint = "comma-separated, in the order of Files — which file is done, which is in flight"),
                 ActionField("bytes_total", "Bytes in all", FieldType.NUMBER, hint = "only when it became known, or changed, after Show"),
                 ActionField("name", "What is transferred", hint = "only to change it, e.g. to the next file's name"),
-                ActionField("note", "Note line", hint = "an extra line under the figures, e.g. directly over the Wi-Fi")
+                ActionField("note", "Note line", hint = "an extra line under the figures, e.g. directly over the Wi-Fi"),
+                ActionField("route", "Route", hint = "only to set or change it — three words: from, way, to, e.g. phone hub pc"),
+                ActionField("file_failed", "Files that failed", hint = "comma-separated, in the order of Files: 1 = this file failed, 0 = it did not. A failed file is marked in red and counted at the end")
             )
         )
     )
