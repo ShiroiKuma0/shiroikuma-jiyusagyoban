@@ -5,6 +5,30 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.1.0+001 — 2026-12-14
+
+### 白い熊 自由作業盤
+
+- **A single press of volume-down works again after the app was restarted.** The profile
+  「物理鍵 音量下単」 holds two inverted conditions — not recording, not in 言語島 walk capture.
+  Neither value existed until the first recording and the first capture after a start, and a
+  condition on a value that was never read counts as unknown, which keeps its inverted form off
+  as well. So after every restart the volume-down single press ran nothing — no volume panel, no
+  per-app key, no muting of the Hik-Connect doorbell — while volume-up, which has no such
+  condition, worked. Found on a doorbell ring that only volume-up could mute. The app now knows
+  from its first moment that it is neither recording nor capturing (`recording=false`,
+  `gengoshima_capture=false`); both end with the process, so that is always true at a start.
+- Any other profile with an inverted `recording` or `gengoshima_capture` condition is repaired by
+  the same change.
+- A test holds it: a fresh process already reads both values.
+- Workspace, not the app: the doorbell mute in 物理鍵 no longer writes its probe line to
+  `diag/hik-vibration.txt`; the guide 「物理鍵 -- [000]」 lost the matching hint in both languages.
+
+### Upstream RuleDeck
+
+Nothing new: upstream has been private since 2026-11-27. The fork stands on its last public
+commit, `734d4dbe`, which `master` keeps.
+
 ## 1.1.0+000 — 2026-12-14
 
 ### 白い熊 自由作業盤
