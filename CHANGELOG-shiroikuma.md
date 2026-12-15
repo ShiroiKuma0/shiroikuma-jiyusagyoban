@@ -5,6 +5,104 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.1.1+001 — 2026-12-15
+
+### 白い熊 自由作業盤
+
+- **The Run Log's filters can be rearranged and pinned.** Held and carried, a chip in the
+  fold-under moves within its line, the others making room under the finger; the lines themselves
+  move by their names. Carried up into the filter row, a filter is pinned there and stays in view
+  while nothing is on; carried back down, it is unpinned. Held and let go, a chip says what it does.
+  “All” and “Any task” stay first. Order and pins are kept per screen and travel in the UI export.
+- **UI page → Maintenance → “Reset filter order”** puts every screen's filters back in their
+  built-in order and takes the pins out.
+- **UI page → Filters** now also holds the head's measures: the frames of a filter that is on and
+  off, the strength of the glow, the heights of the share bar and of its chosen segment, the
+  brightness of the segments not chosen, the size of the badge, the height of a chip.
+
+## 1.1.1+000 — 2026-12-15
+
+### 白い熊 自由作業盤
+
+- **The Run Log has the black-yellow filter head.** At the top of the screen: the search field with
+  the count (“1 / 100”) and a small ✕ that clears every filter; under it the share bar of the
+  outcomes — succeeded, failed, skipped, held, cancelled, interrupted, each as wide as its share and
+  in its own colour; a tap on a segment shows only those runs, held it shows the name and count;
+  then the filter row with what is on as tokens, and the fold button with the number of filters
+  that are on. Unfolded, in place above the runs: “State” with counts and “Task”, one line each or
+  all chips at once, and “Clear”. Open state and size are remembered. The card “Find runs” is gone.
+  Held and cancelled runs, before only under “All”, can now be filtered too.
+- **UI page → Filters**: a new section with the colours of the filter head and of the six run
+  states.
+- **A dialog left behind the launcher can be found again.** A task's dialog lives in a window that
+  is not in the recent apps, so after the Home gesture nothing led back to it, while its task went
+  on waiting and a second run of it was refused. Now a hidden dialog posts “A dialog is waiting for
+  your answer — 「<task>」 waits”; a tap brings it back. Running the same task again brings it
+  forward too. (Stopping a running task was already possible: Monitor → “Live now”, ✕.)
+- **The almanac alert tells the truth about the schedule.** GSSC publishes the Galileo almanac on
+  Tuesdays and Fridays, not daily — measured over six weeks of its files. Three or four days old is
+  the ordinary gap and no longer raises the alert; it comes only when a publication that was due is
+  missing (GPS: older than a day), or when the distance check finds the almanac far off. The alert
+  and its notification name the schedule and the date the next one is expected. GLONASS, published
+  irregularly, is judged by distance only.
+- **The almanac search lasts until the end of the publication after the next one** (at most a
+  week), not 24 hours — a skipped publication, as in November, outlasted it.
+
+## 1.1.0+004 — 2026-12-15
+
+### 白い熊 自由作業盤
+
+- **The satellite windows follow a change of the app's language.** Their texts — the alert, the
+  phase, the detail, the clocks, the almanac line — are written when something happens, in the
+  language the app has then; after a switch to English the English page went on showing the
+  Japanese alert of the last build. Every such text is now remembered in all three languages, and a
+  change of the app's language (or an engine start after one) rewrites the panels' variables in
+  the new one. A variable that something matches keeps its English word for word; only its shown
+  twin changes.
+- **The satellite notifications speak the app's language**, no longer the language of the 健康
+  windows (“`%Huawei_Language`”), so window and notification never disagree. The notification that
+  is up is written again, quietly, when the language changes.
+- **New diagnostic: “Main thread stalls”** (UI page → Diagnostics, off by default). When the main
+  thread stands still for 4 seconds, the record gets its stack and the screen in front, every
+  10 seconds while it lasts, and the whole length when it moves again — the cause of an “isn't
+  responding” dialog, which EMUI keeps nowhere. File: “`diag/jiyusagyoban-stalls_<day>.txt`”.
+
+## 1.1.0+003 — 2026-12-14
+
+### 白い熊 自由作業盤
+
+- **A running almanac search survives an app update and a reboot.** An update takes every
+  notification of the app down, and a reboot takes the alarm as well: the search went on claiming
+  to run, with its stop button gone or with nothing left that would check again. Found when the
+  update to 1.1.0+002 removed the notification of a search started two hours earlier. A started
+  search now remembers what it searches for, its limit and the task to run; when the engine starts
+  it gets its alarm and its notification back.
+- The restored search keeps the limit it was given — it is not started afresh — and the
+  notification is posted only when none of the satellite notifications is up, so a restart of the
+  engine does not ring again.
+- Stopping the search, an almanac arriving and giving up each forget it. A test holds all of this.
+
+## 1.1.0+002 — 2026-12-14
+
+### 白い熊 自由作業盤
+
+- **The notification “the set was built on a stale almanac” can act.** It told the reader to press
+  「概略暦を探し続ける」 “on the panel” — a button in the satellite window, which is closed by the
+  time anyone reads a notification, and the notification itself did nothing when pressed. It now
+  carries that button: it starts the same background search (the publisher is checked every
+  30 minutes, for up to 24 hours) and the notification is replaced by the “searching” one with its
+  stop button.
+- A second button, “Dismiss”, puts the notification away without starting anything — it is
+  ongoing and had no other way out.
+- A tap on the notification opens the satellite window (「衛星予測（Huawei） -- [727]」, found
+  through the task-name aliases in an exported project).
+- The text says what the button below does, in English, Japanese and Czech; no language sends the
+  reader to another window any more.
+- A test holds the two buttons, the tap, the wording and the two new intent actions of the
+  almanac watch's receiver.
+- Workspace, not the app: the guide 「健康 -- [000]」 names the notification's buttons in its three
+  languages.
+
 ## 1.1.0+001 — 2026-12-14
 
 ### 白い熊 自由作業盤

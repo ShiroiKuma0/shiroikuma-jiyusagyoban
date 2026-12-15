@@ -652,3 +652,104 @@
 : 転送完了
 = %1$d failed
 : %1$d 件失敗
+= Main thread stalls
+: メインスレッドの停滞
+= Each time the app's main thread stands still for 4 seconds or more: what it was doing (its stack) and the screen in front, and how long it took. This is what the system's “isn't responding” dialog is about.
+: アプリのメインスレッドが 4 秒以上止まるたびに、その時していたこと（スタック）と前面の画面、止まっていた長さを記録します。システムの「応答していません」ダイアログの原因を調べるためのものです。
+= Empty the search field
+: 検索欄を空にする
+= Clear every filter
+: すべての絞り込みを解除
+= chosen
+: 選択中
+= on
+: オン
+= off
+: オフ
+= Switch off
+: 解除する
+= No filter is on
+: 絞り込みなし
+= Fold the filters
+: 絞り込みをたたむ
+= Unfold the filters
+: 絞り込みを広げる
+= Less
+: 少なく
+= Tap a chip to switch it on or off; tap the bar above to choose a state.
+: チップを押すとオン・オフが切り替わります。上の帯を押すと状態を選べます。
+= A task
+: タスク
+= Dialogs waiting for an answer
+: 返事を待つダイアログ
+= A dialog is waiting for your answer
+: ダイアログが返事を待っています
+= 「%1$s」 waits. Tap to bring the dialog back.
+: 「%1$s」が待っています。押すとダイアログに戻ります。
+= That dialog is already closed.
+: そのダイアログはもう閉じています。
+= Filters
+: 絞り込み
+= Filter · on
+: 絞り込み・オン
+= The thick frame and bold label of a filter that is on, and of a token in the filter row
+: オンの絞り込みと、絞り込み行の札の太い枠と太字
+= Filter · off
+: 絞り込み・オフ
+= The thin frame of a filter that can be switched on
+: オンにできる絞り込みの細い枠
+= Filter · glow
+: 絞り込み・光
+= The soft light round a chosen filter, a token and the chosen segment of the share bar
+: 選んだ絞り込み、札、割合の帯の選んだ区分を囲む柔らかな光
+= Filter · badge
+: 絞り込み・数字
+= The number on the fold button: how many filters are on
+: たたみボタンの数字：オンの絞り込みの数
+= Filter · count
+: 絞り込み・件数
+= The found count in the search field; the total beside it is dimmer
+: 検索欄の該当件数。横の総数はやや暗く表示
+= Run state · succeeded
+: 実行結果・成功
+= Its segment of the Run Log's share bar, its chip and its icon
+: 実行ログの割合の帯での区分、チップ、アイコン
+= Run state · failed
+: 実行結果・失敗
+= Run state · skipped
+: 実行結果・スキップ
+= Run state · held
+: 実行結果・保留
+= Run state · cancelled
+: 実行結果・取消
+= Run state · interrupted
+: 実行結果・中断
+
+= Hold a chip and drag it: rearrange, or pin it up in the row.
+: チップを長押しして動かすと、並べ替えたり、上の列に固定したりできます。
+= A tap switches it on or off. Hold it and carry it to move it within its line, or up into the row to pin it there; carried back down from the row, it is unpinned.
+: 押すとオン・オフが切り替わります。長押しして動かすと同じ行の中で位置を変えられ、上の列まで運ぶとそこに固定されます。列から下へ戻すと固定が外れます。
+= A group of filters. Hold its name and carry it up or down to move the whole line.
+: 絞り込みのまとまりです。名前を長押しして上下に動かすと、行ごと移動します。
+= UI page
+: UIテーマ
+= Reset filter order
+: 絞り込みの順番をリセット
+= Puts the filter groups and chips of every screen back in their built-in order, and takes every pin out of the filter rows.
+: すべての画面の絞り込みのまとまりとチップを元の順番に戻し、絞り込みの列に固定したものをすべて外します。
+= Frame of a filter that is on
+: オンの絞り込みの枠
+= Frame of a filter that is off
+: オフの絞り込みの枠
+= Strength of the glow
+: 光の強さ
+= Height of the share bar
+: 割合の帯の高さ
+= Height of the chosen segment
+: 選んだ区分の高さ
+= Brightness of the segments not chosen
+: 選んでいない区分の明るさ
+= Size of the badge
+: バッジの大きさ
+= Height of a chip
+: チップの高さ

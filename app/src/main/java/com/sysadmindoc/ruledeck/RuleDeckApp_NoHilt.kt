@@ -132,6 +132,14 @@ class RuleDeckApp_NoHilt : Application() {
         // The diagnostic records that are switched on (UI page → Diagnostics); first, so that a
         // start that fails further down still leaves its lines.
         runCatching { com.sysadmindoc.ruledeck.core.diagnostics.Diag.onProcessStart(this) }
+        // The satellite panels' texts and notification follow a change of the app's language.
+        com.sysadmindoc.ruledeck.core.huawei.PanelTexts.init(this)
+        // A hidden dialog can be brought back (its notification, or a second run of its task).
+        com.sysadmindoc.ruledeck.core.dialog.DialogReturn.init(this)
+        com.sysadmindoc.ruledeck.i18n.AppLanguage.onChanged = { ctx ->
+            Thread { com.sysadmindoc.ruledeck.core.huawei.PanelTexts.followAppLanguage(ctx) }
+                .apply { name = "follow-language"; isDaemon = true }.start()
+        }
         // A recorder dies with its process, so a "recording" notification still up now is a lie.
         com.opentasker.core.actions.RecordingNotification.clear(this)
         installStrictModeInDebug()

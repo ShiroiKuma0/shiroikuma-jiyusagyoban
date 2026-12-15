@@ -652,3 +652,104 @@
 : Přenos dokončen
 = %1$d failed
 : selhalo: %1$d
+= Main thread stalls
+: Zaseknutí hlavního vlákna
+= Each time the app's main thread stands still for 4 seconds or more: what it was doing (its stack) and the screen in front, and how long it took. This is what the system's “isn't responding” dialog is about.
+: Pokaždé, když hlavní vlákno aplikace stojí 4 sekundy nebo déle: co právě dělalo (jeho zásobník), která obrazovka byla vpředu a jak dlouho to trvalo. Právě o tom je systémový dialog „Aplikace nereaguje“.
+= Empty the search field
+: Vyprázdnit pole hledání
+= Clear every filter
+: Zrušit všechny filtry
+= chosen
+: zvoleno
+= on
+: zapnuto
+= off
+: vypnuto
+= Switch off
+: Vypnout
+= No filter is on
+: Žádný filtr není zapnutý
+= Fold the filters
+: Sbalit filtry
+= Unfold the filters
+: Rozbalit filtry
+= Less
+: Méně
+= Tap a chip to switch it on or off; tap the bar above to choose a state.
+: Klepnutím na štítek jej zapnete nebo vypnete; klepnutím na pruh nahoře zvolíte stav.
+= A task
+: Úloha
+= Dialogs waiting for an answer
+: Dialogy čekající na odpověď
+= A dialog is waiting for your answer
+: Dialog čeká na vaši odpověď
+= 「%1$s」 waits. Tap to bring the dialog back.
+: Úloha „%1$s“ čeká. Klepnutím dialog vrátíte zpět.
+= That dialog is already closed.
+: Tento dialog je už zavřený.
+= Filters
+: Filtry
+= Filter · on
+: Filtr · zapnutý
+= The thick frame and bold label of a filter that is on, and of a token in the filter row
+: Silný rámeček a tučný popisek zapnutého filtru a štítku v řádku filtrů
+= Filter · off
+: Filtr · vypnutý
+= The thin frame of a filter that can be switched on
+: Tenký rámeček filtru, který lze zapnout
+= Filter · glow
+: Filtr · záře
+= The soft light round a chosen filter, a token and the chosen segment of the share bar
+: Jemná záře kolem zvoleného filtru, štítku a zvoleného úseku pruhu podílů
+= Filter · badge
+: Filtr · odznak
+= The number on the fold button: how many filters are on
+: Číslo na tlačítku sbalení: kolik filtrů je zapnuto
+= Filter · count
+: Filtr · počet
+= The found count in the search field; the total beside it is dimmer
+: Počet nalezených v poli hledání; celkový počet vedle je tlumenější
+= Run state · succeeded
+: Stav běhu · úspěch
+= Its segment of the Run Log's share bar, its chip and its icon
+: Jeho úsek v pruhu podílů protokolu běhů, jeho štítek a ikona
+= Run state · failed
+: Stav běhu · selhání
+= Run state · skipped
+: Stav běhu · přeskočeno
+= Run state · held
+: Stav běhu · pozdrženo
+= Run state · cancelled
+: Stav běhu · zrušeno
+= Run state · interrupted
+: Stav běhu · přerušeno
+
+= Hold a chip and drag it: rearrange, or pin it up in the row.
+: Podržte čip a táhněte: přeuspořádáte ho, nebo ho připnete nahoru do řádku.
+= A tap switches it on or off. Hold it and carry it to move it within its line, or up into the row to pin it there; carried back down from the row, it is unpinned.
+: Klepnutím ho zapnete nebo vypnete. Podržením a přetažením ho posunete v jeho řádku, nebo ho přenesete nahoru do řádku filtrů a připnete tam; přenesený z řádku zpět dolů se odepne.
+= A group of filters. Hold its name and carry it up or down to move the whole line.
+: Skupina filtrů. Podržte její název a přetáhněte ho nahoru nebo dolů — přesune se celý řádek.
+= UI page
+: Motiv rozhraní
+= Reset filter order
+: Obnovit pořadí filtrů
+= Puts the filter groups and chips of every screen back in their built-in order, and takes every pin out of the filter rows.
+: Vrátí skupiny a čipy filtrů na všech obrazovkách do výchozího pořadí a odepne vše, co bylo připnuto v řádcích filtrů.
+= Frame of a filter that is on
+: Rámeček zapnutého filtru
+= Frame of a filter that is off
+: Rámeček vypnutého filtru
+= Strength of the glow
+: Síla záře
+= Height of the share bar
+: Výška pruhu podílů
+= Height of the chosen segment
+: Výška zvoleného úseku
+= Brightness of the segments not chosen
+: Jas nezvolených úseků
+= Size of the badge
+: Velikost odznaku
+= Height of a chip
+: Výška čipu
