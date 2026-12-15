@@ -79,6 +79,16 @@ data class ThemePrefs(
     val varValueSizeSp: Int = 16,                // var VALUE size (sp) [ACTION_VALUE_MIN, ACTION_VALUE_MAX]
     // ---- Monitor ---------------------------------------------------------------------------------
     val monitorRowPadDp: Int = 2,                // vertical padding per Monitor task-activity row; 2 = tight [0, MONITOR_PAD_MAX]
+    // ---- Filters (the black-yellow filter head, 2026-12-15) ----------------------------------------
+    val filterOnFrameTenthDp: Int = 30,          // frame of a filter that is on, tenths of a dp [5, FILTER_FRAME_MAX]
+    val filterOffFrameTenthDp: Int = 13,         // frame of a filter that is off, tenths of a dp [5, FILTER_FRAME_MAX]
+    val filterGlowPct: Int = 100,                // strength of the glow; 0 = none [0, 200]
+    val filterBarDp: Int = 6,                    // height of a share-bar segment [2, FILTER_BAR_MAX]
+    val filterBarChosenDp: Int = 10,             // height of the chosen segment [2, FILTER_BAR_MAX]
+    val filterDimPct: Int = 38,                  // brightness of the segments not chosen [10, 100]
+    val filterBadgeDp: Int = 18,                 // diameter of the fold button's badge [12, 32]
+    val filterChipHeightDp: Int = 34,            // least height of a chip [24, 56]
+    val filterLayout: String = "",               // order and pins per screen (FilterLayout); travels in the UI export
     // ---- Freeze bubbles (Desktop re-freeze overlays) ---------------------------------------------
     val bubbleIconSizeDp: Int = 48,              // [BUBBLE_ICON_MIN, BUBBLE_ICON_MAX]
     val bubbleIconCornerDp: Int = 12,            // icon corner radius; 0 = square, up to BUBBLE_ICON_CORNER_MAX
@@ -215,6 +225,9 @@ data class ThemePrefs(
         const val GROUP_HEADER_BORDER_MAX = 8
 
         const val MONITOR_PAD_MAX = 24
+
+        const val FILTER_FRAME_MAX = 60
+        const val FILTER_BAR_MAX = 24
 
         const val BUBBLE_ICON_MIN = 24
         const val BUBBLE_ICON_MAX = 96
@@ -371,6 +384,15 @@ object ThemeStore {
     private const val K_GROUP_HEADER_BORDER_COLOR = "group_header_border_color"
     private const val K_GROUP_HEADER_BORDER_WIDTH = "group_header_border_width"
     private const val K_MONITOR_PAD = "monitor_row_pad"
+    private const val K_FILTER_ON_FRAME = "filter_on_frame"
+    private const val K_FILTER_OFF_FRAME = "filter_off_frame"
+    private const val K_FILTER_GLOW = "filter_glow"
+    private const val K_FILTER_BAR = "filter_bar"
+    private const val K_FILTER_BAR_CHOSEN = "filter_bar_chosen"
+    private const val K_FILTER_DIM = "filter_dim"
+    private const val K_FILTER_BADGE = "filter_badge"
+    private const val K_FILTER_CHIP_HEIGHT = "filter_chip_height"
+    private const val K_FILTER_LAYOUT = "filter_layout"
     private const val K_BUBBLE_ICON_SIZE = "bubble_icon_size"
     private const val K_BUBBLE_ICON_CORNER = "bubble_icon_corner"
     private const val K_BUBBLE_LABEL_SIZE = "bubble_label_size"
@@ -513,6 +535,14 @@ object ThemeStore {
         groupHeaderVPadDp = groupHeaderVPadDp.coerceIn(0, ThemePrefs.GROUP_HEADER_VPAD_MAX),
         groupHeaderBorderWidthDp = groupHeaderBorderWidthDp.coerceIn(0, ThemePrefs.GROUP_HEADER_BORDER_MAX),
         monitorRowPadDp = monitorRowPadDp.coerceIn(0, ThemePrefs.MONITOR_PAD_MAX),
+        filterOnFrameTenthDp = filterOnFrameTenthDp.coerceIn(5, ThemePrefs.FILTER_FRAME_MAX),
+        filterOffFrameTenthDp = filterOffFrameTenthDp.coerceIn(5, ThemePrefs.FILTER_FRAME_MAX),
+        filterGlowPct = filterGlowPct.coerceIn(0, 200),
+        filterBarDp = filterBarDp.coerceIn(2, ThemePrefs.FILTER_BAR_MAX),
+        filterBarChosenDp = filterBarChosenDp.coerceIn(2, ThemePrefs.FILTER_BAR_MAX),
+        filterDimPct = filterDimPct.coerceIn(10, 100),
+        filterBadgeDp = filterBadgeDp.coerceIn(12, 32),
+        filterChipHeightDp = filterChipHeightDp.coerceIn(24, 56),
         bubbleIconSizeDp = bubbleIconSizeDp.coerceIn(ThemePrefs.BUBBLE_ICON_MIN, ThemePrefs.BUBBLE_ICON_MAX),
         bubbleIconCornerDp = bubbleIconCornerDp.coerceIn(0, ThemePrefs.BUBBLE_ICON_CORNER_MAX),
         bubbleLabelSizeSp = bubbleLabelSizeSp.coerceIn(ThemePrefs.BUBBLE_LABEL_MIN, ThemePrefs.BUBBLE_LABEL_MAX),
@@ -599,6 +629,15 @@ object ThemeStore {
             groupHeaderBorderColor = prefs.getInt(K_GROUP_HEADER_BORDER_COLOR, d.groupHeaderBorderColor),
             groupHeaderBorderWidthDp = prefs.getInt(K_GROUP_HEADER_BORDER_WIDTH, d.groupHeaderBorderWidthDp),
             monitorRowPadDp = prefs.getInt(K_MONITOR_PAD, d.monitorRowPadDp),
+            filterOnFrameTenthDp = prefs.getInt(K_FILTER_ON_FRAME, d.filterOnFrameTenthDp),
+            filterOffFrameTenthDp = prefs.getInt(K_FILTER_OFF_FRAME, d.filterOffFrameTenthDp),
+            filterGlowPct = prefs.getInt(K_FILTER_GLOW, d.filterGlowPct),
+            filterBarDp = prefs.getInt(K_FILTER_BAR, d.filterBarDp),
+            filterBarChosenDp = prefs.getInt(K_FILTER_BAR_CHOSEN, d.filterBarChosenDp),
+            filterDimPct = prefs.getInt(K_FILTER_DIM, d.filterDimPct),
+            filterBadgeDp = prefs.getInt(K_FILTER_BADGE, d.filterBadgeDp),
+            filterChipHeightDp = prefs.getInt(K_FILTER_CHIP_HEIGHT, d.filterChipHeightDp),
+            filterLayout = prefs.getString(K_FILTER_LAYOUT, "").orEmpty(),
             ovalBarBorderWidthDp = prefs.getInt(K_OVAL_BAR_BORDER_WIDTH, d.ovalBarBorderWidthDp),
             ovalBarBorderColor = prefs.getInt(K_OVAL_BAR_BORDER_COLOR, d.ovalBarBorderColor),
             bubbleIconSizeDp = prefs.getInt(K_BUBBLE_ICON_SIZE, d.bubbleIconSizeDp),
@@ -719,6 +758,15 @@ object ThemeStore {
             putInt(K_GROUP_HEADER_BORDER_COLOR, p.groupHeaderBorderColor)
             putInt(K_GROUP_HEADER_BORDER_WIDTH, p.groupHeaderBorderWidthDp)
             putInt(K_MONITOR_PAD, p.monitorRowPadDp)
+            putInt(K_FILTER_ON_FRAME, p.filterOnFrameTenthDp)
+            putInt(K_FILTER_OFF_FRAME, p.filterOffFrameTenthDp)
+            putInt(K_FILTER_GLOW, p.filterGlowPct)
+            putInt(K_FILTER_BAR, p.filterBarDp)
+            putInt(K_FILTER_BAR_CHOSEN, p.filterBarChosenDp)
+            putInt(K_FILTER_DIM, p.filterDimPct)
+            putInt(K_FILTER_BADGE, p.filterBadgeDp)
+            putInt(K_FILTER_CHIP_HEIGHT, p.filterChipHeightDp)
+            putString(K_FILTER_LAYOUT, p.filterLayout)
             putInt(K_OVAL_BAR_BORDER_WIDTH, p.ovalBarBorderWidthDp)
             putInt(K_OVAL_BAR_BORDER_COLOR, p.ovalBarBorderColor)
             putInt(K_BUBBLE_ICON_SIZE, p.bubbleIconSizeDp)

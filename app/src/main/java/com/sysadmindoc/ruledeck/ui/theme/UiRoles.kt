@@ -37,6 +37,7 @@ enum class RoleSection(val title: String) {
     PROGRESS("Progress panel"),
     CHARTS("「健康」 screens"),
     ISLANDS("「言語島」 screens"),
+    FILTERS("Filters"),
     SCREENS("Screens — shared entries"),
 }
 
@@ -196,6 +197,19 @@ enum class UiRole(
     ISLAND_CHIP_GROUND("island_chip_ground", RoleSection.ISLANDS, "Language chip · ground", "The filled chip that marks the second language, and a count badge", { accent }),
     ISLAND_CHIP_LABEL("island_chip_label", RoleSection.ISLANDS, "Language chip · label", "The letters on that chip", { on(this[ISLAND_CHIP_GROUND]) }),
     ISLAND_TILE_FRAME("island_tile_frame", RoleSection.ISLANDS, "Board tile · frame", "The frame of an ordinary tile on the board; a wide tile takes the accent", { 0xFF8A8A85.toInt() }),
+
+    // ---- filters: the one look of every list that is narrowed (black-yellow skill, “Filters”, 2026-12-15)
+    FILTER_ON("filter_on", RoleSection.FILTERS, "Filter · on", "The thick frame and bold label of a filter that is on, and of a token in the filter row", { accent }),
+    FILTER_OFF("filter_off", RoleSection.FILTERS, "Filter · off", "The thin frame of a filter that can be switched on", { mix(background, accent, 0.7f) }),
+    FILTER_GLOW("filter_glow", RoleSection.FILTERS, "Filter · glow", "The soft light round a chosen filter, a token and the chosen segment of the share bar", { accent }),
+    FILTER_BADGE("filter_badge", RoleSection.FILTERS, "Filter · badge", "The number on the fold button: how many filters are on", { accent }),
+    FILTER_COUNT("filter_count", RoleSection.FILTERS, "Filter · count", "The found count in the search field; the total beside it is dimmer", { accent }),
+    STATE_SUCCEEDED("state_succeeded", RoleSection.FILTERS, "Run state · succeeded", "Its segment of the Run Log's share bar, its chip and its icon", { ThemePrefs.HEAVY_GREEN }),
+    STATE_FAILED("state_failed", RoleSection.FILTERS, "Run state · failed", "Its segment of the Run Log's share bar, its chip and its icon", { ThemePrefs.DELETE_RED }),
+    STATE_SKIPPED("state_skipped", RoleSection.FILTERS, "Run state · skipped", "Its segment of the Run Log's share bar, its chip and its icon", { ThemePrefs.ORANGE }),
+    STATE_HELD("state_held", RoleSection.FILTERS, "Run state · held", "Its segment of the Run Log's share bar, its chip and its icon", { ThemePrefs.LIGHT_BLUE }),
+    STATE_CANCELLED("state_cancelled", RoleSection.FILTERS, "Run state · cancelled", "Its segment of the Run Log's share bar, its chip and its icon", { ThemePrefs.HEAVY_BLUE }),
+    STATE_INTERRUPTED("state_interrupted", RoleSection.FILTERS, "Run state · interrupted", "Its segment of the Run Log's share bar, its chip and its icon", { ThemePrefs.ROSE }),
 
     // ---- screens: the Material scheme entries that upstream's screens name (the mixed way)
     SCHEME_PRIMARY("scheme_primary", RoleSection.SCREENS, "Primary", "Accent of upstream's screens: icons, marks, highlighted text", { accent }),

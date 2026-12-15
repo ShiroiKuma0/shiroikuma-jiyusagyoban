@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,6 +29,19 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.PauseCircle
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
+import com.sysadmindoc.ruledeck.ui.components.FilterFoldUnder
+import com.sysadmindoc.ruledeck.ui.components.FilterGroup
+import com.sysadmindoc.ruledeck.ui.components.FilterItem
+import com.sysadmindoc.ruledeck.ui.components.FilterRow
+import com.sysadmindoc.ruledeck.ui.components.FilterSearchField
+import com.sysadmindoc.ruledeck.ui.components.FilterShareBar
+import com.sysadmindoc.ruledeck.ui.components.FilterState
+import com.sysadmindoc.ruledeck.ui.components.rememberFilterHead
+import com.sysadmindoc.ruledeck.ui.components.FilterDragLayer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -121,13 +135,91 @@ internal fun RunLogScreenContent(
     // boundary, an ordinary slider drag skips a few mid-drag fires — on the raw flag that painted a
     // red "failure" banner over a workspace in which nothing had actually failed.
     val latestFailure = logs.firstOrNull { it.outcome() == RunLogOutcome.Failed }
+    val head = rememberFilterHead("run_log")
+    val clearAll = {
+        statusFilterOrdinal = RunLogStatusFilter.All.ordinal
+        taskIdFilter = null
+        query = ""
+    }
+    // The filter head (black-yellow skill, “Filters”, 白い熊 2026-12-15): the search field, the share
+    // bar of the outcomes and the filter row stay at the top; the open fold-under scrolls with the list.
+    val states = runLogStates(logs)
+    val stateTokens = states.filter { it.key == statusFilter.name }.map { s ->
+        FilterItem(s.key, s.label, s.color, s.icon, onToggle = { statusFilterOrdinal = RunLogStatusFilter.All.ordinal })
+    }
+    val taskName = taskOptions.firstOrNull { it.first == taskIdFilter }?.second
+    val taskColor = role(UiRole.SECTION_WORDS)
+    val taskTokens = if (taskIdFilter != null && taskName != null) {
+        listOf(FilterItem("task", taskName, taskColor, Icons.Filled.PlayArrow, onToggle = { taskIdFilter = null }))
+    } else emptyList()
+    val accent = role(UiRole.FILTER_ON)
+    val groups = listOf(
+        FilterGroup(
+            "state", tr("State"), accent, Icons.Filled.GridView,
+            listOf(
+                FilterItem("All", tr("All"), accent, Icons.Filled.GridView, count = logs.size, fixed = true,
+                    on = statusFilter == RunLogStatusFilter.All,
+                    onToggle = { statusFilterOrdinal = RunLogStatusFilter.All.ordinal }),
+            ) + states.map { s ->
+                FilterItem(s.key, s.label, s.color, s.icon, count = s.count, on = s.key == statusFilter.name,
+                    onToggle = {
+                        statusFilterOrdinal = if (s.key == statusFilter.name) RunLogStatusFilter.All.ordinal
+                        else RunLogStatusFilter.valueOf(s.key).ordinal
+                    })
+            },
+        ),
+        FilterGroup(
+            "task", tr("Task"), taskColor, Icons.Filled.PlayArrow,
+            listOf(
+                FilterItem("any", stringResource(R.string.run_log_any_task), taskColor, Icons.Filled.PlayArrow, fixed = true,
+                    on = taskIdFilter == null, onToggle = { taskIdFilter = null }),
+            ) + taskOptions.map { (id, name) ->
+                FilterItem("t$id", name, taskColor, Icons.Filled.PlayArrow, on = taskIdFilter == id,
+                    onToggle = { taskIdFilter = if (taskIdFilter == id) null else id })
+            },
+        ),
+    )
+    val anythingOn = statusFilter != RunLogStatusFilter.All || taskIdFilter != null || query.isNotBlank()
+    Box(Modifier.fillMaxSize().padding(contentPadding)) {
+    Column(Modifier.fillMaxSize()) {
+    if (logs.isNotEmpty()) {
+        Column(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterSearchField(
+                query = query,
+                onQueryChange = { query = it },
+                hint = stringResource(R.string.run_log_search_hint),
+                found = filteredLogs.size,
+                total = logs.size,
+                anythingOn = anythingOn,
+                onClearAll = clearAll,
+            )
+            FilterShareBar(
+                states = states,
+                chosen = statusFilter.name.takeIf { statusFilter != RunLogStatusFilter.All },
+                onChoose = { key -> statusFilterOrdinal = (key?.let { RunLogStatusFilter.valueOf(it) } ?: RunLogStatusFilter.All).ordinal },
+            )
+            FilterRow(head = head, tokens = stateTokens + taskTokens, groups = groups)
+        }
+    }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(contentPadding),
+            .testTag(RUN_LOG_LIST_TAG),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md),
     ) {
+        if (logs.isNotEmpty() && head.open) {
+            item(key = "fold_under") {
+                FilterFoldUnder(
+                    head = head,
+                    groups = groups,
+                    onClear = clearAll,
+                )
+            }
+        }
         if (latestFailure != null) {
             item {
                 InlineNotice(
@@ -157,21 +249,6 @@ internal fun RunLogScreenContent(
                 onClearRunLog = onClearRunLog,
             )
         }
-        if (logs.isNotEmpty()) {
-            item {
-                RunLogFilterCard(
-                    totalCount = logs.size,
-                    visibleCount = filteredLogs.size,
-                    statusFilter = statusFilter,
-                    onStatusFilterChange = { statusFilterOrdinal = it.ordinal },
-                    taskOptions = taskOptions,
-                    selectedTaskId = taskIdFilter,
-                    onTaskFilterChange = { taskIdFilter = it },
-                    query = query,
-                    onQueryChange = { query = it },
-                )
-            }
-        }
         if (logs.isNotEmpty() && filteredLogs.isEmpty()) {
             item {
                 InlineNotice(
@@ -184,6 +261,26 @@ internal fun RunLogScreenContent(
         items(filteredLogs, key = { it.id }) { entry ->
             RunLogCard(entry, onReplayHeld, runBusy)
         }
+    }
+    }
+    FilterDragLayer(head)
+    }
+}
+
+/** The outcomes present in [logs], one share-bar segment each, in the order of the filter. */
+@Composable
+private fun runLogStates(logs: List<RunLogEntry>): List<FilterState> {
+    val counts = logs.groupingBy { it.outcome() }.eachCount()
+    return listOf(
+        Triple(RunLogStatusFilter.Succeeded, RunLogOutcome.Succeeded, UiRole.STATE_SUCCEEDED to Icons.Filled.CheckCircle),
+        Triple(RunLogStatusFilter.Failed, RunLogOutcome.Failed, UiRole.STATE_FAILED to Icons.Filled.Error),
+        Triple(RunLogStatusFilter.Skipped, RunLogOutcome.Skipped, UiRole.STATE_SKIPPED to Icons.Filled.SkipNext),
+        Triple(RunLogStatusFilter.Held, RunLogOutcome.Held, UiRole.STATE_HELD to Icons.Filled.PauseCircle),
+        Triple(RunLogStatusFilter.Cancelled, RunLogOutcome.Cancelled, UiRole.STATE_CANCELLED to Icons.Filled.Cancel),
+        Triple(RunLogStatusFilter.Interrupted, RunLogOutcome.Interrupted, UiRole.STATE_INTERRUPTED to Icons.Filled.Info),
+    ).mapNotNull { (filter, outcome, look) ->
+        val n = counts[outcome] ?: 0
+        if (n == 0) null else FilterState(filter.name, tr(filter.label), role(look.first), look.second, n)
     }
 }
 
@@ -311,124 +408,6 @@ private fun RunLogRetentionCard(
                     Text(stringResource(R.string.action_cancel))
                 }
             },
-        )
-    }
-}
-
-@Composable
-private fun RunLogFilterCard(
-    totalCount: Int,
-    visibleCount: Int,
-    statusFilter: RunLogStatusFilter,
-    onStatusFilterChange: (RunLogStatusFilter) -> Unit,
-    taskOptions: List<Pair<Long, String>>,
-    selectedTaskId: Long?,
-    onTaskFilterChange: (Long?) -> Unit,
-    query: String,
-    onQueryChange: (String) -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f)),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.46f)),
-        shape = RoundedCornerShape(16.dp),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.run_log_find_runs), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.run_log_shown_count, visibleCount, totalCount),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (statusFilter != RunLogStatusFilter.All || selectedTaskId != null || query.isNotBlank()) {
-                    TextButton(
-                        onClick = {
-                            onStatusFilterChange(RunLogStatusFilter.All)
-                            onTaskFilterChange(null)
-                            onQueryChange("")
-                        },
-                    ) {
-                        Text(stringResource(R.string.action_clear))
-                    }
-                }
-            }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm), modifier = Modifier.fillMaxWidth()) {
-                item {
-                    RunLogFilterChip(
-                        label = stringResource(R.string.run_log_any_task),
-                        selected = selectedTaskId == null,
-                        onClick = { onTaskFilterChange(null) },
-                    )
-                }
-                items(taskOptions, key = { it.first }) { (taskId, taskName) ->
-                    RunLogFilterChip(
-                        label = taskName,
-                        selected = selectedTaskId == taskId,
-                        onClick = { onTaskFilterChange(taskId) },
-                    )
-                }
-            }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm), modifier = Modifier.fillMaxWidth()) {
-                items(RunLogStatusFilter.entries.toList(), key = { it.name }) { filter ->
-                    RunLogFilterChip(
-                        label = tr(filter.label),
-                        selected = statusFilter == filter,
-                        onClick = { onStatusFilterChange(filter) },
-                    )
-                }
-            }
-            OutlinedTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                label = { Text(stringResource(R.string.run_log_search_label)) },
-                placeholder = { Text(stringResource(R.string.run_log_search_hint)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
-}
-
-@Composable
-private fun RunLogFilterChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val selectionDescription = if (selected) {
-        stringResource(R.string.a11y_selected)
-    } else {
-        stringResource(R.string.a11y_not_selected)
-    }
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier.semantics { stateDescription = selectionDescription },
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp),
-    ) {
-        // A filter that is on is told by its ✓ and its bold label: the pill itself is never filled.
-        if (selected) {
-            Icon(
-                Icons.Filled.CheckCircle,
-                contentDescription = null,
-                modifier = Modifier.size(14.dp),
-                tint = role(UiRole.LIST_SELECTED),
-            )
-            Spacer(Modifier.size(4.dp))
-        }
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }

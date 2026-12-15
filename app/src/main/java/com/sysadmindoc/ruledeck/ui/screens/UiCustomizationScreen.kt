@@ -121,6 +121,7 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BorderOuter
 import androidx.compose.material.icons.filled.Build
@@ -1545,6 +1546,16 @@ fun UiCustomizationScreen(
             item {
                 PillRow(
                     level = 1,
+                    label = tr("Reset filter order"),
+                    description = tr("Puts the filter groups and chips of every screen back in their built-in order, and takes every pin out of the filter rows."),
+                    icon = Icons.Filled.Restore,
+                    iconRole = IconRole.DELETE,
+                    onClick = { ThemeStore.update { it.copy(filterLayout = "") } },
+                )
+            }
+            item {
+                PillRow(
+                    level = 1,
                     label = tr("Reset all colours"),
                     description = tr("Every colour back to black and yellow: the foundation colours, and every item that was set apart in its own section. Fonts, sizes, widths and the chart palette stay."),
                     destructive = true,
@@ -1573,6 +1584,8 @@ fun UiCustomizationScreen(
             }
             // --- One section per group of the role table: every item's own colour ---
             else -> section.roles?.let { group ->
+                // The filter head's measures come first in its section (black-yellow skill, “Filters”).
+                if (group == RoleSection.FILTERS) filterMeasureRows(prefs)
                 items(UiRole.entries.filter { it.section == group }, key = { "role-${it.key}" }) { uiRole ->
                     RoleRow(level = 1, uiRole = uiRole, icon = section.icon, prefs = prefs) { roleTarget = it }
                 }
@@ -1833,6 +1846,7 @@ private fun roleSection(group: RoleSection): PageSection {
         RoleSection.PROGRESS -> Triple("Progress", Icons.Filled.HourglassEmpty, UiRole.SECTION_FRAME)
         RoleSection.CHARTS -> Triple("健康 chrome", Icons.Filled.BarChart, UiRole.SECTION_BASE)
         RoleSection.ISLANDS -> Triple("言語島", Icons.Filled.Translate, UiRole.SECTION_WORDS)
+        RoleSection.FILTERS -> Triple("Filters", Icons.Filled.FilterList, UiRole.SECTION_CONTROLS)
         RoleSection.SCREENS -> Triple("Screens", Icons.Filled.Smartphone, UiRole.SECTION_BASE)
     }
     return PageSection("role_" + group.name.lowercase(), group.title, chip, icon, color, group)
@@ -1866,6 +1880,7 @@ internal val PAGE_SECTIONS: List<PageSection> = listOf(
     roleSection(RoleSection.PROGRESS),
     roleSection(RoleSection.CHARTS),
     roleSection(RoleSection.ISLANDS),
+    roleSection(RoleSection.FILTERS),
     roleSection(RoleSection.SCREENS),
     PageSection("typography", "Typography", "Fonts", Icons.Filled.TextFields, UiRole.SECTION_WORDS),
     PageSection("flash", "Flash / toast", "Flash", Icons.Filled.Notifications, UiRole.SECTION_FLASH),
@@ -3614,6 +3629,47 @@ private fun LanguageRow(
                 fontFamily = FontFamily.Monospace,
                 color = role(UiRole.DIM_GOLD),
             )
+        }
+    }
+}
+
+/** The filter head's measures, as sliders at the top of the section “Filters”. */
+private fun SectionRows.filterMeasureRows(prefs: ThemePrefs) {
+    fun tenth(v: Int) = if (v % 10 == 0) "${v / 10} dp" else "${v / 10}.${v % 10} dp"
+    item(key = "filter-measure-on") {
+        SliderRow(1, tr("Frame of a filter that is on"), prefs.filterOnFrameTenthDp, tenth(prefs.filterOnFrameTenthDp),
+            5f..ThemePrefs.FILTER_FRAME_MAX.toFloat()) { v -> ThemeStore.update { it.copy(filterOnFrameTenthDp = v) } }
+    }
+    item(key = "filter-measure-off") {
+        SliderRow(1, tr("Frame of a filter that is off"), prefs.filterOffFrameTenthDp, tenth(prefs.filterOffFrameTenthDp),
+            5f..ThemePrefs.FILTER_FRAME_MAX.toFloat()) { v -> ThemeStore.update { it.copy(filterOffFrameTenthDp = v) } }
+    }
+    item(key = "filter-measure-glow") {
+        SliderRow(1, tr("Strength of the glow"), prefs.filterGlowPct, "${prefs.filterGlowPct} %", 0f..200f) { v ->
+            ThemeStore.update { it.copy(filterGlowPct = v) }
+        }
+    }
+    item(key = "filter-measure-bar") {
+        SliderRow(1, tr("Height of the share bar"), prefs.filterBarDp, "${prefs.filterBarDp} dp",
+            2f..ThemePrefs.FILTER_BAR_MAX.toFloat()) { v -> ThemeStore.update { it.copy(filterBarDp = v) } }
+    }
+    item(key = "filter-measure-bar-chosen") {
+        SliderRow(1, tr("Height of the chosen segment"), prefs.filterBarChosenDp, "${prefs.filterBarChosenDp} dp",
+            2f..ThemePrefs.FILTER_BAR_MAX.toFloat()) { v -> ThemeStore.update { it.copy(filterBarChosenDp = v) } }
+    }
+    item(key = "filter-measure-dim") {
+        SliderRow(1, tr("Brightness of the segments not chosen"), prefs.filterDimPct, "${prefs.filterDimPct} %", 10f..100f) { v ->
+            ThemeStore.update { it.copy(filterDimPct = v) }
+        }
+    }
+    item(key = "filter-measure-badge") {
+        SliderRow(1, tr("Size of the badge"), prefs.filterBadgeDp, "${prefs.filterBadgeDp} dp", 12f..32f) { v ->
+            ThemeStore.update { it.copy(filterBadgeDp = v) }
+        }
+    }
+    item(key = "filter-measure-chip") {
+        SliderRow(1, tr("Height of a chip"), prefs.filterChipHeightDp, "${prefs.filterChipHeightDp} dp", 24f..56f) { v ->
+            ThemeStore.update { it.copy(filterChipHeightDp = v) }
         }
     }
 }
