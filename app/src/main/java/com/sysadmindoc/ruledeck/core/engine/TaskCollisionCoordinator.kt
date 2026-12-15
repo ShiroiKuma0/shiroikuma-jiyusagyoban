@@ -85,6 +85,8 @@ class TaskCollisionCoordinator(
                 admit = { run ->
                     slot.activeJobs.removeAll { !it.isActive }
                     if (slot.activeJobs.isNotEmpty()) {
+                        // The run that is still going may be a dialog nobody can see: bring it back.
+                        com.sysadmindoc.ruledeck.core.dialog.DialogReturn.onRunRefused(task.id)
                         "Task is already running; Abort new skipped this invocation."
                     } else {
                         slot.activeJobs += run

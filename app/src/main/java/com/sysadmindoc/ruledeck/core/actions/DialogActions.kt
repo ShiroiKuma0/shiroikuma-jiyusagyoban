@@ -39,6 +39,12 @@ internal suspend fun showDialog(
         // A dialog placed in a window mode belongs to a moment on screen (the half a split is waiting
         // to fill): once it is hidden it answers Cancelled, instead of holding the task until timeout.
         if (window != null) putExtra(DialogActivity.EXTRA_CANCEL_WHEN_HIDDEN, true)
+        // Which task waits: named in the notification of a hidden dialog, and found again when the
+        // same task is run while its dialog lies hidden (see DialogReturn).
+        com.sysadmindoc.ruledeck.core.engine.RunningTasks.current()?.let { run ->
+            putExtra(DialogActivity.EXTRA_TASK_ID, run.taskId)
+            putExtra(DialogActivity.EXTRA_TASK_NAME, run.name)
+        }
     }
     val shown = (window == "split_right" && startInSplitRight(ctx, id, intent)) ||
         runCatching { ctx.app.startActivity(intent) }.isSuccess

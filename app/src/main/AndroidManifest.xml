@@ -756,6 +756,8 @@
             <intent-filter>
                 <action android:name="com.opentasker.huawei.ALMANAC_CHECK" />
                 <action android:name="com.opentasker.huawei.ALMANAC_STOP" />
+                <action android:name="com.opentasker.huawei.ALMANAC_START" />
+                <action android:name="com.opentasker.huawei.ALMANAC_DISMISS" />
             </intent-filter>
         </receiver>
 
@@ -1219,6 +1221,18 @@
             android:excludeFromRecents="true"
             android:taskAffinity=""
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout" />
+
+        <!--
+          The tap of a hidden dialog's notification (DialogReturn, 2026-12-15): brings the dialog's
+          own task to the front and finishes at once.
+        -->
+        <activity
+            android:name="com.sysadmindoc.ruledeck.core.dialog.DialogReturnActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="" />
 
         <!--
           The same dialog, startable by the shell (Shizuku, `am start` with windowing mode 101), so the

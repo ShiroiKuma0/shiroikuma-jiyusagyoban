@@ -304,6 +304,7 @@ class DialogActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         infoKey?.let { synchronized(infoDialogs) { infoOnScreen.add(it) } }
+        com.sysadmindoc.ruledeck.core.dialog.DialogReturn.shown(this)
     }
 
     /**
@@ -363,9 +364,20 @@ class DialogActivity : ComponentActivity() {
             synchronized(infoDialogs) { if (infoDialogs[key]?.get() === this) infoOnScreen.remove(key) }
         }
         if (cancelWhenHidden && !isChangingConfigurations && !isFinishing) settle(DialogOutcome.Cancelled)
+        // Hidden behind another app or the launcher, it is out of every list (excludeFromRecents,
+        // a task of its own): a notification brings it back (白い熊, 2026-12-15).
+        else if (!isChangingConfigurations && !isFinishing) {
+            com.sysadmindoc.ruledeck.core.dialog.DialogReturn.hidden(
+                this,
+                taskId = intent.getLongExtra(EXTRA_TASK_ID, 0L),
+                taskName = intent.getStringExtra(EXTRA_TASK_NAME),
+                title = intent.getStringExtra(EXTRA_TITLE),
+            )
+        }
     }
 
     override fun onDestroy() {
+        com.sysadmindoc.ruledeck.core.dialog.DialogReturn.gone(this)
         infoKey?.let { key ->
             synchronized(infoDialogs) {
                 if (infoDialogs[key]?.get() === this) {
@@ -390,6 +402,9 @@ class DialogActivity : ComponentActivity() {
         /** The exported, shell-only alias `am start` uses to open a dialog in a window mode. */
         const val SHELL_ALIAS = "com.opentasker.core.dialog.ShellDialogActivity"
         const val EXTRA_TYPE = "type"
+        /** The database id and the name of the task the dialog belongs to (DialogReturn). */
+        const val EXTRA_TASK_ID = "task_id"
+        const val EXTRA_TASK_NAME = "task_name"
         const val EXTRA_TITLE = "title"
         const val EXTRA_TEXT = "text"
         const val EXTRA_DEFAULT = "default"

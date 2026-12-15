@@ -2,6 +2,9 @@ package com.sysadmindoc.ruledeck.core.engine
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -26,6 +29,17 @@ object RunningTasks {
 
     private class Entry(val run: Run, val job: Job?)
 
+    /**
+     * The run an action belongs to, readable from inside it — a dialog says which task waits for it
+     * (白い熊, 2026-12-15: a dialog left behind the launcher could not be found again).
+     */
+    class CurrentRun(val run: Run) : AbstractCoroutineContextElement(Key) {
+        companion object Key : CoroutineContext.Key<CurrentRun>
+    }
+
+    /** The run the calling coroutine belongs to, or null outside a task. */
+    suspend fun current(): Run? = currentCoroutineContext()[CurrentRun]?.run
+
     private val counter = AtomicLong(0)
     private val active = LinkedHashMap<Long, Entry>()
 
@@ -47,7 +61,7 @@ object RunningTasks {
         )
         synchronized(active) { active[runId] = entry }
         return try {
-            block()
+            withContext(CurrentRun(entry.run)) { block() }
         } finally {
             synchronized(active) { active.remove(runId) }
         }
