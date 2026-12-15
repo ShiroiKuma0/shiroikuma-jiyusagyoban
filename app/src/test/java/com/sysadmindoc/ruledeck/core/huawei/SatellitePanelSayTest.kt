@@ -101,8 +101,8 @@ class SatellitePanelSayTest {
         )
         assertTrue(PanelSay.alertNotGiven.of("HW_PGNSS_GPS").en.startsWith("THE WATCH WAS NOT GIVEN THE FORECAST — "))
         assertTrue(
-            PanelSay.alertAlmanacStale.of(PanelSay.almanacDaysOld.of("galileo", 3L), 30).en
-                .startsWith("THE ALMANAC IS STALE — galileo 3 days old. It says which satellites"),
+            PanelSay.alertAlmanacStale.of(PanelSay.almanacDaysOld.of("galileo", 3L), 30, "2026-12-15").en
+                .startsWith("THE ALMANAC IS STALE — galileo 3 days old: a publication that was due is missing."),
         )
         assertTrue(PanelSay.alertAlmanacBad.of(PanelSay.almanacOff, "x").en.startsWith("THE ALMANAC IS OFF — x. "))
     }

@@ -51,8 +51,14 @@ object PanelSay {
         else -> BandLanguage.EN
     }
 
-    /** [loc] as a panel shows it now. */
-    fun shown(loc: Loc): String = loc[language()]
+    /**
+     * [loc] as a panel shows it now. Remembered with its other languages ([PanelTexts]), so that a
+     * later change of the app's language rewrites it in place.
+     */
+    fun shown(loc: Loc): String {
+        PanelTexts.remember(loc)
+        return loc[language()]
+    }
 
     /**
      * Write a matched variable and its display twin together: [name] gets the English, word for
@@ -69,10 +75,14 @@ object PanelSay {
      * not English, and the English literal otherwise — also in an app whose language has no page,
      * where plain `tr()` could put a translated phase on the English page.
      */
-    fun tr(text: String, vararg args: Any?): String = when {
-        language() != BandLanguage.EN -> com.sysadmindoc.ruledeck.i18n.tr(text, *args)
-        args.isEmpty() -> text
-        else -> String.format(Locale.ROOT, text, *args)
+    fun tr(text: String, vararg args: Any?): String = shown(trLoc(text, *args))
+
+    /** [text] from the app's tables in all three languages, formatted with [args]. */
+    fun trLoc(text: String, vararg args: Any?): Loc {
+        val en = if (args.isEmpty()) text else runCatching { String.format(Locale.ROOT, text, *args) }.getOrDefault(text)
+        fun inLanguage(language: String) =
+            com.sysadmindoc.ruledeck.i18n.Translations.translate(null, text, args, inLanguage = language)
+        return Loc(en, inLanguage("ja"), inLanguage("cs"))
     }
 
     // --- clocks: elapsed, time left, how long the build has been quiet --------------------------
@@ -207,19 +217,22 @@ object PanelSay {
     /** A constellation, the age of its almanac in days. */
     val almanacDaysOld = Loc("%1\$s %2\$d days old", "%1\$s は %2\$d 日前のもの", "%1\$s je %2\$d d starý")
 
-    /** The stale constellations, the cadence of the search in minutes. */
+    /** The stale constellations, the cadence of the search in minutes, the publication expected next. */
     val alertAlmanacStale = Loc(
-        "THE ALMANAC IS STALE — %1\$s. It says which satellites to look for and roughly where, so " +
-            "the fix will be slow. The source publishes daily; press 概略暦を探し続ける on the panel " +
-            "and the publisher is checked every %2\$d min in the background, telling you the moment " +
-            "a current one appears so you can rebuild.",
-        "概略暦が古くなっています — %1\$s。どの衛星をどのあたりで探すかを決めるものなので、測位は" +
-            "遅くなります。発行元は毎日更新します。画面の「概略暦を探し続ける」を押すと、背景で " +
-            "%2\$d 分ごとに発行元を見に行き、新しいものが出た時点で知らせるので、そこで作り直せます。",
-        "ALMANACH JE ZASTARALÝ — %1\$s. Určuje, které satelity se mají hledat a zhruba kde, takže " +
-            "určení polohy bude pomalé. Zdroj vychází denně; klepněte na panelu na " +
-            "„概略暦を探し続ける“ a vydavatel se bude na pozadí ověřovat každých %2\$d min. Jakmile " +
-            "vyjde aktuální, dozvíte se to a můžete sadu sestavit znovu.",
+        "THE ALMANAC IS STALE — %1\$s: a publication that was due is missing. It says which " +
+            "satellites to look for and roughly where, so the fix will be slow. Galileo almanacs come " +
+            "out on Tuesdays and Fridays; the next is expected on %3\$s. Press 概略暦を探し続ける on the " +
+            "panel and the publisher is checked every %2\$d min in the background, telling you the " +
+            "moment a current one appears so you can rebuild.",
+        "概略暦が古くなっています — %1\$s。出るはずの版が出ていません。どの衛星をどのあたりで探すかを" +
+            "決めるものなので、測位は遅くなります。Galileo の概略暦は火曜と金曜に出ます。次は %3\$s の" +
+            "見込みです。画面の「概略暦を探し続ける」を押すと、背景で %2\$d 分ごとに発行元を見に行き、" +
+            "新しいものが出た時点で知らせるので、そこで作り直せます。",
+        "ALMANACH JE ZASTARALÝ — %1\$s: chybí vydání, které mělo vyjít. Určuje, které satelity se mají " +
+            "hledat a zhruba kde, takže určení polohy bude pomalé. Almanach Galileo vychází v úterý a v " +
+            "pátek; další se čeká %3\$s. Klepněte na panelu na „概略暦を探し続ける“ a vydavatel se bude " +
+            "na pozadí ověřovat každých %2\$d min. Jakmile vyjde aktuální, dozvíte se to a můžete sadu " +
+            "sestavit znovu.",
     )
     val almanacWrong = Loc("THE ALMANAC IS WRONG", "概略暦が間違っています", "ALMANACH JE CHYBNÝ")
     val almanacOff = Loc("THE ALMANAC IS OFF", "概略暦がずれています", "ALMANACH JE NEPŘESNÝ")

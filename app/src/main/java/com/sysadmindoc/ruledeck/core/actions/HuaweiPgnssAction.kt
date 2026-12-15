@@ -17,6 +17,7 @@ import com.sysadmindoc.ruledeck.core.huawei.joinLoc
 import com.sysadmindoc.ruledeck.core.huawei.of
 import com.sysadmindoc.ruledeck.core.huawei.plain
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.AlmanacCheck
+import com.sysadmindoc.ruledeck.core.huawei.pgnss.GalileoAlmanacSchedule
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssSources
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssBuildConfig
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssBuildResult
@@ -183,25 +184,36 @@ class HuaweiPgnssAction : Action {
             ctx.variables.set("${prefix}PgnssAlmanacDays", (stalest?.value ?: 0L).toString())
             // The date the watch is asked to beat: what the Galileo almanac in THIS set was
             // published on, which is the one whose staleness was measured to cost kilometres.
-            ctx.variables.set(
-                "${prefix}PgnssAlmanacHave",
-                java.time.LocalDate.now(java.time.ZoneOffset.UTC)
-                    .minusDays(ages["galileo"] ?: 0L)
-                    .toString(),
-            )
-            if (stalest != null && stalest.value > PgnssSources.ALMANAC_STALE_DAYS) {
-                val which = ages.filter { it.value > PgnssSources.ALMANAC_STALE_DAYS }
-                    .entries.joinToString(", ") { (k, v) -> "$k ${v} days old" }
+            val almanacHave = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+                .minusDays(ages["galileo"] ?: 0L)
+                .toString()
+            ctx.variables.set("${prefix}PgnssAlmanacHave", almanacHave)
+            // STALE MEANS A PUBLICATION WAS MISSED, not an age (白い熊, 2026-12-15). Galileo comes
+            // out on Tuesdays and Fridays, so three or four days is the ordinary gap; GPS (Navcen)
+            // daily; GLONASS (IAC) irregularly, weeks apart, so its age says nothing and only the
+            // distance check below can speak for an almanac.
+            val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+            val galileoHave = java.time.LocalDate.parse(almanacHave)
+            val missed = ages.filter { (k, v) ->
+                when {
+                    k.startsWith("galileo") -> GalileoAlmanacSchedule.missed(galileoHave, today)
+                    k.startsWith("gps") -> v > PgnssSources.ALMANAC_STALE_DAYS
+                    else -> false
+                }
+            }
+            val expected = GalileoAlmanacSchedule.expected(galileoHave, today).toString()
+            if (missed.isNotEmpty()) {
+                val which = missed.entries.joinToString(", ") { (k, v) -> "$k ${v} days old" }
                 // A WARNING, never a refusal: a stale almanac still beats none (2026-08-29).
                 PanelSay.set(
                     ctx.variables, "${prefix}PgnssAlert",
                     PanelSay.alertAlmanacStale.of(
-                        ages.filter { it.value > PgnssSources.ALMANAC_STALE_DAYS }.entries
-                            .map { (k, v) -> PanelSay.almanacDaysOld.of(k, v) }.joinLoc(", "),
+                        missed.entries.map { (k, v) -> PanelSay.almanacDaysOld.of(k, v) }.joinLoc(", "),
                         AlmanacWatch.EVERY_MINUTES,
+                        expected,
                     ),
                 )
-                GnssForecastReminder.staleAlmanac(ctx.app, which)
+                GnssForecastReminder.staleAlmanac(ctx.app, which, almanacHave, expected)
             } else {
                 // A CURRENT ALMANAC CAN STILL BE A BAD ONE, and only the distance can say so.
                 // The age gate above would pass a same-day file that places a satellite wrongly —
@@ -215,7 +227,7 @@ class HuaweiPgnssAction : Action {
                             complaint,
                         ),
                     )
-                    if (loud) GnssForecastReminder.staleAlmanac(ctx.app, complaint)
+                    if (loud) GnssForecastReminder.staleAlmanac(ctx.app, complaint, almanacHave, expected)
                 }
             }
             ctx.logger("Huawei predicted ephemeris: ${result.summary}")

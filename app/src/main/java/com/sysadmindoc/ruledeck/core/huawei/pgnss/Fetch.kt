@@ -1070,8 +1070,12 @@ data class PgnssSources(
          * Past this, an almanac is worth shouting about — measured, not chosen.
          *
          * Current: Galileo's worst satellite 96 km from the ephemeris in its own set. Three days
-         * old: 2 227 km, and three satellites there. One day is ordinary — sources publish daily
-         * and a build can easily precede the day's file — so the line falls between.
+         * old: 2 227 km, and three satellites there. One day is ordinary for GPS — Navcen publishes
+         * daily and a build can easily precede the day's file — so the line falls between.
+         *
+         * **GPS only since 2026-12-15.** Galileo comes out on Tuesdays and Fridays, so it is stale
+         * when a due publication is missing ([GalileoAlmanacSchedule.missed]), and GLONASS comes
+         * out irregularly, so only the distance check can speak for it.
          *
          * **A warning, never a refusal.** A stale almanac still beats none: the 2026-08-29
          * measurement had a partly-stale set fix in a minute where a trimmed one took three.

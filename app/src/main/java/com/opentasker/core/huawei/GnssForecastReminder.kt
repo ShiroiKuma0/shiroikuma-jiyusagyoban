@@ -122,10 +122,55 @@ object GnssForecastReminder {
     }
 
     /**
-     * The language of the 「健康」 windows, asked at the moment a text is built — the reminder speaks
-     * the language those windows show, not two at once (白い熊, 2026-12-11).
+     * The APP's language, asked at the moment a text is built — one language at a time
+     * (白い熊, 2026-12-11), and since 2026-12-15 the app's rather than the 「健康」 windows' own:
+     * “These too”, when the satellite panel and these notifications were found speaking different
+     * languages. The same test as the panels' ([PanelSay.language]), so the two never disagree.
      */
-    fun language(context: Context): BandLanguage = CzechDisplay.shown(HuaweiSettings.language(context))
+    @Suppress("UNUSED_PARAMETER")
+    fun language(context: Context): BandLanguage = com.sysadmindoc.ruledeck.core.huawei.PanelSay.language()
+
+    /**
+     * The notification that is up, written again in the app's language — after a change of it.
+     * Quietly: an update of a notification that is already there does not sound again.
+     */
+    fun relanguage(context: Context) {
+        val app = context.applicationContext
+        if (!isShowing(app)) return
+        val raw = app.getSharedPreferences(PREFS_LAST, Context.MODE_PRIVATE).getString(KEY_LAST, null) ?: return
+        runCatching {
+            val o = org.json.JSONObject(raw)
+            fun loc(key: String) = o.getJSONArray(key).let { Loc(it.getString(0), it.getString(1), it.getString(2)) }
+            notify(
+                app,
+                titleSaid = loc("title"),
+                textSaid = loc("text"),
+                ongoing = o.getBoolean("ongoing"),
+                dialogFor = if (o.has("dialogFor")) o.getLong("dialogFor") else null,
+                runTask = o.optString("runTask").ifEmpty { null },
+                stopWatch = o.optBoolean("stopWatch"),
+                searchFrom = o.optString("searchFrom").ifEmpty { null },
+                quiet = true,
+            )
+        }.onFailure { AppLogger.warn(TAG, "Notification not rewritten: ${it.message}") }
+    }
+
+    private const val PREFS_LAST = "gnss_reminder_last"
+    private const val KEY_LAST = "last"
+
+    private fun rememberLast(
+        context: Context, titleSaid: Loc, textSaid: Loc, ongoing: Boolean, dialogFor: Long?,
+        runTask: String?, stopWatch: Boolean, searchFrom: String?,
+    ) {
+        fun arr(l: Loc) = org.json.JSONArray().put(l.en).put(l.ja).put(l.cs)
+        val o = org.json.JSONObject()
+            .put("title", arr(titleSaid)).put("text", arr(textSaid)).put("ongoing", ongoing)
+            .put("stopWatch", stopWatch)
+        dialogFor?.let { o.put("dialogFor", it) }
+        runTask?.let { o.put("runTask", it) }
+        searchFrom?.let { o.put("searchFrom", it) }
+        context.getSharedPreferences(PREFS_LAST, Context.MODE_PRIVATE).edit().putString(KEY_LAST, o.toString()).apply()
+    }
 
     /**
      * DAYS AND HOURS, never a bare hour count.
@@ -267,13 +312,26 @@ object GnssForecastReminder {
     }
 
     /** A build that shipped a stale almanac — loud, because the fix will be slow and nothing else says so. */
-    fun staleAlmanac(context: Context, which: String) {
+    fun staleAlmanac(context: Context, which: String, have: String, expected: String) {
         notify(
             context.applicationContext,
             titleSaid = GnssSay.staleTitle,
-            textSaid = GnssSay.staleText.of(which, AlmanacWatch.EVERY_MINUTES),
+            textSaid = GnssSay.staleText.of(which, AlmanacWatch.EVERY_MINUTES, expected),
             ongoing = true,
+            // A tap opens the satellite window; the buttons act from here. Never a dead end.
+            runTask = com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.PANEL,
+            searchFrom = have,
         )
+    }
+
+    /** Whether a notification of this reminder is up right now — any of them, they share one place. */
+    internal fun isShowing(context: Context): Boolean =
+        context.getSystemService(NotificationManager::class.java)
+            ?.activeNotifications?.any { it.id == NOTIFICATION_ID } == true
+
+    /** The stale notification's “Dismiss”: it is ongoing, so it needs a way out that starts nothing. */
+    internal fun dismiss(context: Context) {
+        context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
     }
 
     /** The reminder itself, posted when one of the two alarms fires. */
@@ -334,6 +392,8 @@ object GnssForecastReminder {
         dialogFor: Long? = null,
         runTask: String? = null,
         stopWatch: Boolean = false,
+        searchFrom: String? = null,
+        quiet: Boolean = false,
     ) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
@@ -343,8 +403,9 @@ object GnssForecastReminder {
             return
         }
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        // ONE language, the one the 「健康」 windows show right now — asked here, where every
-        // notification is built, so a change of language is picked up by the next one posted.
+        // ONE language, the app's right now — asked here, where every notification is built, so
+        // a change of language is picked up by the next one posted (and [relanguage] rewrites the
+        // one that is up).
         val lang = language(context)
         val title = titleSaid[lang]
         val text = textSaid[lang]
@@ -361,6 +422,7 @@ object GnssForecastReminder {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(!ongoing)
             .setOngoing(ongoing)
+            .setOnlyAlertOnce(quiet)
         // AND TAPPING IT OPENS THE WHOLE THING, big and in colour. A notification that does nothing
         // when pressed is a dead end at the exact moment someone wants to know more.
         // A notification that can ACT. The almanac watch's whole point is that the rebuild is one
@@ -411,7 +473,17 @@ object GnssForecastReminder {
         if (stopWatch) {
             builder.addAction(0, GnssSay.stopSearching[lang], AlmanacWatch.stopIntent(context))
         }
+        // And the way in: the search starts from the notification that says it is needed, not from
+        // a button in a window that is closed by then (白い熊, 2026-12-14).
+        searchFrom?.takeIf { it.isNotBlank() }?.let { have ->
+            builder.addAction(
+                0, GnssSay.keepSearching[lang],
+                AlmanacWatch.startIntent(context, have, com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.BUILD),
+            )
+            builder.addAction(0, GnssSay.dismiss[lang], AlmanacWatch.dismissIntent(context))
+        }
         nm.notify(NOTIFICATION_ID, builder.build())
+        rememberLast(context, titleSaid, textSaid, ongoing, dialogFor, runTask, stopWatch, searchFrom)
     }
 
     /** What the band's own screen will be counting down to, or null when the receipt is unknown. */

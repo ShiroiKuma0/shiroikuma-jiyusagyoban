@@ -39,6 +39,14 @@ object AppLanguage {
     const val KEY = "app_language"
 
     private val activities = ArrayList<WeakReference<Activity>>()
+
+    /**
+     * Run after the app's language changed — by [set], or by the system's settings — with the new
+     * language already the default. Set once by the main process; it must not block (it is called
+     * on the main thread) and hands its work to a thread of its own.
+     */
+    @Volatile
+    var onChanged: ((Context) -> Unit)? = null
     private var installed = false
 
     /** The stored tag; empty means the system's language. */
@@ -58,7 +66,11 @@ object AppLanguage {
         installed = true
         assert(app)
         app.registerComponentCallbacks(object : ComponentCallbacks {
-            override fun onConfigurationChanged(newConfig: Configuration) = applyTo(app)
+            override fun onConfigurationChanged(newConfig: Configuration) {
+                val before = Locale.getDefault().language
+                applyTo(app)
+                if (Locale.getDefault().language != before) onChanged?.invoke(app)
+            }
             @Deprecated("Deprecated in Java")
             override fun onLowMemory() = Unit
         })
@@ -87,6 +99,7 @@ object AppLanguage {
         val app = context.applicationContext
         app.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE).edit().putString(KEY, tag).commit()
         val systemRecreates = assert(app)
+        onChanged?.invoke(app)
         if (!systemRecreates) {
             synchronized(activities) { activities.mapNotNull { it.get() } }.forEach { it.recreate() }
         }

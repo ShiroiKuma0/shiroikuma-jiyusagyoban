@@ -196,6 +196,13 @@ class AutomationService : Service() {
         // The forecast build is planned by alarm, which an update or a reboot drops — re-arm it.
         runCatching { com.opentasker.core.huawei.GnssRebuildSchedule.restore(this) }
             .onFailure { AppLogger.warn(TAG, "Forecast build plan not restored: ${it.message}") }
+        // A running almanac search loses its notification to an update and its alarm to a reboot.
+        runCatching { com.opentasker.core.huawei.AlmanacWatch.restore(this) }
+            .onFailure { AppLogger.warn(TAG, "Almanac search not restored: ${it.message}") }
+        // A change of the app's language made while the engine was down reaches the panels too.
+        val app = applicationContext
+        Thread { com.sysadmindoc.ruledeck.core.huawei.PanelTexts.followAppLanguage(app) }
+            .apply { name = "follow-language"; isDaemon = true }.start()
         // 言語島 walk capture: clips kxkb has not yet taken (offline, locked, not installed) go again.
         com.sysadmindoc.ruledeck.core.gengoshima.ClipOffer.offerAsync(this)
         ContextCompat.registerReceiver(

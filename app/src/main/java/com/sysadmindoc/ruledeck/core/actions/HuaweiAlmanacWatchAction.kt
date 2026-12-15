@@ -16,8 +16,9 @@ import com.opentasker.core.huawei.AlmanacWatch
  *
  * The panel offers this **instead of Close** when a set has gone out on a stale almanac. Nothing
  * else in this app asks a person to keep checking a web server, and this is the one case where the
- * remedy is simply to look again later: GSSC publishes daily, a build at half past seven can
- * easily precede the day's file, and on 2026-09-25 the almanac 白い熊 needed existed by the time they walked.
+ * remedy is simply to look again later: GSSC publishes on Tuesdays and Fridays (not daily, as was
+ * believed until 2026-12-15), a build can easily precede the day's file, and on 2026-09-25 the
+ * almanac 白い熊 needed existed by the time they walked.
  *
  * `stop` cancels it; starting again replaces rather than doubles. See [AlmanacWatch] for what one
  * check costs and why it tells rather than rebuilds.
@@ -47,8 +48,8 @@ class HuaweiAlmanacWatchAction : Action {
         AlmanacWatch.start(ctx.app, have, task)
         ctx.logger(
             "Searching for an almanac newer than $have — the publisher is checked every " +
-                "${AlmanacWatch.EVERY_MINUTES} min in the background, for up to " +
-                "${AlmanacWatch.GIVE_UP_HOURS} h; then $task",
+                "${AlmanacWatch.EVERY_MINUTES} min in the background, until the end of the " +
+                "publication after the next one expected (Galileo: Tuesdays and Fridays); then $task",
         )
         return ActionResult.Success
     }

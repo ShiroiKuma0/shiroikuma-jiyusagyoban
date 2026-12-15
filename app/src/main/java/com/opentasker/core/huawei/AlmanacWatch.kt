@@ -28,8 +28,9 @@ import okhttp3.Request
  * days the way it is designed to, and shipped one published on the 22nd — whose worst satellites
  * sat **2 227 km** from where that same set's ephemeris put them, against 96 km for a current one.
  * The set went to the band, the band searched the wrong sky, and 白い熊 got no fix before the walk.
- * By the time anyone looked, **the source had today's file**: GSSC publishes daily and had simply
- * not published yet, or had blinked, at half past seven in the morning.
+ * By the time anyone looked, **the source had today's file**: GSSC had simply not published yet at
+ * half past seven in the morning. (It publishes on Tuesdays and Fridays, not daily, as was believed
+ * then — measured 2026-12-15, see GalileoAlmanacSchedule.)
  *
  * Nothing was broken except the timing, and a person cannot be asked to poll a Belgian web server.
  * So the panel offers this instead of Close: leave it watching, and it asks every so often whether
@@ -47,16 +48,35 @@ import okhttp3.Request
  */
 object AlmanacWatch {
 
-    /** How often to ask. Half an hour: the source publishes once a day, so this is already eager. */
+    /** How often to ask. Half an hour: the source publishes twice a week, so this is already eager. */
     const val EVERY_MINUTES = 30L
 
-    /** How long to keep asking before giving up quietly. A day covers any publication slot. */
-    const val GIVE_UP_HOURS = 24L
+    /**
+     * How long to keep asking: until the end of the publication AFTER the next one expected —
+     * Galileo comes out on Tuesdays and Fridays (GalileoAlmanacSchedule), and one was skipped
+     * outright in November 2026, so a day was too short to outlast a late or missing file
+     * (白い熊, 2026-12-15). At most [MAX_HOURS].
+     */
+    internal fun untilMs(have: String, now: Long): Long {
+        val today = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneOffset.UTC).toLocalDate()
+        val had = runCatching { java.time.LocalDate.parse(have) }.getOrNull() ?: today
+        val next = com.sysadmindoc.ruledeck.core.huawei.pgnss.GalileoAlmanacSchedule.expected(had, today)
+        val afterNext = com.sysadmindoc.ruledeck.core.huawei.pgnss.GalileoAlmanacSchedule.nextAfter(next)
+        val end = afterNext.plusDays(1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        return end.coerceAtMost(now + TimeUnit.HOURS.toMillis(MAX_HOURS))
+    }
+
+    /** The longest a search runs, whatever the schedule says: a week. */
+    const val MAX_HOURS = 168L
+
+    private fun hoursBetween(from: Long, to: Long) = ((to - from + 3_599_999L) / 3_600_000L).coerceAtLeast(1L)
 
     private const val TAG = "AlmanacWatch"
     private const val NOTIFICATION_ID = 7312
     private const val REQUEST = 13111
     private const val REQUEST_STOP = 13112
+    private const val REQUEST_START = 13113
+    private const val REQUEST_DISMISS = 13114
 
     internal const val ACTION_CHECK = "com.opentasker.huawei.ALMANAC_CHECK"
 
@@ -68,6 +88,16 @@ object AlmanacWatch {
      * visible from, so that is where the stop lives.
      */
     internal const val ACTION_STOP = "com.opentasker.huawei.ALMANAC_STOP"
+
+    /**
+     * The way IN, on the notification too. The stale-almanac notification used to say “press
+     * 「概略暦を探し続ける」 on the panel” — a button in a window that was closed by the time anyone
+     * read the notification (白い熊, 2026-12-14). The button is on the notification now.
+     */
+    internal const val ACTION_START = "com.opentasker.huawei.ALMANAC_START"
+
+    /** Puts the stale notification away without starting a search; it is ongoing and has no other way out. */
+    internal const val ACTION_DISMISS = "com.opentasker.huawei.ALMANAC_DISMISS"
 
     /**
      * What the panel reads to know whether a search is running: the vintage being beaten, or blank.
@@ -90,9 +120,11 @@ object AlmanacWatch {
      */
     fun start(context: Context, haveVintage: String, runTask: String) {
         val app = context.applicationContext
-        val until = System.currentTimeMillis() + TimeUnit.HOURS.toMillis(GIVE_UP_HOURS)
+        val now = System.currentTimeMillis()
+        val until = untilMs(haveVintage, now)
+        remember(app, haveVintage, until, runTask)
         schedule(app, System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EVERY_MINUTES), haveVintage, until, runTask)
-        GnssForecastReminder.watchingForAlmanac(app, haveVintage, GIVE_UP_HOURS, EVERY_MINUTES)
+        GnssForecastReminder.watchingForAlmanac(app, haveVintage, hoursBetween(now, until), EVERY_MINUTES)
         publish(haveVintage)
         AppLogger.info(TAG, "Searching for an almanac newer than $haveVintage, until ${stamp(until)}")
     }
@@ -102,6 +134,7 @@ object AlmanacWatch {
         val app = context.applicationContext
         app.getSystemService(AlarmManager::class.java)?.cancel(pending(app, "", 0L, ""))
         GnssForecastReminder.almanacWatchStopped(app)
+        forget(app)
         publish("")
         AppLogger.info(TAG, "Almanac search cancelled")
     }
@@ -115,18 +148,40 @@ object AlmanacWatch {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+    /** The stale notification's start button: the same search the panel's button starts. */
+    internal fun startIntent(context: Context, haveVintage: String, runTask: String): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            REQUEST_START,
+            Intent(context, AlmanacWatchReceiver::class.java).setAction(ACTION_START)
+                .putExtra(EXTRA_HAVE, haveVintage)
+                .putExtra(EXTRA_TASK, runTask),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    /** The stale notification's second button: away with it, nothing started. */
+    internal fun dismissIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            REQUEST_DISMISS,
+            Intent(context, AlmanacWatchReceiver::class.java).setAction(ACTION_DISMISS),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
     /** One check: is there anything newer than what we shipped? */
     internal fun check(context: Context, have: String, until: Long, runTask: String) {
         val newer = newestAvailable(have)
         if (newer != null) {
             GnssForecastReminder.almanacArrived(context, have, newer, runTask)
+            forget(context)
             publish("")
             AppLogger.info(TAG, "A newer almanac is published: $newer (we shipped $have)")
             return
         }
         if (System.currentTimeMillis() >= until) {
             AppLogger.info(TAG, "Gave up searching for an almanac newer than $have")
-            GnssForecastReminder.almanacGaveUp(context, have, GIVE_UP_HOURS)
+            GnssForecastReminder.almanacGaveUp(context, have, hoursBetween(searchStarted(context, until), until))
+            forget(context)
             publish("")
             return
         }
@@ -195,6 +250,66 @@ object AlmanacWatch {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+    // --- surviving an update and a reboot ---------------------------------------------------------
+
+    private const val PREFS = "almanac_watch"
+    private const val KEY_HAVE = "have"
+    private const val KEY_UNTIL = "until"
+    private const val KEY_TASK = "task"
+    private const val KEY_STARTED = "started"
+
+    /** When the running search began — for “nothing appeared in N h”. Read before [forget]. */
+    private fun searchStarted(context: Context, until: Long): Long =
+        prefs(context).getLong(KEY_STARTED, until - TimeUnit.HOURS.toMillis(24))
+
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun remember(context: Context, have: String, until: Long, runTask: String) =
+        prefs(context).edit().putString(KEY_HAVE, have).putLong(KEY_UNTIL, until).putString(KEY_TASK, runTask)
+            .putLong(KEY_STARTED, System.currentTimeMillis()).apply()
+
+    private fun forget(context: Context) = prefs(context).edit().clear().apply()
+
+    /**
+     * Put a running search back on its feet when the engine starts.
+     *
+     * An app update takes every notification of the app down, and a reboot takes the alarm as
+     * well. Either way the search went on claiming to run — the panel's state said so — with its
+     * stop button gone, or with nothing left that would ever check again (白い熊, 2026-12-14: the
+     * update to 1.1.0+002 removed the notification of a search started two hours before).
+     *
+     * The search is NOT started afresh: it keeps the limit it was given. The notification is
+     * posted only when none of this channel's is up, so a restart of the engine does not ring
+     * again over one that is still there.
+     */
+    fun restore(context: Context) {
+        val app = context.applicationContext
+        val p = prefs(app)
+        val have = p.getString(KEY_HAVE, "").orEmpty()
+        if (have.isEmpty()) return
+        val until = p.getLong(KEY_UNTIL, 0L)
+        val task = p.getString(KEY_TASK, "").orEmpty()
+            .ifEmpty { com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.BUILD }
+        val now = System.currentTimeMillis()
+        val armed = PendingIntent.getBroadcast(
+            app, REQUEST,
+            Intent(app, AlmanacWatchReceiver::class.java).setAction(ACTION_CHECK),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        ) != null
+        if (!armed) {
+            // One check a minute from now; it reschedules itself, or gives up if the limit has passed.
+            schedule(app, now + 60_000L, have, until, task)
+            AppLogger.info(TAG, "Almanac search re-armed on engine start (newer than $have, until ${stamp(until)})")
+        }
+        if (until > now && !GnssForecastReminder.isShowing(app)) {
+            val hoursLeft = hoursBetween(now, until)
+            GnssForecastReminder.watchingForAlmanac(app, have, hoursLeft, EVERY_MINUTES)
+            publish(have)
+            AppLogger.info(TAG, "Almanac search notification restored")
+        }
+    }
+
     /** The one write, in one place, so no exit from the search can forget to make it. */
     private fun publish(state: String) =
         PersistentGlobalScope.set(SUPER_GLOBAL_PROJECT_ID, STATE_VAR, state)
@@ -210,6 +325,18 @@ class AlmanacWatchReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         if (intent.action == AlmanacWatch.ACTION_STOP) {
             AlmanacWatch.stop(app)
+            return
+        }
+        if (intent.action == AlmanacWatch.ACTION_DISMISS) {
+            GnssForecastReminder.dismiss(app)
+            return
+        }
+        if (intent.action == AlmanacWatch.ACTION_START) {
+            val have = intent.getStringExtra(AlmanacWatch.EXTRA_HAVE).orEmpty()
+            val task = intent.getStringExtra(AlmanacWatch.EXTRA_TASK).orEmpty()
+                .ifEmpty { com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.BUILD }
+            // Starting replaces the stale notification with the “searching” one, which carries the stop.
+            if (have.isNotEmpty()) AlmanacWatch.start(app, have, task)
             return
         }
         if (intent.action != AlmanacWatch.ACTION_CHECK) return

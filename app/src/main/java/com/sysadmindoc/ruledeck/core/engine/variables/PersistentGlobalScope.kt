@@ -108,6 +108,9 @@ object PersistentGlobalScope : GlobalVariableScope {
         return out
     }
 
+    /** Each project's persisted globals, copied: project id → name → value. */
+    fun bucketsSnapshot(): Map<Long, Map<String, String>> = buckets.mapValues { (_, m) -> HashMap(m) }
+
     /** Every persisted global merged (super-globals first, then each project) — for rendering a widget
      *  outside any task run, where the owning project isn't known. */
     fun snapshotAll(): Map<String, String> {

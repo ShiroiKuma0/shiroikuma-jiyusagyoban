@@ -32,6 +32,9 @@ object HealthTaskNames {
     /** Pairs the watch with this phone. */
     const val PAIR = "時計接続（D3） -- [727]"
 
+    /** Opens the satellite window (the panel). */
+    const val PANEL = "衛星予測（Huawei） -- [727]"
+
     /** Builds the satellite forecast by hand. */
     const val BUILD = "衛星 生成 -- [727]"
 

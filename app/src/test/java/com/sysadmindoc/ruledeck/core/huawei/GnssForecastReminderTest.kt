@@ -161,7 +161,9 @@ class GnssForecastReminderTest {
     fun `every text of the reminder is one language at a time`() {
         val kana = Regex("[\\u3040-\\u30ff]")
         val cjk = Regex("[\\u3040-\\u30ff\\u4e00-\\u9faf]")
-        val names = listOf("「衛星 生成」", "„衛星 生成“", "「概略暦を探し続ける」", "„概略暦を探し続ける“")
+        val names = listOf("「衛星 生成」", "„衛星 生成“", "「概略暦を探し続ける」", "„概略暦を探し続ける“",
+            // the button itself wears the name bare (GnssSay.keepSearching)
+            "概略暦を探し続ける")
         fun bare(text: String) = names.fold(text) { rest, name -> rest.replace(name, "") }
         val lines = GnssSay::class.java.declaredFields.filter { it.type == Loc::class.java }.map { field ->
             field.isAccessible = true
@@ -183,7 +185,8 @@ class GnssForecastReminderTest {
         assertTrue(
             "the language is asked where the notification is built",
             "val lang = language(context)" in reminder &&
-                "CzechDisplay.shown(HuaweiSettings.language(context))" in reminder,
+                // The app's language since 2026-12-15, the panels' own test — never the 健康 setting.
+                "fun language(context: Context): BandLanguage = com.sysadmindoc.ruledeck.core.huawei.PanelSay.language()" in reminder,
         )
         for (old in listOf("衛星 / Satellite forecast", "閉じる / Close", "探索をやめる / Stop searching")) {
             assertTrue("$old is back", old !in reminder)
@@ -299,10 +302,69 @@ class GnssForecastReminderTest {
      * notification it raises carries the way to stop it. A background search that can only be
      * stopped from a panel three taps away is a background search nobody can stop.
      */
+    /**
+     * AN UPDATE TAKES THE NOTIFICATION, A REBOOT TAKES THE ALARM — the search must come back.
+     *
+     * On 2026-12-14 the update to 1.1.0+002 removed the notification of a search started two hours
+     * earlier: it went on running with its stop button gone.
+     */
+    @Test
+    fun `a running almanac search is restored when the engine starts`() {
+        val watch = ProductionSources.read("com/opentasker/core/huawei/AlmanacWatch.kt")
+        val service = ProductionSources.read("com/opentasker/core/engine/AutomationService.kt")
+        assertTrue("the engine restores it", "com.opentasker.core.huawei.AlmanacWatch.restore(this)" in service)
+        assertTrue("the start remembers what it searches for", "remember(app, haveVintage, until, runTask)" in watch)
+        assertEquals("stop, arrival and give-up each forget it", 3, Regex("""\n\s+forget\((app|context)\)\n""").findAll(watch).count())
+        assertTrue(
+            "the restored search keeps its own limit — it is not started afresh",
+            "schedule(app, now + 60_000L, have, until, task)" in watch,
+        )
+        assertTrue(
+            "and it does not ring again over a notification that is still up",
+            "!GnssForecastReminder.isShowing(app)" in watch,
+        )
+    }
+
+    @Test
+    fun `the stale almanac notification starts the search itself and is never a dead end`() {
+        val reminder = ProductionSources.read("com/opentasker/core/huawei/GnssForecastReminder.kt")
+        val watch = ProductionSources.read("com/opentasker/core/huawei/AlmanacWatch.kt")
+        // The button is the panel's, under the panel's own name in every language.
+        assertEquals(Loc("概略暦を探し続ける", "概略暦を探し続ける", "概略暦を探し続ける"), GnssSay.keepSearching)
+        assertEquals(Loc("Dismiss", "閉じる", "Zavřít"), GnssSay.dismiss)
+        assertTrue(
+            "the search starts from the notification that says it is needed",
+            "0, GnssSay.keepSearching[lang]," in reminder && "AlmanacWatch.startIntent(context, have," in reminder,
+        )
+        assertTrue(
+            "an ongoing notification needs a way out that starts nothing",
+            "builder.addAction(0, GnssSay.dismiss[lang], AlmanacWatch.dismissIntent(context))" in reminder,
+        )
+        assertTrue(
+            "a tap opens the satellite window",
+            "runTask = com.sysadmindoc.ruledeck.core.huawei.HealthTaskNames.PANEL" in reminder,
+        )
+        assertTrue(
+            "the start button runs the same search as the panel's",
+            "if (have.isNotEmpty()) AlmanacWatch.start(app, have, task)" in watch,
+        )
+        // No language may send the reader to a button in another window any more.
+        val text = GnssSay.staleText.of("galileo 3 days old", AlmanacWatch.EVERY_MINUTES, "2026-12-15")
+        // …and it states the real schedule, never “daily” (白い熊, 2026-12-15).
+        assertTrue("Tuesdays and Fridays" in text.en && "火曜と金曜" in text.ja && "v úterý a v pátek" in text.cs)
+        assertTrue("2026-12-15" in text.en && "2026-12-15" in text.ja && "2026-12-15" in text.cs)
+        assertTrue("on the panel" !in text.en && "画面の「" !in text.ja && "na panelu" !in text.cs)
+        assertTrue("below" in text.en && "下の「概略暦を探し続ける」" in text.ja && "níže" in text.cs)
+        val manifest = java.io.File(ProductionSources.repoRoot.toFile(), "app/src/main/AndroidManifest.xml").readText()
+        for (action in listOf("com.opentasker.huawei.ALMANAC_START", "com.opentasker.huawei.ALMANAC_DISMISS")) {
+            assertTrue("$action is sent but not declared", "android:name=\"$action\"" in manifest)
+        }
+    }
+
     @Test
     fun `the almanac watch says it is searching, how often, and how to stop`() {
         assertEquals(30L, AlmanacWatch.EVERY_MINUTES)
-        assertEquals(24L, AlmanacWatch.GIVE_UP_HOURS)
+        assertEquals(168L, AlmanacWatch.MAX_HOURS)
         val reminder = ProductionSources.read("com/opentasker/core/huawei/GnssForecastReminder.kt")
         // The ongoing notification must name the cadence in its own title, in every language.
         assertEquals(
@@ -338,7 +400,7 @@ class GnssForecastReminderTest {
         assertTrue("the build writes the stale banner from PanelSay", "PanelSay.alertAlmanacStale.of(" in build)
         assertTrue(
             "the stale banner must name the button as it now reads",
-            "press 概略暦を探し続ける on the panel" in PanelSay.alertAlmanacStale.en &&
+            "Press 概略暦を探し続ける on the panel" in PanelSay.alertAlmanacStale.en &&
                 "「概略暦を探し続ける」" in PanelSay.alertAlmanacStale.ja,
         )
         assertTrue(
@@ -350,7 +412,7 @@ class GnssForecastReminderTest {
         val watch = ProductionSources.read("com/opentasker/core/huawei/AlmanacWatch.kt")
         assertTrue(
             "starting the watch is what raises that notification",
-            "GnssForecastReminder.watchingForAlmanac(app, haveVintage, GIVE_UP_HOURS, EVERY_MINUTES)" in watch,
+            "GnssForecastReminder.watchingForAlmanac(app, haveVintage, hoursBetween(now, until), EVERY_MINUTES)" in watch,
         )
         assertTrue(
             "and stopping it takes the notification down with it",

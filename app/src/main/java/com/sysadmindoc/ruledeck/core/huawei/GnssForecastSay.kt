@@ -185,16 +185,25 @@ object GnssSay {
         "衛星：概略暦が古いまま作りました",
         "Satelity: sada byla sestavena ze zastaralého almanachu",
     )
-    /** The engine's own line about the almanac, then the cadence in minutes. */
+    /** The engine's own line about the almanac, the cadence in minutes, the publication expected next. */
     val staleText = Loc(
         "%1\$s\nThe set was built on a stale almanac. It decides which satellites to look for and " +
-            "roughly where, so the fix will be slow. Press 「概略暦を探し続ける」 on the panel and the " +
-            "publisher is checked every %2\$d minutes in the background until a current one appears.",
+            "roughly where, so the fix will be slow. Galileo almanacs come out on Tuesdays and " +
+            "Fridays; the next is expected on %3\$s. The button 「概略暦を探し続ける」 below starts a " +
+            "search: the publisher is checked every %2\$d minutes in the background until a current " +
+            "one appears.\nTapping this notification opens the satellite window.",
         "%1\$s\n概略暦は「どの衛星をどのあたりで探すか」を決めるので、測位は遅くなります。\n" +
-            "画面の「概略暦を探し続ける」を押しておけば、背景で %2\$d 分ごとに発行元を見に行き、" +
-            "出た時点で知らせます。",
+            "Galileo の概略暦は火曜と金曜に出ます。次は %3\$s の見込みです。\n" +
+            "下の「概略暦を探し続ける」を押すと、背景で %2\$d 分ごとに発行元を見に行き、" +
+            "出た時点で知らせます。\nこの通知を押すと衛星の画面が開きます。",
         "%1\$s\nSada byla sestavena ze zastaralého almanachu. Ten určuje, které satelity se mají hledat " +
-            "a zhruba kde, takže určení polohy bude pomalé. Klepněte na panelu na „概略暦を探し続ける“ " +
-            "a vydavatel se bude na pozadí ověřovat každých %2\$d minut, dokud nevyjde aktuální.",
+            "a zhruba kde, takže určení polohy bude pomalé. Almanach Galileo vychází v úterý a v pátek; " +
+            "další se čeká %3\$s. Tlačítko „概略暦を探し続ける“ níže spustí " +
+            "hledání: vydavatel se bude na pozadí ověřovat každých %2\$d minut, dokud nevyjde aktuální." +
+            "\nKlepnutím na toto oznámení otevřete okno satelitů.",
     )
+    /** The stale notification's own button. A name, the same in every language — it is the panel's. */
+    val keepSearching = Loc("概略暦を探し続ける", "概略暦を探し続ける", "概略暦を探し続ける")
+    /** Puts the stale notification away without starting anything. */
+    val dismiss = Loc("Dismiss", "閉じる", "Zavřít")
 }
