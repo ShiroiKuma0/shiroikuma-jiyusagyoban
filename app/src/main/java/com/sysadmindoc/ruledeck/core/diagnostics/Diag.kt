@@ -54,6 +54,11 @@ object Diag {
             "Each start of the app, how the run before it ended (crash, killed by the system, …), every " +
                 "error the app prints on its way down, and each time the guard had to start the engine again.",
         ),
+        STALLS(
+            "stalls",
+            "Main thread stalls",
+            "Each time the app's main thread stands still for 4 seconds or more: what it was doing (its stack) and the screen in front, and how long it took. This is what the system's “isn't responding” dialog is about.",
+        ),
     }
 
     private const val PREFS = "diag"
@@ -243,6 +248,7 @@ object Diag {
     fun onProcessStart(context: Context) {
         val app = context.applicationContext
         if (isOn(app, Kind.CRASHES)) CrashCapture.install(app)
+        StallWatch.start(app)
         Thread {
             runCatching { cleanUp(app) }
             runCatching { refreshNotification(app) }
