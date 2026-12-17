@@ -7,7 +7,7 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.1.1+001`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.1.2+001`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
 [![version](https://img.shields.io/badge/version-1.1.1-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -80,6 +80,8 @@ Mikel Hyperpolyglot's method, built in: your own English sentences grouped into 
 **English or Czech.** Each sentence carries its language from the review — a Czech one is translated cs→ja and voiced with a Czech 音声 voice, and 暗記 tags it. An island whose topic is written in Japanese keeps that as its Japanese name; only an English topic is named by Claude.
 
 **An editor where every sentence can be heard and fixed on its own.** Each card plays both recordings, edits the English or the Japanese separately, and shows its state as a coloured border and a word. Tap a Japanese word to set its furigana — the voice follows — or to cut it in two or join it with the next; a sentence split by hand is never re-split by a later run. One pill finishes a sentence (translate, split, voice, 暗記), and the ⋯ menu can stop after the split so the words can be checked before voicing.
+
+**Every word one the dictionary knows.** Claude's split is checked against your own vocabulary and 白い熊の辞書: your terms stay whole wherever they stand, and a compound no dictionary lists (破綻懸念先) is cut into the words 辞書 does hold (破綻 · 懸念 · 先), each with its own furigana and its own tap. Your terms are underlined in the player and in the examples on a term's page, where every word is a tap too — your entry for your own term, 辞書 for any other — and where your term won over a longer dictionary word, that word is one tap away under the entry.
 
 **One board for all of it**: every 言語島 task as a drawn picture tile, in the order of the work — review the walk, file it, write by hand, translate, the big play tile, then practice and upkeep — and every tile can be dragged where it suits.
 

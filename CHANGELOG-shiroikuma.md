@@ -5,6 +5,43 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.1.2+001 — 2026-12-17
+
+### 白い熊 自由作業盤
+
+- **言語島: only words written in kanji alone are sent to 辞書 to be cut.** 1.1.2+000 also joined a
+  word with kana in it to its neighbours, so 破綻懸念先 + に対して came back as 破綻 · 懸念 · 先に · 対して
+  and 割り引いて as 割り引 · いて. The 12 sentences cut that way are found on the first start and sent
+  back to Claude for a fresh split at the next 「訳して音声を作る」 — their text, audio and own readings
+  stay.
+- **The examples on a term's page underline your other terms**, a phrase of several words in one
+  line; the term of the page itself stays bold.
+- **Every word of those examples is a tap**: your own term opens your entry, any other word opens
+  白い熊の辞書 (Back there returns to the entry); a long press offers to file the word, as in the
+  player.
+- The 日本語 guide (English and Japanese) describes both.
+
+## 1.1.2+000 — 2026-12-17
+
+### 白い熊 自由作業盤
+
+- **言語島: the word split is checked against your vocabulary and 白い熊の辞書.** Claude kept
+  compounds such as 破綻懸念先 or 所管先与信枠総額 whole, so a tap sent 辞書 a word it had no entry for.
+  Each run of kanji words is now sent to 辞書's new lookup method `segment` (辞書 1.9.1 and later)
+  together with your filed terms: your terms stay whole first, wherever one stands; the rest is cut
+  into the longest words 辞書 holds — 破綻 · 懸念 · 先 — each with its own furigana, reading taken
+  from the whole word's (先 = さき, not せん), and its own tap. A word 辞書 does not know stays as it is.
+- The check runs after every translation and re-split, and by itself when a 言語島 window opens and
+  辞書 or your terms have changed since — which is how the existing islands were checked. Sentences
+  whose words you split by hand, and words with a reading of your own, are never sent. With an older
+  辞書 nothing changes.
+- **Your terms are underlined in the player**, a phrase of several words in one line, two phrases
+  side by side kept apart.
+- **“Longer in 辞書” under a term's entry**: where your term won the split over a longer word 辞書
+  holds (filed 融資 inside 融資管理部 → 融資管理), those words as pills that open 辞書 on them.
+- Japanese and Czech for the new texts; the 日本語 guide (English and Japanese) describes the check
+  and the underline.
+
 ## 1.1.1+001 — 2026-12-15
 
 ### 白い熊 自由作業盤
