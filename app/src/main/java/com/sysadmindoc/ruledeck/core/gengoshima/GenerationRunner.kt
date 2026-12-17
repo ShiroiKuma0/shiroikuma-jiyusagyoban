@@ -304,6 +304,7 @@ object GenerationRunner {
             }
             val editor = mode == Mode.EDITOR
             val translated = if (editor) Translated(0, 0, null) else translateAll(dao, settings, notes, only)
+            if (!editor) checkWords(app, dao)
             if (splitOnly) {
                 val summary = Summary(translated.count, 0, translated.failed, null, translated.error)
                 finish(app, summary)
@@ -318,6 +319,7 @@ object GenerationRunner {
                 log(tr("→ Voicing %1\$s corrected sentences again", corrected))
                 voiceAll(app, dao, settings, notes, pass = 2, only = only)
             }
+            if (corrected > 0) checkWords(app, dao)
             notes.progress(tr("Tidying the directories"), -1)
             step(K.TIDY, StepState.RUN, tr("Matching the directories to the list"), -1)
             val tidy = runCatching {
@@ -379,6 +381,16 @@ object GenerationRunner {
             runCatching { if (wake.isHeld) wake.release() }
             mutex.unlock()
         }
+    }
+
+    /**
+     * The fresh split checked against 白い熊's terms and 辞書 ([VocabSegment]): a word neither knows is
+     * cut into the words 辞書 holds. Silent when the installed 辞書 cannot cut; its failure fails nothing.
+     */
+    private suspend fun checkWords(app: Context, dao: GengoshimaDao) {
+        runCatching { VocabSegment.catchUp(app, dao, force = true) }
+            .onSuccess { if (it > 0) log(tr("✓ 辞書: words cut in %1\$s sentences", it)) }
+            .onFailure { rethrowCancel(it); AppLogger.warn(TAG, "segment failed: ${it.message}") }
     }
 
     /**

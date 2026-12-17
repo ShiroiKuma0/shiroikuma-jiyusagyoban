@@ -36,6 +36,12 @@ object Translator {
         val gloss: String = "",
         /** 白い熊's own reading for this word, in katakana; sent to VOICEVOX in place of [surface]. */
         val reading_override: String? = null,
+        /**
+         * Where this word is one of 白い熊's own terms and 辞書 has longer words starting at the same
+         * place (filed 融資 in 融資管理部 → 融資管理): those words, shown under 白い熊's entry as links
+         * to 辞書. Filled by [VocabSegment], never by Claude.
+         */
+        val longer: List<String> = emptyList(),
     )
 
     @Serializable

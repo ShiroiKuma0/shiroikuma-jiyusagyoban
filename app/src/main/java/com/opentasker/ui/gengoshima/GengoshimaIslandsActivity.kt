@@ -111,6 +111,7 @@ class GengoshimaIslandsActivity : ComponentActivity() {
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs = themePrefs) {
+                com.sysadmindoc.ruledeck.ui.gengoshima.SegmentCatchUp()
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     EditorRoot(
                         onClose = { closeToBoard() },

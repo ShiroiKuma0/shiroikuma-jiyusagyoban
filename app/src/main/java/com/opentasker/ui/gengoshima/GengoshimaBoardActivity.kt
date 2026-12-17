@@ -48,6 +48,7 @@ class GengoshimaBoardActivity : ComponentActivity() {
             val dao = remember { RuleDeckApp_NoHilt.db.gengoshimaDao() }
             val inbox by dao.observeInboxCount().collectAsState(initial = 0)
             RuleDeckTheme(prefs = themePrefs) {
+                com.sysadmindoc.ruledeck.ui.gengoshima.SegmentCatchUp()
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     val bars = WindowInsets.systemBars.asPaddingValues()
                     GengoshimaBoardScreen(

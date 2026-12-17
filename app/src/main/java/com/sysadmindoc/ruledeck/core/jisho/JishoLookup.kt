@@ -125,13 +125,65 @@ object JishoLookup {
             put("language", "ja")
             put("items", buildJsonArray { items.forEach { add(buildJsonObject { put("term", it.term); put("reading", it.reading) }) } })
         }.toString()
-        val file = File(context.cacheDir, "jisho-lookup.json")
+        return ask(context, "lookup", request, items.size)
+    }
+
+    /**
+     * Whether the installed 辞書 can cut a word into the words it holds — its `describe` lists the
+     * method `segment` (辞書 builds from 2026-12-17 on). Older builds answer no.
+     */
+    suspend fun segmentVersion(context: Context): Int {
+        if (!supported(context)) return 0
+        val described = describe(context).getOrNull() ?: return 0
+        val methods = (described["methods"] as? JsonArray)?.map { it.toString().trim('"') }.orEmpty()
+        if ("segment" !in methods) return 0
+        return described["segment_version"]?.toString()?.trim('"')?.toIntOrNull() ?: 1
+    }
+
+    /** One piece of a cut, as 辞書's `segment` answers it. */
+    @Serializable
+    data class Segment(
+        val surface: String = "",
+        val base: String = "",
+        /** Of the surface, so that the pieces' readings join to the whole one. */
+        val reading: String = "",
+        /** `keep` (one of [segment]'s keep terms), `dictionary`, or `none` (nothing 辞書 holds). */
+        val source: String = "none",
+        /** For a keep piece: the longer dictionary words that start where it starts. */
+        val longer: List<String> = emptyList(),
+    )
+
+    @Serializable
+    private data class SegmentItem(val text: String = "", val segments: List<Segment> = emptyList())
+
+    /**
+     * Cut each text into the words 辞書 holds — [keep] first wherever one occurs, the dictionary
+     * only in between, the longest word at each place (contract: `segment`, 2026-12-17). Null per
+     * item it could not answer; null as a whole when the call failed.
+     */
+    suspend fun segment(context: Context, keep: Collection<String>, items: List<Item>): List<List<Segment>?>? {
+        require(items.size in 1..MAX_ITEMS) { "1–$MAX_ITEMS items per batch" }
+        val request = buildJsonObject {
+            put("language", "ja")
+            put("keep", buildJsonArray { keep.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+            put("items", buildJsonArray { items.forEach { add(buildJsonObject { put("text", it.term); put("reading", it.reading) }) } })
+        }.toString()
+        val answer = ask(context, "segment", request, items.size) as? Answer.Ok ?: return null
+        return answer.items.mapIndexed { i, o ->
+            runCatching { json.decodeFromJsonElement(SegmentItem.serializer(), o) }.getOrNull()
+                ?.takeIf { it.text.isEmpty() || it.text == items[i].term }
+                ?.segments?.takeIf { it.isNotEmpty() && it.joinToString("") { s -> s.surface } == items[i].term }
+        }
+    }
+
+    private suspend fun ask(context: Context, method: String, request: String, count: Int): Answer {
+        val file = File(context.cacheDir, "jisho-$method.json")
         return try {
             val line = ParcelFileDescriptor.open(
                 file,
                 ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE,
             ).use { pfd ->
-                call(context, "lookup", Bundle().apply { putString("request", request); putParcelable("fd", pfd) }, LOOKUP_MS)
+                call(context, method, Bundle().apply { putString("request", request); putParcelable("fd", pfd) }, LOOKUP_MS)
             }
             if (!line.startsWith("OK:")) {
                 val reason = line.removePrefix("ERROR:")
@@ -139,7 +191,7 @@ object JishoLookup {
             }
             val root = json.parseToJsonElement(withContext(Dispatchers.IO) { file.readText(Charsets.UTF_8) }) as JsonObject
             val answered = (root["items"] as? JsonArray)?.map { it as JsonObject }.orEmpty()
-            if (answered.size != items.size) Answer.Failed("answered ${answered.size} of ${items.size} items", retryable = false)
+            if (answered.size != count) Answer.Failed("answered ${answered.size} of $count items", retryable = false)
             else Answer.Ok(answered)
         } catch (e: Exception) {
             Answer.Failed(e.message ?: e.toString(), retryable = e is android.os.DeadObjectException)

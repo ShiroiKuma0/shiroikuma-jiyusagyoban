@@ -29,6 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.foundation.combinedClickable
+import com.sysadmindoc.ruledeck.core.gengoshima.VocabPhrases
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +79,7 @@ internal fun VocabCard(
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
     onOpen: (() -> Unit)? = null,
+    words: ExampleWords? = null,
 ) {
     val v = entry.vocab
     val jisho = entry.jisho?.takeIf { it.found }
@@ -113,11 +117,11 @@ internal fun VocabCard(
         }
         if (v.note.isNotBlank()) Text(v.note, fontSize = 15.sp, color = ink.copy(alpha = SOFT))
 
-        entry.examples.forEach { ExampleLine(it, v.term, null, player) }
+        entry.examples.forEach { ExampleLine(it, v.term, null, player, words) }
 
         if (others.isNotEmpty()) {
             Text(tr("Also in"), fontSize = 13.sp, color = ink.copy(alpha = SOFT), modifier = Modifier.padding(top = 4.dp))
-            others.take(OTHERS_SHOWN).forEach { (island, s) -> ExampleLine(s, v.term, island?.let { it.nameJa.ifBlank { it.nameEn } }, player) }
+            others.take(OTHERS_SHOWN).forEach { (island, s) -> ExampleLine(s, v.term, island?.let { it.nameJa.ifBlank { it.nameEn } }, player, words) }
             if (others.size > OTHERS_SHOWN) Text("　" + tr("… and %1\$s more sentences", others.size - OTHERS_SHOWN), fontSize = 13.sp, color = ink.copy(alpha = SOFT))
         }
 
@@ -156,7 +160,7 @@ private const val OTHERS_SHOWN = 5
 
 /** One sentence under a term: a play button, the Japanese with furigana and the term in bold, the source beneath. */
 @Composable
-private fun ExampleLine(s: GengoshimaSentenceEntity, term: String, island: String?, player: CardPlayer) {
+private fun ExampleLine(s: GengoshimaSentenceEntity, term: String, island: String?, player: CardPlayer, words: ExampleWords?) {
     val ink = MaterialTheme.colorScheme.onSurface
     val playable = s.audioPath.isNotBlank()
     Row(verticalAlignment = Alignment.Top) {
@@ -169,7 +173,17 @@ private fun ExampleLine(s: GengoshimaSentenceEntity, term: String, island: Strin
         }
         Column(Modifier.weight(1f)) {
             val tokens = remember(s.tokensJson) { Translator.tokens(s.tokensJson) }
-            RubyLine(s.ja, tokens, term)
+            if (words == null) RubyLine(s.ja, tokens, term)
+            else {
+                // 白い熊's other terms underlined (not this entry's own, which is bold); every word a tap.
+                val phrases = remember(tokens, words.terms, term) { VocabPhrases.spans(tokens, words.terms - term) }
+                RubyLine(
+                    s.ja, tokens, term,
+                    phrases = phrases,
+                    onWord = { i -> words.tap(tokens, i) },
+                    onWordLong = { i -> words.onAdd(tokens[i], s.id, s.islandId) },
+                )
+            }
             Text(
                 s.en + (island?.let { "　— $it" } ?: "") + if (playable) "" else "　" + tr("(not voiced yet)"),
                 fontSize = 14.sp,
@@ -184,9 +198,17 @@ private fun ExampleLine(s: GengoshimaSentenceEntity, term: String, island: Strin
  * bold. Without a word split that still spells the line (a sentence not yet through its run) the
  * plain text, [term] in bold where it stands.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-internal fun RubyLine(ja: String, tokens: List<Translator.Token>, term: String, fontSize: TextUnit = 20.sp) {
+internal fun RubyLine(
+    ja: String,
+    tokens: List<Translator.Token>,
+    term: String,
+    fontSize: TextUnit = 20.sp,
+    phrases: List<IntRange> = emptyList(),
+    onWord: ((Int) -> Unit)? = null,
+    onWordLong: ((Int) -> Unit)? = null,
+) {
     if (tokens.isEmpty() || tokens.joinToString("") { it.surface } != ja) {
         Text(
             buildAnnotatedString {
@@ -204,12 +226,26 @@ internal fun RubyLine(ja: String, tokens: List<Translator.Token>, term: String, 
         )
         return
     }
+    val mark = MaterialTheme.colorScheme.primary
     FlowRow {
-        tokens.forEach { t ->
+        tokens.forEachIndexed { i, t ->
             val reading = t.reading_override?.takeIf { it.isNotBlank() } ?: t.reading
             val ruby = if (t.surface.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN }) hiragana(reading) else ""
             val ours = term.isNotEmpty() && (t.base == term || t.surface == term)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            val phrase = phrases.firstOrNull { i in it }
+            var cell: Modifier = Modifier
+            if (onWord != null && t.surface.isNotBlank()) {
+                cell = cell.combinedClickable(onLongClick = onWordLong?.let { { it(i) } }) { onWord(i) }
+            }
+            // The same underline as in the player: one line under a phrase, pulled in at its two ends.
+            if (phrase != null) cell = cell.drawBehind {
+                val h = 2.5.dp.toPx()
+                val left = if (i == phrase.first) 2.dp.toPx() else 0f
+                val right = if (i == phrase.last) 2.dp.toPx() else 0f
+                drawRect(mark, Offset(left, size.height - h), Size(size.width - left - right, h))
+            }
+            if (phrases.isNotEmpty() || onWord != null) cell = cell.padding(bottom = 4.dp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = cell) {
                 Text(ruby, fontSize = fontSize * 0.5f, color = MaterialTheme.colorScheme.onSurface.copy(alpha = SOFT), lineHeight = fontSize * 0.6f)
                 Text(t.surface, fontSize = fontSize, fontWeight = if (ours) FontWeight.Bold else FontWeight.Normal)
             }
@@ -358,3 +394,22 @@ internal fun vocabShareText(entry: VocabEntry): String = buildString {
         ks.forEach { k -> append(k.char).append(' ').append(k.meanings.joinToString(", ")).append('\n') }
     }
 }.trimEnd()
+
+/**
+ * What the words of an example sentence do on the single-term page (白い熊, 2026-12-17): [terms]
+ * (spelling → id) are underlined; a tap opens 白い熊's own entry for a filed word or phrase, 辞書 for
+ * any other word; a long press offers to file the word.
+ */
+internal class ExampleWords(
+    val terms: Map<String, Long>,
+    val onTerm: (Long) -> Unit,
+    val onLookUp: (String) -> Unit,
+    val onAdd: (Translator.Token, Long, Long) -> Unit,
+) {
+    fun tap(tokens: List<Translator.Token>, index: Int) {
+        val t = tokens[index]
+        val word = t.base.ifBlank { t.surface }
+        val filed = VocabPhrases.at(tokens, index, terms) ?: terms[word] ?: terms[t.surface]
+        if (filed != null) onTerm(filed) else onLookUp(word)
+    }
+}

@@ -20,9 +20,33 @@ object VocabPhrases {
      * The longest run wins, so a phrase goes before a single word filed inside it; among runs of one
      * length, the one written as it stands goes before the dictionary form.
      */
-    fun at(tokens: List<Translator.Token>, index: Int, terms: Map<String, Long>): Long? {
+    fun at(tokens: List<Translator.Token>, index: Int, terms: Map<String, Long>): Long? = match(tokens, index, terms)?.first
+
+    /**
+     * The words of [tokens] that belong to one of 白い熊's filed terms, each run as its index range —
+     * what the player underlines (白い熊, 2026-12-17). A word is in the run of the longest term that
+     * covers it, as a tap would find it; a single word filed by its dictionary form counts too.
+     */
+    fun spans(tokens: List<Translator.Token>, terms: Map<String, Long>): List<IntRange> {
+        if (terms.isEmpty()) return emptyList()
+        val out = ArrayList<IntRange>()
+        var i = 0
+        while (i < tokens.size) {
+            val t = tokens[i]
+            val run = match(tokens, i, terms)?.second
+                ?: if (terms[t.surface] != null || terms[t.base] != null && t.base.isNotBlank()) i..i else null
+            if (run == null) { i++; continue }
+            val start = maxOf(run.first, out.lastOrNull()?.let { it.last + 1 } ?: 0)
+            out += start..run.last
+            i = run.last + 1
+        }
+        return out
+    }
+
+    private fun match(tokens: List<Translator.Token>, index: Int, terms: Map<String, Long>): Pair<Long, IntRange>? {
         if (index !in tokens.indices || terms.isEmpty()) return null
         var best: Long? = null
+        var bestRange: IntRange? = null
         var bestLength = 0
         val first = maxOf(0, index - MAX_WORDS + 1)
         for (start in first..index) {
@@ -36,13 +60,14 @@ object VocabPhrases {
                 if (length > bestLength) {
                     (terms[asWritten] ?: terms[head.toString() + base])?.let {
                         best = it
+                        bestRange = start..end
                         bestLength = length
                     }
                 }
                 head.append(tokens[end].surface)
             }
         }
-        return best
+        return best?.let { it to bestRange!! }
     }
 
     /**

@@ -136,6 +136,7 @@ class GengoshimaVocabActivity : ComponentActivity() {
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs = themePrefs) {
+                com.sysadmindoc.ruledeck.ui.gengoshima.SegmentCatchUp()
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     VocabScreen(openTerm = openTerm, openAsk = openAsk, onReturn = { finish() }, onClose = { closeToBoard() })
                 }
@@ -332,6 +333,20 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
         VocabImport.export(islands.filter { islandId == null || it.id == islandId }, vocab, sentences),
     )
 
+    // Where a term of 白い熊's won over a longer word 辞書 holds (VocabSegment), those longer words, by term.
+    val longerInJisho = remember(sentences) {
+        val out = HashMap<String, MutableSet<String>>()
+        sentences.forEach { s ->
+            if (!s.tokensJson.contains("\"longer\"")) return@forEach
+            Translator.tokens(s.tokensJson).forEach { t ->
+                if (t.longer.isNotEmpty()) {
+                    out.getOrPut(t.base.ifBlank { t.surface }) { LinkedHashSet() } += t.longer
+                    out.getOrPut(t.surface) { LinkedHashSet() } += t.longer
+                }
+            }
+        }
+        out.mapValues { (_, v) -> v.sortedBy { it.length } }
+    }
     // A link from one entry to another: the entry left is remembered, so that back returns to it.
     var jump by remember { mutableStateOf(0) }
     val trail = remember { ArrayList<Long>() }
@@ -341,6 +356,17 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
         open = id; jump++
     }
     if (open == null) trail.clear()
+    // The words of the example sentences: 白い熊's terms underlined, a tap opens the entry or 辞書.
+    var adding by remember { mutableStateOf<Triple<Translator.Token, Long, Long>?>(null) }
+    adding?.let { (t, sentenceId, islandId) -> AddTermFromWord(t, sentenceId, islandId) { adding = null } }
+    val exampleWords = remember(vocab) {
+        ExampleWords(
+            terms = vocab.associate { it.term to it.id },
+            onTerm = { follow(it) },
+            onLookUp = { lookUp(context, it) },
+            onAdd = { t, sentenceId, islandId -> adding = Triple(t, sentenceId, islandId) },
+        )
+    }
 
     val listState = rememberLazyListState()
     val openIndex = open?.let { id -> shown.indexOfFirst { it.vocab.id == id } }?.takeIf { it >= 0 }
@@ -381,6 +407,9 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
                 others = ::others,
                 inside = { e -> VocabPhrases.inside(e.vocab.term, vocab) { it.term } },
                 containing = { e -> VocabPhrases.containing(e.vocab.term, vocab) { it.term } },
+                longer = { e -> longerInJisho[e.vocab.term].orEmpty() },
+                words = exampleWords,
+                onLongerWord = { lookUp(context, it) },
                 onLink = ::follow,
                 englishFirst = ui.englishFirst,
                 showIsland = tab <= TAB_ALL,
@@ -685,6 +714,9 @@ private fun SingleTerm(
     others: (VocabEntry) -> List<Pair<GengoshimaIslandEntity?, GengoshimaSentenceEntity>>,
     inside: (VocabEntry) -> List<GengoshimaVocabEntity>,
     containing: (VocabEntry) -> List<GengoshimaVocabEntity>,
+    longer: (VocabEntry) -> List<String>,
+    onLongerWord: (String) -> Unit,
+    words: ExampleWords,
     onLink: (Long) -> Unit,
     englishFirst: Boolean,
     showIsland: Boolean,
@@ -735,7 +767,15 @@ private fun SingleTerm(
                 player = player,
                 onStar = { onStar(entry) },
                 onShare = { onShare(entry) },
+                words = words,
             )
+            // Under 白い熊's definition: the longer words 辞書 has where this term won the split, each
+            // opening 辞書 on that word (白い熊, 2026-12-17).
+            val longerWords = remember(entry.vocab.term, longer) { longer(entry) }
+            if (longerWords.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                item { Text(tr("Longer in 辞書"), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                items(longerWords.size) { k -> OutlinedButton(onClick = { onLongerWord(longerWords[k]) }) { Text("${longerWords[k]} ›") } }
+            }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { OutlinedButton(onClick = { onEdit(entry) }) { Text(tr("Edit")) } }
                 item { OutlinedButton(onClick = { onAddExample(entry) }) { Text(tr("Add an example")) } }

@@ -1020,6 +1020,8 @@
 : この中の語
 = Terms that contain it
 : この語を含む語
+= Longer in 辞書
+: 辞書にある長い語
 = Add an example
 : 例文を追加
 = Open in 辞書
@@ -1130,6 +1132,8 @@
 : %1$s 島 · 書き換え %2$s
 = ✓ For 辞書: %1$s islands rewritten
 : ✓ 辞書用：%1$s 島を書き換え
+= ✓ 辞書: words cut in %1$s sentences
+: ✓ 辞書：%1$s 文の語を分割
 = ✕ For 辞書: %1$s
 : ✕ 辞書用：%1$s
 = Syncing with 暗記

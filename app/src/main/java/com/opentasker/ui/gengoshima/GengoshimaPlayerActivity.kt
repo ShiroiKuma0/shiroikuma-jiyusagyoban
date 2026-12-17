@@ -90,6 +90,9 @@ import com.opentasker.core.gengoshima.GengoshimaPlaybackService.Companion.EXTRA_
 import com.sysadmindoc.ruledeck.core.gengoshima.GengoshimaSettings
 import com.sysadmindoc.ruledeck.core.gengoshima.Translator
 import com.sysadmindoc.ruledeck.core.gengoshima.VocabPhrases
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaIslandEntity
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaPlayEntity
 import com.sysadmindoc.ruledeck.core.storage.GengoshimaSentenceEntity
@@ -137,6 +140,7 @@ class GengoshimaPlayerActivity : ComponentActivity() {
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs = themePrefs) {
+                com.sysadmindoc.ruledeck.ui.gengoshima.SegmentCatchUp()
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     PlayerRoot(onClose = { closeToBoard() })
                 }
@@ -823,6 +827,8 @@ private fun PlayingScreen(c: MediaController, onClose: () -> Unit) {
             } else {
                 FuriganaLine(
                     ja, tokens,
+                    // 白い熊's own terms are underlined, a phrase of several words in one line.
+                    phrases = remember(tokens, filedTerms) { VocabPhrases.spans(tokens, filedTerms) },
                     // A word 白い熊 has filed opens their own entry — also when it is one word of a filed
                     // phrase (VocabPhrases); any other goes to 辞書 as before.
                     onWord = { t ->
@@ -944,15 +950,18 @@ private fun BigButton(
 private fun FuriganaLine(
     ja: String,
     tokens: List<Translator.Token>,
+    phrases: List<IntRange>,
     onWord: (Translator.Token) -> Unit,
     onWordLong: (Translator.Token) -> Unit,
 ) {
+    val mark = MaterialTheme.colorScheme.primary
     if (tokens.isEmpty() || tokens.joinToString("") { it.surface } != ja) {
         Text(ja, fontSize = 36.sp, textAlign = TextAlign.Center, lineHeight = 48.sp)
         return
     }
     FlowRow(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-        tokens.forEach { t ->
+        tokens.forEachIndexed { i, t ->
+            val phrase = phrases.firstOrNull { i in it }
             val reading = (t.reading_override?.takeIf { it.isNotBlank() } ?: t.reading)
             val ruby = if (t.surface.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN }) hiragana(reading) else ""
             Column(
@@ -962,7 +971,17 @@ private fun FuriganaLine(
                         enabled = t.base.isNotBlank() || t.surface.isNotBlank(),
                         onLongClick = { onWordLong(t) },
                     ) { onWord(t) }
-                    .padding(horizontal = 1.dp),
+                    // Drawn across the padding too, so the words of one phrase join into one line;
+                    // pulled in at the phrase's two ends, so two phrases side by side stay apart.
+                    .then(
+                        if (phrase == null) Modifier else Modifier.drawBehind {
+                            val h = 3.dp.toPx()
+                            val left = if (i == phrase.first) 3.dp.toPx() else 0f
+                            val right = if (i == phrase.last) 3.dp.toPx() else 0f
+                            drawRect(mark, Offset(left, size.height - h), Size(size.width - left - right, h))
+                        },
+                    )
+                    .padding(start = 1.dp, end = 1.dp, bottom = 5.dp),
             ) {
                 Text(ruby, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(t.surface, fontSize = 36.sp)
