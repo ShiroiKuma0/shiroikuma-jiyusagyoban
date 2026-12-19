@@ -21,6 +21,7 @@ import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
@@ -359,7 +360,8 @@ internal object TransferDialog {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             maxLines = 3
             ellipsize = TextUtils.TruncateAt.END
-            visibility = if (name.isEmpty()) View.GONE else View.VISIBLE
+            // With several files the line would only repeat their number, which stands beside the ring.
+            visibility = if (name.isEmpty() || files.size > 1) View.GONE else View.VISIBLE
         }
         // The percentage once more, beside the title: only while the ring is scrolled out of sight.
         val headPercent = TextView(context).apply {
@@ -384,10 +386,10 @@ internal object TransferDialog {
             visibility = if (files.size < 2) View.GONE else View.VISIBLE
         }
         val graph = TransferGraphView(context, accent)
-        // A narrow panel (the folded screen) has no height to spare: there the ring stands at the left
-        // with the amount and the speed graph beside it, so that the files' cards begin on the first
-        // screen. A wide one has the ring in the middle and the graph across under it. Decided when the
-        // dialog is built; one unfolded while it is up keeps its arrangement and only grows wider.
+        // No panel has height to spare, so the ring always stands at the left with the amount and the
+        // speed graph beside it. A narrow panel (the folded screen) has the tiles under that row; a
+        // wide one has them at the right of it. Decided when the dialog is built; one unfolded while
+        // it is up keeps its arrangement and only grows wider.
         val narrow = widthFor(context) < dp(540)
         val hero = LinearLayout(context).apply {
             if (narrow) {
@@ -407,12 +409,23 @@ internal object TransferDialog {
                     LinearLayout.LayoutParams(0, wrap, 1f).apply { leftMargin = dp(12) },
                 )
             } else {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                addView(ring, LinearLayout.LayoutParams(dp(150), dp(150)))
-                addView(amountView, LinearLayout.LayoutParams(match, wrap))
-                addView(filesLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
-                addView(graph, LinearLayout.LayoutParams(match, dp(44)).apply { topMargin = dp(10) })
+                // The wide panel (白い熊, 2026-12-19): the ring at the left, the amount and the graph
+                // beside it, the four tiles two by two at the right — added below, once they exist.
+                // Stacked under a ring in the middle, all this left room for one single card.
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                amountView.gravity = Gravity.START
+                filesLine.gravity = Gravity.START
+                addView(ring, LinearLayout.LayoutParams(dp(108), dp(108)))
+                addView(
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(amountView, LinearLayout.LayoutParams(match, wrap))
+                        addView(filesLine, LinearLayout.LayoutParams(match, wrap))
+                        addView(graph, LinearLayout.LayoutParams(match, dp(40)).apply { topMargin = dp(6) })
+                    },
+                    LinearLayout.LayoutParams(0, wrap, 1f).apply { leftMargin = dp(16) },
+                )
             }
         }
 
@@ -460,6 +473,8 @@ internal object TransferDialog {
             addView(elapsedTile)
             addView(startedTile)
         }
+        // Beside the ring the grid is narrower than its own limit for four across, so it stands two by two.
+        if (!narrow) hero.addView(tiles, LinearLayout.LayoutParams(0, wrap, 1.45f).apply { leftMargin = dp(16) })
 
         // The route: where from, which way, where to. Without a route it is the plain note line.
         val note = TextView(context).apply {
@@ -500,8 +515,10 @@ internal object TransferDialog {
                 text = file
                 setTextColor(dim)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                maxLines = 3
-                ellipsize = TextUtils.TruncateAt.END
+                // One line, cut in the middle: the beginning and the extension say which file it is,
+                // and a card of one line leaves room for more of them (白い熊, 2026-12-19).
+                isSingleLine = true
+                ellipsize = TextUtils.TruncateAt.MIDDLE
             }
             val amountOfFile = TextView(context).apply {
                 setTextColor(dim)
@@ -539,21 +556,28 @@ internal object TransferDialog {
             orientation = LinearLayout.VERTICAL
             rows.forEachIndexed { i, row -> addView(row.view, LinearLayout.LayoutParams(match, wrap).apply { if (i > 0) topMargin = dp(8) }) }
         }
-        // Everything between the title and the pills scrolls as one, so that the panel is usable on
-        // every screen: the unfolded one shows it all, the folded one turned on its side scrolls.
+        // The ring, the figures and the route stand still and only the files scroll under them
+        // (白い熊, 2026-12-19: with seven files the card in flight scrolled the whole information
+        // away). Only where the screen is too low for that — the folded one turned on its side —
+        // does everything between the title and the pills scroll as one; see the panel's arrange().
+        val info = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(hero, LinearLayout.LayoutParams(match, wrap))
+            if (narrow) addView(tiles, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
+            addView(routeBox, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
+        }
+        val scrolled = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            if (cards != null) addView(cards, LinearLayout.LayoutParams(match, wrap))
+        }
         val body = ScrollView(context).apply {
             isScrollbarFadingEnabled = false
             isVerticalFadingEdgeEnabled = true
             setFadingEdgeLength(dp(16))
-            addView(LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(hero, LinearLayout.LayoutParams(match, wrap))
-                addView(tiles, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
-                addView(routeBox, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
-                if (cards != null) addView(cards, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
-            })
+            addView(scrolled)
             setOnScrollChangeListener { _, _, scrollY, _, _ ->
-                headPercent.visibility = if (scrollY > hero.top + ring.bottom - dp(24)) View.VISIBLE else View.INVISIBLE
+                val gone = info.parent === scrolled && scrollY > hero.top + ring.bottom - dp(24)
+                headPercent.visibility = if (gone) View.VISIBLE else View.INVISIBLE
             }
         }
         val params = WindowManager.LayoutParams(
@@ -589,9 +613,34 @@ internal object TransferDialog {
             override fun onConfigurationChanged(newConfig: Configuration?) {
                 super.onConfigurationChanged(newConfig)
                 val w = widthFor(context)
-                if (w == params.width) return
-                params.width = w
-                if (isAttachedToWindow) runCatching { wm.updateViewLayout(this, params) }
+                if (w != params.width) {
+                    params.width = w
+                    if (isAttachedToWindow) runCatching { wm.updateViewLayout(this, params) }
+                }
+                arrange()
+            }
+
+            /**
+             * Puts the information above the list, standing still, when the screen has the height
+             * for it and for two cards under it; into the scrolling body otherwise.
+             */
+            fun arrange() {
+                if (body.parent !== this) return // the finished panel no longer holds them
+                val width = MeasureSpec.makeMeasureSpec(maxOf(widthFor(context) - dp(40), 0), MeasureSpec.EXACTLY)
+                info.measure(width, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+                val free = resources.displayMetrics.heightPixels - dp(120) - dp(210) - info.measuredHeight
+                val still = free >= if (cards == null) 0 else dp(170)
+                val home: LinearLayout = if (still) this else scrolled
+                if (info.parent !== home) {
+                    (info.parent as? ViewGroup)?.removeView(info)
+                    if (still) addView(info, indexOfChild(body), LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+                    else scrolled.addView(info, 0, LinearLayout.LayoutParams(match, wrap))
+                    (cards?.layoutParams as? LinearLayout.LayoutParams)?.topMargin = if (still) 0 else dp(12)
+                    (body.layoutParams as? LinearLayout.LayoutParams)?.topMargin = if (!still) dp(8) else if (cards == null) 0 else dp(12)
+                    headPercent.visibility = View.INVISIBLE
+                    body.scrollTo(0, 0)
+                }
+                info.requestLayout()
             }
 
             override fun onMeasure(widthSpec: Int, heightSpec: Int) {
@@ -626,6 +675,7 @@ internal object TransferDialog {
             // The weight lets the body give way when the panel has reached its greatest height; while
             // everything fits, it is as high as its content and the panel ends under it.
             addView(body, LinearLayout.LayoutParams(match, wrap, 1f).apply { topMargin = dp(8) })
+            arrange()
             // Going on is what one wants of a running transfer, so this is the main action.
             val goOn = pill(tr("Continue in the background"), main = true) { toBackground(app, key) }
             val cancel = if (onCancel == null) null else pill(tr("Cancel"), main = false) { button ->
@@ -688,7 +738,7 @@ internal object TransferDialog {
         if (total != null && total > 0) dialog.total = total
         if (name != null) {
             dialog.ui.name.text = name
-            dialog.ui.name.visibility = View.VISIBLE
+            dialog.ui.name.visibility = if (dialog.rows.size > 1) View.GONE else View.VISIBLE
         }
         if (route != null) dialog.route = route(route)
         if (note != null) dialog.ui.note.text = note
@@ -854,18 +904,26 @@ internal object TransferDialog {
             }
         }
         dialog.filesDone = through
-        // Between two files none is in flight for a moment: the view then stays where it is. The card
-        // in flight is brought into view by the least scrolling that shows it whole, so that the ring
-        // stays in sight for as long as the screen allows.
-        if (active >= 0 && active != dialog.active) {
-            dialog.active = active
-            val view = dialog.rows[active].view
+        // The card to keep in sight is the first one not through yet — in flight, or next in line:
+        // small files are through between two reports and are never seen in flight. Where only the
+        // files scroll, that card goes to the top of the list, so that the finished ones leave
+        // upwards and the ones to come show under it (白い熊, 2026-12-19). Where the whole body
+        // scrolls, it is brought into view by the least scrolling that shows it whole, so that the
+        // ring stays in sight for as long as the screen allows.
+        val focus = dialog.rows.indices.firstOrNull { dialog.rows[it].state == FLYING }
+            ?: dialog.rows.indices.firstOrNull { dialog.rows[it].state == WAITING } ?: -1
+        if (focus >= 0 && focus != dialog.active) {
+            dialog.active = focus
+            val view = dialog.rows[focus].view
             val body = dialog.ui.body
             val cards = dialog.ui.cards
             if (cards != null) body.post {
+                val alone = (cards.parent as? ViewGroup)?.childCount == 1
+                val top = cards.top + view.top
                 val bottom = cards.top + view.bottom + (8 * density).toInt()
-                if (bottom > body.scrollY + body.height) body.smoothScrollTo(0, bottom - body.height)
-                else if (cards.top + view.top < body.scrollY) body.smoothScrollTo(0, cards.top + view.top)
+                if (alone) body.smoothScrollTo(0, top)
+                else if (bottom > body.scrollY + body.height) body.smoothScrollTo(0, bottom - body.height)
+                else if (top < body.scrollY) body.smoothScrollTo(0, top)
             }
         }
     }
