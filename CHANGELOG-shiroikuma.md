@@ -5,6 +5,25 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.1.2+003 — 2026-12-19
+
+### 白い熊 自由作業盤
+
+- **“PC へ送る”: the figures stand still and only the files scroll.** With seven files the card in
+  flight used to scroll the ring, the amount, the speed graph, the four tiles and the route line
+  out of sight. They now stay above the list (1.1.2+002). Only where the screen is too low for the
+  information and two cards — the folded screen turned on its side — does everything scroll as one.
+- **The list follows the transfer.** It moves to the first file that is not through yet, so the
+  finished ones leave upwards and the ones to come show under it. Before, it moved only to a file
+  it had seen in flight, and small files are through between two progress reports.
+- **The unfolded screen holds four cards where one fitted.** The ring stands at the left, the
+  amount and the graph beside it, the tiles two by two at the right, instead of everything stacked
+  under a ring in the middle.
+- The line with the number of files under the title is gone when several files are sent — the
+  figure beside the ring says the same. A single file still shows its name there.
+- A file name in a card takes one line and is cut in the middle, so the beginning and the
+  extension stay readable.
+
 ## 1.1.2+001 — 2026-12-17
 
 ### 白い熊 自由作業盤
