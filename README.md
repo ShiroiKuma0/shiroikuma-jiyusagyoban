@@ -7,7 +7,7 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.1.2+003`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.2.0+000`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
 [![version](https://img.shields.io/badge/version-1.1.1-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
@@ -59,6 +59,9 @@ At the top of the Run Log: a search with the count “found / total”, a **shar
 A task's dialog left behind the launcher posts a notification that brings it back, and running the task again brings it forward — no more waiting task with no way back to it.
 
 ---
+
+### 🛒 A dialog you act in
+A formatted dialog can carry **action icons and pills**: `{act:edit|accent|rename:Novo}` is a pencil in an outlined circle, and a tap hands `rename:Novo` back to the task, which acts and shows the dialog again. With boxes in a colour of their own, badges and a right-aligned icon row, a task builds a real management screen out of one text — the shop dialog of the GNU Emacs project lists every shop as a card in its colour, with its Wi-Fi networks as removable pills, its count of items to buy, and icons to rename it, record its networks, pick its colour or delete it. A form field of several pills (`multi`) takes more than one choice at once.
 
 ### 🔍 「文字認識」 — share a screenshot, get its text
 

@@ -5,6 +5,35 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.2.0+000 — 2026-12-21
+
+### 白い熊 自由作業盤
+
+- **A dialog a task can act in.** In a formatted `dialog.text`, `{act:ICON|COLOUR|VALUE}` draws an
+  icon in an outlined circle and `{act:ICON|COLOUR|VALUE|LABEL}` an outlined pill with a label. A
+  tap closes the dialog and puts VALUE into the variable named by the new argument `action_var`;
+  the task does what was tapped and shows the text again. `store` then reads “action”. Without
+  `action_var` the icons are inert. Icons and pills are never filled, as everywhere in the app.
+- **Coloured boxes.** `::: {color:COLOUR} title` draws the box's frame and its title in that
+  colour, the title one size larger — a card with a name. A box title may now carry a badge.
+- **A line at the right end.** `{end}` at the start of a line of a formatted text puts the line at
+  the right — the place for a row of action icons.
+- **Eleven more icons** for formatted texts and action icons: `edit`, `wifi`, `wifi_off`, `list`,
+  `close`, `palette`, `place`, `refresh`, `expand`, `collapse`, `cart`.
+- A bullet that carries an action icon stands at the icon's mid-height.
+- **`dialog.form`: a field of several pills** (1.1.2+004). The field type `multi` shows its
+  options as pills of which any number can be on; the value is the chosen ones joined by
+  `separator` (a comma unless given), in the options' order. Options come as for `choice`, from a
+  list or from an array.
+- Japanese and Czech for the new texts of the action editor.
+- `docs/project-guides-format.md` describes the new markup; a screenshot preview renders a dialog
+  built with it.
+
+Built on these, in the workspace: the project GNU Emacs — Org capture and lists in 白い熊 GNU Emacs
+from a task, a quick capture that names several shops at once, shops recognised by their Wi-Fi
+with a notification and an edge light on arrival, and 「店 ⇨ 管理」, the shop dialog with its
+action icons.
+
 ## 1.1.2+003 — 2026-12-19
 
 ### 白い熊 自由作業盤
