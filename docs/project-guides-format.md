@@ -68,8 +68,18 @@ plain line = body text
 ::: Box title
 lines inside a rounded box (no nesting)
 :::
+::: {color:COLOUR} Box title      the same box with its frame and (larger) title in COLOUR
+{badge:TEXT|#fill|#ink|#border}   a badge inside a line
+{act:ICON|COLOUR|VALUE}           an action icon in an outlined circle, inside a line
+{act:ICON|COLOUR|VALUE|LABEL}     the same as an outlined pill with a label (ICON may be left out)
+{end}…                            at the start of a line: the line stands at the right end
 ---                               a rule; closes the outline
 ```
+
+An `{act:…}` is for a dialog that a task shows and acts on, not for a guide: a tap closes the dialog and
+puts VALUE into the variable named by `action_var` of `dialog.text`; the task does what VALUE says and
+shows the text again (`flow.anchor` / `flow.goto`). In a text without `action_var` the icons are inert.
+GNU Emacs's 「店 ⇨ 管理」 is the model (`.scratch/emacs/shops.py`). VALUE and LABEL must not hold `|` or `}`.
 
 Indentation follows the headings by itself; do not indent with spaces except the two-space “one step
 further”. Inside back quotes nothing is read as markup. Outside back quotes a lone `*` or `_` pair may
@@ -79,7 +89,8 @@ Number the steps of a procedure inside its section as `**1.**`, `**2.**`, `**2.1
 
 Icons (NAME): power, reboot, screen, warning, delete, lock, question, info, tunnel, key, root, phone,
 signal, sessions, state, apps, master, sim, groups, settings, test, call, add, run, update, workspace,
-network, computer, language.
+network, computer, language, edit, wifi, wifi_off, list, close, palette, place, refresh, expand,
+collapse, cart.
 
 Colours (COLOUR): base, controls, words, frame, reach, flash, section_warning, connect (green),
 message (blue), share (orange), block (rose), view (accent), warning, delete (red).

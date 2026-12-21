@@ -58,6 +58,18 @@ import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.VpnLock
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PowerSettingsNew
@@ -255,6 +267,7 @@ class DialogActivity : ComponentActivity() {
                         size = dialogSizeOf(intent.getStringExtra(EXTRA_SIZE).orEmpty()),
                         textScale = intent.getFloatExtra(EXTRA_TEXT_SCALE, 1f).coerceIn(0.5f, 3f),
                         onOpenSettings = { req -> openSettingsFor(req) },
+                        onAct = { settle(DialogOutcome.Confirmed(it, ACT_INDEX)) },
                         onConfirm = { settle(DialogOutcome.Confirmed("true")) },
                         onCancel = { settle(DialogOutcome.Cancelled) })
                 }
@@ -422,6 +435,8 @@ class DialogActivity : ComponentActivity() {
         const val EXTRA_SETTINGS_REQS = "settings_reqs"     // CapabilityRequirement names → deep-link pills
         const val EXTRA_SETTINGS_LABELS = "settings_labels" // parallel labels for the pills
         const val EXTRA_MARKUP = "markup" // TEXT: read the body as the lightweight markup below
+        /** The index a text dialog's outcome carries when an `{act:…}` icon closed it; its value is the act's. */
+        const val ACT_INDEX = 1
         const val EXTRA_LINKS = "links"   // TEXT with markup: the project whose task names, written 「name」, run on a tap
         const val EXTRA_SIZE = "size"     // TEXT: "normal" (default) / "large" / "full"
         const val EXTRA_TEXT_SCALE = "text_scale" // TEXT: font multiplier, 1 = the theme's own sizes
@@ -659,6 +674,8 @@ internal fun TextDialog(
     iconInTitle: Boolean = false,
     /** With markup: the project whose task names, written 「name」, run on a tap. Blank = no links. */
     linksProject: String = "",
+    /** With markup: what a tap on an `{act:…}` icon does with the act's value. Null = the icons are inert. */
+    onAct: ((String) -> Unit)? = null,
     onOpenSettings: (String) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
@@ -746,7 +763,7 @@ internal fun TextDialog(
                     }
                     .verticalScroll(scroll),
             ) {
-                if (text.isNotBlank()) {
+                if (text.isNotBlank()) androidx.compose.runtime.CompositionLocalProvider(LocalMarkupActs provides onAct) {
                     if (markup && linksProject.isNotBlank()) {
                         val context = LocalContext.current
                         val names by androidx.compose.runtime.produceState(emptySet<String>(), linksProject) {
@@ -836,6 +853,18 @@ internal fun dialogIconOf(name: String): ImageVector? = when (name.trim().lowerc
     "network", "vpn" -> Icons.Filled.VpnLock
     "computer", "pc" -> Icons.Filled.Computer
     "language" -> Icons.Filled.Language
+    // What an action icon in a formatted text does (`{act:…}`, 白い熊, 2026-12-21).
+    "edit", "rename" -> Icons.Filled.Edit
+    "wifi" -> Icons.Filled.Wifi
+    "wifi_off" -> Icons.Filled.WifiOff
+    "list" -> Icons.AutoMirrored.Filled.List
+    "close", "remove" -> Icons.Filled.Close
+    "palette", "colour", "color" -> Icons.Filled.Palette
+    "place", "here" -> Icons.Filled.Place
+    "refresh" -> Icons.Filled.Refresh
+    "expand", "open" -> Icons.Filled.ExpandMore
+    "collapse" -> Icons.Filled.ExpandLess
+    "cart", "shop" -> Icons.Filled.ShoppingCart
     else -> null
 }
 
@@ -899,6 +928,13 @@ private fun DialogSize.surfaceModifier(): Modifier = when (this) {
  *   `::: text` … `:::`   a rounded box titled `text` around the lines between (one level, no nesting)
  *   inline: `**bold**`, `__underline__`, `*italic*`, and a back-quoted span, which is literal
  *   `{badge:TEXT|#fill|#ink|#border}` a badge drawn in full colour, as a form's badge preview
+ *   `{act:ICON|COLOUR|VALUE}` an action icon in an outlined circle, and `{act:ICON|COLOUR|VALUE|LABEL}`
+ *                         an outlined pill with the icon (which may be left out) and LABEL (白い熊,
+ *                         2026-12-21 — a list whose rows carry their own edit / delete icons). A tap
+ *                         closes the dialog and hands VALUE to the task (`action_var` of `dialog.text`),
+ *                         which acts on it and shows the text again. ICON and COLOUR as for a heading.
+ *   `{end}`    at the start of a line: what follows stands at the line's right end (a row of icons)
+ *   `::: {color:COLOUR} text` a box whose frame and title take COLOUR
  *   `## {icon:NAME|COLOUR} text` a section whose heading carries an icon at its left (白い熊, 2026-11-29:
  *                         a guide's chapters as the UI page's sections) — NAME as for the dialog's own
  *                         icon, COLOUR a role word (`base`, `controls`, `words`, `frame`, `reach`,
@@ -1032,6 +1068,9 @@ private val INLINE_MARKUP_RE = Regex("""`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|\*(.+?
 internal class MarkupLinks(val names: Set<String>, val color: androidx.compose.ui.graphics.Color, val onTap: (String) -> Unit)
 
 internal val LocalMarkupLinks = androidx.compose.runtime.staticCompositionLocalOf<MarkupLinks?> { null }
+
+/** What a tap on an `{act:…}` icon of the text does with the act's value; null where nothing listens. */
+internal val LocalMarkupActs = androidx.compose.runtime.staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 private fun inlineSpans(text: String, links: MarkupLinks? = null): AnnotatedString {
     if ('*' !in text && '_' !in text && '`' !in text && (links == null || '「' !in text)) return AnnotatedString(text)
@@ -1359,23 +1398,31 @@ private fun MarkupRun(run: List<MarkupBlock>, depth: Int, scale: Float) {
 private fun MarkupBox(box: MarkupBlock.Boxed, depth: Int, scale: Float) {
     val step = indentStep(scale)
     val shape = RoundedCornerShape(16.dp)
+    val tinted = BOX_COLOUR_RE.find(box.title)
+    val accent = tinted?.let { dialogIconColor(it.groupValues[1], false) }
+    val title = tinted?.groupValues?.get(2) ?: box.title
     Column(
         Modifier
             .fillMaxWidth()
             .padding(start = step * (depth - 2).coerceAtLeast(0), top = 4.dp, bottom = 6.dp)
-            .border(1.5.dp, role(UiRole.DIALOG_FRAME), shape)
+            .border(1.5.dp, accent ?: role(UiRole.DIALOG_FRAME), shape)
             .padding(horizontal = 12.dp * scale, vertical = 8.dp * scale),
     ) {
-        Text(
-            inlineSpans(box.title),
-            style = MaterialTheme.typography.titleSmall.scaledBy(scale),
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 4.dp),
+        // The title is a line like any other, so it may carry badges and action icons.
+        MarkupText(
+            title,
+            // A coloured box is a card with a name, so its title is one size larger.
+            (if (accent != null) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall).scaledBy(scale)
+                .copy(fontWeight = FontWeight.Bold, color = accent ?: MaterialTheme.colorScheme.primary),
+            scale,
+            Modifier.fillMaxWidth().padding(bottom = 4.dp),
         )
         Column(Modifier.fillMaxWidth().padding(start = step)) { MarkupLines(box.lines, scale) }
     }
 }
+
+// `{color:COLOUR}` at the start of a box title. The closing brace is escaped, as Android's regex wants.
+private val BOX_COLOUR_RE = Regex("""^\{color:([^\}]*)\}\s*(.*)$""")
 
 @Composable
 private fun MarkupLines(run: List<MarkupBlock>, scale: Float) {
@@ -1386,6 +1433,8 @@ private fun MarkupLines(run: List<MarkupBlock>, scale: Float) {
             MarkupBlock.Blank -> Spacer(Modifier.height(9.dp * scale))
             is MarkupBlock.Bullet -> Row(
                 Modifier.fillMaxWidth().padding(start = step * block.extraIndent, bottom = 3.dp),
+                // Beside an action icon, which is taller than the text, the bullet sits at mid-height.
+                verticalAlignment = if ("{act:" in block.text) Alignment.CenterVertically else Alignment.Top,
             ) {
                 Text("•  ", style = body, color = MaterialTheme.colorScheme.primary)
                 MarkupText(block.text, body, scale, Modifier)
@@ -1408,37 +1457,108 @@ private fun MarkupLines(run: List<MarkupBlock>, scale: Float) {
  */
 private val BADGE_MARKUP_RE = Regex("""\{badge:([^|\}]*)\|([^|\}]*)(?:\|([^|\}]*))?(?:\|([^|\}]*))?\}""")
 
-/** One line of text; with a badge in it, the pieces flow in a row and wrap together. */
+/** `{act:ICON|COLOUR|VALUE}` or `{act:ICON|COLOUR|VALUE|LABEL}`: an icon, or a pill, that hands VALUE to the task. */
+private val ACT_MARKUP_RE = Regex("""\{act:([^|\}]*)\|([^|\}]*)\|([^|\}]*)(?:\|([^\}]*))?\}""")
+private val INLINE_BLOCK_RE = Regex("""\{(?:badge|act):[^\}]*\}""")
+private const val END_MARK = "{end}"
+
+/**
+ * One line of text; with a badge or an action icon in it, the pieces flow in a row and wrap together.
+ * A line that starts with `{end}` stands at the right end.
+ */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun MarkupText(text: String, style: TextStyle, scale: Float, modifier: Modifier) {
+private fun MarkupText(raw: String, style: TextStyle, scale: Float, modifier: Modifier) {
     val links = LocalMarkupLinks.current
-    if ("{badge:" !in text) {
-        Text(inlineSpans(text, links), style = style, modifier = modifier)
+    val atEnd = raw.startsWith(END_MARK)
+    val text = if (atEnd) raw.removePrefix(END_MARK).trimStart() else raw
+    if ("{badge:" !in text && "{act:" !in text) {
+        Text(
+            inlineSpans(text, links),
+            style = style,
+            modifier = modifier,
+            textAlign = if (atEnd) androidx.compose.ui.text.style.TextAlign.End else null,
+        )
         return
     }
+    val onAct = LocalMarkupActs.current
     androidx.compose.foundation.layout.FlowRow(
-        modifier,
+        if (atEnd) modifier.fillMaxWidth() else modifier,
+        horizontalArrangement = if (atEnd) Arrangement.End else Arrangement.Start,
         verticalArrangement = Arrangement.Center,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         var last = 0
-        for (m in BADGE_MARKUP_RE.findAll(text)) {
+        for (m in INLINE_BLOCK_RE.findAll(text)) {
+            val badge = BADGE_MARKUP_RE.matchEntire(m.value)
+            val act = if (badge == null) ACT_MARKUP_RE.matchEntire(m.value) else null
+            if (badge == null && act == null) continue      // not one of ours: stays text
             if (m.range.first > last) Text(inlineSpans(text.substring(last, m.range.first), links), style = style)
-            // A badge that names no fill of its own: the opaque mid-tone of a list's second line.
-            val fill = parseFormColor(m.groupValues[2]) ?: role(UiRole.BADGE_GROUND)
-            Badge(
-                text = m.groupValues[1].trim(),
-                fill = fill,
-                ink = parseFormColor(m.groupValues[3]) ?: androidx.compose.ui.graphics.Color.Black,
-                border = parseFormColor(m.groupValues[4]) ?: fill,
-                height = 26.dp * scale,
-                stroke = 1.75.dp * scale,
-                fontSize = (14 * scale).toInt(),
-            )
+            if (badge != null) {
+                // A badge that names no fill of its own: the opaque mid-tone of a list's second line.
+                val fill = parseFormColor(badge.groupValues[2]) ?: role(UiRole.BADGE_GROUND)
+                Badge(
+                    text = badge.groupValues[1].trim(),
+                    fill = fill,
+                    ink = parseFormColor(badge.groupValues[3]) ?: androidx.compose.ui.graphics.Color.Black,
+                    border = parseFormColor(badge.groupValues[4]) ?: fill,
+                    height = 26.dp * scale,
+                    stroke = 1.75.dp * scale,
+                    fontSize = (14 * scale).toInt(),
+                )
+            } else if (act != null) {
+                MarkupAct(
+                    icon = act.groupValues[1],
+                    colour = act.groupValues[2],
+                    value = act.groupValues[3].trim(),
+                    label = act.groupValues[4].trim(),
+                    style = style,
+                    scale = scale,
+                    onAct = onAct,
+                )
+            }
             last = m.range.last + 1
         }
         if (last < text.length) Text(inlineSpans(text.substring(last), links), style = style)
+    }
+}
+
+/**
+ * An action of a formatted text: an outlined circle around an icon, or an outlined pill with a label.
+ * Never filled, like every pill; the frame and the content take the act's colour.
+ */
+@Composable
+private fun MarkupAct(
+    icon: String,
+    colour: String,
+    value: String,
+    label: String,
+    style: TextStyle,
+    scale: Float,
+    onAct: ((String) -> Unit)?,
+) {
+    val color = dialogIconColor(colour, false)
+    val glyph = dialogIconOf(icon)
+    val shape = RoundedCornerShape(100.dp)
+    Row(
+        Modifier
+            .padding(horizontal = 3.dp * scale, vertical = 3.dp * scale)
+            .heightIn(min = 40.dp * scale)
+            .widthIn(min = 40.dp * scale)
+            .clip(shape)
+            .border(1.25.dp * scale, color, shape)
+            .then(if (onAct != null) Modifier.clickable { onAct(value) } else Modifier)
+            .padding(horizontal = (if (label.isEmpty()) 8.dp else 14.dp) * scale, vertical = 6.dp * scale),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (glyph != null) {
+            Icon(glyph, contentDescription = label.ifEmpty { icon }, tint = color, modifier = Modifier.size(22.dp * scale))
+        }
+        if (label.isNotEmpty()) {
+            if (glyph != null) Spacer(Modifier.width(6.dp * scale))
+            Text(label, style = style.copy(color = color, fontWeight = FontWeight.Normal))
+        }
     }
 }
 

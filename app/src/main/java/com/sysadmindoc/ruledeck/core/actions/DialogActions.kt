@@ -279,6 +279,10 @@ class PickDirectoryAction : Action {
  * [com.opentasker.core.dialog.dialogIconOf]; `icon_color` is a role word or `#RRGGBB`), `danger`
  * lends the OK pill the Delete red, and `default_button` = `cancel` makes Cancel the heavy pill —
  * OK is then the thin one. Back, a tap outside and the timeout already mean Cancel.
+ *
+ * `action_var` names the variable that gets the value of an `{act:…}` icon of a formatted text when
+ * a tap on it closed the dialog, and is emptied otherwise — the task acts on it and shows the text
+ * again (白い熊, 2026-12-21: a list of shops with edit, Wi-Fi and delete on each row).
  */
 class TextDialogAction : Action {
     override val id = "dialog.text"
@@ -311,10 +315,14 @@ class TextDialogAction : Action {
                 args["default_button"]?.trim()?.lowercase() == "cancel",
             )
         }
+        // An `{act:…}` icon of the text closed the dialog: its value goes to `action_var`, and the
+        // dialog counts as neither OK nor Cancel for `store` — which then says "action".
+        val act = (outcome as? DialogOutcome.Confirmed)?.takeIf { it.index == DialogActivity.ACT_INDEX }?.value
+        args["action_var"]?.trim()?.removePrefix("%")?.takeIf { it.isNotEmpty() }?.let { ctx.variables.set(it, act.orEmpty()) }
         args["store"]?.trim()?.takeIf { it.isNotEmpty() }?.let { store ->
-            ctx.variables.set(store, if (outcome is DialogOutcome.Confirmed) "true" else "false")
+            ctx.variables.set(store, if (act != null) "action" else if (outcome is DialogOutcome.Confirmed) "true" else "false")
         }
-        ctx.logger("Text dialog: ${if (outcome is DialogOutcome.Confirmed) "OK" else "Cancel"}")
+        ctx.logger("Text dialog: ${if (act != null) "action" else if (outcome is DialogOutcome.Confirmed) "OK" else "Cancel"}")
         return ActionResult.Success
     }
 }
@@ -398,7 +406,9 @@ class FormDialogAction : Action {
                 val current = ctx.variables.get(name).orEmpty()
                 o.put("value", current.ifEmpty { f.optString("default") })
             }
-            if (f.optString("type") == "choice") {
+            // `multi` takes its options as `choice` does; it has no `none` — nothing on is its empty value.
+            val multi = f.optString("type") == "multi"
+            if (f.optString("type") == "choice" || multi) {
                 val opts = f.optString("options_array").takeIf { it.isNotBlank() }
                     ?.let { ctx.variables.getArrayItems(it.removePrefix("%")) }
                     ?: f.optJSONArray("options")?.let { a -> (0 until a.length()).map { a.optString(it) } }
@@ -407,7 +417,7 @@ class FormDialogAction : Action {
                     ?.let { ctx.variables.getArrayItems(it.removePrefix("%")) }
                     ?: f.optJSONArray("values")?.let { a -> (0 until a.length()).map { a.optString(it) } }
                     ?: opts
-                val none = f.optString("none").takeIf { it.isNotEmpty() }
+                val none = f.optString("none").takeIf { it.isNotEmpty() && !multi }
                 // A blank label would draw as an empty row — an untitled Jami one-to-one conversation
                 // has no title at all — so it shows as untitled plus the start of its value instead.
                 val named = opts.mapIndexed { i, label ->

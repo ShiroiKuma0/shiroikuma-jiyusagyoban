@@ -1103,6 +1103,7 @@ fun registerActionMetadata() {
                 ActionField("size", "Size", hint = "normal (default) / large / full — full nearly fills the screen and the body scrolls"),
                 ActionField("markup", "Formatted text", FieldType.CHECKBOX, hint = "read the body as markup: # title, ## section (underlined), ### / #### sub, - bullet, --- rule, ::: title … ::: box, **bold**, __underline__, *italic*; ## {icon:name|colour} gives a section an icon,, {index} alone on a line a row of chips that jump to the sections, and {fold} alone on a line makes the sections fold ({fold:name} also remembers which sections were left open, under that name)"),
                 ActionField("links", "Run tasks from the text", hint = "with formatted text: a project's name. Every task of that project written as 「task name」 in the body becomes a link that asks, then runs the task; the dialog stays open underneath. Blank = no links"),
+                ActionField("action_var", "Action variable", hint = "with formatted text: gets the value of an {act:icon|colour|value} or {act:icon|colour|value|label} that was tapped, and is emptied otherwise; such a tap closes the dialog. {end} at the start of a line puts it at the right end, and ::: {color:colour} title colours a box"),
                 ActionField("text_scale", "Font scale", hint = "1 = the theme's own size (default), 1.5 = half again as big. Clamped 0.5–3"),
                 ActionField("icon", "Icon", hint = "a large icon above the title: power / reboot / screen / warning / delete / lock / question / info / tunnel / key / root / phone / signal / sessions / state. Blank = none"),
                 ActionField("icon_in_title", "Icon beside the title", FieldType.CHECKBOX, hint = "the icon stands before the title, on its line, instead of large above it"),
@@ -3508,7 +3509,7 @@ fun registerActionMetadata() {
             fields = listOf(
                 ActionField("title", "Title", hint = "dialog title"),
                 ActionField("text", "Intro", FieldType.MULTILINE, hint = "optional line under the title"),
-                ActionField("fields", "Fields (JSON)", FieldType.MULTILINE, required = true, hint = "[{\"type\":\"text\",\"var\":\"MyName\",\"label\":\"Name\",\"info\":\"…\",\"default\":\"…\"}, {\"type\":\"choice\",\"var\":\"Mode\",\"options\":[\"a\",\"b\"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), color, badge (text/fill/ink/border = vars)"),
+                ActionField("fields", "Fields (JSON)", FieldType.MULTILINE, required = true, hint = "[{\"type\":\"text\",\"var\":\"MyName\",\"label\":\"Name\",\"info\":\"…\",\"default\":\"…\"}, {\"type\":\"choice\",\"var\":\"Mode\",\"options\":[\"a\",\"b\"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars)"),
                 ActionField("ok", "OK label", hint = "default OK"),
                 ActionField("skip", "Skip label", hint = "optional middle button: close without saving, %<prefix>_button = skip"),
                 ActionField("cancel", "Cancel label", hint = "default Cancel"),

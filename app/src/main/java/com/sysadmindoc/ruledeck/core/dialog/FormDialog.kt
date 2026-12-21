@@ -64,7 +64,8 @@ import org.json.JSONObject
 /**
  * One field of a `dialog.form`, already resolved by the action: options read, current value filled in.
  *
- * Types: `section` (a heading), `note` (a line of explanation), `text`, `choice`, `color` and `badge`
+ * Types: `section` (a heading), `note` (a line of explanation), `text`, `choice`, `multi` (pills of
+ * which several may be on at once — 白い熊, 2026-12-21: the shops of a 買って item), `color` and `badge`
  * — the last a live preview of a badge drawn from four other fields ([refs]: text, fill, ink, border),
  * so a colour is chosen while looking at what it will produce.
  */
@@ -79,6 +80,8 @@ data class FormField(
     val initial: String,
     val maxLength: Int,
     val refs: Map<String, String>,
+    /** `multi` only: what joins the chosen values in the variable. */
+    val separator: String = ",",
 ) {
     companion object {
         fun listFromJson(json: String): List<FormField> {
@@ -97,6 +100,7 @@ data class FormField(
             initial = o.optString("value"),
             maxLength = o.optInt("max", 0),
             refs = listOf("text", "fill", "ink", "border").associateWith { o.optString(it) },
+            separator = o.optString("separator").ifEmpty { "," },
         )
 
         private fun JSONArray?.strings(): List<String> =
@@ -181,6 +185,9 @@ fun FormDialog(
                             "badge" -> FormBlock(f, onInfo = { info = f }) { BadgePreview(f, values) }
                             "choice" -> FormBlock(f, onInfo = { info = f }) {
                                 ChoiceField(f, values[f.key].orEmpty()) { values[f.key] = it }
+                            }
+                            "multi" -> FormBlock(f, onInfo = { info = f }) {
+                                MultiField(f, values[f.key].orEmpty()) { values[f.key] = it }
                             }
                             "color" -> FormBlock(f, onInfo = { info = f }) {
                                 ColorField(values[f.key].orEmpty()) { values[f.key] = it }
@@ -270,6 +277,44 @@ private fun InfoMark(onClick: () -> Unit) {
         tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).padding(6.dp).size(22.dp),
     )
+}
+
+/**
+ * Pills of which any number may be on at once. The variable holds the values of those that are on,
+ * joined by the field's separator in the order of the options — none on is the empty value. Always
+ * pills, wrapping: a list too long for pills is a `dialog.pickmulti`, not a field of a form.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun MultiField(f: FormField, value: String, onChange: (String) -> Unit) {
+    val values = f.values.takeIf { it.size == f.options.size } ?: f.options
+    val chosen = value.split(f.separator).map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        f.options.forEachIndexed { i, label ->
+            val on = values[i] in chosen
+            Box(
+                Modifier
+                    .heightIn(min = 40.dp)
+                    .widthIn(min = 44.dp)
+                    .clip(RoundedCornerShape(100.dp))
+                    .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
+                    .border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(100.dp))
+                    .clickable {
+                        val next = if (on) chosen - values[i] else chosen + values[i]
+                        onChange(values.filter { it in next }.joinToString(f.separator))
+                    }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
 }
 
 /** Pills for a few short options; a drop-down for anything longer, such as a list of conversations. */

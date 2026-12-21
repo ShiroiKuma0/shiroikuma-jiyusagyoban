@@ -814,8 +814,8 @@
 : タイトルの下に表示する1行（任意）
 = Fields (JSON)
 : 入力欄（JSON）
-= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), color, badge (text/fill/ink/border = vars)
-: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — 種類は section、note、text、choice（options/values または options_array/values_array、none）、color、badge（text/fill/ink/border = 変数）
+= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars)
+: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — 種類は section、note、text、choice（options/values または options_array/values_array、none）、multi（choice と同じだが、丸ボタンをいくつも選べる。変数には、選んだ値を separator でつないだものが入る。既定はカンマ）、color、badge（text/fill/ink/border = 変数）
 = Skip label
 : スキップのラベル
 = optional middle button: close without saving, %<prefix>_button = skip
@@ -1280,3 +1280,7 @@
 : 失敗したファイル
 = comma-separated, in the order of Files: 1 = this file failed, 0 = it did not. A failed file is marked in red and counted at the end
 : コンマ区切りで、「ファイル」と同じ順に：1 = そのファイルは失敗、0 = 失敗していない。失敗したファイルは赤で示され、終わりに数えられます
+= Action variable
+: アクションの変数
+= with formatted text: gets the value of an {act:icon|colour|value} or {act:icon|colour|value|label} that was tapped, and is emptied otherwise; such a tap closes the dialog. {end} at the start of a line puts it at the right end, and ::: {color:colour} title colours a box
+: 書式付きテキストで使う。タップされた {act:icon|colour|value} または {act:icon|colour|value|label} の値が入り、それ以外では空になる。タップするとダイアログは閉じる。行頭の {end} はその行を右端に寄せ、::: {color:colour} title は枠に色を付ける

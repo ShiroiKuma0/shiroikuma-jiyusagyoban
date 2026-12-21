@@ -814,8 +814,8 @@
 : volitelný řádek pod názvem
 = Fields (JSON)
 : Pole (JSON)
-= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), color, badge (text/fill/ink/border = vars)
-: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — typy section, note, text, choice (options/values nebo options_array/values_array, none), color, badge (text/fill/ink/border = proměnné)
+= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars)
+: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — typy section, note, text, choice (options/values nebo options_array/values_array, none), multi (jako choice, ale zapnutých tlačítek může být více; do proměnné se uloží jejich hodnoty spojené oddělovačem separator, výchozí je čárka), color, badge (text/fill/ink/border = proměnné)
 = Skip label
 : Popisek přeskočení
 = optional middle button: close without saving, %<prefix>_button = skip
@@ -1280,3 +1280,7 @@
 : Soubory, které selhaly
 = comma-separated, in the order of Files: 1 = this file failed, 0 = it did not. A failed file is marked in red and counted at the end
 : oddělené čárkou, v pořadí Souborů: 1 = tento soubor selhal, 0 = neselhal. Soubor, který selhal, je označen červeně a na konci započítán
+= Action variable
+: Proměnná akce
+= with formatted text: gets the value of an {act:icon|colour|value} or {act:icon|colour|value|label} that was tapped, and is emptied otherwise; such a tap closes the dialog. {end} at the start of a line puts it at the right end, and ::: {color:colour} title colours a box
+: u formátovaného textu: dostane hodnotu {act:icon|colour|value} nebo {act:icon|colour|value|label}, na které se klepne, jinak se vyprázdní; klepnutím se dialog zavře. {end} na začátku řádku jej zarovná vpravo a ::: {color:colour} title obarví rámeček
