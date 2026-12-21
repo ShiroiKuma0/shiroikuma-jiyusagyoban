@@ -5,6 +5,54 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.3.0+005 — 2026-12-21
+
+### 白い熊 自由作業盤
+
+- **A notification history.** Every arriving notification is recorded — the app, its channel, the
+  title, the text and the time — so that one can see what just sounded. Permanent notifications,
+  the app's own, group summaries and mere progress updates are left out; a notification of an app
+  marked protected is kept without its text. A notification that was allowed to sound or vibrate
+  carries 鳴: the verdict of the system's own rules (importance, channel, alert-once, group alert
+  behaviour, do not disturb, the ringer mode), not a measurement of the speaker. Room 41 → 42,
+  table `notification_history`.
+- **The window** (`NotificationHistoryActivity`, also the action
+  `shiroikuma.jiyusagyoban.action.NOTIFICATION_HISTORY`): the arrivals newest first as cards in
+  their app's colour — the colour 通知明滅 holds for the app, else the main hue of its icon — with
+  the icon, the app, 鳴, the time, the title, the text and where the notification is now (in the
+  panel, opened, dismissed). Day headings, a dashed line under what arrived since the last look,
+  filter pills with counts (all, sounded, each app), a search field. A tap does what a tap on the
+  notification did; a long press dismisses it from the panel, hides its app or its channel from
+  the history, opens the app's notification settings or deletes the entry. An empty history shows
+  the Ensō.
+- **The notifications monitor.** A permanent, silent notification with a layout of its own: the
+  Ensō, and one row per arrival — the app's icon, the time, the app's name in its colour, the text
+  and 鳴. Folded it shows the latest arrival, unfolded the last five. It is rewritten only when
+  what it shows has changed.
+- **A count for a launcher.** The read-only provider `shiroikuma.jiyusagyoban.notificationcount`
+  gives the number of arrivals since the window was last opened (`…/count`: the number, its kanji
+  form, the time) and a 768 × 768 picture for it (`…/icon`): the Ensō alone at zero, the kanji
+  number over the dimmed Ensō otherwise, 百 from 100 on. 白い熊 雷起動盤 14.4.0 shows it as an item
+  on the desktop. The number's font is chosen in the settings; no font ships with the app.
+  Contract: `docs/notification-history.md`, `docs/EXTERNAL_INTENTS.md`.
+- **The action `notify.history`** opens the window from a task.
+- **Settings** in a section “Notification history” of the UI settings: open the history, record
+  arriving notifications, the notifications monitor, the days kept (30), the font of the icon's
+  number with a font import of its own, the hidden apps and channels, delete the whole history.
+  The gear in the window opens that section.
+- **Backup.** The history and its settings are a category of the backup ZIP.
+- **The UI settings page: a pill and its heading carry one name**, and both follow the app's
+  language. All 37 sections were checked and renamed where the two differed (“Marks” and “Check
+  boxes and radio buttons” are now “Check boxes”; “Fonts” and “Typography” are now “App font”),
+  and Japanese names no longer stand in the English page. A test holds the rule.
+- The rows of the section “App font” say what each one changes.
+- Japanese and Czech for every new and reworded text.
+- Seven tests of the storage module, which still expected upstream's new file names and paths
+  where the fork keeps the stored ones, are corrected; the module's 53 tests pass.
+
+In the workspace: the task 「通知履歴」 in the project 通知明滅 opens the window, and the project's
+guide describes the history, the monitor and the icon on the desktop.
+
 ## 1.2.0+000 — 2026-12-21
 
 ### 白い熊 自由作業盤
