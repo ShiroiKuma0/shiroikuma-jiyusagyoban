@@ -198,3 +198,16 @@ adb shell am broadcast \
   --es topic ha \
   --es id "test-1"
 ```
+
+## Notification history (通知履歴)
+
+For 白い熊's launcher 雷起動盤. Read-only; a number and a picture, never a notification's text.
+
+- Open the window: activity action `shiroikuma.jiyusagyoban.action.NOTIFICATION_HISTORY`, package
+  `shiroikuma.jiyusagyoban`, no extras.
+- The count of new notifications: `query` on
+  `content://shiroikuma.jiyusagyoban.notificationcount/count` — columns `count`, `text`, `updated`.
+- The launcher icon for that count: `openFile` on
+  `content://shiroikuma.jiyusagyoban.notificationcount/icon` (`image/png`, mode `r`).
+
+Both addresses announce a change with `notifyChange`. The full contract: `docs/notification-history.md`.

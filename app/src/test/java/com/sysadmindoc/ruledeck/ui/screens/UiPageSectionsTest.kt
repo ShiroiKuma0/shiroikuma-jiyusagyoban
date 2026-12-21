@@ -51,4 +51,20 @@ class UiPageSectionsTest {
     fun anOrderThatNamesAppLanguageIsLeftAsDragged() {
         assertEquals(listOf("colors", LANGUAGE_SECTION, "exim"), sectionOrder("colors,language,exim").take(3).map { it.id })
     }
+
+    /** 白い熊, 2026-12-21: a chip and the heading it leads to carry the identical name — always. */
+    @Test
+    fun everyChipIsNamedExactlyAsItsHeading() {
+        PAGE_SECTIONS.forEach { assertEquals("section ${it.id}", it.title, it.chip) }
+    }
+
+    /** …and that name has its Japanese and its Czech. */
+    @Test
+    fun everySectionNameIsTranslated() {
+        listOf("ja", "cs").forEach { language ->
+            val table = com.sysadmindoc.ruledeck.i18n.Translations.table(language)
+            val missing = PAGE_SECTIONS.map { it.title }.filter { it !in table && "role|$it" !in table }
+            assertEquals(language, emptyList<String>(), missing)
+        }
+    }
 }

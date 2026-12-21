@@ -23,11 +23,11 @@
         "work": "2.12.0"
     },
     "capabilities": {
-        "registeredActions": 264,
+        "registeredActions": 265,
         "engineHandledActions": 13,
         "contextFamilies": 7,
         "bundleSchemaVersion": 5,
         "bundleSupportedSchemaVersions": "5..5",
-        "roomSchemaVersion": 41
+        "roomSchemaVersion": 42
     }
 }

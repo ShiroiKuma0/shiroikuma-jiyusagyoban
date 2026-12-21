@@ -765,6 +765,33 @@ object DatabaseMigrations {
         }
     }
 
+    /**
+     * `notification_history` — 通知履歴, one row per notification that arrived. A new table with its
+     * three indices, nothing else touched. The statements are Room's own from `42.json`.
+     */
+    val MIGRATION_41_42 = object : Migration(41, 42) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `notification_history` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`notifKey` TEXT NOT NULL, " +
+                    "`pkg` TEXT NOT NULL, " +
+                    "`appLabel` TEXT NOT NULL, " +
+                    "`channelId` TEXT NOT NULL, " +
+                    "`title` TEXT NOT NULL, " +
+                    "`text` TEXT NOT NULL, " +
+                    "`postedAt` INTEGER NOT NULL, " +
+                    "`sounded` INTEGER NOT NULL, " +
+                    "`protectedContent` INTEGER NOT NULL, " +
+                    "`state` TEXT NOT NULL, " +
+                    "`closedAt` INTEGER NOT NULL)",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_notification_history_postedAt` ON `notification_history` (`postedAt`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_notification_history_pkg` ON `notification_history` (`pkg`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_notification_history_notifKey` ON `notification_history` (`notifKey`)")
+        }
+    }
+
     fun getAllMigrations(): Array<Migration> {
         return arrayOf(
             MIGRATION_1_2,
@@ -807,6 +834,7 @@ object DatabaseMigrations {
             MIGRATION_38_39,
             MIGRATION_39_40,
             MIGRATION_40_41,
+            MIGRATION_41_42,
         )
     }
 }

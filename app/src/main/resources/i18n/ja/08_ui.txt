@@ -31,7 +31,7 @@
 : パネルのバー
 = Panels
 : パネル
-= Flash bubbles (通知明滅)
+= Flash bubbles (notification blink)
 : 明滅バブル（通知明滅）
 = Freeze bubbles
 : 凍結バブル
@@ -41,13 +41,13 @@
 : ショートカットの選択画面
 = Picker
 : 選択画面
-= 「文字認識」 OCR
+= Text recognition (OCR)
 : 「文字認識」OCR
 = Import review
 : インポートの確認
 = Import
 : インポート
-= 「健康」 charts
+= Health charts
 : 「健康」のグラフ
 = Maintenance
 : メンテナンス
@@ -79,7 +79,7 @@
 : ウィジェット
 = Progress
 : 進捗
-= 健康 chrome
+= Health chrome
 : 健康の画面
 = Screens
 : 画面
@@ -630,3 +630,13 @@
 : 許可されました。課題がTermuxで命令を実行できます。
 = Not granted — in the settings: Permissions → Additional permissions → “Run commands in Termux environment”
 : 許可されていません。設定で：権限 → その他の権限 →「Termux環境でコマンドを実行」
+
+# -- the UI page's sections: one name each, for the chip and the heading alike (白い熊, 2026-12-21)
+= Check boxes
+: チェックボックス
+= Flash bubbles
+: 明滅バブル
+= Shared screens
+: 共通の画面
+= Text recognition
+: 文字認識

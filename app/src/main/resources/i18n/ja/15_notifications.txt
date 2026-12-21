@@ -1,0 +1,98 @@
+# 通知履歴 — the notification history: core/notifications, ui/notifications, the action notify.history
+
+= Notification history · %1$s new
+: 通知履歴・新着 %1$s 件
+= Nothing has arrived yet
+: まだ何も届いていません
+= Protected notification
+: 保護された通知
+= The latest notifications that arrived, at the top of the panel. Never makes a sound.
+: 最近届いた通知を、通知パネルのいちばん上に表示します。音は鳴りません。
+= Sounded
+: 音あり
+= Nothing matches
+: 当てはまるものがありません
+= Show older
+: 以前のものを表示
+= Dismiss from the panel
+: 通知パネルから消す
+= Hide this app from the history
+: このアプリを履歴に記録しない
+= Hide this channel from the history
+: このチャンネルを履歴に記録しない
+= The app's notification settings
+: アプリの通知設定
+= Delete this entry
+: この項目を削除
+= in the panel
+: 通知パネルにあり
+= opened
+: 開いた
+= dismissed
+: 消した
+= Today
+: 今日
+= Yesterday
+: 昨日
+= ▲ new since you last looked · %1$s
+: ▲ 前回見たあとの新着・%1$s
+= Search…
+: 検索…
+= Record arriving notifications
+: 届いた通知を記録する
+= Permanent ones, this app's own and progress updates are never recorded.
+: 常駐の通知、このアプリ自身の通知、進行状況の更新は記録しません。
+= A permanent, silent notification with the latest arrivals, at the top of the panel.
+: 最近届いた通知を示す、音の鳴らない常駐の通知です。通知パネルのいちばん上に出ます。
+= Days kept
+: 保存する日数
+= Older entries are removed.
+: それより古い項目は削除します。
+= Hidden from the history
+: 履歴に記録しないもの
+= Delete the whole history
+: 履歴をすべて削除
+= Delete the whole history?
+: 履歴をすべて削除しますか？
+= Every recorded notification is removed. The notifications in the panel stay where they are.
+: 記録した通知をすべて削除します。通知パネルにある通知はそのまま残ります。
+= Notification History
+: 通知履歴
+= Open the notification history — the notifications that arrived, newest first, with app, text, time and whether each sounded
+: 通知履歴を開きます。届いた通知を新しい順に、アプリ、本文、時刻、音が鳴ったかどうかとともに示します
+= Opens the notification history: the notifications that arrived, newest first. Recording them needs notification-access (listener) permission.
+: 届いた通知の履歴「通知履歴」を開きます。記録するには通知へのアクセス（リスナー）の許可が必要です。
+= Notification history — recorded notifications · settings
+: 通知履歴 — 記録した通知・設定
+= App font
+: アプリのフォント
+= The typeface of the whole app: every screen, dialog and menu. The flash bubbles and the shortcut picker follow it unless they have a font of their own.
+: アプリ全体の書体です。すべての画面、ダイアログ、メニューに使われます。フラッシュの吹き出しとショートカットの選択画面も、独自のフォントを設定していなければこれに従います。
+= How heavy the app's text is drawn, everywhere.
+: アプリの文字の太さです。すべての場所に適用されます。
+= Makes all text of the app larger or smaller. 100% is the size of the system.
+: アプリのすべての文字を大きく、または小さくします。100% がシステムの大きさです。
+= Open the notification history
+: 通知履歴を開く
+= The history of the notifications that arrived: newest first, with app, text, time and whether each sounded.
+: 届いた通知の履歴です。新しい順に、アプリ、本文、時刻、音が鳴ったかどうかを示します。
+= Notifications monitor
+: 通知モニター
+= Notification history — notifications monitor
+: 通知履歴 — 通知モニター
+= Font of the icon's number
+: アイコンの数字のフォント
+= %1$s (chosen by itself)
+: %1$s（自動選択）
+= Only for the kanji number on the notification history's icon in the launcher. “Add font…” in this picker imports a file for the icon and leaves the app's font as it is. With “System default”, an imported font whose name contains “相撲” or “Sumo” is used if there is one.
+: ランチャーの通知履歴アイコンに出る漢数字だけに使います。この選択画面の「フォントを追加…」は、アイコン用にファイルを取り込み、アプリのフォントは変えません。「システムの既定」を選ぶと、名前に「相撲」または「Sumo」を含む取り込み済みのフォントがあれば、それを使います。
+= Tap to record this app again.
+: タップすると、このアプリをまた記録します。
+= Tap to record this channel again.
+: タップすると、このチャンネルをまた記録します。
+= Notification history
+: 通知履歴
+= Language islands
+: 言語島
+= Blink
+: 通知明滅

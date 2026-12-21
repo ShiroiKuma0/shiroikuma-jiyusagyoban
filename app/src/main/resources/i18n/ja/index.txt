@@ -11,6 +11,7 @@
 12_core.txt
 13_core.txt
 14_core.txt
+15_notifications.txt
 catalog_0.txt
 catalog_1.txt
 catalog_2.txt

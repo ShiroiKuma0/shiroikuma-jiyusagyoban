@@ -134,10 +134,10 @@
 : Widgety a oznámení
 = Progress panel
 : Panel průběhu
-= 「健康」 screens
-: Obrazovky 「健康」
-= 「言語島」 screens
-: Obrazovky 「言語島」
+= Health screens
+: Obrazovky Zdraví
+= Language islands screens
+: Obrazovky jazykových ostrovů
 = Screens — shared entries
 : Obrazovky — společné položky
 

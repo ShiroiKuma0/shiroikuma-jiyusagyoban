@@ -31,8 +31,8 @@
 : Lišty panelů
 = Panels
 : Panely
-= Flash bubbles (通知明滅)
-: Bubliny blikání (通知明滅)
+= Flash bubbles (notification blink)
+: Bubliny blikání (blikání oznámení)
 = Freeze bubbles
 : Bubliny zmrazení
 = Freeze
@@ -41,14 +41,14 @@
 : Výběr zástupců
 = Picker
 : Výběr
-= 「文字認識」 OCR
-: 「文字認識」 OCR
+= Text recognition (OCR)
+: Rozpoznávání textu (OCR)
 = Import review
 : Kontrola importu
 = Import
 : Importovat
-= 「健康」 charts
-: Grafy 「健康」
+= Health charts
+: Grafy Zdraví
 = Maintenance
 : Údržba
 = Reset
@@ -79,8 +79,8 @@
 : Widgety
 = Progress
 : Průběh
-= 健康 chrome
-: Rozhraní 健康
+= Health chrome
+: Rozhraní Zdraví
 = Screens
 : Obrazovky
 
@@ -630,3 +630,13 @@
 : Uděleno — úlohy teď mohou spouštět příkazy v Termuxu
 = Not granted — in the settings: Permissions → Additional permissions → “Run commands in Termux environment”
 : Neuděleno — v nastavení: Oprávnění → Další oprávnění → „Run commands in Termux environment“
+
+# -- the UI page's sections: one name each, for the chip and the heading alike (白い熊, 2026-12-21)
+= Check boxes
+: Zaškrtávací políčka
+= Flash bubbles
+: Bubliny blikání
+= Shared screens
+: Společné obrazovky
+= Text recognition
+: Rozpoznávání textu

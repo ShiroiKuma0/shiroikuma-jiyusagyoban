@@ -1607,6 +1607,16 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "notify.history",
+            name = "Notification History",
+            description = "Open the notification history — the notifications that arrived, newest first, with app, text, time and whether each sounded",
+            category = "Notification",
+            fields = emptyList(),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "gengoshima.stats",
             name = "言語島: statistics",
             description = "Open 言語島's statistics — the listening calendar, time of day, per-island progress, what is due",

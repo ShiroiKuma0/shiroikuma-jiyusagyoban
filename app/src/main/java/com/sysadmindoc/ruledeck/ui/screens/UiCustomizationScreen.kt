@@ -13,6 +13,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import android.net.Uri
+import com.sysadmindoc.ruledeck.core.notifications.NotificationHistory
+import com.sysadmindoc.ruledeck.core.notifications.NotificationIconRenderer
 import com.sysadmindoc.ruledeck.core.ocr.ModelSlot
 import com.sysadmindoc.ruledeck.core.ocr.OcrModels
 import com.sysadmindoc.ruledeck.core.ocr.ocrModelPath
@@ -46,6 +48,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.History
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -288,6 +291,9 @@ private fun ModelRow(slot: ModelSlot) {
 /** Focus key for [UiCustomizationScreen] — the 文字認識 detection rows. */
 const val FOCUS_OCR = "ocr"
 
+/** The section of 通知履歴, the notification history — its window's gear opens the page here. */
+const val FOCUS_NOTIFICATION_HISTORY = "notifhistory"
+
 private fun SectionRows.ocrSectionRows(prefs: ThemePrefs) {
     item {
                 SwitchRow(
@@ -417,6 +423,16 @@ fun UiCustomizationScreen(
     var showFontPicker by remember { mutableStateOf(false) }
     var showBubbleFontPicker by remember { mutableStateOf(false) }
     var showPickerFontPicker by remember { mutableStateOf(false) }
+
+    // 通知履歴: its settings live in their own preferences, so they are mirrored here.
+    var showIconFontPicker by remember { mutableStateOf(false) }
+    var nhRecording by remember { mutableStateOf(NotificationHistory.recording(context)) }
+    var nhMonitor by remember { mutableStateOf(NotificationHistory.monitor(context)) }
+    var nhDays by remember { mutableIntStateOf(NotificationHistory.retentionDays(context).coerceIn(1, 365)) }
+    var nhFont by remember { mutableStateOf(NotificationHistory.iconFont(context)) }
+    var nhHiddenApps by remember { mutableStateOf(NotificationHistory.hiddenApps(context).sorted()) }
+    var nhHiddenChannels by remember { mutableStateOf(NotificationHistory.hiddenChannels(context).sorted()) }
+    var nhConfirmPurge by remember { mutableStateOf(false) }
     var fontsRefresh by remember { mutableIntStateOf(0) }
 
     // Automation intent surface (StateExportReceiver): master switch + shared secret.
@@ -520,6 +536,20 @@ fun UiCustomizationScreen(
         if (uri != null) {
             SettingsBackup.setDirUri(context, uri)
             eximRefresh++
+        }
+    }
+
+    // A font for the 通知履歴 icon only: imported into the same store, and the app's font is left alone.
+    val iconFontImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val name = ThemeStore.importFont(uri)
+            if (name != null) {
+                nhFont = name
+                NotificationHistory.setIconFont(context, name)
+                fontsRefresh++
+            } else {
+                scope.launch { snackbarHostState.showSnackbar(tr("That file is not a usable .ttf or .otf font")) }
+            }
         }
     }
 
@@ -828,6 +858,7 @@ fun UiCustomizationScreen(
                 FontRow(
                     level = 1,
                     fileName = prefs.fontFileName,
+                    description = tr("The typeface of the whole app: every screen, dialog and menu. The flash bubbles and the shortcut picker follow it unless they have a font of their own."),
                     onClick = { showFontPicker = true },
                 )
             }
@@ -835,6 +866,7 @@ fun UiCustomizationScreen(
                 WeightRow(
                     level = 1,
                     weight = prefs.fontWeight,
+                    description = tr("How heavy the app's text is drawn, everywhere."),
                     onPick = { w -> ThemeStore.update { it.copy(fontWeight = w) } },
                 )
             }
@@ -842,6 +874,7 @@ fun UiCustomizationScreen(
                 SliderRow(
                     level = 1,
                     label = tr("Text size"),
+                    description = tr("Makes all text of the app larger or smaller. 100% is the size of the system."),
                     value = prefs.fontScalePct,
                     valueText = "${prefs.fontScalePct}%",
                     range = ThemePrefs.SCALE_MIN.toFloat()..ThemePrefs.SCALE_MAX.toFloat(),
@@ -1043,6 +1076,84 @@ fun UiCustomizationScreen(
                     value = prefs.monitorRowPadDp, valueText = "${prefs.monitorRowPadDp} dp",
                     range = 0f..ThemePrefs.MONITOR_PAD_MAX.toFloat(),
                     onChange = { v -> ThemeStore.update { it.copy(monitorRowPadDp = v) } },
+                )
+            }
+
+            }
+            FOCUS_NOTIFICATION_HISTORY -> {
+            item {
+                PillRow(
+                    level = 1, label = tr("Open the notification history"), opens = true, main = true,
+                    description = tr("The history of the notifications that arrived: newest first, with app, text, time and whether each sounded."),
+                    icon = Icons.Filled.History, iconRole = IconRole.VIEW,
+                    onClick = { context.startActivity(com.sysadmindoc.ruledeck.ui.notifications.NotificationHistoryActivity.intent(context)) },
+                )
+            }
+            item {
+                SwitchRow(
+                    level = 1, label = tr("Record arriving notifications"),
+                    description = tr("Permanent ones, this app's own and progress updates are never recorded."),
+                    checked = nhRecording,
+                    onCheckedChange = { v -> nhRecording = v; NotificationHistory.setRecording(context, v) },
+                )
+            }
+            item {
+                SwitchRow(
+                    level = 1, label = tr("Notifications monitor"),
+                    description = tr("A permanent, silent notification with the latest arrivals, at the top of the panel."),
+                    checked = nhMonitor,
+                    onCheckedChange = { v -> nhMonitor = v; NotificationHistory.setMonitor(context, v) },
+                )
+            }
+            item {
+                SliderRow(
+                    level = 1, label = tr("Days kept"),
+                    description = tr("Older entries are removed."),
+                    value = nhDays, valueText = tr("%1\$s days", nhDays),
+                    range = 1f..365f,
+                    onChange = { v -> nhDays = v; NotificationHistory.setRetentionDays(context, v) },
+                )
+            }
+            item {
+                val shown = nhFont.ifEmpty { NotificationIconRenderer.fontFile(context) }
+                FontRow(
+                    level = 1,
+                    fileName = shown,
+                    label = tr("Font of the icon's number"),
+                    valueText = if (nhFont.isEmpty() && shown.isNotEmpty()) tr("%1\$s (chosen by itself)", ThemeStore.displayNameFor(shown)) else ThemeStore.displayNameFor(shown),
+                    description = tr("Only for the kanji number on the notification history's icon in the launcher. “Add font…” in this picker imports a file for the icon and leaves the app's font as it is. With “System default”, an imported font whose name contains “相撲” or “Sumo” is used if there is one."),
+                    onClick = { showIconFontPicker = true },
+                )
+            }
+            if (nhHiddenApps.isNotEmpty() || nhHiddenChannels.isNotEmpty()) {
+                item { SubHeader(1, tr("Hidden from the history")) }
+                items(nhHiddenApps, key = { "nh-app-$it" }) { pkg ->
+                    PillRow(
+                        level = 2, label = pkg, description = tr("Tap to record this app again."),
+                        icon = Icons.Filled.Visibility, iconRole = IconRole.VIEW,
+                        onClick = {
+                            NotificationHistory.hideApp(context, pkg, false)
+                            nhHiddenApps = NotificationHistory.hiddenApps(context).sorted()
+                        },
+                    )
+                }
+                items(nhHiddenChannels, key = { "nh-channel-$it" }) { id ->
+                    PillRow(
+                        level = 2, label = id.replace("|", " · "), description = tr("Tap to record this channel again."),
+                        icon = Icons.Filled.Visibility, iconRole = IconRole.VIEW,
+                        onClick = {
+                            NotificationHistory.hideChannel(context, id.substringBefore('|'), id.substringAfter('|', ""), false)
+                            nhHiddenChannels = NotificationHistory.hiddenChannels(context).sorted()
+                        },
+                    )
+                }
+            }
+            item {
+                PillRow(
+                    level = 1, label = tr("Delete the whole history"), destructive = true,
+                    description = tr("Every recorded notification is removed. The notifications in the panel stay where they are."),
+                    icon = Icons.Filled.Delete, iconRole = IconRole.DELETE,
+                    onClick = { nhConfirmPurge = true },
                 )
             }
 
@@ -1609,6 +1720,7 @@ fun UiCustomizationScreen(
     // Sent here to adjust one section (the 文字認識 review window): open it and go to it.
     LaunchedEffect(focusSection) {
         if (focusSection == FOCUS_OCR) jumpTo("ocr")
+        if (focusSection == FOCUS_NOTIFICATION_HISTORY) jumpTo(FOCUS_NOTIFICATION_HISTORY)
     }
 
     Scaffold(
@@ -1791,6 +1903,41 @@ fun UiCustomizationScreen(
         )
     }
 
+    if (showIconFontPicker) {
+        val fonts = remember(fontsRefresh) { ThemeStore.availableFonts().filter { it.fileName != ThemeStore.MONOSPACE } }
+        FontPickerDialog(
+            current = nhFont,
+            fonts = fonts,
+            onDismiss = { showIconFontPicker = false },
+            onPick = { fileName ->
+                nhFont = fileName
+                NotificationHistory.setIconFont(context, fileName)
+                showIconFontPicker = false
+            },
+            onAddFont = { iconFontImportLauncher.launch(arrayOf("*/*")) },
+            onDelete = { fileName ->
+                ThemeStore.deleteFont(fileName)
+                if (nhFont == fileName) { nhFont = ""; NotificationHistory.setIconFont(context, "") }
+                fontsRefresh++
+            },
+        )
+    }
+
+    if (nhConfirmPurge) {
+        AlertDialog(
+            onDismissRequest = { nhConfirmPurge = false },
+            title = { Text(tr("Delete the whole history?")) },
+            text = { Text(tr("Every recorded notification is removed. The notifications in the panel stay where they are.")) },
+            confirmButton = {
+                OutlinedButton(colors = destructiveButtonColors(), onClick = {
+                    nhConfirmPurge = false
+                    NotificationHistory.scope.launch { NotificationHistory.dao()?.deleteAll(); NotificationHistory.refresh(context) }
+                }) { Text(tr("Delete")) }
+            },
+            dismissButton = { OutlinedButton(onClick = { nhConfirmPurge = false }) { Text(tr("Cancel")) } },
+        )
+    }
+
     if (showPickerFontPicker) {
         val fonts = remember(fontsRefresh) { ThemeStore.availableFonts() }
         FontPickerDialog(
@@ -1822,6 +1969,7 @@ fun UiCustomizationScreen(
 internal class PageSection(
     val id: String,
     val title: String,
+    /** The chip in the index. Always the same text as [title] — `UiPageSectionsTest` holds it to that. */
     val chip: String,
     val icon: ImageVector,
     /** One of the seven section-icon colours, by what kind of thing the section is. Heading and chip share it. */
@@ -1836,18 +1984,18 @@ private fun roleSection(group: RoleSection): PageSection {
         RoleSection.BUTTONS -> Triple("Buttons", Icons.Filled.TouchApp, UiRole.SECTION_CONTROLS)
         RoleSection.DIALOGS -> Triple("Dialogs", Icons.Filled.ChatBubble, UiRole.SECTION_REACH)
         RoleSection.SWITCHES -> Triple("Switches", Icons.Filled.ToggleOn, UiRole.SECTION_CONTROLS)
-        RoleSection.MARKS -> Triple("Marks", Icons.Filled.CheckBox, UiRole.SECTION_CONTROLS)
+        RoleSection.MARKS -> Triple("Check boxes", Icons.Filled.CheckBox, UiRole.SECTION_CONTROLS)
         RoleSection.MENUS -> Triple("Menus", Icons.Filled.Menu, UiRole.SECTION_REACH)
-        RoleSection.LISTS -> Triple("Lists", Icons.Filled.Reorder, UiRole.SECTION_FRAME)
+        RoleSection.LISTS -> Triple("Lists and pickers", Icons.Filled.Reorder, UiRole.SECTION_FRAME)
         RoleSection.PAGE -> Triple("This page", Icons.Filled.Settings, UiRole.SECTION_BASE)
-        RoleSection.BARS -> Triple("Bars", Icons.Filled.Tab, UiRole.SECTION_FRAME)
+        RoleSection.BARS -> Triple("Bars and tabs", Icons.Filled.Tab, UiRole.SECTION_FRAME)
         RoleSection.SCENES -> Triple("Scenes", Icons.Filled.Layers, UiRole.SECTION_BASE)
         RoleSection.WIDGETS -> Triple("Widgets", Icons.Filled.Widgets, UiRole.SECTION_REACH)
-        RoleSection.PROGRESS -> Triple("Progress", Icons.Filled.HourglassEmpty, UiRole.SECTION_FRAME)
-        RoleSection.CHARTS -> Triple("健康 chrome", Icons.Filled.BarChart, UiRole.SECTION_BASE)
-        RoleSection.ISLANDS -> Triple("言語島", Icons.Filled.Translate, UiRole.SECTION_WORDS)
+        RoleSection.PROGRESS -> Triple("Progress panel", Icons.Filled.HourglassEmpty, UiRole.SECTION_FRAME)
+        RoleSection.CHARTS -> Triple("Health screens", Icons.Filled.BarChart, UiRole.SECTION_BASE)
+        RoleSection.ISLANDS -> Triple("Language islands", Icons.Filled.Translate, UiRole.SECTION_WORDS)
         RoleSection.FILTERS -> Triple("Filters", Icons.Filled.FilterList, UiRole.SECTION_CONTROLS)
-        RoleSection.SCREENS -> Triple("Screens", Icons.Filled.Smartphone, UiRole.SECTION_BASE)
+        RoleSection.SCREENS -> Triple("Shared screens", Icons.Filled.Smartphone, UiRole.SECTION_BASE)
     }
     return PageSection("role_" + group.name.lowercase(), group.title, chip, icon, color, group)
 }
@@ -1863,7 +2011,7 @@ private fun roleSection(group: RoleSection): PageSection {
 internal val PAGE_SECTIONS: List<PageSection> = listOf(
     // Always first, and so the first chip (白い熊, 2026-11-24).
     PageSection(LANGUAGE_SECTION, "App language", "App language", Icons.Filled.Language, UiRole.SECTION_WORDS),
-    PageSection("exim", "Export / Import", "Export", Icons.Filled.ImportExport, UiRole.SECTION_REACH),
+    PageSection("exim", "Export / Import", "Export / Import", Icons.Filled.ImportExport, UiRole.SECTION_REACH),
     PageSection("colors", "Colors", "Colors", Icons.Filled.Palette, UiRole.SECTION_BASE),
     PageSection("borders", "Borders", "Borders", Icons.Filled.BorderOuter, UiRole.SECTION_FRAME),
     roleSection(RoleSection.TEXT),
@@ -1882,22 +2030,23 @@ internal val PAGE_SECTIONS: List<PageSection> = listOf(
     roleSection(RoleSection.ISLANDS),
     roleSection(RoleSection.FILTERS),
     roleSection(RoleSection.SCREENS),
-    PageSection("typography", "Typography", "Fonts", Icons.Filled.TextFields, UiRole.SECTION_WORDS),
-    PageSection("flash", "Flash / toast", "Flash", Icons.Filled.Notifications, UiRole.SECTION_FLASH),
+    PageSection("typography", "App font", "App font", Icons.Filled.TextFields, UiRole.SECTION_WORDS),
+    PageSection("flash", "Flash / toast", "Flash / toast", Icons.Filled.Notifications, UiRole.SECTION_FLASH),
     PageSection("editor", "Editor", "Editor", Icons.Filled.Edit, UiRole.SECTION_WORDS),
     PageSection("tasklist", "Task list", "Task list", Icons.Filled.Checklist, UiRole.SECTION_FRAME),
     PageSection("tasks", "Tasks", "Tasks", Icons.Filled.Task, UiRole.SECTION_BASE),
     PageSection("variables", "Variables", "Variables", Icons.Filled.Code, UiRole.SECTION_WORDS),
     PageSection("monitor", "Monitor", "Monitor", Icons.Filled.Visibility, UiRole.SECTION_FRAME),
-    PageSection("panelbars", "Panel bars", "Panels", Icons.Filled.Tune, UiRole.SECTION_CONTROLS),
-    PageSection("flashbubbles", "Flash bubbles (通知明滅)", "通知明滅", Icons.Filled.FlashOn, UiRole.SECTION_REACH),
-    PageSection("bubbles", "Freeze bubbles", "Freeze", Icons.Filled.AcUnit, UiRole.SECTION_CONTROLS),
-    PageSection("picker", "Shortcut picker", "Picker", Icons.Filled.Apps, UiRole.SECTION_REACH),
-    PageSection("ocr", "「文字認識」 OCR", "OCR", Icons.Filled.CenterFocusStrong, UiRole.SECTION_WORDS),
-    PageSection("importreview", "Import review", "Import", Icons.Filled.Download, UiRole.SECTION_REACH),
-    PageSection("charts", "「健康」 charts", "健康", Icons.Filled.BarChart, UiRole.SECTION_BASE),
-    PageSection("diag", "Diagnostics", "Diag", Icons.Filled.BugReport, UiRole.SECTION_FRAME),
-    PageSection("maintenance", "Maintenance", "Reset", Icons.Filled.Build, UiRole.SECTION_WARNING),
+    PageSection(FOCUS_NOTIFICATION_HISTORY, "Notification history", "Notification history", Icons.Filled.History, UiRole.SECTION_WORDS),
+    PageSection("panelbars", "Panel bars", "Panel bars", Icons.Filled.Tune, UiRole.SECTION_CONTROLS),
+    PageSection("flashbubbles", "Flash bubbles", "Flash bubbles", Icons.Filled.FlashOn, UiRole.SECTION_REACH),
+    PageSection("bubbles", "Freeze bubbles", "Freeze bubbles", Icons.Filled.AcUnit, UiRole.SECTION_CONTROLS),
+    PageSection("picker", "Shortcut picker", "Shortcut picker", Icons.Filled.Apps, UiRole.SECTION_REACH),
+    PageSection("ocr", "Text recognition", "Text recognition", Icons.Filled.CenterFocusStrong, UiRole.SECTION_WORDS),
+    PageSection("importreview", "Import review", "Import review", Icons.Filled.Download, UiRole.SECTION_REACH),
+    PageSection("charts", "Health charts", "Health charts", Icons.Filled.BarChart, UiRole.SECTION_BASE),
+    PageSection("diag", "Diagnostics", "Diagnostics", Icons.Filled.BugReport, UiRole.SECTION_FRAME),
+    PageSection("maintenance", "Maintenance", "Maintenance", Icons.Filled.Build, UiRole.SECTION_WARNING),
 ).also { sections -> check(sections.mapNotNull { it.roles }.toSet() == RoleSection.entries.toSet()) { "a role section has no place on the UI page" } }
 
 internal const val LANGUAGE_SECTION = "language"
@@ -2369,6 +2518,7 @@ private fun SliderRow(
     range: ClosedFloatingPointRange<Float>,
     icon: ImageVector = Icons.Filled.Tune,
     iconRole: IconRole = IconRole.VIEW,
+    description: String = "",
     onChange: (Int) -> Unit,
 ) {
     IconRow(level, icon, iconRole) {
@@ -2377,6 +2527,7 @@ private fun SliderRow(
                 RowLabel(label, Modifier.weight(1f))
                 RowValue(valueText)
             }
+            if (description.isNotEmpty()) RowNote(description)
             // No 48 dp touch-target floor around the slider: the row is as tall as the slider itself.
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
                 Slider(
@@ -2391,24 +2542,42 @@ private fun SliderRow(
 }
 
 @Composable
-private fun FontRow(level: Int, fileName: String, onClick: () -> Unit) {
-    RowScaffold(level, onClick = onClick, icon = Icons.Filled.TextFields, iconRole = IconRole.WRITE) {
-        RowLabel(tr("Font"), Modifier.weight(1f))
-        RowValue(
-            ThemeStore.displayNameFor(fileName),
-            style = MaterialTheme.typography.bodyLarge,
-            fontFamily = ThemeStore.fontFamily(fileName) ?: FontFamily.Default,
-        )
+private fun FontRow(
+    level: Int,
+    fileName: String,
+    label: String = tr("Font"),
+    description: String = "",
+    /** What stands at the right; by default the font's own name. */
+    valueText: String = ThemeStore.displayNameFor(fileName),
+    onClick: () -> Unit,
+) {
+    RowScaffold(level, onClick = onClick, icon = Icons.Filled.TextFields, iconRole = IconRole.WRITE, ruled = description.isNotEmpty()) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RowLabel(label, Modifier.weight(1f))
+                RowValue(
+                    valueText,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontFamily = ThemeStore.fontFamily(fileName) ?: FontFamily.Default,
+                )
+            }
+            if (description.isNotEmpty()) RowNote(description)
+        }
     }
 }
 
 @Composable
-private fun WeightRow(level: Int, weight: Int, onPick: (Int) -> Unit) {
+private fun WeightRow(level: Int, weight: Int, description: String = "", onPick: (Int) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        RowScaffold(level, onClick = { expanded = true }, icon = Icons.Filled.FormatBold, iconRole = IconRole.WRITE) {
-            RowLabel(tr("Weight"), Modifier.weight(1f))
-            RowValue(trc("weight", weightLabel(weight)), style = MaterialTheme.typography.bodyLarge)
+        RowScaffold(level, onClick = { expanded = true }, icon = Icons.Filled.FormatBold, iconRole = IconRole.WRITE, ruled = description.isNotEmpty()) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RowLabel(tr("Weight"), Modifier.weight(1f))
+                    RowValue(trc("weight", weightLabel(weight)), style = MaterialTheme.typography.bodyLarge)
+                }
+                if (description.isNotEmpty()) RowNote(description)
+            }
         }
         ThemedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             WEIGHT_OPTIONS.forEach { (label, w) ->

@@ -219,7 +219,14 @@ object SettingsBackup {
          * phone should be able to listen at once; it is small (about 30 KB a sentence) and already
          * compressed, so it rides as files, the way the base maps do.
          */
-        GENGOSHIMA("gengoshima", "言語島 — islands · sentences · translations · history · audio");
+        GENGOSHIMA("gengoshima", "言語島 — islands · sentences · translations · history · audio"),
+
+        /**
+         * 通知履歴: the recorded notifications and the history's settings (what is hidden, the days
+         * kept, the icon's font). The rows hold message texts, which is why the PC's
+         * `scripts/explode-data.py` leaves this category out of the workspace mirror.
+         */
+        NOTIFICATION_HISTORY("notification_history", "Notification history — recorded notifications · settings");
 
         companion object {
             fun byId(id: String): Cat? = entries.firstOrNull { it.id == id }
@@ -360,6 +367,12 @@ object SettingsBackup {
     private val GENGOSHIMA_PREFS = listOf("gengoshima_board")
     private const val GENGOSHIMA_PREFS_ENTRY = "gengoshima.json"
 
+    /** 通知履歴's table and its preferences, carried like 言語島's. */
+    private val NOTIFICATION_HISTORY_TABLES = listOf("notification_history")
+    private const val NOTIFICATION_HISTORY_DIR = "notification_history"
+    private val NOTIFICATION_HISTORY_PREFS = listOf("notification_history")
+    private const val NOTIFICATION_HISTORY_PREFS_ENTRY = "notification_history.json"
+
     /** 言語島's audio tree, relative to `%Gengoshima_Dir`. */
     private const val GENGOSHIMA_AUDIO_DIR = "gengoshima_audio"
 
@@ -489,6 +502,10 @@ object SettingsBackup {
                             val name = rel.substringAfterLast('/')
                             name.startsWith(".") || name.endsWith(".part")
                         })
+                    }
+                    Cat.NOTIFICATION_HISTORY -> {
+                        exportTables(zip, db, isCancelled, NOTIFICATION_HISTORY_TABLES, NOTIFICATION_HISTORY_DIR)
+                        writeEntry(zip, NOTIFICATION_HISTORY_PREFS_ENTRY, exportPrefs(context, NOTIFICATION_HISTORY_PREFS, db))
                     }
                     else -> {
                         writeEntry(zip, "${cat.id}.json", exportPrefs(context, PREF_FILES.getValue(cat), db))
@@ -933,6 +950,8 @@ object SettingsBackup {
                 Cat.MAPS -> entries.keys.any { it.startsWith("$MAPS_DIR/") }
                 Cat.GENGOSHIMA -> GENGOSHIMA_PREFS_ENTRY in entries ||
                     entries.keys.any { it.startsWith("$GENGOSHIMA_DIR/") || it.startsWith("$GENGOSHIMA_AUDIO_DIR/") }
+                Cat.NOTIFICATION_HISTORY -> NOTIFICATION_HISTORY_PREFS_ENTRY in entries ||
+                    entries.keys.any { it.startsWith("$NOTIFICATION_HISTORY_DIR/") }
                 // A category is present if its preferences are — OR if only its files are. An
                 // archive holding just the captured satellite reference is a real archive: it is
                 // how a phone that has never built a set is seeded without restoring anything else.
@@ -989,6 +1008,14 @@ object SettingsBackup {
                         lines += tr("%1\$s: %2\$s rows", tr(cat.label), rows) + (if (files > 0) tr(" · %1\$s files", files) else "") +
                             if (keys > 0) tr(" · %1\$s keys", keys) else ""
                     }
+                }
+                Cat.NOTIFICATION_HISTORY -> {
+                    val rows = importTables(entries, db, NOTIFICATION_HISTORY_TABLES, NOTIFICATION_HISTORY_DIR)
+                    val keys = entries[NOTIFICATION_HISTORY_PREFS_ENTRY]?.let { importPrefs(context, it, db) } ?: 0
+                    if (rows > 0 || keys > 0) {
+                        lines += tr("%1\$s: %2\$s rows", tr(cat.label), rows) + if (keys > 0) tr(" · %1\$s keys", keys) else ""
+                    }
+                    com.sysadmindoc.ruledeck.core.notifications.NotificationHistory.refresh(context)
                 }
                 else -> {
                     // The files first, and NOT behind the preferences dump. Reading the JSON first

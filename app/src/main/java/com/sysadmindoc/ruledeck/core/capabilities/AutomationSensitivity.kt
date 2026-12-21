@@ -40,6 +40,7 @@ data class AutomationRiskSummary(
  */
 object AutomationSensitivityRegistry {
     private val localOnlyActionIds = setOf(
+        "notify.history",
         "gengoshima.stats",
         "gengoshima.vocab",
         "gengoshima.import",

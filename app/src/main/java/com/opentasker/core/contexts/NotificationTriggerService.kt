@@ -19,7 +19,11 @@ class NotificationTriggerService : NotificationListenerService() {
         if (EngineShutdown.isStopped(this)) {
             AppLogger.info(TAG, "Notification listener unbinding — the app is stopped")
             runCatching { requestUnbind() }
+            return
         }
+        // 通知履歴: rows that still say "in the panel" although their notification went while we
+        // were not listening, and the monitor brought up to date.
+        com.sysadmindoc.ruledeck.core.notifications.NotificationHistoryRecorder.reconcile(this)
     }
 
     override fun onListenerDisconnected() {
@@ -86,6 +90,15 @@ class NotificationTriggerService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         sbn ?: return
         if (EngineShutdown.isStopped(this)) return
+        // 通知履歴's own monitor is rewritten at every arrival; it is not an arrival itself, so
+        // neither the history nor the engine's "notification" event hears of it.
+        if (sbn.packageName == packageName &&
+            sbn.id == com.sysadmindoc.ruledeck.core.notifications.NotificationMonitor.NOTIFICATION_ID
+        ) {
+            return
+        }
+        runCatching { com.sysadmindoc.ruledeck.core.notifications.NotificationHistoryRecorder.posted(this, sbn) }
+            .onFailure { AppLogger.debug(TAG, "Notification history: ${it.message}") }
         val extras = sbn.notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)
         val body = extras.getCharSequence(Notification.EXTRA_TEXT)
@@ -109,6 +122,12 @@ class NotificationTriggerService : NotificationListenerService() {
             TAG,
             "Notification event accepted=$accepted package=${sbn.packageName} titleChars=${title?.length ?: 0} bodyChars=${body?.length ?: 0}",
         )
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification?, rankingMap: RankingMap?, reason: Int) {
+        sbn ?: return
+        if (EngineShutdown.isStopped(this)) return
+        runCatching { com.sysadmindoc.ruledeck.core.notifications.NotificationHistoryRecorder.removed(this, sbn, reason) }
     }
 
     companion object {

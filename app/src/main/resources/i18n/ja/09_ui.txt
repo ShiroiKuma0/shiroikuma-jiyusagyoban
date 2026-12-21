@@ -134,9 +134,9 @@
 : ウィジェットと通知
 = Progress panel
 : 進行状況パネル
-= 「健康」 screens
+= Health screens
 : 「健康」の画面
-= 「言語島」 screens
+= Language islands screens
 : 「言語島」の画面
 = Screens — shared entries
 : 画面 — 共通の項目

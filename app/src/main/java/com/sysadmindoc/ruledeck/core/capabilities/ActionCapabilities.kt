@@ -296,6 +296,7 @@ object ActionCapabilityRegistry {
         "gengoshima.listen" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's player: islands played sentence by sentence (Listen, Shadow, Recall), furigana on screen, a tapped word looked up in 白い熊の辞書."),
         "gengoshima.import" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's import window: a pasted 「言語島 取込」 text of terms, examples and sentences is previewed, filed into its islands and handed to the usual run."),
         "gengoshima.vocab" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's vocabulary reference: 白い熊's own terms by island, in both directions, searchable, each with its example sentences and 白い熊の辞書's entry."),
+        "notify.history" to ActionCapability(CapabilityLevel.Supported, "Opens the notification history: the notifications that arrived, newest first. Recording them needs notification-access (listener) permission."),
         "gengoshima.stats" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's statistics: the listening calendar, time of day, per-island progress and which islands are due."),
         "gengoshima.islands" to ActionCapability(CapabilityLevel.Supported, "Opens 言語島's island editor: reorder, move and delete sentences, edit their English or Japanese, set a word's reading."),
         "onse.render" to ActionCapability(CapabilityLevel.RequiresSetup, "Has 白い熊 音声 voice Japanese sentences into OGG files at the paths given — needs 白い熊 音声 installed with All-Files access, and Shizuku so it may start its render service from the background."),

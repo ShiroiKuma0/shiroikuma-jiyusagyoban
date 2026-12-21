@@ -1,0 +1,98 @@
+# 通知履歴 — the notification history: core/notifications, ui/notifications, the action notify.history
+
+= Notification history · %1$s new
+: Historie oznámení · nových: %1$s
+= Nothing has arrived yet
+: Zatím nic nepřišlo
+= Protected notification
+: Chráněné oznámení
+= The latest notifications that arrived, at the top of the panel. Never makes a sound.
+: Naposledy doručená oznámení, nahoře v panelu. Nikdy nevydá zvuk.
+= Sounded
+: Se zvukem
+= Nothing matches
+: Nic neodpovídá
+= Show older
+: Zobrazit starší
+= Dismiss from the panel
+: Odstranit z panelu
+= Hide this app from the history
+: Skrýt tuto aplikaci v historii
+= Hide this channel from the history
+: Skrýt tento kanál v historii
+= The app's notification settings
+: Nastavení oznámení aplikace
+= Delete this entry
+: Smazat tuto položku
+= in the panel
+: v panelu
+= opened
+: otevřeno
+= dismissed
+: odstraněno
+= Today
+: Dnes
+= Yesterday
+: Včera
+= ▲ new since you last looked · %1$s
+: ▲ nové od posledního otevření · %1$s
+= Search…
+: Hledat…
+= Record arriving notifications
+: Zaznamenávat příchozí oznámení
+= Permanent ones, this app's own and progress updates are never recorded.
+: Trvalá oznámení, oznámení této aplikace a průběhy se nezaznamenávají nikdy.
+= A permanent, silent notification with the latest arrivals, at the top of the panel.
+: Trvalé, tiché oznámení s posledními příchozími, nahoře v panelu.
+= Days kept
+: Počet uchovávaných dnů
+= Older entries are removed.
+: Starší položky se odstraňují.
+= Hidden from the history
+: Skryté v historii
+= Delete the whole history
+: Smazat celou historii
+= Delete the whole history?
+: Smazat celou historii?
+= Every recorded notification is removed. The notifications in the panel stay where they are.
+: Všechna zaznamenaná oznámení budou odstraněna. Oznámení v panelu zůstanou na místě.
+= Notification History
+: Historie oznámení
+= Open the notification history — the notifications that arrived, newest first, with app, text, time and whether each sounded
+: Otevřít historii oznámení — doručená oznámení od nejnovějšího, s aplikací, textem, časem a tím, zda zazněla
+= Opens the notification history: the notifications that arrived, newest first. Recording them needs notification-access (listener) permission.
+: Otevře historii oznámení: doručená oznámení od nejnovějšího. K jejich zaznamenávání je potřeba oprávnění k přístupu k oznámením (listener).
+= Notification history — recorded notifications · settings
+: Historie oznámení — zaznamenaná oznámení · nastavení
+= App font
+: Písmo aplikace
+= The typeface of the whole app: every screen, dialog and menu. The flash bubbles and the shortcut picker follow it unless they have a font of their own.
+: Písmo celé aplikace: všech obrazovek, dialogů a nabídek. Bubliny záblesků a výběr zástupců se jím řídí, pokud nemají vlastní písmo.
+= How heavy the app's text is drawn, everywhere.
+: Jak tučně se text aplikace vykresluje, všude.
+= Makes all text of the app larger or smaller. 100% is the size of the system.
+: Zvětší nebo zmenší veškerý text aplikace. 100 % je velikost systému.
+= Open the notification history
+: Otevřít historii oznámení
+= The history of the notifications that arrived: newest first, with app, text, time and whether each sounded.
+: Historie doručených oznámení: od nejnovějšího, s aplikací, textem, časem a tím, zda zazněla.
+= Notifications monitor
+: Monitor oznámení
+= Notification history — notifications monitor
+: Historie oznámení — monitor oznámení
+= Font of the icon's number
+: Písmo čísla na ikoně
+= %1$s (chosen by itself)
+: %1$s (vybráno automaticky)
+= Only for the kanji number on the notification history's icon in the launcher. “Add font…” in this picker imports a file for the icon and leaves the app's font as it is. With “System default”, an imported font whose name contains “相撲” or “Sumo” is used if there is one.
+: Jen pro číslo v kandži na ikoně historie oznámení ve spouštěči. „Přidat písmo…“ v tomto výběru importuje soubor pro ikonu a písmo aplikace ponechá beze změny. Při volbě „Výchozí systémové“ se použije importované písmo, jehož název obsahuje „相撲“ nebo „Sumo“, pokud existuje.
+= Tap to record this app again.
+: Klepnutím se tato aplikace začne znovu zaznamenávat.
+= Tap to record this channel again.
+: Klepnutím se tento kanál začne znovu zaznamenávat.
+= Notification history
+: Historie oznámení
+= Language islands
+: Jazykové ostrovy
+= Blink
+: Blikání

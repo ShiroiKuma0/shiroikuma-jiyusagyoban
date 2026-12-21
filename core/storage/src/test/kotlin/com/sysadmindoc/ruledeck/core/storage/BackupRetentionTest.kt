@@ -16,21 +16,21 @@ class BackupRetentionTest {
     @Test
     fun restoreCopiesNeverPushOutTheLastOrdinaryBackup() {
         val backups = listOf(
-            SnapshotFile("ruledeck_restore_failed_2026-09-30_09-00-00.db", NOW),
-            SnapshotFile("ruledeck_pre_restore_2026-09-30_08-00-00.db", NOW - HOUR),
-            SnapshotFile("ruledeck_backup_2026-09-30_07-00-00.db", NOW - 2 * HOUR),
-            SnapshotFile("ruledeck_backup_2026-09-29_07-00-00.db", NOW - 26 * HOUR),
+            SnapshotFile("opentasker_restore_failed_2026-09-30_09-00-00.db", NOW),
+            SnapshotFile("opentasker_pre_restore_2026-09-30_08-00-00.db", NOW - HOUR),
+            SnapshotFile("opentasker_backup_2026-09-30_07-00-00.db", NOW - 2 * HOUR),
+            SnapshotFile("opentasker_backup_2026-09-29_07-00-00.db", NOW - 26 * HOUR),
         )
 
         val expired = DatabaseBackupManager.expiredBackupNames("opentasker.db", backups, policy, NOW)
 
-        assertEquals(setOf("ruledeck_backup_2026-09-29_07-00-00.db"), expired)
+        assertEquals(setOf("opentasker_backup_2026-09-29_07-00-00.db"), expired)
     }
 
     @Test
     fun ordinaryBackupsAloneFollowTheWindowUnchanged() {
         val backups = (0 until 4).map { day ->
-            SnapshotFile("ruledeck_backup_2026-09-${30 - day}_07-00-00.db", NOW - day * 24 * HOUR)
+            SnapshotFile("opentasker_backup_2026-09-${30 - day}_07-00-00.db", NOW - day * 24 * HOUR)
         }
 
         val expired = DatabaseBackupManager.expiredBackupNames("opentasker.db", backups, policy, NOW)
@@ -44,9 +44,9 @@ class BackupRetentionTest {
 
     @Test
     fun onlyOrdinaryBackupsCountAsTheLatestBackup() {
-        assertTrue(DatabaseBackupManager.isRegularBackupName("opentasker.db", "ruledeck_backup_2026-09-30_07-00-00.db"))
-        assertFalse(DatabaseBackupManager.isRegularBackupName("opentasker.db", "ruledeck_pre_restore_2026-09-30_07-00-00.db"))
-        assertFalse(DatabaseBackupManager.isRegularBackupName("opentasker.db", "ruledeck_restore_failed_2026-09-30_07-00-00.db"))
+        assertTrue(DatabaseBackupManager.isRegularBackupName("opentasker.db", "opentasker_backup_2026-09-30_07-00-00.db"))
+        assertFalse(DatabaseBackupManager.isRegularBackupName("opentasker.db", "opentasker_pre_restore_2026-09-30_07-00-00.db"))
+        assertFalse(DatabaseBackupManager.isRegularBackupName("opentasker.db", "opentasker_restore_failed_2026-09-30_07-00-00.db"))
         assertFalse(DatabaseBackupManager.isRegularBackupName("opentasker.db", "other_backup_2026-09-30_07-00-00.db"))
     }
 

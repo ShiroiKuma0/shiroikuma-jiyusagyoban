@@ -173,6 +173,7 @@ object ActionCatalog {
         // anything that sends, appends, opens a window, or asks the user is NEVER.
         define("notify.dismiss", ActionCategory.NOTIFICATION, ActionRetrySafety.IDEMPOTENT, ::NotifyDismissAction),
         define("notify.open", ActionCategory.NOTIFICATION, ActionRetrySafety.NEVER, ::NotifyOpenAction),
+        define("notify.history", ActionCategory.NOTIFICATION, ActionRetrySafety.IDEMPOTENT, ::NotifyHistoryAction),
         define("intent.send", ActionCategory.APP, ActionRetrySafety.NEVER, ::SendIntentAction),
         define("volume.get", ActionCategory.SETTINGS, ActionRetrySafety.IDEMPOTENT, ::VolumeGetAction),
         define("state.get", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::StateGetAction),

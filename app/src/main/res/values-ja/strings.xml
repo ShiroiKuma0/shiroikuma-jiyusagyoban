@@ -2183,4 +2183,5 @@
     <string name="ui_error_macrodroid_password_protected">このMacroDroidのエクスポートにはパスワードが掛かっているため、ここでは読み込めません。MacroDroidでパスワードを空にしてマクロをもう一度エクスポートし、そのファイルをインポートしてください。</string>
     <string name="dialog_password_open">開く</string>
     <string name="ui_message_automation_imported">インポートしました：%1$s、%2$s</string>
+    <string name="notification_history_title">通知履歴</string>
 </resources>

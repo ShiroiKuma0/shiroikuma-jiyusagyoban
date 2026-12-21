@@ -27,18 +27,18 @@ enum class RoleSection(val title: String) {
     BUTTONS("Buttons"),
     DIALOGS("Dialogs"),
     SWITCHES("Switches"),
-    MARKS("Check boxes and radio buttons"),
+    MARKS("Check boxes"),
     MENUS("Menus"),
     LISTS("Lists and pickers"),
     PAGE("This page"),
     BARS("Bars and tabs"),
     SCENES("Scenes"),
-    WIDGETS("Widgets and notifications"),
+    WIDGETS("Widgets"),
     PROGRESS("Progress panel"),
-    CHARTS("「健康」 screens"),
-    ISLANDS("「言語島」 screens"),
+    CHARTS("Health screens"),
+    ISLANDS("Language islands"),
     FILTERS("Filters"),
-    SCREENS("Screens — shared entries"),
+    SCREENS("Shared screens"),
 }
 
 /** What a role's default is computed from: the foundation colours and the roles themselves. */

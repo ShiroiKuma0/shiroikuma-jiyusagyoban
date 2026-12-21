@@ -412,6 +412,25 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 
+        <!--
+          通知履歴, the notification history. A NEW component, so it lives in the new package.
+          Exported: 雷起動盤's icon opens it with the action below. It shows what this app recorded
+          and takes nothing from the caller.
+        -->
+        <activity
+            android:name="com.sysadmindoc.ruledeck.ui.notifications.NotificationHistoryActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=".notifications.history"
+            android:label="@string/notification_history_title"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
+            android:theme="@style/Theme.RuleDeck">
+            <intent-filter>
+                <action android:name="shiroikuma.jiyusagyoban.action.NOTIFICATION_HISTORY" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- 言語島's vocabulary reference. -->
         <activity
             android:name="com.opentasker.ui.gengoshima.GengoshimaVocabActivity"
@@ -1255,6 +1274,15 @@
           A permission would have to be `normal` (any app may hold it) or `signature` (impossible —
           every app in this family has its own keystore), so neither buys anything here.
         -->
+        <!--
+          通知履歴's count and launcher icon for 雷起動盤: a number and a picture, no notification
+          text, read-only. No permission, for the reason given for AutomationProvider below.
+        -->
+        <provider
+            android:name="com.sysadmindoc.ruledeck.core.notifications.NotificationCountProvider"
+            android:authorities="${applicationId}.notificationcount"
+            android:exported="true" />
+
         <provider
             android:name="com.opentasker.core.automation.AutomationProvider"
             android:authorities="${applicationId}.automation"
