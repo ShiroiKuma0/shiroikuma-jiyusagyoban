@@ -7,9 +7,9 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.3.0+005`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.4.0+001`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
-[![version](https://img.shields.io/badge/version-1.3.0-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
+[![version](https://img.shields.io/badge/version-1.4.0-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 > The version is the fork's own since 2026-12-14: `<three numbers>+<build>`, from `1.1.0+000`.
@@ -61,7 +61,7 @@ A task's dialog left behind the launcher posts a notification that brings it bac
 ---
 
 ### 🔔 「通知履歴」 — what just sounded?
-On a phone whose notification panel mixes everything, a sound is easily lost among the permanent entries. The fork **records every arriving notification** and shows it three ways. A **notifications monitor** stays in the panel under the Ensō and lists the last arrivals — each with its app's icon, the time, the app's name in its own colour, and 鳴 where it was allowed to sound. A **history window** lists everything newest first as cards in the apps' colours, with filter pills, a search field, a line under what arrived since the last look, and a tap that still does what the notification's tap did. And a **content provider** hands a launcher the count as a picture — the Ensō at zero, the number in kanji over it otherwise — which 白い熊 雷起動盤 shows as an icon on the desktop. Kept 30 days, adjustable; in the backup; nothing leaves the phone.
+On a phone whose notification panel mixes everything, a sound is easily lost among the permanent entries. The fork **records every arriving notification** and shows it three ways. A **notifications monitor** stays in the panel under the Ensō and lists the last arrivals — each with its app's icon, the time, the app's name in its own colour, and 鳴 where it was allowed to sound. A **history window** lists everything newest first as cards in the apps' colours, with filter pills, a search field, a line under what arrived since the last look, and a tap that still does what the notification's tap did. And a **content provider** hands a launcher the count as a picture — the Ensō at zero, the number in kanji over it otherwise — which 白い熊 雷起動盤 shows as an icon on the desktop. Kept 30 days, adjustable; in the backup; nothing leaves the phone. **The recording itself is done by tasks**: a project of the workspace holds two profiles — one on every arrival, one on every removal — and the tasks that decide what is left out, write the row and judge a notification posted again; every setting is a line of the project's settings task, edited through a form of switches, sliders and pills that a task shows.
 
 ### 🛒 A dialog you act in
 A formatted dialog can carry **action icons and pills**: `{act:edit|accent|rename:Novo}` is a pencil in an outlined circle, and a tap hands `rename:Novo` back to the task, which acts and shows the dialog again. With boxes in a colour of their own, badges and a right-aligned icon row, a task builds a real management screen out of one text — the shop dialog of the GNU Emacs project lists every shop as a card in its colour, with its Wi-Fi networks as removable pills, its count of items to buy, and icons to rename it, record its networks, pick its colour or delete it. A form field of several pills (`multi`) takes more than one choice at once.
