@@ -346,3 +346,7 @@
 : この端末のトンネル用の公開鍵を読み取ります。
 = Reads the notes of what came through the reverse ssh tunnel.
 : ssh逆トンネルを通って来た接続の記録を読み取ります。
+= Records a voice memo (16 kHz WAV) — needs the Microphone (RECORD_AUDIO) permission.
+: 音声覚書（16 kHz WAV）を録音します。マイク（RECORD_AUDIO）の権限が必要です。
+= Closes a dialog another task opened under a tag.
+: 別のタスクがタグを付けて開いたダイアログを閉じます。

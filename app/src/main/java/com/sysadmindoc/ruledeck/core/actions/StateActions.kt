@@ -83,6 +83,9 @@ class StateGetAction : Action {
         val network = hasValidatedNetwork(app)
         store("network", network.toString())
 
+        // Is a voice memo being recorded — so that a task can start one without ending one.
+        store("memo", MemoRecorder.isRecording.toString())
+
         ctx.logger("State: battery=$pct% charging=$charging wifi=$wifi airplane=$airplane screen=${if (screenOn) "on" else "off"} app=$foreground ringer=$ringer network=$network")
         return ActionResult.Success
     }

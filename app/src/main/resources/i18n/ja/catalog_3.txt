@@ -1284,3 +1284,59 @@
 : アクションの変数
 = with formatted text: gets the value of an {act:icon|colour|value} or {act:icon|colour|value|label} that was tapped, and is emptied otherwise; such a tap closes the dialog. {end} at the start of a line puts it at the right end, and ::: {color:colour} title colours a box
 : 書式付きテキストで使う。タップされた {act:icon|colour|value} または {act:icon|colour|value|label} の値が入り、それ以外では空になる。タップするとダイアログは閉じる。行頭の {end} はその行を右端に寄せ、::: {color:colour} title は枠に色を付ける
+= Start Voice Memo
+: 音声覚書を開始
+= Start a voice memo (16 kHz mono, as WAV, FLAC or Ogg Opus). It can end by itself on silence or at its longest duration, and then runs a task. No-op if a memo is already being recorded.
+: 音声覚書の録音（16 kHz モノラル。WAV、FLAC または Ogg Opus）を開始します。無音が続いたとき、または最長時間に達したときに自動で終わり、そのときタスクを実行します。すでに録音中の場合は何もしません。
+= File format
+: ファイル形式
+= wav (default), flac (lossless, half the size) or ogg (Opus, an eighth); WAV is kept if the encoding fails
+: wav（既定）、flac（可逆圧縮、約半分の大きさ）、ogg（Opus、約8分の1）。変換に失敗した場合は WAV のまま残ります
+= e.g. %Om_Dir or /sdcard/tmp; blank = app directory
+: 例：%Om_Dir または /sdcard/tmp。空欄 = アプリのディレクトリ
+= the date and time follow it (default: memo)
+: その後に日付と時刻が付きます（既定：memo）
+= End after silence (s)
+: 無音で終了（秒）
+= seconds without speech that end the memo; 0 or blank = never. Not counted in the first two seconds
+: 音声のない状態がこの秒数続くと終了します。0 または空欄 = 終了しない。最初の2秒間は数えません
+= Longest duration (s)
+: 最長時間（秒）
+= seconds, or minutes as 10m; 0 or blank = four hours
+: 秒数、または 10m のように分で。0 または空欄 = 4時間
+= Task when it ends by itself
+: 自動で終わったときのタスク
+= task name; it gets %path, %reason (silence, max, storage, tap, error), %duration_ms and %speech
+: タスク名。%path、%reason（silence・max・storage・tap・error）、%duration_ms、%speech が渡されます
+= Stop Voice Memo
+: 音声覚書を終了
+= End the voice memo and save it. Writes %memo_path, %memo_duration_ms, %memo_speech, %memo_reason and %memo_started_ms; %memo_path is empty, and the step skipped, when no memo is being recorded or it was a stray press.
+: 音声覚書の録音を終了して保存します。%memo_path、%memo_duration_ms、%memo_speech、%memo_reason、%memo_started_ms に書き込みます。録音中でない場合や、押し間違いの短い録音の場合は %memo_path が空になり、この手順は実行されません。
+= Discard Voice Memo
+: 音声覚書を破棄
+= End the voice memo and throw it away. Skipped when no memo is being recorded.
+: 音声覚書の録音を終了して破棄します。録音中でない場合は実行されません。
+= Close Dialog
+: ダイアログを閉じる
+= Close the dialog another task opened under a tag — it answers as if cancelled. Skipped when no such dialog is open.
+: 別のタスクがタグを付けて開いたダイアログを閉じます。ダイアログは取り消されたものとして答えます。該当するダイアログが開いていない場合は実行されません。
+= the Tag given to the dialog
+: ダイアログに付けたタグ
+= full = a note of many lines that takes nearly the whole screen; blank = one line
+: full = 画面のほぼ全体を使う複数行のメモ。空欄 = 1行
+= Task at the first typed character
+: 最初の文字を入力したときのタスク
+= size full only: task name, run once
+: 大きさ full のときだけ：タスク名。1回だけ実行されます
+= a name by which Close Dialog can close it
+: 「ダイアログを閉じる」で閉じるための名前
+= blank = OK
+: 空欄 = OK
+= blank = Cancel
+: 空欄 = キャンセル
+= default: memo_
+: 既定：memo_
+= Voice memo recording → variable
+: 音声覚書の録音中 → 変数
+= var for true/false: a voice memo is being recorded (e.g. MEMO)
+: true/false を受け取る変数：音声覚書を録音中かどうか（例：MEMO）

@@ -1068,6 +1068,11 @@ fun registerActionMetadata() {
                 ActionField("input_type", "Input type", FieldType.DROPDOWN, hint = "text / number / password / email"),
                 ActionField("store", "Store in", hint = "variable name (default: input)"),
                 ActionField("timeout", "Close after (s)", FieldType.NUMBER, hint = "0 = wait indefinitely"),
+                ActionField("size", "Size", hint = "full = a note of many lines that takes nearly the whole screen; blank = one line"),
+                ActionField("on_first_input", "Task at the first typed character", hint = "size full only: task name, run once"),
+                ActionField("tag", "Tag", hint = "a name by which Close Dialog can close it"),
+                ActionField("ok", "OK label", hint = "blank = OK"),
+                ActionField("cancel", "Cancel label", hint = "blank = Cancel"),
             )
         )
     )
@@ -1166,6 +1171,18 @@ fun registerActionMetadata() {
             category = "Alert",
             fields = listOf(
                 ActionField("key", "Key", hint = "the key given to Show. Blank = every busy dialog"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "dialog.dismiss",
+            name = "Close Dialog",
+            description = "Close the dialog another task opened under a tag — it answers as if cancelled. Skipped when no such dialog is open.",
+            category = "Alert",
+            fields = listOf(
+                ActionField("tag", "Tag", required = true, hint = "the Tag given to the dialog"),
             )
         )
     )
@@ -3046,6 +3063,7 @@ fun registerActionMetadata() {
                 ActionField("app", "Foreground app → variable", hint = "var for the package name (e.g. APP)"),
                 ActionField("ringer", "Ringer mode → variable", hint = "var for normal/vibrate/silent (e.g. RNG)"),
                 ActionField("network", "Internet network → variable", hint = "var for true/false: a validated Wi-Fi or mobile network, never the VPN (e.g. NET)"),
+                ActionField("memo", "Voice memo recording → variable", hint = "var for true/false: a voice memo is being recorded (e.g. MEMO)"),
             )
         )
     )
@@ -3963,6 +3981,45 @@ fun registerActionMetadata() {
             id = "audio.record.stop",
             name = "Stop Recording",
             description = "Stop the in-progress voice recording and save it (exposes %path).",
+            category = "Media",
+            fields = emptyList()
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "audio.memo.start",
+            name = "Start Voice Memo",
+            description = "Start a voice memo (16 kHz mono, as WAV, FLAC or Ogg Opus). It can end by itself on silence or at its longest duration, and then runs a task. No-op if a memo is already being recorded.",
+            category = "Media",
+            fields = listOf(
+                ActionField("dir", "Output directory", hint = "e.g. %Om_Dir or /sdcard/tmp; blank = app directory"),
+                ActionField("prefix", "File name prefix", hint = "the date and time follow it (default: memo)"),
+                ActionField("format", "File format", hint = "wav (default), flac (lossless, half the size) or ogg (Opus, an eighth); WAV is kept if the encoding fails"),
+                ActionField("silence_sec", "End after silence (s)", FieldType.NUMBER, hint = "seconds without speech that end the memo; 0 or blank = never. Not counted in the first two seconds"),
+                ActionField("max_sec", "Longest duration (s)", FieldType.NUMBER, hint = "seconds, or minutes as 10m; 0 or blank = four hours"),
+                ActionField("on_end", "Task when it ends by itself", hint = "task name; it gets %path, %reason (silence, max, storage, tap, error), %duration_ms and %speech"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "audio.memo.stop",
+            name = "Stop Voice Memo",
+            description = "End the voice memo and save it. Writes %memo_path, %memo_duration_ms, %memo_speech, %memo_reason and %memo_started_ms; %memo_path is empty, and the step skipped, when no memo is being recorded or it was a stray press.",
+            category = "Media",
+            fields = listOf(
+                ActionField("prefix", "Variable prefix", hint = "default: memo_"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "audio.memo.cancel",
+            name = "Discard Voice Memo",
+            description = "End the voice memo and throw it away. Skipped when no memo is being recorded.",
             category = "Media",
             fields = emptyList()
         )

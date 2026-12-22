@@ -140,6 +140,8 @@ class DialogActivity : ComponentActivity() {
     private var requestId: String? = null
     private var settled = false
     private var cancelWhenHidden = false
+    /** The name a task gave this dialog, by which `dialog.dismiss` closes it. */
+    private var tag: String? = null
     /** An information dialog: the key of the pile it shows ([InfoPile]). */
     private var infoKey: String? = null
 
@@ -154,6 +156,8 @@ class DialogActivity : ComponentActivity() {
         // Started through the shell (ShellDialogActivity, in a window mode): only the id came along.
         DialogBridge.takeSpec(id)?.let { intent.putExtras(it) }
         cancelWhenHidden = intent.getBooleanExtra(EXTRA_CANCEL_WHEN_HIDDEN, false)
+        tag = intent.getStringExtra(EXTRA_TAG)?.takeIf { it.isNotBlank() }
+        tag?.let { synchronized(tagged) { tagged[it] = java.lang.ref.WeakReference(this) } }
         val type = intent.getStringExtra(EXTRA_TYPE) ?: TYPE_TEXT
         if (type == TYPE_INFO) {
             showInfo(intent.getStringExtra(EXTRA_KEY).orEmpty())
@@ -202,7 +206,19 @@ class DialogActivity : ComponentActivity() {
             val prefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs) {
                 when (type) {
-                    TYPE_INPUT -> InputDialog(title, text, default, inputType, okLabel, cancelLabel,
+                    TYPE_INPUT -> if (intent.getStringExtra(EXTRA_SIZE) == "full") {
+                        // A note of many lines; the first typed character tells a task (a voice
+                        // memo's recording is thrown away when 白い熊 types instead).
+                        val onFirst = intent.getStringExtra(EXTRA_ON_FIRST_INPUT).orEmpty()
+                        com.sysadmindoc.ruledeck.core.dialog.NoteDialog(title, text, default, okLabel, cancelLabel,
+                            onFirstInput = {
+                                if (onFirst.isNotBlank()) {
+                                    com.sysadmindoc.ruledeck.core.actions.runTaskByName(applicationContext, onFirst, "dialog")
+                                }
+                            },
+                            onConfirm = { settle(DialogOutcome.Confirmed(it)) },
+                            onCancel = { settle(DialogOutcome.Cancelled) })
+                    } else InputDialog(title, text, default, inputType, okLabel, cancelLabel,
                         onConfirm = { settle(DialogOutcome.Confirmed(it)) },
                         onCancel = { settle(DialogOutcome.Cancelled) })
                     TYPE_LIST -> ListDialog(title, items, cancelLabel,
@@ -396,6 +412,7 @@ class DialogActivity : ComponentActivity() {
 
     override fun onDestroy() {
         com.sysadmindoc.ruledeck.core.dialog.DialogReturn.gone(this)
+        tag?.let { synchronized(tagged) { if (tagged[it]?.get() === this) tagged.remove(it) } }
         infoKey?.let { key ->
             synchronized(infoDialogs) {
                 if (infoDialogs[key]?.get() === this) {
@@ -417,6 +434,20 @@ class DialogActivity : ComponentActivity() {
         const val EXTRA_ID = "id"
         /** Boolean: answer Cancelled as soon as the dialog is hidden (see [onStop]). */
         const val EXTRA_CANCEL_WHEN_HIDDEN = "cancel_when_hidden"
+        const val EXTRA_TAG = "tag"                       // a name for `dialog.dismiss`
+        const val EXTRA_ON_FIRST_INPUT = "on_first_input" // INPUT, size full: the task run at the first typed character
+
+        private val tagged = HashMap<String, java.lang.ref.WeakReference<DialogActivity>>()
+
+        /**
+         * Close the dialog a task named [tag], as if it had been cancelled. False when none is open.
+         * Called from any thread.
+         */
+        fun dismissTagged(tag: String): Boolean {
+            val activity = synchronized(tagged) { tagged.remove(tag)?.get() } ?: return false
+            activity.runOnUiThread { if (!activity.isFinishing) activity.settle(DialogOutcome.Cancelled) }
+            return true
+        }
         /** The exported, shell-only alias `am start` uses to open a dialog in a window mode. */
         const val SHELL_ALIAS = "com.opentasker.core.dialog.ShellDialogActivity"
         const val EXTRA_TYPE = "type"

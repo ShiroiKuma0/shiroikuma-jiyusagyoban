@@ -175,7 +175,8 @@ object SentenceCapture {
             wake = null
         }
         DeviceStateEvents.publishGengoshimaCapture(on)
-        ShizukuKeyEventListener.setConsumeShort(on)
+        // A voice memo being recorded owns the same switch: its ending press must stay swallowed.
+        ShizukuKeyEventListener.setConsumeShort(on || com.sysadmindoc.ruledeck.core.actions.MemoRecorder.isRecording)
     }
 
     @SuppressLint("MissingPermission") // checked just below

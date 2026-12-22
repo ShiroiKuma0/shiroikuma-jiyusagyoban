@@ -12,6 +12,7 @@ import com.sysadmindoc.ruledeck.core.engine.ActionResult
 import com.sysadmindoc.ruledeck.core.shizuku.ShizukuShell
 import com.sysadmindoc.ruledeck.i18n.tr
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
@@ -94,6 +95,13 @@ class InputDialogAction : Action {
             putExtra(DialogActivity.EXTRA_TEXT, args["text"].orEmpty())
             putExtra(DialogActivity.EXTRA_DEFAULT, args["default"].orEmpty())
             putExtra(DialogActivity.EXTRA_INPUT_TYPE, args["input_type"].orEmpty())
+            // A note: `size` = full, with the task run at the first typed character, and a name by
+            // which another task can close it (`dialog.dismiss`).
+            args["size"]?.trim()?.takeIf { it.isNotEmpty() }?.let { putExtra(DialogActivity.EXTRA_SIZE, it) }
+            args["on_first_input"]?.trim()?.takeIf { it.isNotEmpty() }?.let { putExtra(DialogActivity.EXTRA_ON_FIRST_INPUT, it) }
+            args["tag"]?.trim()?.takeIf { it.isNotEmpty() }?.let { putExtra(DialogActivity.EXTRA_TAG, it) }
+            args["ok"]?.takeIf { it.isNotBlank() }?.let { putExtra(DialogActivity.EXTRA_OK, it) }
+            args["cancel"]?.takeIf { it.isNotBlank() }?.let { putExtra(DialogActivity.EXTRA_CANCEL, it) }
         }
         // Confirmed-but-empty and cancelled both store "", so a task could not tell "the user
         // cleared this on purpose" from "the user backed out" — which makes deleting a saved value
@@ -110,6 +118,33 @@ class InputDialogAction : Action {
         }
         ctx.logger("Input dialog → %$store")
         return ActionResult.Success
+    }
+}
+
+/**
+ * Close the dialog another task opened under the name `tag` — it answers as if cancelled. Skip when
+ * no such dialog is open. (A voice memo that ends by the key closes its own note dialog this way.)
+ */
+class DismissDialogAction : Action {
+    override val id = "dialog.dismiss"
+    override val category = ActionCategory.SYSTEM
+    override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
+        val tag = args["tag"]?.trim().orEmpty()
+        if (tag.isEmpty()) return ActionResult.Failure("missing tag")
+        return if (DialogActivity.dismissTagged(tag)) ActionResult.Success else ActionResult.Skip
+    }
+}
+
+/**
+ * Run a task by its name from outside a task — a dialog's hook, a recorder's end. Fire and forget:
+ * the outcome goes to the run log.
+ */
+internal fun runTaskByName(app: android.content.Context, name: String, source: String, variables: Map<String, String> = emptyMap()) {
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
+        val answer = runCatching {
+            com.sysadmindoc.ruledeck.core.automation.SisterTaskRunner.run(app.applicationContext, source, name, "", variables)
+        }.getOrElse { "ERROR:${it.message}" }
+        com.sysadmindoc.ruledeck.core.engine.RunTrace.line("$source → '$name': $answer")
     }
 }
 

@@ -2,6 +2,7 @@ package com.sysadmindoc.ruledeck.core.actions
 
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioTimestamp
 import android.media.AudioTrack
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
 import com.sysadmindoc.ruledeck.core.engine.ActionResult
@@ -45,6 +46,12 @@ internal object BeepTone {
  * `stream` music, alarm, ring or notification. The step ends once the tone has played.
  */
 class BeepAction : DeclaredAction(ActionCatalog.require("sound.beep")) {
+
+    private companion object {
+        const val PRESENTED_WAIT_MS = 1_500L
+        const val NO_TIMESTAMP_MS = 250L
+        const val PRESENTED_TAIL_MS = 40L // the speaker's own ring-out
+    }
 
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val frequency = args["frequency"]?.trim()?.toDoubleOrNull()?.takeIf { it in 0.0..BeepTone.MAX_FREQUENCY_HZ }
@@ -92,6 +99,23 @@ class BeepAction : DeclaredAction(ActionCatalog.require("sound.beep")) {
             withTimeoutOrNull(500) {
                 while (track.playbackHeadPosition < samples.size) delay(10)
             }
+            // The head counts what the mixer has TAKEN; the sound leaves the speaker later (on the
+            // Mate XT about half a second — measured 2026-12-22: both start beeps of a voice memo
+            // were in its recording, although this step had returned). The timestamp counts what
+            // was really presented, so wait for that; a device that gives none is not held up.
+            val stamp = AudioTimestamp()
+            var known = false
+            withTimeoutOrNull(PRESENTED_WAIT_MS) {
+                var waited = 0L
+                while (true) {
+                    if (track.getTimestamp(stamp)) {
+                        known = true
+                        if (stamp.framePosition >= samples.size) break
+                    } else if (!known && waited >= NO_TIMESTAMP_MS) break
+                    delay(10); waited += 10
+                }
+            }
+            if (known) delay(PRESENTED_TAIL_MS)
             return ActionResult.Success
         } catch (cancelled: CancellationException) {
             throw cancelled

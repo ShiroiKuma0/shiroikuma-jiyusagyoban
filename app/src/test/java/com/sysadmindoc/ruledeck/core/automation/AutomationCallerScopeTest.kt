@@ -38,4 +38,25 @@ class AutomationCallerScopeTest {
         assertNull(AutomationCallers.scopeRefusal("shiroikuma.oyokanri", "export", null, null, null))
         assertNull(AutomationCallers.scopeRefusal("shiroikuma.oyokanri", "run_task", "x", "y", "z"))
     }
+
+    @Test fun `kuruma runs any task and lists them, and nothing else`() {
+        assertEquals(AutomationProvider.METHOD_LIST_TASKS, AutomationCallers.METHOD_LIST_TASKS)
+        assertNull(AutomationCallers.scopeRefusal(AutomationCallers.KURUMA, "run_task", "音声覚書 切替 -- [20][877]", "音声覚書", null))
+        assertNull(AutomationCallers.scopeRefusal(AutomationCallers.KURUMA, "run_task", "何でも", null, null))
+        assertNull(AutomationCallers.scopeRefusal(AutomationCallers.KURUMA, "list_tasks", null, null, null))
+        for (m in listOf("export", "import", "describe", "cancel", "gengoshima_intake")) {
+            assertNotNull(m, AutomationCallers.scopeRefusal(AutomationCallers.KURUMA, m, null, null, null))
+        }
+    }
+
+    @Test fun `mpv kakucho hands over a corrected transcription and nothing else`() {
+        val mpv = AutomationCallers.MPV
+        assertNull(AutomationCallers.scopeRefusal(mpv, "run_task", "音声覚書 転写更新 -- [20][877]", "音声覚書", null))
+        assertNull(AutomationCallers.scopeRefusal(mpv, "run_task", "音声覚書 転写更新 -- [20][877]", null, null))
+        assertEquals("ERROR:not_allowed", AutomationCallers.scopeRefusal(mpv, "run_task", "音声覚書 切替 -- [20][877]", "音声覚書", null))
+        assertEquals("ERROR:not_allowed", AutomationCallers.scopeRefusal(mpv, "run_task", "音声覚書 転写更新 -- [20][877]", "物理鍵", null))
+        for (m in listOf("export", "import", "describe", "cancel", "list_tasks", "gengoshima_intake")) {
+            assertNotNull(m, AutomationCallers.scopeRefusal(mpv, m, null, null, null))
+        }
+    }
 }

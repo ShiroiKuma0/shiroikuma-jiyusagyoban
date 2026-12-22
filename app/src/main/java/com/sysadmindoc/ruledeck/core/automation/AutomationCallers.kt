@@ -54,10 +54,23 @@ object AutomationCallers {
         // 白い熊 時間 opens EMUI's 起動マネージャー at itself, and nothing else ([scopeRefusal]).
         // Pin read from its signed 0.0.0+010 APK (2026-12-12).
         JIKAN to "ac6ba976ac2102d68935f8ae14ae1469a841f8bfcfcaaceddaf856d274dbec49",
+        // 白い熊 車 runs a task from a car key, and lists the tasks to choose from
+        // (docs/sister-app-contract-run-task.md). Pin read from its signed +004 APK (2026-12-22).
+        KURUMA to "210cd0c4622b038396dc3b3cb389a3cccd17bcf3c89d8d119da90bb888b5394f",
+        // 白い熊 MPV 拡張 hands a corrected transcription to ONE task, and nothing else
+        // ([scopeRefusal]). Pin read from its signed 2.0.0+005 APK (2026-12-22).
+        MPV to "f878d2fdec9a152c88cc138f35962f877f49cfc9422a117ed98efcb3f547c8ba",
     )
 
     const val KXKB = "shiroikuma.kxkb"
     const val JIKAN = "shiroikuma.jikan"
+    const val KURUMA = "shiroikuma.kuruma"
+    const val MPV = "shiroikuma.mpvkakucho"
+    const val METHOD_LIST_TASKS = "list_tasks"
+
+    /** The one task MPV 拡張 may run: the corrected transcription of a voice memo. */
+    const val MPV_TASK = "音声覚書 転写更新 -- [20][877]"
+    const val MPV_PROJECT = "音声覚書"
     const val METHOD_INTAKE = "gengoshima_intake"
     const val METHOD_RUN_TASK = "run_task"
 
@@ -80,6 +93,15 @@ object AutomationCallers {
                 !project.isNullOrBlank() && project.trim() != JIKAN_PROJECT ->
                     "ERROR:caller not allowed for project: $project"
                 targetPackage != JIKAN -> "ERROR:caller may only name itself as target"
+                else -> null
+            }
+            // 車: any task, and their list — never the export or restore half of the door.
+            KURUMA -> if (method == METHOD_RUN_TASK || method == METHOD_LIST_TASKS) null
+                else "ERROR:caller not allowed for $method"
+            MPV -> when {
+                method != METHOD_RUN_TASK -> "ERROR:caller not allowed for $method"
+                task?.trim() != MPV_TASK -> "ERROR:not_allowed"
+                !project.isNullOrBlank() && project.trim() != MPV_PROJECT -> "ERROR:not_allowed"
                 else -> null
             }
             else -> null

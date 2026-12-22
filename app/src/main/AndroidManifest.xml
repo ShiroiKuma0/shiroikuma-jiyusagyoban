@@ -172,6 +172,9 @@
              Named explicitly because the reply broadcast's setPackage fails SILENTLY on Android 11+
              without visibility — the export would run, write correctly, and never be heard of. -->
         <package android:name="shiroikuma.oyokanri" />
+        <!-- 白い熊 車: told through its automation provider that a memo records, so that the car's
+             bar shows a microphone (car_mark). Without visibility the call finds no provider. -->
+        <package android:name="shiroikuma.kuruma" />
         <!-- 白い熊 地図 (OsmAnd fork): a speed-test history row opens its fix with
              VIEW geo:<lat>,<lon>, handled by net.osmand.plus.activities.search.GeoIntentActivity. -->
         <package android:name="shiroikuma.chizu" />

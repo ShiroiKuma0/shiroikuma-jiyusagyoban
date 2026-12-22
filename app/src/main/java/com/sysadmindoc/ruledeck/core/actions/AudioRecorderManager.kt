@@ -102,11 +102,11 @@ object AudioRecorderManager {
         }
     }
 
-    private fun defaultDir(app: Context): String =
+    internal fun defaultDir(app: Context): String =
         (app.getExternalFilesDir("Recordings") ?: File(app.filesDir, "Recordings")).absolutePath
 
     /** Move [tmp] into [dir]/[name]; direct rename when writable, else Shizuku cp, else app-external fallback. */
-    private fun relocate(tmp: File, dir: String, name: String, app: Context): String {
+    internal fun relocate(tmp: File, dir: String, name: String, app: Context): String {
         // 1) Direct file move (works for app-writable dirs).
         runCatching {
             val target = File(dir)

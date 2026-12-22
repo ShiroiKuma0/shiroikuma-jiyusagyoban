@@ -91,12 +91,43 @@ class AutomationProvider : ContentProvider() {
                 },
             )
             METHOD_RUN_TASK -> ok(runTask(ctx, callingPackage.orEmpty(), extras))
+            METHOD_LIST_TASKS -> listTasks()
             METHOD_CANCEL -> {
                 AutomationJobs.cancel(extras?.getString(KEY_JOB_ID))
                 ok("OK:cancelled")
             }
             else -> fail("ERROR:unknown method: $method")
         }
+    }
+
+    /**
+     * The projects and their tasks, for a caller that lets 白い熊 choose one (白い熊 車's car keys):
+     * `tasks` is a JSON array of `{"project", "task", "groups"}` in the order of the app's own lists
+     * — projects as arranged, in each its groups (sub-groups first) and then its tasks outside any
+     * group, tasks outside every project last. `groups` holds the names of the groups the task sits
+     * in, outermost first, and is absent for a task directly in its project. Names only — a task is
+     * addressed by its name, because an import gives it a new id.
+     */
+    private fun listTasks(): Bundle {
+        val json = kotlinx.coroutines.runBlocking {
+            val db = com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt.db
+            val projects = db.projectDao().getAll()
+            val tasks = db.taskDao().getAll()
+            val groups = db.itemGroupDao().getForTab("tasks")
+            val groupOfTask = db.itemMetaDao().getForTab("tasks").associate { it.itemKey to it.groupId }
+            val out = org.json.JSONArray()
+            listedTasks(
+                projects.map { it.id to it.name },
+                tasks.map { ListedTask(it.id, it.projectId, it.name, groupOfTask[it.id.toString()]) },
+                groups.map { ListedGroup(it.id, it.projectId, it.parentGroupId, it.name, it.position) },
+            ).forEach { e ->
+                val o = org.json.JSONObject().put("project", e.project).put("task", e.task)
+                if (e.groups.isNotEmpty()) o.put("groups", org.json.JSONArray(e.groups))
+                out.put(o)
+            }
+            out.toString()
+        }
+        return ok("OK").apply { putString(KEY_TASKS, json) }
     }
 
     /**
@@ -116,9 +147,14 @@ class AutomationProvider : ContentProvider() {
             return "ERROR:白い熊 自由作業盤 is stopped — open the app to start it again"
         }
         val projectName = extras?.getString(KEY_PROJECT)?.trim().orEmpty()
+        // What the caller hands the task. `source` says where the run came from (a car key);
+        // `audio` and `text` are a corrected transcription (docs/sister-app-contract-run-task.md).
         val variables = mapOf(
             "pkg" to extras?.getString(KEY_TARGET_PACKAGE).orEmpty(),
             "label" to extras?.getString(KEY_TARGET_LABEL).orEmpty(),
+            "source" to extras?.getString(KEY_SOURCE).orEmpty(),
+            "audio" to extras?.getString(KEY_AUDIO).orEmpty(),
+            "text" to extras?.getString(KEY_TEXT).orEmpty(),
         )
         val answer = kotlinx.coroutines.CompletableDeferred<String>()
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
@@ -208,6 +244,11 @@ class AutomationProvider : ContentProvider() {
         const val KEY_PROJECT = "project"
         const val KEY_TARGET_PACKAGE = "target_package"
         const val KEY_TARGET_LABEL = "target_label"
+        const val METHOD_LIST_TASKS = "list_tasks"
+        const val KEY_TASKS = "tasks"
+        const val KEY_SOURCE = "source"
+        const val KEY_AUDIO = "audio"
+        const val KEY_TEXT = "text"
         private const val RUN_REPLY_BY_MS = 6_000L
 
         /** The only caller limited to one method (`gengoshima_intake`). */
@@ -233,4 +274,34 @@ class AutomationProvider : ContentProvider() {
          */
         const val MIN_FORMAT_READABLE = 1
     }
+}
+
+
+internal data class ListedTask(val id: Long, val projectId: Long?, val name: String, val groupId: Long?)
+internal data class ListedEntry(val project: String, val groups: List<String>, val task: String)
+internal data class ListedGroup(val id: Long, val projectId: Long?, val parentId: Long?, val name: String, val position: Int)
+
+/**
+ * The answer of `list_tasks`, as the app's own grouped list reads: [projects] and [tasks] come in
+ * their stored order, which is kept. A group of another project, or one that no longer exists,
+ * counts as no group.
+ */
+internal fun listedTasks(projects: List<Pair<Long, String>>, tasks: List<ListedTask>, groups: List<ListedGroup>): List<ListedEntry> {
+    val out = ArrayList<ListedEntry>()
+    fun put(project: String, path: List<String>, task: String) { out.add(ListedEntry(project, path, task)) }
+    val known = projects.mapTo(HashSet()) { it.first }
+    projects.forEach { (pid, pname) ->
+        val mine = tasks.filter { it.projectId == pid }
+        val myGroups = groups.filter { it.projectId == pid }
+        val live = myGroups.mapTo(HashSet()) { it.id }
+        fun walk(parent: Long?, path: List<String>, seen: Set<Long>) {
+            myGroups.filter { it.parentId?.takeIf { p -> p in live } == parent && it.id !in seen }
+                .sortedBy { it.position }
+                .forEach { walk(it.id, path + it.name, seen + it.id) }
+            mine.filter { it.groupId?.takeIf { g -> g in live } == parent }.forEach { put(pname, path, it.name) }
+        }
+        walk(null, emptyList(), emptySet())
+    }
+    tasks.filter { it.projectId == null || it.projectId !in known }.forEach { put("", emptyList(), it.name) }
+    return out
 }

@@ -78,6 +78,8 @@ class RecordingStopReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Thread {
             try {
+                // A memo ends as it would by itself: saved, and its task told (reason "tap").
+                if (MemoRecorder.isRecording) { MemoRecorder.endFromNotification(app); return@Thread }
                 AudioRecorderManager.stop(app)
                     .onSuccess { AppLogger.info("RuleDeck", "Recording stopped from its notification → $it") }
                     .onFailure {

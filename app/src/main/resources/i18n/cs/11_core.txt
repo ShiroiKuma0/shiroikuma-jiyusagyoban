@@ -346,3 +346,7 @@
 : Přečte veřejný klíč tunelu tohoto telefonu.
 = Reads the notes of what came through the reverse ssh tunnel.
 : Přečte záznamy o tom, co prošlo reverzním tunelem ssh.
+= Records a voice memo (16 kHz WAV) — needs the Microphone (RECORD_AUDIO) permission.
+: Nahrává hlasovou poznámku (16 kHz WAV) — vyžaduje oprávnění Mikrofon (RECORD_AUDIO).
+= Closes a dialog another task opened under a tag.
+: Zavře dialog, který jiná úloha otevřela pod značkou.

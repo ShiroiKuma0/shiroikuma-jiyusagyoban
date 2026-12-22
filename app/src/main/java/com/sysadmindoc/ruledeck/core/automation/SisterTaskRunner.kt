@@ -31,7 +31,9 @@ internal object SisterTaskRunner {
         }
         when {
             matches.isEmpty() ->
-                return "ERROR:no such task: $taskName" + if (projectName.isEmpty()) "" else " in $projectName"
+                // A fixed text, so that a caller can tell a missing task from any other failure
+                // (白い熊 車 marks the key's row); the name follows for the reader.
+                return "ERROR:no_task: $taskName" + if (projectName.isEmpty()) "" else " in $projectName"
             matches.size > 1 ->
                 return "ERROR:ambiguous task name: $taskName (${matches.size} matches — pass the project)"
         }

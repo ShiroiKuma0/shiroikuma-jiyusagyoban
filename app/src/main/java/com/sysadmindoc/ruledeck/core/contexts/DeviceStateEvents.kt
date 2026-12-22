@@ -28,6 +28,7 @@ object DeviceStateEvents {
     internal val initialState: Map<String, String> = mapOf(
         "recording" to "false",
         "gengoshima_capture" to "false",
+        "memo_recording" to "false",
     )
 
     private val state = MutableStateFlow(initialState)
@@ -56,6 +57,9 @@ object DeviceStateEvents {
 
     /** Audio-record state, so a profile STATE context can gate on `recording=true` / `recording=false`. */
     fun publishRecording(active: Boolean) = publish(mapOf("recording" to active.toString()))
+
+    /** A voice memo is being recorded (音声覚書), apart from `recording`: `memo_recording=true`. */
+    fun publishMemoRecording(active: Boolean) = publish(mapOf("memo_recording" to active.toString()))
 
     /** 言語島 walk-capture mode, so 物理鍵's profiles can route vol-down singles: `gengoshima_capture=true`. */
     fun publishGengoshimaCapture(active: Boolean) = publish(mapOf("gengoshima_capture" to active.toString()))

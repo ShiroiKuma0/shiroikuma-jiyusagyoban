@@ -249,6 +249,7 @@ object ActionCapabilityRegistry {
         "dialog.info" to dialogCapability(),
         "dialog.busy" to dialogCapability(),
         "dialog.busy.hide" to dialogCapability(),
+        "dialog.dismiss" to ActionCapability(CapabilityLevel.Supported, "Closes a dialog another task opened under a tag."),
         "dialog.transfer" to dialogCapability(),
         "dialog.transfer.update" to dialogCapability(),
         "dialog.transfer.hide" to dialogCapability(),
@@ -332,6 +333,7 @@ object ActionCapabilityRegistry {
         "ssh.tunnel.sessions" to ActionCapability(CapabilityLevel.Supported, "Reads the notes of what came through the reverse ssh tunnel."),
         "net.speedtest.cancel" to ActionCapability(CapabilityLevel.Supported, "Aborts a running speed test immediately."),
         "net.speedtest" to ActionCapability(CapabilityLevel.Supported, "Measures download/upload throughput over a chosen transport (mobile or WiFi), time-boxed and byte-capped."),
+        "audio.memo.start" to ActionCapability(CapabilityLevel.RequiresSetup, "Records a voice memo (16 kHz WAV) — needs the Microphone (RECORD_AUDIO) permission.", CapabilityRequirement.Microphone, blocking = true),
         "audio.record.start" to ActionCapability(CapabilityLevel.RequiresSetup, "Records the microphone — needs the Microphone (RECORD_AUDIO) permission.", CapabilityRequirement.Microphone, blocking = true),
         "macrodroid.unsupported" to ActionCapability(CapabilityLevel.Unsupported, "Imported MacroDroid action could not be mapped to a supported 白い熊 自由作業盤 action."),
     )

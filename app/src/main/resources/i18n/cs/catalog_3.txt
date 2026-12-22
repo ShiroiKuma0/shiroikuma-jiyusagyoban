@@ -1284,3 +1284,59 @@
 : Proměnná akce
 = with formatted text: gets the value of an {act:icon|colour|value} or {act:icon|colour|value|label} that was tapped, and is emptied otherwise; such a tap closes the dialog. {end} at the start of a line puts it at the right end, and ::: {color:colour} title colours a box
 : u formátovaného textu: dostane hodnotu {act:icon|colour|value} nebo {act:icon|colour|value|label}, na které se klepne, jinak se vyprázdní; klepnutím se dialog zavře. {end} na začátku řádku jej zarovná vpravo a ::: {color:colour} title obarví rámeček
+= Start Voice Memo
+: Spustit hlasovou poznámku
+= Start a voice memo (16 kHz mono, as WAV, FLAC or Ogg Opus). It can end by itself on silence or at its longest duration, and then runs a task. No-op if a memo is already being recorded.
+: Spustí hlasovou poznámku (16 kHz mono, jako WAV, FLAC nebo Ogg Opus). Může skončit sama po tichu nebo po nejdelší době a pak spustí úlohu. Pokud se poznámka už nahrává, nic neudělá.
+= File format
+: Formát souboru
+= wav (default), flac (lossless, half the size) or ogg (Opus, an eighth); WAV is kept if the encoding fails
+: wav (výchozí), flac (bezeztrátový, poloviční velikost) nebo ogg (Opus, osmina); pokud se převod nezdaří, zůstane WAV
+= e.g. %Om_Dir or /sdcard/tmp; blank = app directory
+: např. %Om_Dir nebo /sdcard/tmp; prázdné = adresář aplikace
+= the date and time follow it (default: memo)
+: následuje datum a čas (výchozí: memo)
+= End after silence (s)
+: Ukončit po tichu (s)
+= seconds without speech that end the memo; 0 or blank = never. Not counted in the first two seconds
+: počet sekund bez řeči, po kterých poznámka skončí; 0 nebo prázdné = nikdy. V prvních dvou sekundách se nepočítá
+= Longest duration (s)
+: Nejdelší doba (s)
+= seconds, or minutes as 10m; 0 or blank = four hours
+: sekundy, nebo minuty jako 10m; 0 nebo prázdné = čtyři hodiny
+= Task when it ends by itself
+: Úloha, když skončí sama
+= task name; it gets %path, %reason (silence, max, storage, tap, error), %duration_ms and %speech
+: název úlohy; dostane %path, %reason (silence, max, storage, tap, error), %duration_ms a %speech
+= Stop Voice Memo
+: Ukončit hlasovou poznámku
+= End the voice memo and save it. Writes %memo_path, %memo_duration_ms, %memo_speech, %memo_reason and %memo_started_ms; %memo_path is empty, and the step skipped, when no memo is being recorded or it was a stray press.
+: Ukončí hlasovou poznámku a uloží ji. Zapíše %memo_path, %memo_duration_ms, %memo_speech, %memo_reason a %memo_started_ms; pokud se žádná poznámka nenahrává nebo šlo o nechtěný stisk, je %memo_path prázdné a krok se přeskočí.
+= Discard Voice Memo
+: Zahodit hlasovou poznámku
+= End the voice memo and throw it away. Skipped when no memo is being recorded.
+: Ukončí hlasovou poznámku a zahodí ji. Přeskočí se, pokud se žádná poznámka nenahrává.
+= Close Dialog
+: Zavřít dialog
+= Close the dialog another task opened under a tag — it answers as if cancelled. Skipped when no such dialog is open.
+: Zavře dialog, který jiná úloha otevřela pod značkou — odpoví, jako by byl zrušen. Přeskočí se, pokud takový dialog není otevřený.
+= the Tag given to the dialog
+: značka zadaná u dialogu
+= full = a note of many lines that takes nearly the whole screen; blank = one line
+: full = poznámka o více řádcích přes téměř celou obrazovku; prázdné = jeden řádek
+= Task at the first typed character
+: Úloha při prvním napsaném znaku
+= size full only: task name, run once
+: jen pro velikost full: název úlohy, spustí se jednou
+= a name by which Close Dialog can close it
+: název, podle kterého ho akce „Zavřít dialog“ zavře
+= blank = OK
+: prázdné = OK
+= blank = Cancel
+: prázdné = Zrušit
+= default: memo_
+: výchozí: memo_
+= Voice memo recording → variable
+: Nahrává se hlasová poznámka → proměnná
+= var for true/false: a voice memo is being recorded (e.g. MEMO)
+: proměnná pro true/false: právě se nahrává hlasová poznámka (např. MEMO)

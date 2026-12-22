@@ -82,9 +82,10 @@ class AutomationContractTest {
         assertTrue("signatures are read", callers.contains("GET_SIGNING_CERTIFICATES"))
         assertTrue("and compared", callers.contains("MessageDigest.isEqual"))
         val pins = Regex("\"[0-9a-f]{64}\"").findAll(callers).count()
-        // 応用管理, 自由作業盤, kxkb (言語島 intake only) and 時間 (one task about itself) — the limits
-        // of the last two are the next test and AutomationCallerScopeTest.
-        assertEquals("one pin per named caller", 4, pins)
+        // 応用管理, 自由作業盤, kxkb (言語島 intake only), 時間 (one task about itself), 車 (running a
+        // task from a car key) and MPV 拡張 (one task: a corrected voice memo transcription) — the
+        // limits of the last four are the next test and AutomationCallerScopeTest.
+        assertEquals("one pin per named caller", 6, pins)
     }
 
     /**
