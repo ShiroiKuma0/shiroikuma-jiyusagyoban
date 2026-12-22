@@ -38,9 +38,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Palette
+import com.sysadmindoc.ruledeck.ui.components.HouseTab
+import com.sysadmindoc.ruledeck.ui.components.LocalProjectTabHost
+import com.sysadmindoc.ruledeck.ui.components.ProjectIconDialog
+import com.sysadmindoc.ruledeck.ui.components.ProjectIcons
+import com.sysadmindoc.ruledeck.ui.components.WrappedHouseTabs
+import com.sysadmindoc.ruledeck.ui.components.projectTint
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ContentCopy
@@ -193,91 +204,102 @@ internal fun HealthAlertIcon(modifier: Modifier = Modifier, size: Dp = 18.dp) {
     )
 }
 
-/** A pinned filter-chip row that picks the active project (All / Unfiled / a specific project). */
+/**
+ * The project tabs above a list: “All”, “Unfiled” and one round tab per project with its icon, in
+ * up to six lines that fold away with the list until only the line of the project in front is left.
+ * A tap picks the project; a project's tab held and let go opens its menu, held and carried it
+ * moves to another place.
+ */
 @Composable
 internal fun ProjectFilterChips(
     projects: List<Project>,
     filter: ProjectFilter,
     onSelect: (ProjectFilter) -> Unit,
     onReorder: (List<Long>) -> Unit,
-    modifier: Modifier = Modifier,
-    // Project ids (null = Unfiled) containing a blocked task — those chips get the red ❗ so broken
+    @Suppress("UNUSED_PARAMETER") modifier: Modifier = Modifier,
+    // Project ids (null = Unfiled) containing a blocked task — those tabs get the red mark so broken
     // automations are visible from the top level without opening anything. Empty = no marks.
     alertProjectIds: Set<Long?> = emptySet(),
 ) {
-    // Tap a chip to filter; LONG-PRESS a project chip then drag left/right to reorder — it swaps with its
-    // neighbour once dragged past half that neighbour's width, and the order persists on drop (switching the
-    // Projects sort to Manual). All / Unfiled stay pinned at the front. 白い熊
-    val order = remember(projects) { mutableStateListOf<Project>().also { it.addAll(projects) } }
-    var dragId by remember { mutableStateOf<Long?>(null) }
-    var dragOffsetX by remember { mutableFloatStateOf(0f) }
-    val widths = remember { mutableStateMapOf<Long, Float>() }
-    val spacingPx = with(LocalDensity.current) { DesignSystem.Spacing.sm.toPx() }
-    val haptic = LocalHapticFeedback.current
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-    ) {
-        item {
-            FilterChip(
-                selected = filter == ProjectFilter.All,
-                onClick = { onSelect(ProjectFilter.All) },
-                label = { ChipLabelWithAlert(stringResource(R.string.label_all), alertProjectIds.isNotEmpty()) },
-            )
-        }
-        item {
-            FilterChip(
-                selected = filter == ProjectFilter.Unfiled,
-                onClick = { onSelect(ProjectFilter.Unfiled) },
-                label = { ChipLabelWithAlert(tr("Unfiled"), null in alertProjectIds) },
-            )
-        }
-        items(order, key = { it.id }) { project ->
-            val isDragging = project.id == dragId
-            FilterChip(
-                selected = filter is ProjectFilter.Of && filter.projectId == project.id,
-                onClick = { onSelect(ProjectFilter.Of(project.id)) },
-                label = { ChipLabelWithAlert(project.name, project.id in alertProjectIds) },
-                modifier = Modifier
-                    .onGloballyPositioned { widths[project.id] = it.size.width.toFloat() }
-                    .zIndex(if (isDragging) 1f else 0f)
-                    .graphicsLayer {
-                        translationX = if (isDragging) dragOffsetX else 0f
-                        if (isDragging) { shadowElevation = 12f; alpha = 0.95f }
-                    }
-                    .pointerInput(project.id) {
-                        detectDragGesturesAfterLongPress(
-                            // Haptic the instant the long-press latches → "grabbed, you can drag now". 白い熊
-                            onDragStart = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); dragId = project.id; dragOffsetX = 0f },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                dragOffsetX += amount.x
-                                val di = order.indexOfFirst { it.id == dragId }
-                                if (di in order.indices) {
-                                    if (dragOffsetX > 0 && di < order.lastIndex) {
-                                        val nw = widths[order[di + 1].id]
-                                        if (nw != null) {
-                                            val step = nw + spacingPx
-                                            if (dragOffsetX > step / 2) { order.add(di + 1, order.removeAt(di)); dragOffsetX -= step }
-                                        }
-                                    } else if (dragOffsetX < 0 && di > 0) {
-                                        val nw = widths[order[di - 1].id]
-                                        if (nw != null) {
-                                            val step = nw + spacingPx
-                                            if (dragOffsetX < -step / 2) { order.add(di - 1, order.removeAt(di)); dragOffsetX += step }
-                                        }
-                                    }
-                                }
-                            },
-                            onDragEnd = { onReorder(order.map { it.id }); dragId = null; dragOffsetX = 0f },
-                            onDragCancel = { dragId = null; dragOffsetX = 0f },
-                        )
-                    },
+    val host = LocalProjectTabHost.current
+    var menuFor by remember { mutableStateOf<Project?>(null) }
+    var iconFor by remember { mutableStateOf<Project?>(null) }
+    val tabs = buildList {
+        add(
+            HouseTab(
+                TAB_ALL, stringResource(R.string.label_all), count = host?.total, vector = Icons.Filled.Apps,
+                tint = role(UiRole.ICON_VIEW), alert = alertProjectIds.isNotEmpty(),
+            ),
+        )
+        add(
+            HouseTab(
+                TAB_UNFILED, tr("Unfiled"), count = host?.count?.invoke(null), vector = Icons.Filled.Inbox,
+                tint = role(UiRole.ICON_SHARE), alert = null in alertProjectIds,
+            ),
+        )
+        projects.forEach { project ->
+            add(
+                HouseTab(
+                    project.id, project.name, count = host?.count?.invoke(project.id), iconKey = ProjectIcons.keyOf(project),
+                    tint = projectTint(project), alert = project.id in alertProjectIds, movable = true,
+                ),
             )
         }
     }
+    Box {
+        WrappedHouseTabs(
+            tabs = tabs,
+            selectedId = when (filter) {
+                ProjectFilter.All -> TAB_ALL
+                ProjectFilter.Unfiled -> TAB_UNFILED
+                is ProjectFilter.Of -> filter.projectId
+            },
+            onSelect = { id ->
+                onSelect(
+                    when (id) {
+                        TAB_ALL -> ProjectFilter.All
+                        TAB_UNFILED -> ProjectFilter.Unfiled
+                        else -> ProjectFilter.Of(id)
+                    },
+                )
+            },
+            modifier = Modifier.padding(top = 4.dp),
+            onHeld = { id -> menuFor = projects.firstOrNull { it.id == id } },
+            onReorder = onReorder,
+        )
+        ThemedDropdownMenu(expanded = menuFor != null, onDismissRequest = { menuFor = null }) {
+            val project = menuFor
+            if (project != null) {
+                DropdownMenuItem(
+                    text = { Text(tr("Change icon…")) },
+                    icon = Icons.Filled.Palette,
+                    role = IconRole.WRITE,
+                    opens = true,
+                    enabled = host != null,
+                    onClick = { iconFor = project; menuFor = null },
+                )
+                DropdownMenuItem(
+                    text = { Text(tr("Manage projects")) },
+                    icon = Icons.Filled.Folder,
+                    role = IconRole.PERSON,
+                    opens = true,
+                    enabled = host != null,
+                    onClick = { menuFor = null; host?.onManage?.invoke() },
+                )
+            }
+        }
+    }
+    iconFor?.let { project ->
+        ProjectIconDialog(
+            project = project,
+            onSave = { icon, color -> host?.onUpdate?.invoke(project.copy(icon = icon, color = color)); iconFor = null },
+            onDismiss = { iconFor = null },
+        )
+    }
 }
+
+private const val TAB_ALL = -1L
+private const val TAB_UNFILED = -2L
 
 @Composable
 internal fun ProfilesScreen(
@@ -419,6 +441,11 @@ internal fun ProfilesScreen(
                         onDeleteContext = { index -> onDeleteContext(profile, index) },
                     )
                 }
+                ListToolsRegister(profileSearchQuery) { LibrarySortButton(sort, compact = true) }
+                // Above the list, not in it: a row put into a scrolled list appears half hidden under its top.
+                if (listSearchShown(profileSearchQuery)) {
+                    ListSearchField(profileSearchQuery, { profileSearchQuery = it }, stringResource(R.string.workspace_search_profiles), Modifier.padding(horizontal = if (isNarrowScreen()) 6.dp else 16.dp, vertical = 4.dp))
+                }
                 LazyColumn(
                     state = dragListState,
                     modifier = Modifier.fillMaxSize().weight(1f).groupDragViewport(dragState),
@@ -433,23 +460,6 @@ internal fun ProfilesScreen(
                 ) {
                     if (storageDecodeIssues.isNotEmpty()) {
                         item { StorageDecodeWarningCard(storageDecodeIssues) }
-                    }
-                    item {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
-                            value = profileSearchQuery,
-                            onValueChange = { profileSearchQuery = it },
-                            modifier = Modifier.weight(1f),
-                            placeholder = { Text(stringResource(R.string.workspace_search_profiles)) },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.variables_search_label)) },
-                            trailingIcon = if (profileSearchQuery.isNotEmpty()) {
-                                { IconButton(onClick = { profileSearchQuery = "" }) { Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.variables_search_clear)) } }
-                            } else null,
-                            singleLine = true,
-                            shape = RoundedCornerShape(DesignSystem.Radii.lg),
-                        )
-                        LibrarySortButton(sort)
-                        }
                     }
                     if (sort.order != LibrarySortOrder.Default) item { LibrarySortNotice(sort.order) }
                     if (stringGroups.isNotEmpty()) {
@@ -976,6 +986,11 @@ internal fun TasksScreen(
                     onPickIcon = { onPickTaskIcon(task) },
                 )
             }
+            ListToolsRegister(taskSearchQuery) { LibrarySortButton(sort, compact = true) }
+            // Above the list, not in it: a row put into a scrolled list appears half hidden under its top.
+            if (listSearchShown(taskSearchQuery)) {
+                ListSearchField(taskSearchQuery, { taskSearchQuery = it }, stringResource(R.string.workspace_search_tasks), Modifier.padding(horizontal = if (isNarrowScreen()) 6.dp else 16.dp, vertical = 4.dp))
+            }
             LazyColumn(
                 state = dragListState,
                 modifier = Modifier.fillMaxSize().weight(1f).groupDragViewport(dragState),
@@ -990,23 +1005,6 @@ internal fun TasksScreen(
             ) {
                 if (storageDecodeIssues.isNotEmpty()) {
                     item { StorageDecodeWarningCard(storageDecodeIssues) }
-                }
-                item {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = taskSearchQuery,
-                        onValueChange = { taskSearchQuery = it },
-                        modifier = Modifier.weight(1f),
-                        placeholder = { Text(stringResource(R.string.workspace_search_tasks)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.run_log_search_label)) },
-                        trailingIcon = if (taskSearchQuery.isNotEmpty()) {
-                            { IconButton(onClick = { taskSearchQuery = "" }) { Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.variables_search_clear)) } }
-                        } else null,
-                        singleLine = true,
-                        shape = RoundedCornerShape(DesignSystem.Radii.lg),
-                    )
-                    LibrarySortButton(sort)
-                    }
                 }
                 if (sort.order != LibrarySortOrder.Default) item { LibrarySortNotice(sort.order) }
                 if (filteredTasks.isEmpty()) {
@@ -1191,15 +1189,19 @@ private fun TaskCard(
                             .clickable(enabled = !runBusy, onClick = onRun),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            Icons.Filled.PlayArrow,
-                            contentDescription = stringResource(R.string.action_run),
-                            tint = if (runBusy) {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                        )
+                        // Run: green in a ring — the colour of everything that starts something.
+                        val runTint = role(UiRole.ICON_CONNECT).copy(alpha = if (runBusy) 0.38f else 1f)
+                        Box(
+                            Modifier.size(28.dp).border(1.25.dp, runTint, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Filled.PlayArrow,
+                                contentDescription = stringResource(R.string.action_run),
+                                tint = runTint,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                     Spacer(Modifier.width(16.dp))
                     // Icon size honours the UI "task icon size" setting (was hardcoded 28dp — the rebase

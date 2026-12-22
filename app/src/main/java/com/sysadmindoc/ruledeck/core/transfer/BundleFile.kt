@@ -53,7 +53,7 @@ data class BundleFile(
         val domainProjects = projects.map { d ->
             val id = ++pid
             projectIdByName[d.name.lowercase()] = id
-            Project(id = id, name = d.name, color = d.color, sortOrder = d.sortOrder, description = d.description)
+            Project(id = id, name = d.name, color = d.color, sortOrder = d.sortOrder, description = d.description, icon = d.icon)
         }
         fun projId(name: String?): Long? = name?.let { projectIdByName[it.lowercase()] }
 
@@ -183,7 +183,7 @@ data class BundleFile(
                 }
             }
 
-            val projects = b.projects.map { ProjectDto(it.name, it.color, it.sortOrder, it.description) }
+            val projects = b.projects.map { ProjectDto(it.name, it.color, it.sortOrder, it.description, it.icon) }
             val tasks = b.tasks.map { t ->
                 TaskDto(
                     name = t.name, projectName = projName(t.projectId), priority = t.priority, collisionMode = t.collisionMode,
@@ -258,6 +258,7 @@ data class ProjectDto(
     val color: Int? = null,
     val sortOrder: Int = 0,
     val description: String = "",
+    val icon: String = "",             // the tab's icon key; empty = chosen from the name
 )
 
 @Serializable

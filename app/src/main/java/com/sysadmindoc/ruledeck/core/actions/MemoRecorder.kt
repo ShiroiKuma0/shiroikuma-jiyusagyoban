@@ -3,6 +3,7 @@ package com.sysadmindoc.ruledeck.core.actions
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.PowerManager
 import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
@@ -66,7 +67,9 @@ object MemoRecorder {
     private const val MIN_FREE_BYTES = 200L * 1024 * 1024
     /** 白い熊 車's take-over of the microphone: silence is not counted while it may be happening. */
     const val SEAM_MS = 2_000L
-    const val SKIP_START_FRAMES = 7 // 210 ms
+    /** The longest the processor is kept awake for saving a memo. */
+const val AWAKE_MS = 30_000L
+const val SKIP_START_FRAMES = 7 // 210 ms
     private const val TMP_NAME = "memo_rec.wav.part"
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -84,6 +87,8 @@ object MemoRecorder {
     ) {
         lateinit var thread: Thread
         @Volatile var stop = false
+        /** The key was pressed: nothing more is taken, though the microphone is still open. */
+        @Volatile var cut = false
         @Volatile var failed = false
         @Volatile var dataBytes = 0
         @Volatile var speech = false
@@ -168,6 +173,8 @@ object MemoRecorder {
                     // The microphone opens with a thump of about 140 ms (measured 2026-12-22). It is
                     // neither kept nor heard: a word spoken right after the beeps then counts at once.
                     if (skip > 0) { skip--; continue }
+                    // After the press the sign of the end sounds while the file is saved — it is not recorded.
+                    if (s.cut) continue
                     out.write(buf, 0, got)
                     s.dataBytes += got
                     sinceHeader += got
@@ -238,8 +245,43 @@ object MemoRecorder {
         return true
     }
 
+    /**
+     * The key was pressed: take no more sound from this instant, and keep the phone awake. The
+     * recording stays open until [stop] saves it; the sign of the end can sound meanwhile without
+     * getting into the memo. False when nothing is recording.
+     */
+    fun cut(app: Context): Boolean {
+        val s = session ?: return false
+        s.cut = true
+        stayAwake(app)
+        return true
+    }
+
+    private var awake: PowerManager.WakeLock? = null
+
+    /**
+     * Keeps the processor awake for [AWAKE_MS] from now. With the screen off nothing else does once
+     * the microphone is closed: the encoding took up to ten seconds, and after it the task that
+     * files the memo and sounds the beeps waited up to seven more (both 2026-12-22). The lock is
+     * not released when the file is saved — the filing follows — and ends by its own time.
+     */
+    private fun stayAwake(app: Context) {
+        runCatching {
+            val lock = awake ?: (app.getSystemService(Context.POWER_SERVICE) as PowerManager)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "opentasker:memo-end")
+                .apply { setReferenceCounted(false) }
+                .also { awake = it }
+            lock.acquire(AWAKE_MS)
+        }
+    }
+
     /** Must be called with the lock held. Null when nothing was kept. */
     private fun finish(app: Context, keep: Boolean, reason: String): Saved? {
+        stayAwake(app)
+        return finishAwake(app, keep, reason).also { stayAwake(app) }
+    }
+
+    private fun finishAwake(app: Context, keep: Boolean, reason: String): Saved? {
         val s = session ?: return null
         session = null
         s.stop = true

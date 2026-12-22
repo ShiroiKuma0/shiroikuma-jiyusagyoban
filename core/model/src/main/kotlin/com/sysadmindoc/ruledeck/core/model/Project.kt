@@ -15,6 +15,8 @@ data class Project(
     val color: Int? = null,     // optional ARGB swatch for the project tab
     val sortOrder: Int = 0,     // manual ordering of the project switcher
     val description: String = "",
+    /** The tab's icon: a key of the icon catalogue, or `t:` and one character. Empty = chosen from the name. */
+    val icon: String = "",
 )
 
 /** Which items the lists show: everything, only Unfiled, or one project. */

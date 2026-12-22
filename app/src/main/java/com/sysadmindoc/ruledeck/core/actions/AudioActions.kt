@@ -97,6 +97,9 @@ class AudioMemoStartAction : Action {
  * (was any speech heard), `%<prefix>reason` (`key`) and `%<prefix>started_ms` (when it began, epoch
  * ms); the prefix is `memo_` unless "prefix" names another. `%<prefix>path` is EMPTY when no memo was
  * being recorded or it was a stray press (under 0.3 s) — the step is then skipped.
+ *
+ * With "cut_only" = true it saves nothing yet: the recorder takes no more sound from that instant,
+ * the phone is kept awake, and the step is skipped when no memo is being recorded.
  */
 class AudioMemoStopAction : Action {
     override val id = "audio.memo.stop"
@@ -104,6 +107,11 @@ class AudioMemoStopAction : Action {
 
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val prefix = args["prefix"]?.trim()?.removePrefix("%")?.takeIf { it.isNotEmpty() } ?: "memo_"
+        // "cut_only": the answer to the key. Nothing more is recorded from now on, and the task can
+        // sound the end at once; a second Stop Voice Memo, without it, then saves the file.
+        if (args["cut_only"]?.trim()?.lowercase() in setOf("true", "1", "on", "yes")) {
+            return if (MemoRecorder.cut(ctx.app)) ActionResult.Success else ActionResult.Skip
+        }
         return withContext(Dispatchers.IO) {
             MemoRecorder.stop(ctx.app).fold(
                 onSuccess = { saved ->

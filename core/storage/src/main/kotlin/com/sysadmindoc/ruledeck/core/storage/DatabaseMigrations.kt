@@ -792,6 +792,16 @@ object DatabaseMigrations {
         }
     }
 
+    /**
+     * `projects.icon` — the icon of a project's tab (a catalogue key, or `t:` and one character;
+     * empty = chosen from the project's name). The entity declares the default, so it is spelt out.
+     */
+    val MIGRATION_42_43 = object : Migration(42, 43) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `projects` ADD COLUMN `icon` TEXT NOT NULL DEFAULT ''")
+        }
+    }
+
     fun getAllMigrations(): Array<Migration> {
         return arrayOf(
             MIGRATION_1_2,
@@ -835,6 +845,7 @@ object DatabaseMigrations {
             MIGRATION_39_40,
             MIGRATION_40_41,
             MIGRATION_41_42,
+            MIGRATION_42_43,
         )
     }
 }

@@ -360,7 +360,7 @@ fun <T> LazyListScope.groupedItems(
                             Icon(
                                 Icons.Filled.DragIndicator,
                                 contentDescription = tr("Drag to reorder; tap for group options"),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
                                 modifier = Modifier
                                     .size(32.dp)
                                     .pointerInput(key) { detectTapGestures(onTap = { menu = true }) }

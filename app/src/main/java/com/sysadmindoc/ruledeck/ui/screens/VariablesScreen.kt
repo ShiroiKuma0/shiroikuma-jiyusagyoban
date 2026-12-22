@@ -140,16 +140,10 @@ fun VariablesScreen(
                 onDelete = onDeleteSelectedVars,
             )
         }
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            label = { Text(tr("Search variables")) },
-            singleLine = true,
-            trailingIcon = {
-                Icon(Icons.Filled.Search, contentDescription = tr("Search"), tint = MaterialTheme.colorScheme.primary)
-            },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+        ListToolsRegister(searchQuery)
+        if (listSearchShown(searchQuery)) {
+            ListSearchField(searchQuery, { searchQuery = it }, tr("Search variables"), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
 
         if (filtered.isEmpty()) {
             Text(

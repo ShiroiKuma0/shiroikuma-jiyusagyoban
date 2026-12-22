@@ -17,11 +17,12 @@ data class ProjectEntity(
     val color: Int?,
     val sortOrder: Int,
     val description: String,
+    @androidx.room.ColumnInfo(defaultValue = "") val icon: String = "",
 ) {
-    fun toDomain() = Project(id, name, color, sortOrder, description)
+    fun toDomain() = Project(id, name, color, sortOrder, description, icon)
 }
 
-fun Project.toEntity() = ProjectEntity(id, name, color, sortOrder, description)
+fun Project.toEntity() = ProjectEntity(id, name, color, sortOrder, description, icon)
 
 @Dao
 interface ProjectDao {

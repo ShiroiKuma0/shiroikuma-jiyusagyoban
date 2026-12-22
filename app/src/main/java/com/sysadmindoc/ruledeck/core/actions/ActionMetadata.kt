@@ -4011,6 +4011,7 @@ fun registerActionMetadata() {
             category = "Media",
             fields = listOf(
                 ActionField("prefix", "Variable prefix", hint = "default: memo_"),
+                ActionField("cut_only", "Only stop taking sound", FieldType.CHECKBOX, hint = "saves nothing yet: the sign of the end can sound at once, and a second Stop Voice Memo saves the file"),
             )
         )
     )

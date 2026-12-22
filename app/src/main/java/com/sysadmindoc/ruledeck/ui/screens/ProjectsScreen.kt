@@ -56,6 +56,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import com.sysadmindoc.ruledeck.ui.components.TextButton
 import androidx.compose.runtime.Composable
+import com.sysadmindoc.ruledeck.ui.components.ProjectIcon
+import com.sysadmindoc.ruledeck.ui.components.ProjectIconDialog
+import com.sysadmindoc.ruledeck.ui.components.ProjectIcons
+import com.sysadmindoc.ruledeck.ui.components.projectTint
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -240,6 +244,7 @@ fun ProjectsManagementScreen(
                         onExport = { onExportProject(project) },
                         hasExportLanguages = exportLanguages(project.id).isNotEmpty(),
                         onExportLocalized = { exportingLocalized = project },
+                        onChangeIcon = { icon, color -> onUpdate(project.copy(icon = icon, color = color)) },
                         dragHandle = {
                             Icon(
                                 Icons.Filled.DragIndicator,
@@ -328,6 +333,7 @@ private fun ProjectManagementRow(
     onExport: () -> Unit,
     hasExportLanguages: Boolean = false,
     onExportLocalized: () -> Unit = {},
+    onChangeIcon: (String, Int?) -> Unit = { _, _ -> },
     dragHandle: @Composable () -> Unit,
 ) {
     var exportMenu by remember { mutableStateOf(false) }
@@ -357,7 +363,18 @@ private fun ProjectManagementRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ColorDot(project.color)
+        // The project's icon, as on its tab; a tap changes it.
+        var changeIcon by remember { mutableStateOf(false) }
+        Box(Modifier.size(36.dp).clip(CircleShape).clickable { changeIcon = true }, contentAlignment = Alignment.Center) {
+            ProjectIcon(ProjectIcons.keyOf(project), projectTint(project), 24.dp)
+        }
+        if (changeIcon) {
+            ProjectIconDialog(
+                project = project,
+                onSave = { icon, color -> onChangeIcon(icon, color); changeIcon = false },
+                onDismiss = { changeIcon = false },
+            )
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 project.name,

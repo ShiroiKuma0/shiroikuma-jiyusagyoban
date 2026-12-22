@@ -1340,3 +1340,7 @@
 : 音声覚書の録音中 → 変数
 = var for true/false: a voice memo is being recorded (e.g. MEMO)
 : true/false を受け取る変数：音声覚書を録音中かどうか（例：MEMO）
+= Only stop taking sound
+: 音を取るのだけ止める
+= saves nothing yet: the sign of the end can sound at once, and a second Stop Voice Memo saves the file
+: まだ保存しません。終了の合図をすぐに鳴らせます。次の「音声覚書を停止」がファイルを保存します

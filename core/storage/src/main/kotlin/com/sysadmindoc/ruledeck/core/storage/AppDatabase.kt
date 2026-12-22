@@ -17,7 +17,7 @@ import java.util.concurrent.CountDownLatch
 // v39 adds body_weight (健康's typed-in weighings), additive only.
 // v40 adds 言語島 語彙: gengoshima_vocab and gengoshima_sentences.vocabId, additive only.
 // v42 adds notification_history (通知履歴, the notification history), additive only.
-const val RULEDECK_DATABASE_SCHEMA_VERSION = 42
+const val RULEDECK_DATABASE_SCHEMA_VERSION = 43
 
 @Database(
     entities = [ProfileEntity::class, TaskEntity::class, SceneEntity::class, VariableEntity::class, RunLogEntity::class, EditHistoryEntity::class, ExecutionJournalEntity::class, ProjectEntity::class, ItemMetaEntity::class, ItemGroupEntity::class, BandSampleEntity::class, BandDailyEntity::class, BandSleepEntity::class, BandSyncEntity::class, HuaweiSampleEntity::class, HuaweiSyncEntity::class, HuaweiSleepEntity::class, HuaweiBeatEntity::class, HuaweiEcgEntity::class, HuaweiWorkoutEntity::class, HuaweiWorkoutBlobEntity::class, HuaweiMapCutoutEntity::class, GengoshimaIslandEntity::class, GengoshimaSentenceEntity::class, GengoshimaSessionEntity::class, GengoshimaPlayEntity::class, GengoshimaTombstoneEntity::class, GengoshimaInboxEntity::class, GengoshimaVocabEntity::class, BodyWeightEntity::class, NotificationHistoryEntity::class],

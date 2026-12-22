@@ -40,6 +40,24 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.DataObject
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.MonitorHeart
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.sysadmindoc.ruledeck.ui.components.HouseTab
+import com.sysadmindoc.ruledeck.ui.components.HouseTabBar
+import com.sysadmindoc.ruledeck.ui.components.LocalProjectTabHost
+import com.sysadmindoc.ruledeck.ui.components.LocalTabCollapse
+import com.sysadmindoc.ruledeck.ui.components.ProjectTabHost
+import com.sysadmindoc.ruledeck.ui.components.TabCollapseState
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
@@ -266,18 +284,37 @@ private val secondaryNavigationScreens = RuleDeckScreen.entries.filterNot { it i
 
 private fun RuleDeckScreen.icon(): ImageVector = when (this) {
     RuleDeckScreen.Profiles -> Icons.Filled.CheckCircle
-    RuleDeckScreen.Tasks -> Icons.Filled.Edit
-    RuleDeckScreen.Vars -> Icons.Filled.Menu
-    RuleDeckScreen.Flow -> Icons.Filled.Info
-    RuleDeckScreen.Scenes -> Icons.Filled.Edit
-    RuleDeckScreen.Widgets -> Icons.Filled.PushPin
-    RuleDeckScreen.Inspector -> Icons.Filled.Info
+    RuleDeckScreen.Tasks -> Icons.Filled.Checklist
+    RuleDeckScreen.Vars -> Icons.Filled.DataObject
+    RuleDeckScreen.Flow -> Icons.Filled.AccountTree
+    RuleDeckScreen.Scenes -> Icons.Filled.Layers
+    RuleDeckScreen.Widgets -> Icons.Filled.Widgets
+    RuleDeckScreen.Inspector -> Icons.Filled.Search
     RuleDeckScreen.Setup -> Icons.Filled.Settings
-    RuleDeckScreen.RunLog -> Icons.Filled.Info
-    RuleDeckScreen.Monitor -> Icons.Filled.PlayArrow
+    RuleDeckScreen.RunLog -> Icons.Filled.History
+    RuleDeckScreen.Monitor -> Icons.Filled.MonitorHeart
     RuleDeckScreen.Projects -> Icons.Filled.Folder
     RuleDeckScreen.Help -> Icons.Filled.Info
 }
+
+/** The colour of an area's icon, by what the area is. */
+private fun RuleDeckScreen.iconRole(): UiRole = when (this) {
+    RuleDeckScreen.Monitor -> UiRole.ICON_CONNECT
+    RuleDeckScreen.Projects -> UiRole.ICON_VIEW
+    RuleDeckScreen.Profiles -> UiRole.ICON_SHARE
+    RuleDeckScreen.Tasks -> UiRole.ICON_CONTACT
+    RuleDeckScreen.Vars -> UiRole.ICON_MESSAGE
+    RuleDeckScreen.Flow -> UiRole.ICON_CONNECT
+    RuleDeckScreen.Scenes -> UiRole.ICON_SHARE
+    RuleDeckScreen.Widgets -> UiRole.ICON_MESSAGE
+    RuleDeckScreen.Inspector -> UiRole.DELETE
+    RuleDeckScreen.Setup -> UiRole.ICON_VIEW
+    RuleDeckScreen.RunLog -> UiRole.ICON_CONTACT
+    RuleDeckScreen.Help -> UiRole.ICON_BLOCK
+}
+
+/** One number of the header: what it counts, drawn as an icon with the number behind it. */
+private data class HeaderCount(val icon: ImageVector, val role: UiRole, val number: Int, val label: String)
 
 internal data class ActionEditState(
     val task: Task,
@@ -730,20 +767,48 @@ fun ActiveAutomationUi(
     }
 
     var showMoreDestinations by rememberSaveable { mutableStateOf(false) }
-    val headerDetail = when (screen) {
-        RuleDeckScreen.Profiles -> tr("%1\$s enabled - %2\$s total", profiles.count { it.enabled }, profiles.size)
-        RuleDeckScreen.Tasks -> tr("%1\$s actions - %2\$s tasks", tasks.sumOf { it.actions.size }, tasks.size)
-        RuleDeckScreen.Vars -> tr("%1\$s variables", visibleVariables.size)
-        RuleDeckScreen.Flow -> tr("%1\$s profiles - %2\$s tasks", profiles.size, tasks.size)
-        RuleDeckScreen.Scenes -> tr("%1\$s elements - %2\$s scenes", scenes.sumOf { it.elements.size }, scenes.size)
-        RuleDeckScreen.Widgets -> tr("%1\$s widget templates", widgetTemplates.size)
-        RuleDeckScreen.Inspector -> tr("Live context health")
-        RuleDeckScreen.Setup -> tr("Permission and reliability checks")
-        RuleDeckScreen.RunLog -> tr("%1\$s recent entries", runLogs.size)
-        RuleDeckScreen.Monitor -> tr("Engine and live state")
-        RuleDeckScreen.Projects -> tr("%1\$s projects", projects.size)
-        RuleDeckScreen.Help -> tr("Schema and action reference")
+    val listTools = remember { ListTools() }
+    val headerCounts: List<HeaderCount> = when (screen) {
+        RuleDeckScreen.Profiles -> listOf(
+            HeaderCount(Icons.Filled.CheckCircle, UiRole.ICON_CONNECT, profiles.count { it.enabled }, tr("Enabled")),
+            HeaderCount(RuleDeckScreen.Profiles.icon(), UiRole.ICON_SHARE, profiles.size, tr("Profiles")),
+        )
+        RuleDeckScreen.Tasks -> listOf(
+            HeaderCount(Icons.Filled.Bolt, UiRole.ICON_VIEW, tasks.sumOf { it.actions.size }, tr("Actions")),
+            HeaderCount(RuleDeckScreen.Tasks.icon(), UiRole.ICON_CONTACT, tasks.size, tr("Tasks")),
+        )
+        RuleDeckScreen.Vars -> listOf(HeaderCount(RuleDeckScreen.Vars.icon(), UiRole.ICON_MESSAGE, visibleVariables.size, tr("Variables")))
+        RuleDeckScreen.Flow -> listOf(
+            HeaderCount(RuleDeckScreen.Profiles.icon(), UiRole.ICON_SHARE, profiles.size, tr("Profiles")),
+            HeaderCount(RuleDeckScreen.Tasks.icon(), UiRole.ICON_CONTACT, tasks.size, tr("Tasks")),
+        )
+        RuleDeckScreen.Scenes -> listOf(
+            HeaderCount(Icons.Filled.Widgets, UiRole.ICON_VIEW, scenes.sumOf { it.elements.size }, tr("Elements")),
+            HeaderCount(RuleDeckScreen.Scenes.icon(), UiRole.ICON_SHARE, scenes.size, tr("Scenes")),
+        )
+        RuleDeckScreen.Widgets -> listOf(HeaderCount(RuleDeckScreen.Widgets.icon(), UiRole.ICON_MESSAGE, widgetTemplates.size, tr("Widgets")))
+        RuleDeckScreen.RunLog -> listOf(HeaderCount(RuleDeckScreen.RunLog.icon(), UiRole.ICON_CONTACT, runLogs.size, tr("Run Log")))
+        RuleDeckScreen.Projects -> listOf(HeaderCount(RuleDeckScreen.Projects.icon(), UiRole.ICON_VIEW, projects.size, tr("Projects")))
+        else -> emptyList()
     }
+    // One fold state for the project tabs of each area: they scroll away with the list under them.
+    val tabCollapse = remember(screen) { TabCollapseState() }
+    val projectTabHost = ProjectTabHost(
+        onUpdate = { viewModel.updateProject(it) },
+        onManage = { screenOrdinal = RuleDeckScreen.Projects.ordinal },
+        count = when (screen) {
+            RuleDeckScreen.Profiles -> { pid -> profiles.count { it.projectId == pid } }
+            RuleDeckScreen.Tasks -> { pid -> tasks.count { it.projectId == pid } }
+            RuleDeckScreen.Scenes -> { pid -> scenes.count { it.projectId == pid } }
+            else -> null
+        },
+        total = when (screen) {
+            RuleDeckScreen.Profiles -> profiles.size
+            RuleDeckScreen.Tasks -> tasks.size
+            RuleDeckScreen.Scenes -> scenes.size
+            else -> null
+        },
+    )
 
     if (showUiCustomization) {
         UiCustomizationScreen(onBack = { showUiCustomization = false })
@@ -877,13 +942,6 @@ fun ActiveAutomationUi(
                                 maxLines = 1,
                             )
                         }
-                        Text(
-                            "${tr(screen.label)} - $headerDetail",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -892,6 +950,24 @@ fun ActiveAutomationUi(
                     actionIconContentColor = role(UiRole.BAR_ICON),
                 ),
                 actions = {
+                    // What the area holds, as numbers with their icons: the former second line of the bar.
+                    val wide = LocalConfiguration.current.screenWidthDp >= 600
+                    headerCounts.forEach { c ->
+                        Row(
+                            Modifier.padding(end = 8.dp).semantics(mergeDescendants = true) { contentDescription = "${c.label} ${c.number}" },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(c.icon, null, Modifier.size(16.dp), tint = role(c.role))
+                            Spacer(Modifier.width(3.dp))
+                            Text(
+                                if (wide) "${c.label} ${c.number}" else c.number.toString(),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = role(UiRole.BAR_TITLE),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    ListToolsIcons(listTools)
                     // Expand / collapse every card on the current list tab (de9f47a). Default = all collapsed.
                     val expandAll: Pair<Boolean, () -> Unit>? = when (screen) {
                         RuleDeckScreen.Profiles -> expandAllControl(expandedProfiles, visibleProfiles.map { it.id })
@@ -1087,70 +1163,38 @@ fun ActiveAutomationUi(
             // Fork: a single horizontally-scrollable bar showing ALL destinations inline (no "More"
             // overflow), matching de9f47a. Long-press the Setup cog jumps straight to 白い熊 自由作業盤 UI.
             // Opaque background so edge-to-edge screens (e.g. Monitor) don't show through the bar.
-            Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
-                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.primary)
-                val navScroll = rememberScrollState()
-                val primary = MaterialTheme.colorScheme.primary
-                // The wash behind the destination that is open: the chosen-entry role, thinned.
-                val selectedWash = role(UiRole.LIST_SELECTED).copy(alpha = 0.13f)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(navScroll)
-                        .navigationBarsPadding()
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RuleDeckScreen.entries.forEach { destination ->
-                        val selected = screen == destination
-                        val tapModifier = if (destination == RuleDeckScreen.Setup) {
-                            Modifier.pointerInput(Unit) {
-                                detectTapGestures(
-                                    onTap = { screenOrdinal = RuleDeckScreen.Setup.ordinal },
-                                    onLongPress = { vibrateLongPressCue(context); showUiCustomization = true },
-                                )
-                            }
-                        } else {
-                            Modifier.clickable { screenOrdinal = destination.ordinal }
-                        }
-                        Column(
-                            modifier = Modifier
-                                .widthIn(min = 64.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .then(tapModifier)
-                                .background(if (selected) selectedWash else androidx.compose.ui.graphics.Color.Transparent)
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Box {
-                                Icon(destination.icon(), contentDescription = null, tint = primary)
-                                // Workspace-health mark: any blocked task puts the red ❗ on the Tasks
-                                // tab so startup breakage is visible without opening anything.
-                                val navAlert = (destination == RuleDeckScreen.Tasks && brokenTaskIds.isNotEmpty()) ||
-                                    (destination == RuleDeckScreen.Profiles && brokenProfileIds.isNotEmpty())
-                                if (navAlert) {
-                                    HealthAlertIcon(
-                                        Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-5).dp),
-                                        size = 13.dp,
-                                    )
-                                }
-                            }
-                            Text(
-                                tr(destination.label),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = primary,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
+            // The areas as hanging house tabs: the line on top, the area in front hanging from it.
+            Column(Modifier.background(role(UiRole.TAB_GROUND)).navigationBarsPadding()) {
+                HouseTabBar(
+                    tabs = RuleDeckScreen.entries.map { destination ->
+                        HouseTab(
+                            id = destination.ordinal.toLong(),
+                            title = tr(destination.label),
+                            vector = destination.icon(),
+                            tint = role(destination.iconRole()),
+                            // Workspace-health mark: a blocked task or profile shows on its area.
+                            alert = (destination == RuleDeckScreen.Tasks && brokenTaskIds.isNotEmpty()) ||
+                                (destination == RuleDeckScreen.Profiles && brokenProfileIds.isNotEmpty()),
+                        )
+                    },
+                    selectedId = screen.ordinal.toLong(),
+                    onSelect = { screenOrdinal = it.toInt() },
+                    hanging = true,
+                    // Held, the Setup tab leads straight to 白い熊 自由作業盤 UI.
+                    onLongPress = { if (it.toInt() == RuleDeckScreen.Setup.ordinal) showUiCustomization = true },
+                )
+                Spacer(Modifier.height(4.dp))
             }
         },
     ) { innerPadding ->
         // Read so the Projects screen looks again when a variable (an export recipe) appears or goes.
         val variableRevision by com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope.revision.collectAsState()
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalTabCollapse provides tabCollapse,
+            LocalProjectTabHost provides projectTabHost,
+            LocalListTools provides listTools,
+        ) {
+        Box(Modifier.fillMaxSize().nestedScroll(tabCollapse.connection)) {
         when (screen) {
             RuleDeckScreen.Projects -> ProjectsManagementScreen(
                 contentPadding = innerPadding,
@@ -1446,6 +1490,8 @@ fun ActiveAutomationUi(
                     sceneCreateSignal++
                 },
             )
+        }
+        }
         }
     }
 

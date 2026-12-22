@@ -266,3 +266,32 @@ text, a `split`, `merge`, `insert` or `delete` sets it back to false; a confirma
 with the same text, `accept` of a word) does not. `again` sets it false. Before 640425 only
 `again` cleared it, so a caller could not tell a memo corrected after its confirmation from one
 that stands as confirmed. (Ordered by 白い熊 through the hub on 2026-12-22.)
+
+## 12. In kxkb 1.3.3+000 (version code 640426) — `voice_forget`, and `name` / `path` in every answer
+
+From the Kxkb chat, 2026-12-22. Checked on the device the same day: fifteen test memos forgotten,
+the fifteen real memos answered `find_only` identically before and after.
+
+**`voice_forget` — the keyboard forgets a memo.** For the pinned voice callers only.
+
+- Extras in: `utterance` (String, required).
+- Answer: `result` = `OK` and `utterance` (the id that was given). No other field — nothing of the
+  memo is left to describe.
+- Effect: the memo's entry, the audio the keyboard kept for it, and — where the memo was corrected
+  or accepted — its row in the voice corpus with what it taught are deleted. The caller's own file
+  is not touched. The same file offered again through `voice_transcribe` is a new memo with a new
+  utterance and is decoded afresh.
+- Refusals: `ERR:unknown_utterance` (no such memo, also after a successful `voice_forget` — a
+  caller may treat it as “already gone”); `ERR:not_done` (the memo is being decoded or waits its
+  turn: ask again when `voice_status` says done or failed); `ERR:unreadable` (the entry could not
+  be deleted; nothing was removed); `ERR:locked` and the caller refusals as for the other voice
+  methods.
+- It cannot be undone.
+
+**`name` and `path` in the answers of `voice_transcribe`, `voice_status`, `voice_correct` and
+`voice_accept`.** `name` (String, always): the name the caller gave, otherwise the file's own name.
+`path` (String, only for a memo that came by path): where the file lay. They say what the memo was
+made from, in every state, so that a caller can tell its memos apart before it acts on one.
+
+**Availability.** An older kxkb answers `voice_forget` with an error from the door's fallback —
+treat every result not beginning with `OK` as an error, as always.

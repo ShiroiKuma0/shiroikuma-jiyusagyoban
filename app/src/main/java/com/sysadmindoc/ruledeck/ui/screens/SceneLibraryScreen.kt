@@ -336,6 +336,7 @@ fun SceneLibraryScreen(
                     onShowOverlay = { SceneOverlayService.show(sceneContext, scene) },
                 )
             }
+            ListToolsRegister(null) { LibrarySortButton(sceneSort, defaultLabel = tr("Name"), offerName = false, compact = true) }
             LazyColumn(
                 state = dragListState,
                 modifier = Modifier.fillMaxSize().weight(1f).groupDragViewport(dragState),
@@ -344,11 +345,6 @@ fun SceneLibraryScreen(
                 verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md),
             ) {
                 // The list's own order is by name already, so the choice is that or Last edited.
-                item {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        LibrarySortButton(sceneSort, defaultLabel = tr("Name"), offerName = false)
-                    }
-                }
                 if (sceneSort.order == LibrarySortOrder.LastEdited) {
                     item { LibrarySortNotice(sceneSort.order, defaultLabel = tr("Name")) }
                     // A VIEW: flat, no groups, no drag handles — so nothing here can write an order.

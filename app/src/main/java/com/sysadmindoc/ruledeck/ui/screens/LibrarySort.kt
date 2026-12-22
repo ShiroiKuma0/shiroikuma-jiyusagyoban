@@ -1,6 +1,11 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
 import android.content.Context
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -173,6 +178,7 @@ internal fun LibrarySortButton(
     modifier: Modifier = Modifier,
     defaultLabel: String = "Manual",
     offerName: Boolean = true,
+    compact: Boolean = false,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val options = buildList {
@@ -182,7 +188,20 @@ internal fun LibrarySortButton(
     }
     val current = options.firstOrNull { it.first == control.order } ?: options.first()
     Box(modifier) {
-        OutlinedButton(onClick = { open = true }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+        if (compact) {
+            // In the header: the icon alone, ringed while the list is shown in another order than its own.
+            val ink = role(UiRole.BAR_ICON)
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .then(if (control.order != LibrarySortOrder.Default) Modifier.border(1.25.dp, ink, CircleShape) else Modifier)
+                    .clickable { open = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = tr("Sort order") + ": " + current.second, tint = ink, modifier = Modifier.size(22.dp))
+            }
+        } else OutlinedButton(onClick = { open = true }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
             Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = tr("Sort order"), modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text(current.second, maxLines = 1)

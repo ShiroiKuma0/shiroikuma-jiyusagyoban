@@ -1340,3 +1340,7 @@
 : Nahrává se hlasová poznámka → proměnná
 = var for true/false: a voice memo is being recorded (e.g. MEMO)
 : proměnná pro true/false: právě se nahrává hlasová poznámka (např. MEMO)
+= Only stop taking sound
+: Jen přestat nahrávat zvuk
+= saves nothing yet: the sign of the end can sound at once, and a second Stop Voice Memo saves the file
+: zatím nic neukládá: znamení konce může zaznít hned a soubor uloží až další „Zastavit hlasovou poznámku“
