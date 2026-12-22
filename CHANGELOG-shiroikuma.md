@@ -5,6 +5,47 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.4.3+003 — 2026-12-22
+
+### 白い熊 自由作業盤
+
+Builds `1.4.1+000` to `1.4.3+002` were not released; this section covers them all.
+
+- **Voice memos — the project 音声覚書 (`[20][877]`).** A long press of volume-down records a memo,
+  a short press ends it, and the recording is filed in the 受信箱 of 白い熊 GNU Emacs with a link
+  that plays it in 白い熊 MPV 拡張 and, below it, the transcription by 白い熊 kxkb. With the screen
+  on a note dialog opens over the recording; with the screen off, and from a car key, it records
+  blind. Two beeps and a vibration at the start, three beeps and two vibrations at every end.
+- **Three actions for it:** `audio.memo.start` (directory, file name prefix, format, silence, longest
+  duration, the task run when it ends by itself), `audio.memo.stop` and `audio.memo.cancel`. The
+  recorder writes 16 kHz mono and holds a microphone foreground service; a tap on the “recording”
+  notification ends a memo as it would end by itself. `state.get` answers `memo`, and the state
+  `memo_recording` is published for profiles.
+- **A memo ends on silence, and the silence is told from a voice.** Loudness alone would let road
+  noise hold a memo open, so a frame counts as voice only when it is pitched as well. Four seconds
+  without a voice end the memo; before the first word it waits six seconds more. A memo in which
+  no voice was heard is dropped by the recorder itself — no file is left — and its end task is told
+  so.
+- **The recording holds only the memo.** The beep action now returns when its sound has actually
+  been played, not when the mixer has taken the samples, so the start beeps no longer reach the
+  recording; and the first 0.2 s — the thump of the opening microphone — are neither written nor
+  heard by the voice detection, which therefore ignores nothing after them.
+- **FLAC and Ogg Opus.** `format` = `wav`, `flac` (lossless, about half the size) or `ogg` (Opus,
+  about an eighth). The memo is encoded after the recording; the WAV is kept if the encoding fails.
+- **A note dialog.** `dialog.input` with `size` = `full` is a note of many lines that takes nearly
+  the whole screen, with its own labels for both buttons, a task run at the first typed character
+  and a `tag`; the new action `dialog.dismiss` closes a dialog by its tag from another task.
+- **Sister apps run tasks.** 白い熊 車 may run any task and ask for their list (`list_tasks`:
+  project, task and the groups it sits in, in the order of the app's own list) — that is how a car
+  key starts a memo. 白い熊 MPV 拡張 may run exactly one task, the one that takes a corrected
+  transcription. Each caller is pinned by its signing certificate. A task that does not exist is
+  answered with the fixed text `ERROR:no_task`.
+- **A microphone in the car's bar.** While any memo records, 自由作業盤 tells 白い熊 車
+  (`car_mark`), which shows a red microphone in its bar; the mark is renewed every four minutes and
+  taken down at every end.
+- **Contracts:** `docs/sister-app-contract-run-task.md`, `-kxkb-voice-transcribe.md` and
+  `-emacs-voice-memo.md`.
+
 ## 1.4.0+001 — 2026-12-22
 
 ### 白い熊 自由作業盤
