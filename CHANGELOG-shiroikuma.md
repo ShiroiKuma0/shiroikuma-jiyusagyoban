@@ -5,6 +5,37 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.4.0+001 — 2026-12-22
+
+### 白い熊 自由作業盤
+
+- **The history's entries take two rows instead of four** (+001), so that about twice as many fit:
+  the app, 鳴, the title and the time above, the text and the state below, the icon beside both. A
+  title that only repeats the app's name is left out.
+- **The notification history is recorded by tasks.** The app no longer decides what enters the
+  history: the workspace project 通知履歴 (`[06][447]`) does. A profile on every arriving
+  notification runs the task that writes the row; a second profile, on the new event
+  `notification_removed`, marks the row opened or dismissed. What is left out — permanent
+  notifications, group summaries, hidden apps and channels — and the days kept, the monitor and the
+  font of the icon's number are settings of the project's 01 task, `%Rireki_*`. The rule for a
+  notification posted again while it is still in the panel is a task of its own.
+- **The arrival event says more:** `%NOTIF_ALERTED`, `%NOTIF_UPDATE`, `%NOTIF_SUMMARY`,
+  `%NOTIF_SERVICE`, `%NOTIF_TIME`, `%NOTIF_APP`; the removal event carries `%NOTIF_REASON`
+  (`opened` / `dismissed`), `%NOTIF_KEY`, `%NOTIF_PACKAGE`, `%NOTIF_CHANNEL`.
+- **Six actions for the history:** `notify.history.find`, `.record`, `.update`, `.mark`, `.clear`
+  and `.config`.
+- **The settings page of the history is gone from the UI settings.** Its place is taken by a form a
+  task shows; the gear of the window and its “hide this app / channel” run tasks of the project.
+  The old settings are moved into the 01 task by a task that is run once.
+- **The form dialog (`dialog.form`) has four more kinds of field:** a switch, a slider with a unit
+  (`{n} days`), a font — with “Add font…” as the last entry of its picker — and an action pill,
+  which closes the form and tells the task which pill it was (`%<prefix>_action`). A field may
+  carry a description.
+- **A guide is named with its project's base number:** 「通知履歴 -- [06][447][000]」,
+  「健康 -- [727][000]」. The app pins and finds it as before, follows a renamed project, and the
+  Czech export keeps its shipped name. The guides of eighteen projects were renamed; a project
+  without a number keeps the plain `[000]`.
+
 ## 1.3.0+005 — 2026-12-21
 
 ### 白い熊 自由作業盤

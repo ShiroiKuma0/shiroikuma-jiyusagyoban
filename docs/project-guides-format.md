@@ -1,6 +1,6 @@
-# How to write a project guide (“<project> -- [000]”)
+# How to write a project guide (“<project> -- [base number][000]”)
 
-A guide is ONE markup text, shown by the task “<project> -- [000]” in a nearly page-size dialog. It tells
+A guide is ONE markup text, shown by the task “<project> -- [base number][000]” (plain “[000]” where the project has no number) in a nearly page-size dialog. It tells
 白い熊 (the one user of this phone) how the project is USED — not how it is built. 白い熊 has 22 projects and
 hundreds of tasks and loses orientation; the guide is what 白い熊 opens when thinking “what did I run for
 that again?”.

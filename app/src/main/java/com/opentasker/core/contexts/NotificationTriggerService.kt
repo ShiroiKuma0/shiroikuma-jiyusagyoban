@@ -12,6 +12,9 @@ import com.sysadmindoc.ruledeck.core.engine.EngineShutdown
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
 
 class NotificationTriggerService : NotificationListenerService() {
+    /** The keys of the notifications in the panel, as far as this listener has seen them. */
+    private val liveKeys = HashSet<String>()
+
     override fun onListenerConnected() {
         instance = this
         // Go quiet while the app is stopped. requestUnbind() — unlike disabling the service — keeps the
@@ -20,6 +23,10 @@ class NotificationTriggerService : NotificationListenerService() {
             AppLogger.info(TAG, "Notification listener unbinding — the app is stopped")
             runCatching { requestUnbind() }
             return
+        }
+        // What is in the panel now: a later arrival of one of these keys is a re-post.
+        runCatching { activeNotifications.mapNotNull { it.key } }.getOrNull()?.let { keys ->
+            synchronized(liveKeys) { liveKeys.clear(); liveKeys.addAll(keys) }
         }
         // 通知履歴: rows that still say "in the panel" although their notification went while we
         // were not listening, and the monitor brought up to date.
@@ -97,8 +104,15 @@ class NotificationTriggerService : NotificationListenerService() {
         ) {
             return
         }
-        runCatching { com.sysadmindoc.ruledeck.core.notifications.NotificationHistoryRecorder.posted(this, sbn) }
-            .onFailure { AppLogger.debug(TAG, "Notification history: ${it.message}") }
+        // 通知履歴 is written by a task of the workspace (1.4.0): the listener only keeps what a
+        // tap does and works out what a task cannot — whether this arrival was allowed to sound,
+        // and whether its key was already in the panel.
+        val recorder = com.sysadmindoc.ruledeck.core.notifications.NotificationHistoryRecorder
+        val wasInPanel = synchronized(liveKeys) { !liveKeys.add(sbn.key.orEmpty()) }
+        runCatching { recorder.remember(sbn) }
+        val facts = runCatching { recorder.facts(this, sbn, wasInPanel) }
+            .onFailure { AppLogger.debug(TAG, "Notification facts: ${it.message}") }
+            .getOrDefault(NotificationFacts())
         val extras = sbn.notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)
         val body = extras.getCharSequence(Notification.EXTRA_TEXT)
@@ -117,6 +131,7 @@ class NotificationTriggerService : NotificationListenerService() {
             isProtected = isProtected,
             channel = sbn.notification.channelId.orEmpty(),
             key = sbn.key.orEmpty(),
+            facts = facts,
         )
         AppLogger.debug(
             TAG,
@@ -127,7 +142,19 @@ class NotificationTriggerService : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification?, rankingMap: RankingMap?, reason: Int) {
         sbn ?: return
         if (EngineShutdown.isStopped(this)) return
-        runCatching { com.sysadmindoc.ruledeck.core.notifications.NotificationHistoryRecorder.removed(this, sbn, reason) }
+        synchronized(liveKeys) { liveKeys.remove(sbn.key.orEmpty()) }
+        if (sbn.packageName == packageName &&
+            sbn.id == com.sysadmindoc.ruledeck.core.notifications.NotificationMonitor.NOTIFICATION_ID
+        ) {
+            return
+        }
+        NotificationContextEvents.publishRemoved(
+            packageName = sbn.packageName.orEmpty(),
+            channel = sbn.notification.channelId.orEmpty(),
+            key = sbn.key.orEmpty(),
+            reason = if (reason == REASON_CLICK) NotificationContextEvents.REASON_OPENED else NotificationContextEvents.REASON_DISMISSED,
+            reasonCode = reason,
+        )
     }
 
     companion object {

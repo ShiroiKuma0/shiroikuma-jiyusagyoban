@@ -206,6 +206,8 @@ object LocalizedProjectExport {
         val sourceProject: String = "",
         val targetProject: String = "",
         val language: String = "",
+        /** The exported project's guide task, as it is named in the bundle; empty when it has none. */
+        val guide: String = "",
         val tasks: Int = 0,
         val profiles: Int = 0,
         val scenes: Int = 0,
@@ -247,7 +249,6 @@ object LocalizedProjectExport {
     /** [bundle] is null exactly when the report is not [Report.ok]. */
     data class Result(val bundle: BundleFile?, val report: Report)
 
-    private const val GUIDE_SUFFIX = " -- [000]"
     private const val MIN_PRIVATE_LENGTH = 4
 
     /** Scene element settings that name a task — the gestures, as the import re-binds them. */
@@ -320,14 +321,15 @@ object LocalizedProjectExport {
 
         // ---- the name tables ------------------------------------------------------------------
         val missingNames = ArrayList<String>()
-        val guideOld = sourceProject + GUIDE_SUFFIX
         fun table(kind: String, present: List<String>, given: Map<String, String>): Map<String, String> {
             val out = LinkedHashMap<String, String>()
             for (name in present) {
                 val new = given[name]?.trim().orEmpty()
                 when {
                     new.isNotEmpty() -> out[name] = new
-                    kind == "tasks" && name == guideOld -> out[name] = targetProject + GUIDE_SUFFIX
+                    // The guide is named after its project; a base number before `[000]` stays.
+                    kind == "tasks" && NameFollowers.isGuideOf(name, sourceProject) ->
+                        out[name] = NameFollowers.guideRenamed(name, targetProject)
                     else -> missingNames += "$kind: $name"
                 }
             }
@@ -698,6 +700,7 @@ object LocalizedProjectExport {
             sourceProject = sourceProject,
             targetProject = targetProject,
             language = language,
+            guide = outTasks.firstOrNull { NameFollowers.isGuideOf(it.name, targetProject) }?.name.orEmpty(),
             tasks = outTasks.size,
             profiles = outProfiles.size,
             scenes = outScenes.size,

@@ -457,15 +457,22 @@ class FormDialogAction : Action {
             args["cancel"]?.takeIf { it.isNotBlank() }?.let { putExtra(DialogActivity.EXTRA_CANCEL, it) }
             args["skip"]?.takeIf { it.isNotBlank() }?.let { putExtra(DialogActivity.EXTRA_SKIP, it) }
         }
+        var tapped = ""
         val button = when {
             outcome !is DialogOutcome.Confirmed -> "cancel"
             outcome.index == 1 -> "skip"
             else -> {
+                // OK, or an action pill (index 2): either way the fields are written back, so that
+                // nothing set in the form is lost when a pill closes it.
                 val answers = runCatching { org.json.JSONObject(outcome.value) }.getOrNull()
-                answers?.keys()?.forEach { k -> ctx.variables.set(k, answers.optString(k)) }
-                "ok"
+                answers?.keys()?.forEach { k ->
+                    if (k != DialogActivity.FORM_ACTION_KEY) ctx.variables.set(k, answers.optString(k))
+                }
+                tapped = answers?.optString(DialogActivity.FORM_ACTION_KEY).orEmpty()
+                if (outcome.index == 2) "action" else "ok"
             }
         }
+        ctx.variables.set("${prefix}_action", tapped)
         ctx.variables.set("${prefix}_button", button)
         ctx.logger("Form dialog → $button")
         return ActionResult.Success

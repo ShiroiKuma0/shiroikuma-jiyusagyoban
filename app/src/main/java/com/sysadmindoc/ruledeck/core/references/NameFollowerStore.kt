@@ -53,7 +53,11 @@ object NameFollowerStore {
         }
         // The guide task took the new name: the export recipes that name it follow.
         if (oldName != newName) {
-            itemRenamed(db, "tasks", projectId, NameFollowers.guideName(oldName), NameFollowers.guideName(newName))
+            // The guide carries the project's name before ` -- [000]`, with or without a base number.
+            val guide = runCatching {
+                db.taskDao().getAll().firstOrNull { it.projectId == projectId && NameFollowers.isGuideOf(it.name, newName) }?.name
+            }.getOrNull() ?: NameFollowers.guideName(newName)
+            itemRenamed(db, "tasks", projectId, NameFollowers.guideRenamed(guide, oldName), guide)
         }
         // The open sections of the guide are remembered under the project's name; they follow too.
         if (oldName != newName) runCatching {

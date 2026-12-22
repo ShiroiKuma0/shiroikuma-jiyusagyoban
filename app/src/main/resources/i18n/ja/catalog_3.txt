@@ -806,24 +806,24 @@
 : 任意。この秒数が過ぎるとキャンセルします
 = Form Dialog
 : フォームダイアログ
-= Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, sections and notes, each with an ⓘ explanation. Every field edits the variable it names: opens on its current value, writes back on OK only.
-: ラベル付きの設定をいくつも1つのダイアログにまとめます — 文字入力、選択（ピルまたはドロップダウン）、色見本、バッジの実況プレビュー、セクションとメモがあり、それぞれに ⓘ の説明を付けられます。各入力欄は、そこで指定した変数を編集します。現在の値で開き、OKを押したときにだけ書き戻します。
+= Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, switches, sliders, a font, action pills, sections and notes. Every field edits the variable it names: opens on its current value, writes back on OK or on an action pill.
+: ラベル付きの設定をいくつも1つのダイアログにまとめます — 文字入力、選択（ピルまたはドロップダウン）、色見本、バッジの実況プレビュー、スイッチ、スライダー、フォント、操作のピル、セクションとメモがあります。各入力欄は、そこで指定した変数を編集します。現在の値で開き、OKまたは操作のピルを押したときに書き戻します。
 = Intro
 : 導入文
 = optional line under the title
 : タイトルの下に表示する1行（任意）
 = Fields (JSON)
 : 入力欄（JSON）
-= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars)
-: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — 種類は section、note、text、choice（options/values または options_array/values_array、none）、multi（choice と同じだが、丸ボタンをいくつも選べる。変数には、選んだ値を separator でつないだものが入る。既定はカンマ）、color、badge（text/fill/ink/border = 変数）
+= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars), and the rows of the settings page, each with a description: switch (on/off = the two values, default true/false), slider (min, max, unit such as “{n} days”), font (an imported font's file name; empty = the text shown for none), action (a pill: action = what %<prefix>_action gets, main / opens / destructive)
+: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — 種類は section、note、text、choice（options/values または options_array/values_array、none）、multi（choice と同じだが、丸ボタンをいくつも選べる。変数には、選んだ値を separator でつないだものが入る。既定はカンマ）、color、badge（text/fill/ink/border = 変数）、および設定ページと同じ行（それぞれ description で説明を付けられる）：switch（on/off = 2つの値。既定は true/false）、slider（min、max、「{n} days」のような unit）、font（取り込んだフォントのファイル名。empty = 未選択のときに出す文字）、action（ピル。action = %<prefix>_action に入る値。main / opens / destructive）
 = Skip label
 : スキップのラベル
 = optional middle button: close without saving, %<prefix>_button = skip
 : 中央のボタン（任意）：保存せずに閉じます。%<prefix>_button = skip
 = default Cancel
 : 既定：Cancel
-= %<prefix>_button = ok / skip / cancel (default form)
-: %<prefix>_button = ok / skip / cancel（既定は form）
+= %<prefix>_button = ok / skip / cancel / action (default form); after an action pill %<prefix>_action names it, and the fields are written as for OK
+: %<prefix>_button = ok / skip / cancel / action（既定は form）。操作のピルを押すと %<prefix>_action にその名前が入り、入力欄は OK と同じく書き戻されます
 = Pick One App → Variable
 : アプリを1つ選択 → 変数
 = Pick a single app from the icon-tile grid (one tap chooses), optionally restricted to a given package list; the package lands in the store variable.

@@ -9,17 +9,20 @@ import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.sysadmindoc.ruledeck.core.storage.NotificationHistoryEntity
+import com.sysadmindoc.ruledeck.core.contexts.NotificationFacts
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * Writes 通知履歴: every notification that arrives becomes a row, and a row learns what became of
- * its notification. Called by the notification listener; all of it runs on [NotificationHistory.scope].
+ * Writes 通知履歴. Since 1.4.0 the recording is done by tasks of the workspace project 通知履歴:
+ * the listener raises the events `notification` and `notification_removed`, a profile on each
+ * runs a task, and the task calls the actions `notify.history.find`, `.record`, `.update` and
+ * `.mark`, which end here. Every write runs on [NotificationHistory.writer], one at a time.
  */
 object NotificationHistoryRecorder {
     private const val MAX_TEXT = 500
     private const val KEPT_INTENTS = 400
     private const val PRUNE_EVERY_MS = 6 * 60 * 60 * 1000L
-    private const val REASON_CLICK = 1
 
     /** What a tap on each notification does, kept while this process lives — also after it left the panel. */
     private val intents = object : LinkedHashMap<String, PendingIntent>(64, 0.75f, true) {
@@ -29,92 +32,129 @@ object NotificationHistoryRecorder {
     @Volatile
     private var prunedAt = 0L
 
+    /**
+     * Removals marked for a key that had no row in the panel: the arrival is recorded by one task
+     * and the removal by another, and a notification that goes at once can have its removal
+     * marked first. [record] applies the state when the row is written.
+     */
+    private val pendingClose = object : LinkedHashMap<String, Pair<String, Long>>(32, 0.75f, false) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<String, Long>>?): Boolean = size > 100
+    }
+
     fun intentFor(key: String): PendingIntent? = synchronized(intents) { intents[key] }
 
-    /** Whether [sbn] is something the history keeps at all. */
-    fun wanted(context: Context, sbn: StatusBarNotification): Boolean {
-        if (sbn.packageName == context.packageName) return false
-        if (sbn.isOngoing) return false
-        val flags = sbn.notification.flags
-        if (flags and Notification.FLAG_FOREGROUND_SERVICE != 0) return false
-        if (flags and Notification.FLAG_GROUP_SUMMARY != 0) return false
-        return !NotificationHistory.isHidden(context, sbn.packageName, sbn.notification.channelId.orEmpty())
+    /**
+     * Keep what a tap on [sbn] does, so that the history window can do the same after the
+     * notification has left the panel. Called by the listener for every arrival, whether or not a
+     * task records it.
+     */
+    fun remember(sbn: StatusBarNotification) {
+        val intent = sbn.notification.contentIntent ?: return
+        synchronized(intents) { intents[sbn.key.orEmpty()] = intent }
     }
 
-    fun posted(service: NotificationListenerService, sbn: StatusBarNotification) {
+    /**
+     * What only the listener knows about [sbn] at the moment it arrives; the task that records it
+     * is handed these as `%NOTIF_ALERTED`, `%NOTIF_UPDATE` and the rest. [wasInPanel]: a
+     * notification of the same key was in the panel before this one.
+     */
+    fun facts(service: NotificationListenerService, sbn: StatusBarNotification, wasInPanel: Boolean): NotificationFacts {
         val app = service.applicationContext
-        if (!NotificationHistory.recording(app) || !wanted(app, sbn)) return
         val n = sbn.notification
-        val key = sbn.key.orEmpty()
-        n.contentIntent?.let { synchronized(intents) { intents[key] = it } }
-        val extras = n.extras
-        val isProtected = extras.getBoolean("${sbn.packageName}.protected", false)
-        val title = if (isProtected) "" else clean(extras.getCharSequence(Notification.EXTRA_TITLE))
-        val text = if (isProtected) "" else clean(
-            extras.getCharSequence(Notification.EXTRA_TEXT) ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
-        )
         val ranking = NotificationListenerService.Ranking()
-        val ranked = runCatching { service.currentRanking.getRanking(key, ranking) }.getOrDefault(false)
+        val ranked = runCatching { service.currentRanking.getRanking(sbn.key.orEmpty(), ranking) }.getOrDefault(false)
         val channel = if (ranked) runCatching { ranking.channel }.getOrNull() else null
-        val grouped = n.group != null
-        val mutedByGroup = grouped && n.groupAlertBehavior == Notification.GROUP_ALERT_SUMMARY
+        val mutedByGroup = n.group != null && n.groupAlertBehavior == Notification.GROUP_ALERT_SUMMARY
         val ringer = (app.getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
-        val label = runCatching {
-            app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
-        }.getOrDefault(sbn.packageName)
-        val postedAt = sbn.postTime.takeIf { it > 0 } ?: System.currentTimeMillis()
-
-        NotificationHistory.scope.launch {
-            val dao = NotificationHistory.dao() ?: return@launch
-            val before = dao.inPanel(key)
-            val sounded = NotificationAlert.alerted(
-                AlertFacts(
-                    importance = if (ranked) ranking.importance else NotificationAlert.IMPORTANCE_DEFAULT,
-                    channelSound = channel?.sound != null,
-                    channelVibrates = channel?.shouldVibrate() == true,
-                    passesDoNotDisturb = !ranked || ranking.matchesInterruptionFilter(),
-                    isUpdate = before != null,
-                    onlyAlertOnce = n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0,
-                    mutedByGroup = mutedByGroup,
-                    ringerMode = ringer,
-                ),
-            )
-            if (before != null && !NotificationAlert.isNewArrival(alreadyInPanel = true, sounded = sounded)) {
-                // The same notification again, quietly — a progress step, a counter, an edit.
-                if (before.title != title || before.text != text) dao.updateContent(before.id, title, text)
-            } else {
-                if (before != null) dao.closeRow(before.id, NotificationHistoryEntity.STATE_DISMISSED, postedAt)
-                dao.insert(
-                    NotificationHistoryEntity(
-                        notifKey = key,
-                        pkg = sbn.packageName,
-                        appLabel = label,
-                        channelId = n.channelId.orEmpty(),
-                        title = title,
-                        text = text,
-                        postedAt = postedAt,
-                        sounded = sounded,
-                        protectedContent = isProtected,
-                        state = NotificationHistoryEntity.STATE_PANEL,
-                        closedAt = 0L,
-                    ),
-                )
-            }
-            pruneIfDue(app)
-            NotificationHistory.refresh(app)
-        }
+        val alerted = NotificationAlert.alerted(
+            AlertFacts(
+                importance = if (ranked) ranking.importance else NotificationAlert.IMPORTANCE_DEFAULT,
+                channelSound = channel?.sound != null,
+                channelVibrates = channel?.shouldVibrate() == true,
+                passesDoNotDisturb = !ranked || ranking.matchesInterruptionFilter(),
+                isUpdate = wasInPanel,
+                onlyAlertOnce = n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0,
+                mutedByGroup = mutedByGroup,
+                ringerMode = ringer,
+            ),
+        )
+        return NotificationFacts(
+            alerted = alerted,
+            update = wasInPanel,
+            summary = n.flags and Notification.FLAG_GROUP_SUMMARY != 0,
+            service = n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0,
+            postedAt = sbn.postTime.takeIf { it > 0 } ?: System.currentTimeMillis(),
+            appLabel = appLabel(app, sbn.packageName),
+        )
     }
 
-    fun removed(context: Context, sbn: StatusBarNotification, reason: Int) {
-        if (sbn.packageName == context.packageName) return
-        val app = context.applicationContext
-        val key = sbn.key.orEmpty()
-        val state = if (reason == REASON_CLICK) NotificationHistoryEntity.STATE_OPENED else NotificationHistoryEntity.STATE_DISMISSED
-        NotificationHistory.scope.launch {
-            val dao = NotificationHistory.dao() ?: return@launch
-            dao.close(key, state, System.currentTimeMillis())
-            NotificationHistory.refresh(app)
+    fun appLabel(context: Context, pkg: String): String = runCatching {
+        context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
+    }.getOrDefault(pkg)
+
+    /** The newest row of [key] that is still in the panel, or null — the action `notify.history.find`. */
+    suspend fun find(key: String): NotificationHistoryEntity? = withContext(NotificationHistory.writer) {
+        NotificationHistory.dao()?.inPanel(key)
+    }
+
+    /**
+     * Write a new row — the action `notify.history.record`. A row of the same key that still says
+     * "in the panel" is closed first: its notification was replaced by this one. A protected
+     * notification is kept without its title and text. Returns the row's id, or null when the
+     * database is not open.
+     */
+    suspend fun record(context: Context, row: NotificationHistoryEntity): Long? = withContext(NotificationHistory.writer) {
+        val dao = NotificationHistory.dao() ?: return@withContext null
+        val kept = row.copy(
+            appLabel = row.appLabel.ifEmpty { appLabel(context, row.pkg) },
+            title = if (row.protectedContent) "" else clean(row.title),
+            text = if (row.protectedContent) "" else clean(row.text),
+            postedAt = row.postedAt.takeIf { it > 0 } ?: System.currentTimeMillis(),
+            state = NotificationHistoryEntity.STATE_PANEL,
+            closedAt = 0L,
+        )
+        dao.inPanel(kept.notifKey)?.let { dao.closeRow(it.id, NotificationHistoryEntity.STATE_DISMISSED, kept.postedAt) }
+        val id = dao.insert(kept)
+        // Its removal was marked before this row existed — the two tasks run side by side.
+        val early = synchronized(pendingClose) { pendingClose.remove(kept.notifKey) }
+        if (early != null && early.second >= kept.postedAt) dao.closeRow(id, early.first, early.second)
+        pruneIfDue(context)
+        NotificationHistory.refresh(context)
+        id
+    }
+
+    /** Bring the row [id] up to date with a quiet re-post — the action `notify.history.update`. */
+    suspend fun update(context: Context, id: Long, title: String, text: String): Boolean = withContext(NotificationHistory.writer) {
+        val dao = NotificationHistory.dao() ?: return@withContext false
+        dao.updateContent(id, clean(title), clean(text))
+        NotificationHistory.refresh(context)
+        true
+    }
+
+    /** The notification of [key] left the panel as [state] — the action `notify.history.mark`. */
+    suspend fun mark(context: Context, key: String, state: String): Boolean = withContext(NotificationHistory.writer) {
+        val dao = NotificationHistory.dao() ?: return@withContext false
+        val now = System.currentTimeMillis()
+        if (dao.inPanel(key) == null) {
+            // No row yet: the arrival's task has not written it. Kept for [record] to apply.
+            synchronized(pendingClose) { pendingClose[key] = state to now }
+        } else {
+            dao.close(key, state, now)
         }
+        NotificationHistory.refresh(context)
+        true
+    }
+
+    /** Delete rows — the action `notify.history.clear`: all of them, an app's, or one channel's. */
+    suspend fun clear(context: Context, pkg: String, channel: String): Boolean = withContext(NotificationHistory.writer) {
+        val dao = NotificationHistory.dao() ?: return@withContext false
+        when {
+            pkg.isEmpty() -> dao.deleteAll()
+            channel.isEmpty() -> dao.deleteApp(pkg)
+            else -> dao.deleteChannel(pkg, channel)
+        }
+        NotificationHistory.refresh(context)
+        true
     }
 
     /** After the listener connects: rows that still say "in the panel" but whose notification is gone. */
@@ -165,6 +205,6 @@ object NotificationHistoryRecorder {
         runCatching { NotificationHistory.dao()?.prune(NotificationAlert.pruneBefore(now, NotificationHistory.retentionDays(context))) }
     }
 
-    private fun clean(value: CharSequence?): String =
+    fun clean(value: CharSequence?): String =
         value?.toString()?.replace(Regex("\\s+"), " ")?.trim()?.take(MAX_TEXT).orEmpty()
 }

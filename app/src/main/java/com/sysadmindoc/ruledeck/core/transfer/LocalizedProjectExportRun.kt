@@ -157,7 +157,7 @@ object LocalizedProjectExportRun {
         appendLine(say.tr("3. On an update, choose “Into existing” for the project “%1\$s” and leave the items on overwrite. The settings you entered are kept.", report.targetProject))
         appendLine()
         appendLine(say.tr("The first time"))
-        appendLine(say.tr("Run the task “%1\$s” and follow its first-time steps.", report.targetProject + " -- [000]"))
+        appendLine(say.tr("Run the task “%1\$s” and follow its first-time steps.", report.guide.ifEmpty { report.targetProject + " -- [000]" }))
         if (report.removed.isNotEmpty()) {
             appendLine()
             appendLine(say.tr("No longer part of the project — delete these by hand:"))

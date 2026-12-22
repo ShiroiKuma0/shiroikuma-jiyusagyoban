@@ -102,11 +102,13 @@ fun descendantGroupIds(groupId: Long, groups: List<ItemGroupEntity>): Set<Long> 
 }
 
 /**
- * Whether [name] is a project's guide: the task `<project> -- [000]`, which explains how the project is
+ * Whether [name] is a project's guide: the task `<project> -- [000]` — or, with the project's base
+ * number, `<project> -- [06][447][000]` — which explains how the project is
  * used and therefore stands first in its list, above every group (白い熊, 2026-12-10). The rule is the
  * NAME, not a stored position: a drag, an import or a re-sort cannot move the guide out of its place.
  */
-fun isProjectGuideName(name: String): Boolean = name.trimEnd().endsWith("-- [000]")
+fun isProjectGuideName(name: String): Boolean =
+    com.sysadmindoc.ruledeck.core.references.NameFollowers.isGuideName(name)
 
 /**
  * Order [items] + [groups] into a depth-aware row list: each group (by position) as a header followed by

@@ -96,3 +96,105 @@
 : 言語島
 = Blink
 : 通知明滅
+
+# 1.4.0 — the history is written by tasks: six more actions, the window runs the project's tasks
+= Run the start task of the project 通知履歴 first: it tells this window which tasks to run.
+: まずプロジェクト「通知履歴」の起動タスクを実行してください。このウィンドウが実行するタスクは、そこで決まります。
+= Notification History: Find Row
+: 通知履歴：行を探す
+= The history's row of a notification that is still in the panel: its number into a variable, empty when there is none. Ask this before deciding whether a re-post updates the row or is a new one.
+: まだ通知パネルにある通知の、履歴の行を探します。行の番号を変数に入れ、なければ空にします。再通知で行を更新するか、新しい行にするかを決める前に使います。
+= Notification key
+: 通知のキー
+= %NOTIF_KEY of a notification trigger
+: 通知の引き金の %NOTIF_KEY
+= receives the row's number (default: nh_row); empty when none
+: 行の番号が入ります（既定：nh_row）。なければ空
+= Notification History: Record
+: 通知履歴：記録する
+= Write one arrival into the notification history. A row of the same key that is still marked as in the panel is closed first.
+: 届いた通知を1件、通知履歴に書き込みます。同じキーで、まだ「通知パネルにある」とされている行は、先に閉じます。
+= %NOTIF_KEY
+: %NOTIF_KEY
+= %NOTIF_PACKAGE
+: %NOTIF_PACKAGE
+= %NOTIF_CHANNEL
+: %NOTIF_CHANNEL
+= App name
+: アプリ名
+= %NOTIF_APP; empty = looked up from the package
+: %NOTIF_APP。空ならパッケージ名から調べます
+= %NOTIF_TITLE
+: %NOTIF_TITLE
+= %NOTIF_BODY
+: %NOTIF_BODY
+= Arrival time (ms)
+: 届いた時刻（ミリ秒）
+= %NOTIF_TIME; empty = now
+: %NOTIF_TIME。空なら現在の時刻
+= %NOTIF_ALERTED — true marks the row 鳴
+: %NOTIF_ALERTED — true なら行に「鳴」を付けます
+= Protected
+: 保護
+= %NOTIF_PROTECTED — true keeps the row without title and text
+: %NOTIF_PROTECTED — true ならタイトルと本文なしで記録します
+= optional: receives the new row's number
+: 任意：新しい行の番号が入ります
+= Notification History: Update Row
+: 通知履歴：行を更新する
+= Bring a row of the notification history up to date with the title and text of a quiet re-post
+: 音の鳴らない再通知のタイトルと本文で、通知履歴の行を更新します
+= Row number
+: 行の番号
+= from Notification History: Find Row
+: 「通知履歴：行を探す」で得た番号
+= %NOTIF_PROTECTED — true empties title and text
+: %NOTIF_PROTECTED — true ならタイトルと本文を空にします
+= Notification History: Mark Row
+: 通知履歴：行に印を付ける
+= A notification left the panel: mark its row as opened or dismissed
+: 通知が通知パネルから消えたとき、その行を「開いた」または「消した」にします
+= %NOTIF_KEY of a notification_removed trigger
+: notification_removed の引き金の %NOTIF_KEY
+= %NOTIF_REASON gives one of the two
+: %NOTIF_REASON がどちらかの値になります
+= Notification History: Settings
+: 通知履歴：設定
+= Hand the notification history its settings. Only the fields that are filled in change.
+: 通知履歴に設定を渡します。入力した項目だけが変わります。
+= true / false — the permanent, silent notification with the latest arrivals
+: true / false — 最近届いた通知を示す、音の鳴らない常時表示の通知
+= older rows are removed
+: これより古い行は削除されます
+= file name of an imported font; - = chosen by itself
+: 取り込んだフォントのファイル名。- なら自動選択
+= the task the window's gear runs
+: ウィンドウの歯車が実行するタスク
+= Hide task
+: 非表示のタスク
+= the task “hide this app / channel” runs; it reads %hide_package and %hide_channel
+: 「このアプリ／チャンネルを隠す」が実行するタスク。%hide_package と %hide_channel を読みます
+= Notification History: Delete
+: 通知履歴：削除する
+= Delete rows of the notification history: all of them, one app's, or one channel's. The notifications in the panel stay where they are.
+: 通知履歴の行を削除します。すべて、1つのアプリの分、または1つのチャンネルの分です。通知パネルにある通知はそのまま残ります。
+= empty = the whole history
+: 空なら履歴すべて
+= with a package: only this channel's rows
+: パッケージと合わせて：このチャンネルの行だけ
+= Looks up the history's row of a notification that is still in the panel.
+: まだ通知パネルにある通知の、履歴の行を探します。
+= Writes one arrival into the notification history. The event that starts the task needs notification-access (listener) permission.
+: 届いた通知を1件、通知履歴に書き込みます。タスクを始めるイベントには、通知へのアクセス（リスナー）の許可が必要です。
+= Brings a row of the notification history up to date with a re-post.
+: 再通知で通知履歴の行を更新します。
+= Marks a row of the notification history as opened or dismissed.
+: 通知履歴の行を「開いた」または「消した」にします。
+= Hands the notification history its settings: the monitor, the days kept, the font of the icon's number, the tasks its window runs.
+: 通知履歴に設定を渡します。通知モニター、保存する日数、アイコンの数字のフォント、ウィンドウが実行するタスクです。
+= Deletes rows of the notification history: all, one app's, or one channel's.
+: 通知履歴の行を削除します。すべて、1つのアプリの分、または1つのチャンネルの分です。
+= Old settings into (prefix)
+: 以前の設定の入れ先（接頭辞）
+= what the app held before 1.4.0: %<prefix>monitor, days, font, apps, channels
+: 1.4.0 より前にアプリが持っていた設定：%<prefix>monitor、days、font、apps、channels

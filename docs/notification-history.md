@@ -14,18 +14,47 @@ sounded. 通知履歴 records every arrival and shows it in three places.
   one per app), a search, a heading per day, and a dashed line under what arrived since the window
   was last opened. A tap does what a tap on the notification did; a long press dismisses it from
   the panel, hides its app or its channel from the history, opens the app's notification settings,
-  or deletes the entry. The gear opens the settings: the section 「通知履歴」 of the UI settings page
-  (`UiCustomizationScreen`, `FOCUS_NOTIFICATION_HISTORY`), which also imports a font for the icon
-  alone, leaving the app's font as it is.
+  or deletes the entry. The gear runs the settings form of the project 通知履歴,
+  「通知履歴の設定管理 -- [06][447][01][724]」.
 - **The launcher icon** in 雷起動盤 — the Ensō when nothing is new; otherwise the count in kanji,
   bright, over the Ensō dimmed. Opening the window returns it to the Ensō.
 
+## Who does what (since 1.4.0+000)
+
+**The recording is done by tasks, not by the app** (白い熊, 2026-12-22: “it must be task-based, not
+app based”). The workspace project 通知履歴, base number `[06][447]`, holds it:
+
+| item | does |
+| --- | --- |
+| profile 「通知履歴・到着」 (event `notification`) → 「通知履歴 ⇨ 記録」 | decides what is left out, asks the re-post rule, writes or updates the row |
+| profile 「通知履歴・消去」 (event `notification_removed`) → 「通知履歴 ⇨ 消去記録」 | marks the row opened or dismissed |
+| 「通知履歴 ⇨ 再通知判定 -- [06][447][01][21]」 | the re-post rule: gets `alerted`, `package`; returns `update` or `new` |
+| 「通知履歴の設定 -- [06][447][01]」 | every setting, as `%Rireki_*` |
+| 「通知履歴の設定管理 -- [06][447][01][724]」 | the settings form (`dialog.form`); writes into 01 with `task.editaction` and calls `notify.history.config` |
+| 「通知履歴 ⇨ 起動 -- [06][447][71]」 / 「… ⇨ 無効 -- [06][447][37]」 | run 01, hand the settings to the app, switch the two profiles; called by 起動完了 |
+| 「通知履歴 ⇨ 閲覧 -- [06][447][042]」 | opens the window |
+| 「通知履歴 ⇨ 非表示」 | run by the window's “hide”, with `hide_package`, `hide_channel`, `hide_app` |
+
+The app keeps what a task cannot do: the listener, which states the facts of an arrival
+(`NOTIF_ALERTED`, `NOTIF_UPDATE`, `NOTIF_SUMMARY`, `NOTIF_SERVICE`, `NOTIF_TIME`, `NOTIF_APP`) and
+publishes the removal as an event of its own (`NOTIF_REASON` = `opened` / `dismissed`); the table;
+the window, the monitor and the count. The actions the tasks use: `notify.history.find`, `.record`,
+`.update`, `.mark`, `.clear`, `.config`. All writes run on one single-threaded dispatcher
+(`NotificationHistory.writer`), and both profiles queue, so rows keep the order of arrival. A removal
+that overtakes its own arrival is remembered by key and applied when the row is written.
+
+The app holds no settings page for the history. `notify.history.config` hands it the monitor, the
+days, the icon font and the names of the settings task and the hide task; the generator is
+`.scratch/build-rireki-bundle.py`, which carries the values of an existing 01 over.
+
 ## Rules
 
-- **Recorded:** every new notification except ongoing and foreground-service ones, this app's own,
-  group summaries, and hidden apps and channels.
+- **Recorded:** every new notification except this app's own and what the settings leave out:
+  ongoing and foreground-service ones (`%Rireki_SkipPermanent`), group summaries
+  (`%Rireki_SkipSummaries`), hidden apps and channels (`%Rireki_HiddenApps`, `%Rireki_HiddenChannels`).
 - **A re-post of a key that is still in the panel** brings its row up to date when it is quiet (a
-  progress step, an edit) and is a new row when it alerts again (`NotificationAlert.isNewArrival`).
+  progress step, an edit) and is a new row when it alerts again — the rule task; `%Rireki_Repost`
+  (`rule` / `new` / `update`) and the two app lists override it.
 - **鳴 means “was allowed to alert”**, not a measurement of the speaker: importance at least
   default, passes do-not-disturb, not muted by its group, not an only-alert-once update, and the
   ringer mode lets the channel's sound or vibration through (`NotificationAlert.alerted`). A channel
@@ -35,7 +64,7 @@ sounded. 通知履歴 records every arrival and shows it in three places.
 - **A notification an app withdraws by itself counts as dismissed**; one removed by a tap as opened.
 - **The tap target** is the notification's `contentIntent`, kept in memory by key (400 at most). It
   survives the notification leaving the panel but not the process; after that the tap opens the app.
-- **Kept 30 days** by default (settings); pruned at most every six hours.
+- **Kept 30 days** by default (`%Rireki_Days`); pruned at most every six hours.
 - **New** = arrived after the window was last opened. 100 and more is shown as 百.
 - **Colours:** 通知明滅's `%Tsuchi_C_<package with _ for .>` where it exists, else the main hue of
   the app's icon.
@@ -45,15 +74,16 @@ sounded. 通知履歴 records every arrival and shows it in three places.
 | What | Where |
 | --- | --- |
 | Table `notification_history`, DAO (Room 42) | `core/storage/…/NotificationHistoryDao.kt`, `MIGRATION_41_42` |
-| Recording, called by the listener | `core/notifications/NotificationHistoryRecorder.kt`; hooks in `com/opentasker/core/contexts/NotificationTriggerService.kt` |
-| Settings (preferences `notification_history`), the count | `core/notifications/NotificationHistory.kt` |
-| “Sounded” and the re-post rule | `core/notifications/NotificationAlert.kt` |
+| The facts of an arrival, the writes the actions call | `core/notifications/NotificationHistoryRecorder.kt`; hooks in `com/opentasker/core/contexts/NotificationTriggerService.kt` |
+| The two events and their variables | `core/contexts/NotificationContextEvents.kt` |
+| What the tasks handed over (preferences `notification_history`), the count, running a project task | `core/notifications/NotificationHistory.kt` |
+| “Sounded” | `core/notifications/NotificationAlert.kt` |
 | Monitor notification (channel `notification_history_monitor_v1`, id `0x7E50`) | `core/notifications/NotificationMonitor.kt` |
 | Launcher icon, kanji number | `core/notifications/NotificationIconRenderer.kt`, `KanjiNumber.kt` |
 | Provider for 雷起動盤 | `core/notifications/NotificationCountProvider.kt` |
 | Window, list model | `ui/notifications/` |
-| Settings section | `ui/screens/UiCustomizationScreen.kt` (`FOCUS_NOTIFICATION_HISTORY`) |
-| Action `notify.history` | `core/actions/NotificationHistoryActions.kt` |
+| Actions `notify.history`, `.find`, `.record`, `.update`, `.mark`, `.clear`, `.config` | `core/actions/NotificationHistoryActions.kt` |
+| The conditions the tasks carry, tested | `NotificationHistoryTaskConditionsTest` |
 | Backup category `NOTIFICATION_HISTORY` | `core/transfer/SettingsBackup.kt` |
 
 The monitor's channel id carries a version: a channel's importance cannot be changed once it

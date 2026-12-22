@@ -107,11 +107,13 @@ See the memories [[literate-bundles-rule]], [[minimal-reimport-set]], [[referenc
 
 ## Every project has a guide task, and it is kept current (hard rule)
 
-Each project carries one task named `<project> -- [000]` (白い熊, 2026-12-10: with tens of tasks per
+Each project carries one task named `<project> -- [<base number>][000]` — 「通知履歴 -- [06][447][000]」,
+「健康 -- [727][000]」; the base number is that of the project's own 71/01/37 trio (白い熊, 2026-12-22),
+and a project without a numbered task keeps the plain `<project> -- [000]` (白い熊, 2026-12-10: with tens of tasks per
 project, looking something up had become hard). It shows one full-size dialog — a scrolling guide in
 markup, in English, with a row of chips, foldable sections whose open state is remembered
-(`{fold:info-<project>}`), and one button, **Close**. The app pins a task whose name ends in
-`-- [000]` above every group of its project's task list, so it needs no group.
+(`{fold:info-<project>}`), and one button, **Close**. The app pins a task named
+`<its project> -- […][000]` (`NameFollowers.isGuideOf`) above every group of its project's task list, so it needs no group.
 
 **Whenever a project gains or changes a function, its guide is updated in the same change** — a new
 task to run, a new setting, something that now runs by itself, a new failure and its remedy. A bundle

@@ -248,7 +248,8 @@ settings (the API key above all) over from a fresh export — a settings re-impo
   on start. Upstream never hits this because it declares column additions as generated
   `AutoMigration`s; the fork registers every migration by hand, so any column whose entity carries
   `@ColumnInfo(defaultValue = …)` must spell the `DEFAULT` out in its own `ALTER TABLE`.
-- **Every project has a guide task, `<project> -- [000]`, and new functionality updates it in the
+- **Every project has a guide task, `<project> -- [<base number>][000]` (e.g. 「通知履歴 -- [06][447][000]」;
+  plain `[000]` where a project has no number), and new functionality updates it in the
   same change.** A full-size markup dialog in English: what to run in which situation, the settings,
   what runs by itself, what to do when it goes wrong. Texts in `.scratch/info/<project>.md`,
   generator `.scratch/build-info-tasks-bundle.py`; the rule and the format are in

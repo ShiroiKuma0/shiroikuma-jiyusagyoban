@@ -1617,6 +1617,98 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "notify.history.find",
+            name = "Notification History: Find Row",
+            description = "The history's row of a notification that is still in the panel: its number into a variable, empty when there is none. Ask this before deciding whether a re-post updates the row or is a new one.",
+            category = "Notification",
+            fields = listOf(
+                ActionField("key", "Notification key", required = true, hint = "%NOTIF_KEY of a notification trigger"),
+                ActionField("store", "Store variable", hint = "receives the row's number (default: nh_row); empty when none"),
+            ),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "notify.history.record",
+            name = "Notification History: Record",
+            description = "Write one arrival into the notification history. A row of the same key that is still marked as in the panel is closed first.",
+            category = "Notification",
+            fields = listOf(
+                ActionField("key", "Notification key", required = true, hint = "%NOTIF_KEY"),
+                ActionField("package", "Package", required = true, hint = "%NOTIF_PACKAGE"),
+                ActionField("channel", "Channel", hint = "%NOTIF_CHANNEL"),
+                ActionField("app", "App name", hint = "%NOTIF_APP; empty = looked up from the package"),
+                ActionField("title", "Title", hint = "%NOTIF_TITLE"),
+                ActionField("text", "Text", hint = "%NOTIF_BODY"),
+                ActionField("time", "Arrival time (ms)", hint = "%NOTIF_TIME; empty = now"),
+                ActionField("sounded", "Sounded", hint = "%NOTIF_ALERTED — true marks the row 鳴"),
+                ActionField("protected", "Protected", hint = "%NOTIF_PROTECTED — true keeps the row without title and text"),
+                ActionField("store", "Store variable", hint = "optional: receives the new row's number"),
+            ),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "notify.history.update",
+            name = "Notification History: Update Row",
+            description = "Bring a row of the notification history up to date with the title and text of a quiet re-post",
+            category = "Notification",
+            fields = listOf(
+                ActionField("id", "Row number", required = true, hint = "from Notification History: Find Row"),
+                ActionField("title", "Title", hint = "%NOTIF_TITLE"),
+                ActionField("text", "Text", hint = "%NOTIF_BODY"),
+                ActionField("protected", "Protected", hint = "%NOTIF_PROTECTED — true empties title and text"),
+            ),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "notify.history.mark",
+            name = "Notification History: Mark Row",
+            description = "A notification left the panel: mark its row as opened or dismissed",
+            category = "Notification",
+            fields = listOf(
+                ActionField("key", "Notification key", required = true, hint = "%NOTIF_KEY of a notification_removed trigger"),
+                ActionField("state", "State", FieldType.DROPDOWN, hint = "%NOTIF_REASON gives one of the two", options = listOf("dismissed", "opened")),
+            ),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "notify.history.config",
+            name = "Notification History: Settings",
+            description = "Hand the notification history its settings. Only the fields that are filled in change.",
+            category = "Notification",
+            fields = listOf(
+                ActionField("monitor", "Notifications monitor", hint = "true / false — the permanent, silent notification with the latest arrivals"),
+                ActionField("days", "Days kept", FieldType.NUMBER, hint = "older rows are removed"),
+                ActionField("font", "Font of the icon's number", hint = "file name of an imported font; - = chosen by itself"),
+                ActionField("settings_task", "Settings task", hint = "the task the window's gear runs"),
+                ActionField("hide_task", "Hide task", hint = "the task “hide this app / channel” runs; it reads %hide_package and %hide_channel"),
+                ActionField("legacy_prefix", "Old settings into (prefix)", hint = "what the app held before 1.4.0: %<prefix>monitor, days, font, apps, channels"),
+            ),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "notify.history.clear",
+            name = "Notification History: Delete",
+            description = "Delete rows of the notification history: all of them, one app's, or one channel's. The notifications in the panel stay where they are.",
+            category = "Notification",
+            fields = listOf(
+                ActionField("package", "Package", hint = "empty = the whole history"),
+                ActionField("channel", "Channel", hint = "with a package: only this channel's rows"),
+            ),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "gengoshima.stats",
             name = "言語島: statistics",
             description = "Open 言語島's statistics — the listening calendar, time of day, per-island progress, what is due",
@@ -3514,16 +3606,16 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "dialog.form",
             name = "Form Dialog",
-            description = "Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, sections and notes, each with an ⓘ explanation. Every field edits the variable it names: opens on its current value, writes back on OK only.",
+            description = "Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, switches, sliders, a font, action pills, sections and notes. Every field edits the variable it names: opens on its current value, writes back on OK or on an action pill.",
             category = "Alert",
             fields = listOf(
                 ActionField("title", "Title", hint = "dialog title"),
                 ActionField("text", "Intro", FieldType.MULTILINE, hint = "optional line under the title"),
-                ActionField("fields", "Fields (JSON)", FieldType.MULTILINE, required = true, hint = "[{\"type\":\"text\",\"var\":\"MyName\",\"label\":\"Name\",\"info\":\"…\",\"default\":\"…\"}, {\"type\":\"choice\",\"var\":\"Mode\",\"options\":[\"a\",\"b\"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars)"),
+                ActionField("fields", "Fields (JSON)", FieldType.MULTILINE, required = true, hint = "[{\"type\":\"text\",\"var\":\"MyName\",\"label\":\"Name\",\"info\":\"…\",\"default\":\"…\"}, {\"type\":\"choice\",\"var\":\"Mode\",\"options\":[\"a\",\"b\"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars), and the rows of the settings page, each with a description: switch (on/off = the two values, default true/false), slider (min, max, unit such as “{n} days”), font (an imported font's file name; empty = the text shown for none), action (a pill: action = what %<prefix>_action gets, main / opens / destructive)"),
                 ActionField("ok", "OK label", hint = "default OK"),
                 ActionField("skip", "Skip label", hint = "optional middle button: close without saving, %<prefix>_button = skip"),
                 ActionField("cancel", "Cancel label", hint = "default Cancel"),
-                ActionField("prefix", "Result prefix", hint = "%<prefix>_button = ok / skip / cancel (default form)"),
+                ActionField("prefix", "Result prefix", hint = "%<prefix>_button = ok / skip / cancel / action (default form); after an action pill %<prefix>_action names it, and the fields are written as for OK"),
                 ActionField("timeout", "Timeout (s)", FieldType.NUMBER, hint = "optional; cancel after this many seconds"),
             )
         )

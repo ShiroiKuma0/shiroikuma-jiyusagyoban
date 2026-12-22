@@ -218,7 +218,12 @@ class DialogActivity : ComponentActivity() {
                         // The answers as one JSON object, var → value; index 0 = OK, 1 = skip.
                         onConfirm = { settle(DialogOutcome.Confirmed(org.json.JSONObject(it).toString(), 0)) },
                         onSkip = { settle(DialogOutcome.Confirmed("{}", 1)) },
-                        onCancel = { settle(DialogOutcome.Cancelled) })
+                        onCancel = { settle(DialogOutcome.Cancelled) },
+                        // An action pill: the answers as for OK, plus what was tapped; index 2.
+                        onAction = { action, answers ->
+                            val json = org.json.JSONObject(answers).put(FORM_ACTION_KEY, action)
+                            settle(DialogOutcome.Confirmed(json.toString(), 2))
+                        })
                     TYPE_APP_MULTISELECT -> AppMultiSelectDialog(title, preselected,
                         // Absent/blank = the full user-app grid; a list restricts it to exactly those
                         // packages (tasks.freezebubbles shows its launcher tasks and nothing else).
@@ -467,6 +472,8 @@ class DialogActivity : ComponentActivity() {
         const val TYPE_DIRECTORY = "directory" // no dialog: the system directory picker, answered as a path
         const val EXTRA_FORM = "form"   // FORM: the resolved fields, a JSON array (see FormField)
         const val EXTRA_SKIP = "skip"   // FORM: label of the optional middle "leave as it is" button
+        /** FORM: the key under which the answers carry the tapped action pill's value. */
+        const val FORM_ACTION_KEY = "\u0000action"
     }
 }
 

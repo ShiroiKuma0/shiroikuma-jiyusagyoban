@@ -96,3 +96,107 @@
 : Jazykové ostrovy
 = Blink
 : Blikání
+
+# 1.4.0 — the history is written by tasks: six more actions, the window runs the project's tasks
+= Run the start task of the project 通知履歴 first: it tells this window which tasks to run.
+: Nejprve spusťte spouštěcí úlohu projektu 通知履歴: ta tomuto oknu určí, které úlohy má spouštět.
+= Notification History: Find Row
+: Historie oznámení: najít řádek
+= The history's row of a notification that is still in the panel: its number into a variable, empty when there is none. Ask this before deciding whether a re-post updates the row or is a new one.
+: Řádek historie pro oznámení, které je stále v panelu: jeho číslo se uloží do proměnné, prázdné, když žádný není. Použijte před rozhodnutím, zda opakované oznámení řádek aktualizuje, nebo je nové.
+= Notification key
+: Klíč oznámení
+= %NOTIF_KEY of a notification trigger
+: %NOTIF_KEY ze spouštěče oznámení
+= receives the row's number (default: nh_row); empty when none
+: obdrží číslo řádku (výchozí: nh_row); prázdné, když žádný není
+= Notification History: Record
+: Historie oznámení: zaznamenat
+= Write one arrival into the notification history. A row of the same key that is still marked as in the panel is closed first.
+: Zapíše jedno příchozí oznámení do historie. Řádek se stejným klíčem, který je stále označen jako v panelu, se nejprve uzavře.
+= %NOTIF_KEY
+: %NOTIF_KEY
+= %NOTIF_PACKAGE
+: %NOTIF_PACKAGE
+= %NOTIF_CHANNEL
+: %NOTIF_CHANNEL
+= App name
+: Název aplikace
+= %NOTIF_APP; empty = looked up from the package
+: %NOTIF_APP; prázdné = zjistí se podle balíčku
+= %NOTIF_TITLE
+: %NOTIF_TITLE
+= %NOTIF_BODY
+: %NOTIF_BODY
+= Arrival time (ms)
+: Čas příchodu (ms)
+= %NOTIF_TIME; empty = now
+: %NOTIF_TIME; prázdné = nyní
+= %NOTIF_ALERTED — true marks the row 鳴
+: %NOTIF_ALERTED — true označí řádek znakem 鳴
+= Protected
+: Chráněné
+= %NOTIF_PROTECTED — true keeps the row without title and text
+: %NOTIF_PROTECTED — true uloží řádek bez názvu a textu
+= optional: receives the new row's number
+: volitelné: obdrží číslo nového řádku
+= Notification History: Update Row
+: Historie oznámení: aktualizovat řádek
+= Bring a row of the notification history up to date with the title and text of a quiet re-post
+: Aktualizuje řádek historie názvem a textem tichého opakovaného oznámení
+= Row number
+: Číslo řádku
+= from Notification History: Find Row
+: z akce Historie oznámení: najít řádek
+= %NOTIF_PROTECTED — true empties title and text
+: %NOTIF_PROTECTED — true vyprázdní název a text
+= Notification History: Mark Row
+: Historie oznámení: označit řádek
+= A notification left the panel: mark its row as opened or dismissed
+: Oznámení opustilo panel: označí jeho řádek jako otevřený nebo zavřený
+= %NOTIF_KEY of a notification_removed trigger
+: %NOTIF_KEY ze spouštěče notification_removed
+= %NOTIF_REASON gives one of the two
+: %NOTIF_REASON obsahuje jednu z obou hodnot
+= Notification History: Settings
+: Historie oznámení: nastavení
+= Hand the notification history its settings. Only the fields that are filled in change.
+: Předá historii oznámení její nastavení. Změní se jen vyplněná pole.
+= true / false — the permanent, silent notification with the latest arrivals
+: true / false — trvalé tiché oznámení s posledními příchozími
+= older rows are removed
+: starší řádky se odstraní
+= file name of an imported font; - = chosen by itself
+: název souboru importovaného písma; - = zvolí se samo
+= Settings task
+: Úloha nastavení
+= the task the window's gear runs
+: úloha, kterou spouští ozubené kolo v okně
+= Hide task
+: Úloha skrytí
+= the task “hide this app / channel” runs; it reads %hide_package and %hide_channel
+: úloha, kterou spouští „skrýt tuto aplikaci / kanál“; čte %hide_package a %hide_channel
+= Notification History: Delete
+: Historie oznámení: smazat
+= Delete rows of the notification history: all of them, one app's, or one channel's. The notifications in the panel stay where they are.
+: Smaže řádky historie oznámení: všechny, jedné aplikace nebo jednoho kanálu. Oznámení v panelu zůstanou, kde jsou.
+= empty = the whole history
+: prázdné = celá historie
+= with a package: only this channel's rows
+: s balíčkem: jen řádky tohoto kanálu
+= Looks up the history's row of a notification that is still in the panel.
+: Vyhledá řádek historie pro oznámení, které je stále v panelu.
+= Writes one arrival into the notification history. The event that starts the task needs notification-access (listener) permission.
+: Zapíše jedno příchozí oznámení do historie. Událost, která úlohu spouští, potřebuje oprávnění k přístupu k oznámením (listener).
+= Brings a row of the notification history up to date with a re-post.
+: Aktualizuje řádek historie oznámení opakovaným oznámením.
+= Marks a row of the notification history as opened or dismissed.
+: Označí řádek historie oznámení jako otevřený nebo zavřený.
+= Hands the notification history its settings: the monitor, the days kept, the font of the icon's number, the tasks its window runs.
+: Předá historii oznámení její nastavení: monitor, počet uchovávaných dnů, písmo čísla na ikoně a úlohy, které spouští její okno.
+= Deletes rows of the notification history: all, one app's, or one channel's.
+: Smaže řádky historie oznámení: všechny, jedné aplikace nebo jednoho kanálu.
+= Old settings into (prefix)
+: Stará nastavení do (předpona)
+= what the app held before 1.4.0: %<prefix>monitor, days, font, apps, channels
+: co aplikace uchovávala před verzí 1.4.0: %<prefix>monitor, days, font, apps, channels

@@ -147,8 +147,26 @@ object NameFollowers {
         }
     }
 
-    /** The name of a project's guide task. */
+    /**
+     * A guide task's name: `<project> -- [000]`, or with the project's base number before it,
+     * `<project> -- [06][447][000]` (白い熊, 2026-12-22). What makes a guide is the `[000]` that
+     * ends the bracketed numbers after ` -- `.
+     */
+    private val GUIDE = Regex("""^(.*) -- ((?:\[[^\]\[]*\])*)\[000\]$""")
+
+    /** The name of a project's guide task in its plain form, without a base number. */
     fun guideName(project: String): String = "$project -- [000]"
+
+    /** Whether [name] is some project's guide. */
+    fun isGuideName(name: String): Boolean = GUIDE.matches(name.trimEnd())
+
+    /** Whether [name] is the guide of [project], with or without a base number. */
+    fun isGuideOf(name: String, project: String): Boolean =
+        GUIDE.matchEntire(name.trimEnd())?.groupValues?.get(1) == project
+
+    /** The guide [name] for a project now called [project]: its base number stays. */
+    fun guideRenamed(name: String, project: String): String =
+        GUIDE.matchEntire(name.trimEnd())?.let { "$project -- ${it.groupValues[2]}[000]" } ?: guideName(project)
 
     /**
      * The project [projectId] was called [oldName] and is now [newName]: its guide task takes the
@@ -170,8 +188,8 @@ object NameFollowers {
         val byId = LinkedHashMap<Long, Task>()
         var current = tasks.map { task ->
             var changed = task
-            if (task.projectId == projectId && task.name == guideName(oldName)) {
-                changed = changed.copy(name = guideName(newName)); places++
+            if (task.projectId == projectId && isGuideOf(task.name, oldName)) {
+                changed = changed.copy(name = guideRenamed(task.name, newName)); places++
             }
             val actions = changed.actions.map { action ->
                 if (action.type != "dialog.text") return@map action
@@ -197,10 +215,10 @@ object NameFollowers {
             if (changed != task) byId[task.id] = changed
             changed
         }
-        val guide = current.firstOrNull { it.projectId == projectId && it.name == guideName(newName) && it.id in byId }
+        val guide = current.firstOrNull { it.projectId == projectId && isGuideOf(it.name, newName) && it.id in byId }
         var changedScenes = emptyList<Scene>()
         if (guide != null) {
-            val follow = taskRenamed(guide.id, projectId, guideName(oldName), guideName(newName), current, scenes, projectNames + (projectId to newName))
+            val follow = taskRenamed(guide.id, projectId, guideRenamed(guide.name, oldName), guide.name, current, scenes, projectNames + (projectId to newName))
             follow.tasks.forEach { byId[it.id] = it }
             changedScenes = follow.scenes
             places += follow.places

@@ -89,7 +89,7 @@ import java.time.format.DateTimeFormatter
 private const val PAGE = 400
 private val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-private val CARD = RoundedCornerShape(18.dp)
+private val CARD = RoundedCornerShape(12.dp)
 private val SOUND_MARK = Color(0xFFFFFF00)
 
 /** The window with its data: the history from the database, the apps' icons and colours. */
@@ -145,17 +145,21 @@ fun NotificationHistoryWindow(
         canShowMore = rows.size >= limit,
         onShowMore = { limit += PAGE },
         onClose = onClose,
-        onSettings = { com.opentasker.ui.screens.UiCustomizationActivity.open(context, com.sysadmindoc.ruledeck.ui.screens.FOCUS_NOTIFICATION_HISTORY) },
+        // The settings and the hiding live in the workspace project 通知履歴 (1.4.0): its start
+        // task names the two tasks the window runs.
+        onSettings = {
+            if (!NotificationHistory.runTask(context, NotificationHistory.settingsTask(context))) notStarted(context)
+        },
         onOpen = onOpen,
         onDismiss = onDismiss,
         onAppSettings = onAppSettings,
         onHideApp = { row ->
-            NotificationHistory.hideApp(context, row.pkg, true)
-            NotificationHistory.scope.launch { NotificationHistory.dao()?.deleteApp(row.pkg); NotificationHistory.refresh(context) }
+            val vars = mapOf("hide_package" to row.pkg, "hide_channel" to "", "hide_app" to row.appLabel)
+            if (!NotificationHistory.runTask(context, NotificationHistory.hideTask(context), vars)) notStarted(context)
         },
         onHideChannel = { row ->
-            NotificationHistory.hideChannel(context, row.pkg, row.channelId, true)
-            NotificationHistory.scope.launch { NotificationHistory.dao()?.deleteChannel(row.pkg, row.channelId); NotificationHistory.refresh(context) }
+            val vars = mapOf("hide_package" to row.pkg, "hide_channel" to row.channelId, "hide_app" to row.appLabel)
+            if (!NotificationHistory.runTask(context, NotificationHistory.hideTask(context), vars)) notStarted(context)
         },
         onDelete = { row ->
             NotificationHistory.scope.launch { NotificationHistory.dao()?.delete(row.id); NotificationHistory.refresh(context) }
@@ -246,7 +250,7 @@ fun NotificationHistoryContent(
             return@Column
         }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
             items(
                 items,
                 key = { item ->
@@ -319,46 +323,61 @@ private fun EntryCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(8.dp).fillMaxHeight().background(colour.copy(alpha = quiet)))
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(6.dp))
             if (icon != null) {
-                Image(icon, contentDescription = null, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)), alpha = quiet)
+                Image(icon, contentDescription = null, modifier = Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)), alpha = quiet)
             } else {
                 Box(
-                    Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)).background(colour.copy(alpha = quiet)),
+                    Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(colour.copy(alpha = quiet)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(row.appLabel.take(1), color = Color.Black, fontWeight = FontWeight.Black, fontSize = 22.sp)
+                    Text(row.appLabel.take(1), color = Color.Black, fontWeight = FontWeight.Black, fontSize = 18.sp)
                 }
             }
-            Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 9.dp)) {
+            // Two rows beside the icon, so that as many entries as possible fit (白い熊, 2026-12-22):
+            // app, 鳴, title and the time above; the text and the state below.
+            Column(Modifier.weight(1f).padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 4.dp)) {
+                val title = if (row.protectedContent) tr("Protected notification") else row.title
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                  Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        row.appLabel, color = colour.copy(alpha = quiet), fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                        lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    if (row.sounded) {
+                        Spacer(Modifier.width(5.dp))
                         Text(
-                            row.appLabel, color = colour.copy(alpha = quiet), fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                            "鳴", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 11.sp, lineHeight = 15.sp,
+                            modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(SOUND_MARK).padding(horizontal = 3.dp),
                         )
-                        if (row.sounded) {
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                "鳴", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 12.sp,
-                                modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(SOUND_MARK).padding(horizontal = 4.dp),
-                            )
-                        }
                     }
+                    // A title that only repeats the app's name is not said twice.
+                    if (title.isNotEmpty() && title != row.appLabel) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            title, color = ink.copy(alpha = quiet), fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                            lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
+                  }
                     Spacer(Modifier.width(8.dp))
                     Text(
                         CLOCK.format(Instant.ofEpochMilli(row.postedAt).atZone(zone)),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = quiet), fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = quiet), fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                        lineHeight = 18.sp, maxLines = 1,
                     )
                 }
-                val title = if (row.protectedContent) tr("Protected notification") else row.title
-                if (title.isNotEmpty()) {
-                    Text(title, color = ink.copy(alpha = quiet), fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        row.text, color = ink.copy(alpha = 0.85f * quiet), fontSize = 13.sp, lineHeight = 17.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stateLabel(row.state), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = quiet),
+                        fontSize = 11.sp, lineHeight = 17.sp, maxLines = 1,
+                    )
                 }
-                if (row.text.isNotEmpty()) {
-                    Text(row.text, color = ink.copy(alpha = 0.85f * quiet), fontSize = 14.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                }
-                Text(stateLabel(row.state), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = quiet), fontSize = 11.sp)
             }
         }
         ThemedDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -373,6 +392,14 @@ private fun EntryCard(
             DropdownMenuItem(text = { Text(tr("Delete this entry")) }, onClick = { menu = false; onDelete(row) }, icon = Icons.Filled.Delete, destructive = true)
         }
     }
+}
+
+private fun notStarted(context: android.content.Context) {
+    android.widget.Toast.makeText(
+        context,
+        tr("Run the start task of the project 通知履歴 first: it tells this window which tasks to run."),
+        android.widget.Toast.LENGTH_LONG,
+    ).show()
 }
 
 private fun stateLabel(state: String): String = when (state) {

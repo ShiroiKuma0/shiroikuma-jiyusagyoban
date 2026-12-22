@@ -23,7 +23,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
+import com.sysadmindoc.ruledeck.ui.components.IconRole
+import com.sysadmindoc.ruledeck.ui.screens.FontPickerDialog
+import com.sysadmindoc.ruledeck.ui.screens.FontRow
+import com.sysadmindoc.ruledeck.ui.screens.PillRow
+import com.sysadmindoc.ruledeck.ui.screens.SliderRow
+import com.sysadmindoc.ruledeck.ui.screens.SwitchRow
+import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import androidx.compose.material.icons.outlined.Info
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.Button
@@ -68,6 +79,12 @@ import org.json.JSONObject
  * which several may be on at once — 白い熊, 2026-12-21: the shops of a 買って item), `color` and `badge`
  * — the last a live preview of a badge drawn from four other fields ([refs]: text, fill, ink, border),
  * so a colour is chosen while looking at what it will produce.
+ *
+ * And the rows of the app's own settings page (白い熊, 2026-12-22 — a project's settings are set in
+ * a form that looks like that page): `switch` (the variable gets [on] or [off]), `slider` (a whole
+ * number between [min] and [max], shown as [unit] with `{n}` for the number), `font` (the file name
+ * of an imported font, empty for none; its picker also imports one) and `action` — a pill that
+ * closes the form and tells the task what was tapped. Each of them shows [description] under its label.
  */
 data class FormField(
     val type: String,
@@ -82,6 +99,22 @@ data class FormField(
     val refs: Map<String, String>,
     /** `multi` only: what joins the chosen values in the variable. */
     val separator: String = ",",
+    /** The explanation under the label of a `switch`, `slider`, `font` or `action` row. */
+    val description: String = "",
+    /** `switch`: what the variable holds when it is on, and when it is off. */
+    val on: String = "true",
+    val off: String = "false",
+    /** `slider`: its range, and how its value is shown (`{n} days`). */
+    val min: Int = 0,
+    val max: Int = 100,
+    val unit: String = "",
+    /** `font`: what stands at the right while the variable is empty. */
+    val empty: String = "",
+    /** `action`: what the task is told, and the pill's look. */
+    val action: String = "",
+    val main: Boolean = false,
+    val opens: Boolean = false,
+    val destructive: Boolean = false,
 ) {
     companion object {
         fun listFromJson(json: String): List<FormField> {
@@ -101,6 +134,17 @@ data class FormField(
             maxLength = o.optInt("max", 0),
             refs = listOf("text", "fill", "ink", "border").associateWith { o.optString(it) },
             separator = o.optString("separator").ifEmpty { "," },
+            description = o.optString("description"),
+            on = o.optString("on").ifEmpty { "true" },
+            off = o.optString("off").ifEmpty { "false" },
+            min = o.optInt("min", 0),
+            max = o.optInt("max", 100),
+            unit = o.optString("unit"),
+            empty = o.optString("empty"),
+            action = o.optString("action"),
+            main = o.optBoolean("main", false),
+            opens = o.optBoolean("opens", false),
+            destructive = o.optBoolean("destructive", false),
         )
 
         private fun JSONArray?.strings(): List<String> =
@@ -136,10 +180,12 @@ fun FormDialog(
     onConfirm: (Map<String, String>) -> Unit,
     onSkip: () -> Unit,
     onCancel: () -> Unit,
+    /** An `action` pill was tapped: its value, and the form's values as they stand. */
+    onAction: (String, Map<String, String>) -> Unit = { _, _ -> },
 ) {
     val values = remember {
         mutableStateMapOf<String, String>().apply {
-            fields.filter { it.key.isNotEmpty() && it.type !in setOf("section", "note", "badge") }
+            fields.filter { it.key.isNotEmpty() && it.type !in setOf("section", "note", "badge", "action") }
                 .forEach { put(it.key, it.initial) }
         }
     }
@@ -178,31 +224,7 @@ fun FormDialog(
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    for (f in fields) {
-                        when (f.type) {
-                            "section" -> FormSection(f) { info = f }
-                            "note" -> Text(f.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            "badge" -> FormBlock(f, onInfo = { info = f }) { BadgePreview(f, values) }
-                            "choice" -> FormBlock(f, onInfo = { info = f }) {
-                                ChoiceField(f, values[f.key].orEmpty()) { values[f.key] = it }
-                            }
-                            "multi" -> FormBlock(f, onInfo = { info = f }) {
-                                MultiField(f, values[f.key].orEmpty()) { values[f.key] = it }
-                            }
-                            "color" -> FormBlock(f, onInfo = { info = f }) {
-                                ColorField(values[f.key].orEmpty()) { values[f.key] = it }
-                            }
-                            else -> FormBlock(f, onInfo = { info = f }) {
-                                OutlinedTextField(
-                                    value = values[f.key].orEmpty(),
-                                    onValueChange = { v -> values[f.key] = if (f.maxLength > 0) v.take(f.maxLength) else v },
-                                    singleLine = true,
-                                    placeholder = if (f.hint.isNotBlank()) ({ Text(f.hint) }) else null,
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-                        }
-                    }
+                    FormFields(fields, values, onInfo = { info = it }, onAction = onAction)
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
@@ -230,6 +252,70 @@ fun FormDialog(
     }
 }
 
+/**
+ * The fields of a form, one under the other — the form dialog's scrolling part, and what a
+ * screenshot preview draws without the dialog around it.
+ */
+@Composable
+internal fun FormFields(
+    fields: List<FormField>,
+    values: MutableMap<String, String>,
+    onInfo: (FormField) -> Unit,
+    onAction: (String, Map<String, String>) -> Unit,
+) {
+    for (f in fields) {
+        when (f.type) {
+            "section" -> FormSection(f) { onInfo(f) }
+            "note" -> Text(f.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            "badge" -> FormBlock(f, onInfo = { onInfo(f) }) { BadgePreview(f, values) }
+            "choice" -> FormBlock(f, onInfo = { onInfo(f) }) {
+                ChoiceField(f, values[f.key].orEmpty()) { values[f.key] = it }
+            }
+            "multi" -> FormBlock(f, onInfo = { onInfo(f) }) {
+                MultiField(f, values[f.key].orEmpty()) { values[f.key] = it }
+            }
+            "color" -> FormBlock(f, onInfo = { onInfo(f) }) {
+                ColorField(values[f.key].orEmpty()) { values[f.key] = it }
+            }
+            "switch" -> SwitchRow(
+                level = 0, label = f.label, description = f.description,
+                checked = values[f.key] == f.on,
+                onCheckedChange = { values[f.key] = if (it) f.on else f.off },
+            )
+            "slider" -> {
+                val low = minOf(f.min, f.max)
+                val high = maxOf(f.min, f.max).coerceAtLeast(low + 1)
+                val now = (values[f.key]?.trim()?.toIntOrNull() ?: low).coerceIn(low, high)
+                SliderRow(
+                    level = 0, label = f.label, description = f.description,
+                    value = now,
+                    // `{n}`, not `%s`: a task's argument is read for `%variables` before it gets here.
+                    valueText = if (f.unit.contains("{n}")) f.unit.replace("{n}", now.toString()) else now.toString() + f.unit,
+                    range = low.toFloat()..high.toFloat(),
+                    onChange = { values[f.key] = it.toString() },
+                )
+            }
+            "font" -> FontField(f, values[f.key].orEmpty()) { values[f.key] = it }
+            "action" -> PillRow(
+                level = 0, label = f.label, description = f.description,
+                main = f.main, opens = f.opens, destructive = f.destructive,
+                icon = if (f.destructive) Icons.Filled.Delete else Icons.Filled.PlayArrow,
+                iconRole = if (f.destructive) IconRole.DELETE else IconRole.CONNECT,
+                onClick = { onAction(f.action.ifEmpty { f.label }, values.toMap()) },
+            )
+            else -> FormBlock(f, onInfo = { onInfo(f) }) {
+                OutlinedTextField(
+                    value = values[f.key].orEmpty(),
+                    onValueChange = { v -> values[f.key] = if (f.maxLength > 0) v.take(f.maxLength) else v },
+                    singleLine = true,
+                    placeholder = if (f.hint.isNotBlank()) ({ Text(f.hint) }) else null,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun FormSection(f: FormField, onInfo: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -244,6 +330,44 @@ private fun FormSection(f: FormField, onInfo: () -> Unit) {
             if (f.info.isNotBlank()) InfoMark(onInfo)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+    }
+}
+
+/**
+ * The font row of the settings page: the chosen font's name in its own face, and a tap opens the
+ * picker of the imported fonts, whose “Add font…” imports another. The variable holds the file's name.
+ */
+@Composable
+private fun FontField(f: FormField, value: String, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var refresh by remember { mutableStateOf(0) }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            ThemeStore.importFont(uri)?.let { name -> onPick(name); refresh++ }
+        }
+    }
+    FontRow(
+        level = 0,
+        fileName = value,
+        label = f.label,
+        description = f.description,
+        valueText = if (value.isEmpty() && f.empty.isNotEmpty()) f.empty else ThemeStore.displayNameFor(value),
+        onClick = { open = true },
+    )
+    if (open) {
+        val fonts = remember(refresh) { ThemeStore.availableFonts().filter { it.fileName != ThemeStore.MONOSPACE } }
+        FontPickerDialog(
+            current = value,
+            fonts = fonts,
+            onDismiss = { open = false },
+            onPick = { fileName -> onPick(fileName); open = false },
+            onAddFont = { importer.launch(arrayOf("*/*")) },
+            onDelete = { fileName ->
+                ThemeStore.deleteFont(fileName)
+                if (value == fileName) onPick("")
+                refresh++
+            },
+        )
     }
 }
 

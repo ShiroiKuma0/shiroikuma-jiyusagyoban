@@ -22,18 +22,18 @@ import kotlinx.coroutines.launch
  */
 object NotificationHistory {
     const val PREFS = "notification_history"
-    private const val K_RECORDING = "recording"
+    private const val K_SETTINGS_TASK = "settings_task"
+    private const val K_HIDE_TASK = "hide_task"
     private const val K_MONITOR = "monitor"
     private const val K_DAYS = "retention_days"
     private const val K_SEEN = "last_seen_at"
-    private const val K_HIDDEN_APPS = "hidden_apps"
-    private const val K_HIDDEN_CHANNELS = "hidden_channels"
     private const val K_ICON_FONT = "icon_font"
     const val DEFAULT_DAYS = 30
 
     /** One writer at a time, in arrival order: a removal must not overtake its own arrival. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    val writer = Dispatchers.IO.limitedParallelism(1)
+    val scope = CoroutineScope(SupervisorJob() + writer)
 
     private val _newCount = MutableStateFlow(0)
 
@@ -44,9 +44,6 @@ object NotificationHistory {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun dao(): NotificationHistoryDao? = RuleDeckApp_NoHilt.readyDb?.notificationHistoryDao()
-
-    fun recording(context: Context): Boolean = prefs(context).getBoolean(K_RECORDING, true)
-    fun setRecording(context: Context, on: Boolean) = prefs(context).edit().putBoolean(K_RECORDING, on).apply()
 
     fun monitor(context: Context): Boolean = prefs(context).getBoolean(K_MONITOR, true)
     fun setMonitor(context: Context, on: Boolean) {
@@ -67,24 +64,60 @@ object NotificationHistory {
         NotificationCountProvider.notifyChanged(context)
     }
 
-    fun hiddenApps(context: Context): Set<String> = prefs(context).getStringSet(K_HIDDEN_APPS, emptySet()).orEmpty().toSet()
-    fun hiddenChannels(context: Context): Set<String> = prefs(context).getStringSet(K_HIDDEN_CHANNELS, emptySet()).orEmpty().toSet()
-
-    fun channelId(pkg: String, channel: String): String = "$pkg|$channel"
-
-    fun hideApp(context: Context, pkg: String, hidden: Boolean) {
-        val next = hiddenApps(context).let { if (hidden) it + pkg else it - pkg }
-        prefs(context).edit().putStringSet(K_HIDDEN_APPS, next).apply()
+    /**
+     * The task the window's gear runs, and the task its "hide this app / channel" runs — both
+     * named by the project's start task through the action `notify.history.config`. The settings
+     * live in the workspace (白い熊, 2026-12-22), so the window only knows whom to ask.
+     */
+    fun settingsTask(context: Context): String = prefs(context).getString(K_SETTINGS_TASK, "").orEmpty()
+    fun hideTask(context: Context): String = prefs(context).getString(K_HIDE_TASK, "").orEmpty()
+    fun setTasks(context: Context, settingsTask: String?, hideTask: String?) {
+        val edit = prefs(context).edit()
+        settingsTask?.let { edit.putString(K_SETTINGS_TASK, it.trim()) }
+        hideTask?.let { edit.putString(K_HIDE_TASK, it.trim()) }
+        edit.apply()
     }
 
-    fun hideChannel(context: Context, pkg: String, channel: String, hidden: Boolean) {
-        val id = channelId(pkg, channel)
-        val next = hiddenChannels(context).let { if (hidden) it + id else it - id }
-        prefs(context).edit().putStringSet(K_HIDDEN_CHANNELS, next).apply()
+    /**
+     * The settings as the app held them up to 1.3.0, when they were set on the UI page — read
+     * once by the project's task that moves them into its settings task.
+     */
+    fun legacy(context: Context): Map<String, String> {
+        val p = prefs(context)
+        return mapOf(
+            "monitor" to if (p.getBoolean(K_MONITOR, true)) "on" else "off",
+            "days" to p.getInt(K_DAYS, DEFAULT_DAYS).toString(),
+            "font" to p.getString(K_ICON_FONT, "").orEmpty(),
+            "apps" to p.getStringSet("hidden_apps", emptySet()).orEmpty().sorted().joinToString(","),
+            "channels" to p.getStringSet("hidden_channels", emptySet()).orEmpty().sorted().joinToString("¦"),
+        )
     }
 
-    fun isHidden(context: Context, pkg: String, channel: String): Boolean =
-        pkg in hiddenApps(context) || channelId(pkg, channel) in hiddenChannels(context)
+    private val taskScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * Run the workspace task [name] with [variables] as its locals — how the window reaches the
+     * project's own tasks. False when no such task was named; the caller says so.
+     */
+    fun runTask(context: Context, name: String, variables: Map<String, String> = emptyMap()): Boolean {
+        if (name.isBlank()) return false
+        val db = RuleDeckApp_NoHilt.readyDb ?: return false
+        val app = context.applicationContext
+        taskScope.launch {
+            val task = runCatching { db.taskDao().getAll().firstOrNull { it.name == name } }.getOrNull() ?: return@launch
+            runCatching {
+                com.sysadmindoc.ruledeck.core.engine.executeAndLogTask(
+                    appContext = app,
+                    db = db,
+                    task = task.toDomain(),
+                    source = "notification history",
+                    initialVariables = variables,
+                    logTag = "NotificationHistory",
+                )
+            }
+        }
+        return true
+    }
 
     /**
      * The history window was opened: everything so far counts as seen. Returns the moment it was

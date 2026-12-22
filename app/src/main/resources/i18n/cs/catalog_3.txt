@@ -806,24 +806,24 @@
 : volitelné; po tolika sekundách zrušit
 = Form Dialog
 : Formulářový dialog
-= Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, sections and notes, each with an ⓘ explanation. Every field edits the variable it names: opens on its current value, writes back on OK only.
-: Mnoho popsaných nastavení v jednom dialogu — text, volba (tlačítka nebo rozbalovací seznam), vzorky barev, živý náhled odznaku, oddíly a poznámky, každé s vysvětlením ⓘ. Každé pole upravuje proměnnou, kterou uvádí: otevře se s její aktuální hodnotou a zapíše zpět jen po OK.
+= Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, switches, sliders, a font, action pills, sections and notes. Every field edits the variable it names: opens on its current value, writes back on OK or on an action pill.
+: Mnoho popsaných nastavení v jednom dialogu — text, volba (tlačítka nebo rozbalovací seznam), vzorky barev, živý náhled odznaku, přepínače, posuvníky, písmo, tlačítka akcí, oddíly a poznámky. Každé pole upravuje proměnnou, kterou uvádí: otevře se s její aktuální hodnotou a zapíše zpět po OK nebo po stisknutí tlačítka akce.
 = Intro
 : Úvod
 = optional line under the title
 : volitelný řádek pod názvem
 = Fields (JSON)
 : Pole (JSON)
-= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars)
-: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — typy section, note, text, choice (options/values nebo options_array/values_array, none), multi (jako choice, ale zapnutých tlačítek může být více; do proměnné se uloží jejich hodnoty spojené oddělovačem separator, výchozí je čárka), color, badge (text/fill/ink/border = proměnné)
+= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars), and the rows of the settings page, each with a description: switch (on/off = the two values, default true/false), slider (min, max, unit such as “{n} days”), font (an imported font's file name; empty = the text shown for none), action (a pill: action = what %<prefix>_action gets, main / opens / destructive)
+: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — typy section, note, text, choice (options/values nebo options_array/values_array, none), multi (jako choice, ale zapnutých tlačítek může být více; do proměnné se uloží jejich hodnoty spojené oddělovačem separator, výchozí je čárka), color, badge (text/fill/ink/border = proměnné) a řádky stránky nastavení, každý s popisem description: switch (on/off = obě hodnoty, výchozí true/false), slider (min, max, unit například „{n} days“), font (název souboru importovaného písma; empty = text zobrazený, když není zvoleno žádné), action (tlačítko: action = hodnota pro %<prefix>_action, main / opens / destructive)
 = Skip label
 : Popisek přeskočení
 = optional middle button: close without saving, %<prefix>_button = skip
 : volitelné prostřední tlačítko: zavřít bez uložení, %<prefix>_button = skip
 = default Cancel
 : výchozí Cancel
-= %<prefix>_button = ok / skip / cancel (default form)
-: %<prefix>_button = ok / skip / cancel (výchozí form)
+= %<prefix>_button = ok / skip / cancel / action (default form); after an action pill %<prefix>_action names it, and the fields are written as for OK
+: %<prefix>_button = ok / skip / cancel / action (výchozí form); po tlačítku akce je v %<prefix>_action jeho název a pole se zapíší jako po OK
 = Pick One App → Variable
 : Vybrat jednu aplikaci → proměnná
 = Pick a single app from the icon-tile grid (one tap chooses), optionally restricted to a given package list; the package lands in the store variable.
