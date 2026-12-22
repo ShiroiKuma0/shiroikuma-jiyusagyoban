@@ -5,6 +5,56 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.5.0+003 — 2026-12-22
+
+### 白い熊 自由作業盤
+
+Builds `1.5.0+000` to `1.5.0+002` were not released; this section covers them all.
+
+- **The main screen is rebuilt.** One header line: the app's name, and at its right the counts of
+  the list on screen (with their words where the screen is wide enough). The second header line is
+  gone.
+- **One tab per project, in lines.** The project filter chips are house tabs with round shoulders,
+  as in 白い熊 書類管理: icon, name and count, the active one wrapped by the bright border line. They
+  stand in up to six lines, each as wide as the screen, every tab whole. Scrolling the list moves
+  the lines out of view — the ones above the active project first — until that one line is left.
+- **The tabs flow through the lines.** When the lines in view cannot hold all projects, a sideways
+  swipe moves them as words move through a paragraph: the first line in view slides under the
+  finger, a tab that finds room at the end of the line above travels up to it, and the last line
+  takes new tabs at its right end. Every line below the first always begins at the screen edge.
+  A ‹ at the top left and a › at the bottom right say that more tabs lie beyond that end.
+- **A tab is carried by a long press.** It floats under the finger while the others make room, and
+  the projects take the new order. A hold without a move opens the tab's menu: “Change icon…” and
+  “Manage projects”.
+- **The areas hang at the bottom.** The bottom bar is a line of hanging house tabs — icon and name
+  side by side, each area with an icon of its own — scrolling sideways, with the same marks at its
+  ends. The health marks stay; a long press on Setup still opens the UI page.
+- **An icon for every project.** Chosen from the project's name — a clock for 時間と日付, a key for
+  物理鍵, a microphone for 音声覚書 — while a general project keeps the directory icon. “Change icon…”
+  offers 67 icons, one character of your own as the icon, the seven house colours and a colour
+  picker with sliders and a hex field. The icon is stored with the project (Room 43, column
+  `projects.icon`) and travels in export, import and backup. The area プロジェクト shows the icons
+  and offers the same change.
+- **Search and sort are two icons in the header.** The large search field that stood above every
+  list is gone. A tap on the magnifier opens a one-line field above the list; ✕ or Back empties and
+  closes it, and it stays while a search text is set. The sort control is the icon beside it. Each
+  wears a ring while a search is set, or while the list is shown in another order than its own.
+- **The tabs behind are easy to read.** Label, frame and icon of an inactive tab stand at 82 %,
+  65 % and 88 % of the ink.
+- **The run button of a task is green**, in a thin ring.
+- **Voice memos: the end is signalled at the press.** With the screen off the key seemed ignored:
+  saving took up to ten seconds, and the task that sounds the three beeps then waited for a
+  sleeping processor. Now the recorder takes no more sound from the instant of the press
+  (`audio.memo.stop` with the new field `cut_only`), two vibrations and three beeps follow at once,
+  and the file is saved while they sound. The phone is kept awake from the press until the memo is
+  filed. A memo that ends by silence is signalled once its file is saved.
+- **Memos stay FLAC.** Fifteen memos were transcribed by 白い熊 kxkb from FLAC and from Ogg Opus at
+  32 kbit/s: Ogg took about two seconds longer per memo and lost a word or two in about a third of
+  them, for a saving of half a megabyte per minute. `Om_Format` still offers both.
+- **Contract with 白い熊 kxkb 1.3.3+000:** the method `voice_forget` and the fields `name` and
+  `path` in every voice answer are recorded in
+  `docs/sister-app-contract-kxkb-voice-transcribe.md`.
+
 ## 1.4.3+003 — 2026-12-22
 
 ### 白い熊 自由作業盤
