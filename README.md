@@ -7,9 +7,9 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.5.1+003`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.5.2+003`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
-[![version](https://img.shields.io/badge/version-1.5.1%2B003-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
+[![version](https://img.shields.io/badge/version-1.5.2%2B003-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 > The version is the fork's own since 2026-12-14: `<three numbers>+<build>`, from `1.1.0+000`.
@@ -68,6 +68,9 @@ Each project is a **round house tab** with its own icon and count, in up to six 
 
 ### 🎙️ 「音声覚書」 — hold a key, speak, find it in Emacs
 A **long press of volume-down** records a voice memo — with the screen off, in a pocket, or from a key on the car's steering wheel. Two beeps say that it listens, three — at the very instant of the short press that ends it — that it is done. It **ends by itself when you stop talking**: silence is told from a voice by pitch as well as loudness, so road noise does not hold it open, and a press with nothing said leaves no file behind. The memo is filed in the 受信箱 of 白い熊 GNU Emacs with a link that plays it and, below, its transcription by 白い熊 kxkb in whichever of your languages you spoke; correcting the text in 白い熊 MPV 拡張 replaces it and teaches the recogniser. In the car, the bar of 白い熊 車 shows a red microphone for as long as it records. FLAC by default, WAV or Ogg Opus by a setting; every setting is a line of the project's settings task.
+
+### 📥 「受信箱」 — the Emacs inbox, without opening Emacs
+The inbox of an Org file as a **full-page window**: a line per entry, grouped by day, or the outline just as Org draws it. Voice memos show their **waveform** and play at a tap; every entry can be edited or deleted in place, and a memo's recording can go while its text stays. The app never touches the file: **白い熊 GNU Emacs makes every change itself**, started in the background when it is not running, so the Org file is always as Emacs would have written it.
 
 ### 🛒 A dialog you act in
 A formatted dialog can carry **action icons and pills**: `{act:edit|accent|rename:Novo}` is a pencil in an outlined circle, and a tap hands `rename:Novo` back to the task, which acts and shows the dialog again. With boxes in a colour of their own, badges and a right-aligned icon row, a task builds a real management screen out of one text — the shop dialog of the GNU Emacs project lists every shop as a card in its colour, with its Wi-Fi networks as removable pills, its count of items to buy, and icons to rename it, record its networks, pick its colour or delete it. A form field of several pills (`multi`) takes more than one choice at once.

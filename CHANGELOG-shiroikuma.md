@@ -5,6 +5,35 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.5.2+003 — 2026-12-24
+
+### 白い熊 自由作業盤
+
+Builds `1.5.2+000` to `1.5.2+002` were not released; this section covers them all.
+
+- **The 受信箱 of 白い熊 GNU Emacs in a window of our own.** The new action `org.inbox` opens the
+  inbox section of the Org file full-page, in one of two views: `rows`, one line per entry, newest
+  first and grouped by day, with a search, where a tap opens the entry; and `outline`, the headings,
+  sublevels and tags as Org draws them. A pill in the header changes between them.
+- **Play, edit and delete each entry there.** A voice memo shows its waveform and length (FLAC and
+  WAV) and plays in 白い熊 MPV 拡張. An entry's heading and text are edited in a sheet. A deletion is
+  asked about first, with Cancel as the main button. In the outline the pills stand on the entry
+  itself.
+- **Every change is made by Emacs.** The app never reads or writes the Org file: it asks Emacs over
+  the new protocol `shiroikuma-inbox`, and Emacs, started in the background when it is not running,
+  makes the change, saves, and answers with the section as it now stands. An entry that changed in
+  the meantime is refused, and the list is refreshed. The contract is
+  docs/sister-app-contract-emacs-inbox.md; the Emacs init must carry its side.
+- **Delete only the recording.** The question before deleting a voice memo has the toggle “Delete
+  the entry”, on each time it opens. Switched off, only the audio file is deleted, and the entry
+  stays in the inbox with its transcription as its own text.
+- **A text saved in the player appears at once.** The window listens for the message Emacs sends
+  after it has filed a memo or its corrected transcription, and asks for the list again, also while
+  the player is still in front.
+- **Tasks:** 「受信箱 ⇨ 閲覧」 and 「受信箱 ⇨ 閲覧（アウトライン）」 in the project GNU Emacs, beside
+  「受信箱 ⇨ 一覧」, which still shows the list in Emacs itself. The guide of the project describes
+  them. The window, its messages and the guide are in English and Japanese, the window in Czech too.
+
 ## 1.5.1+003 — 2026-12-23
 
 ### 白い熊 自由作業盤
