@@ -5,6 +5,17 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.5.0+004 — 2026-12-23
+
+### 白い熊 自由作業盤
+
+- **The count on the Ensō leaves the Ensō to be seen.** The icon of 通知履歴 drew the number of
+  waiting notifications as large as the icon allowed; a single kanji such as 五 then covered the
+  opening and the frayed end of the brush stroke, and what was left read as a dull disc. Every
+  count now has one size — a full kanji stands 38 % of the icon tall, measured on 五 in the font
+  of the icon — so it sits in the opening, as a two-character count already did. A long count is
+  still limited to 68 % of the icon's width. The pictures kept for the icon are drawn anew.
+
 ## 1.5.0+003 — 2026-12-22
 
 ### 白い熊 自由作業盤
