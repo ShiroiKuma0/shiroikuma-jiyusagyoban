@@ -5,6 +5,29 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.5.1+002 — 2026-12-23
+
+### 白い熊 自由作業盤
+
+Builds `1.5.1+000` and `1.5.1+001` were not released; this section covers them all.
+
+- **A voice memo no longer ends while the voice is still speaking.** The silence gate let its noise
+  floor climb during speech: a steady voice lifted the floor until its own peaks no longer counted
+  as voice, and a memo ended about 15 s in, four seconds after the last counted word. The floor now
+  rises only on frames that do not sound like a voice. Two saved memos (12.9 s and 16.3 s) were
+  replayed through the gate: the longer one now runs to its end. The gate tests now feed a steady
+  engine as unpitched, as real engine noise is.
+- **The music comes back at once after a voice memo’s end beeps.** The car (白い熊 車) used to wait
+  five seconds after any recording ended, as it could not know when the end sign was over. The
+  memo now sends a new state of its mark, `car_mark` `done`, once per memo: after the last of the
+  three end beeps, whatever ended the memo — the key, the dialog’s “Save”, a notification tap,
+  silence, the longest duration, storage, an error or a cancel (then right after `off`). The task
+  of the memo sends it through the new action `audio.memo.mark_done`. The contract is in
+  docs/sister-app-contract-run-task.md (“The `done` state”). A car without `done` keeps its own
+  five-second wait.
+- **Bundle:** the 音声覚書 bundle carries `audio.memo.mark_done` at each end path, and is imported as
+  usual.
+
 ## 1.5.0+004 — 2026-12-23
 
 ### 白い熊 自由作業盤
