@@ -293,6 +293,10 @@ const val SKIP_START_FRAMES = 7 // 210 ms
         ShizukuKeyEventListener.setConsumeShort(SentenceCapture.modeOn)
         RecordingNotification.clear(app)
         CarMark.recording(app, false)
+        // Key path: the first press cut the sound and sounded the end beeps; this stop is the second
+        // press, after them, and the encoding below would hold the music back by seconds. So the car
+        // is told now. A tap's end is different: its task sounds the beeps after this returns.
+        if (s.cut && reason != "tap") CarMark.done(app)
         if (!keep || s.failed || s.dataBytes < MIN_BYTES) {
             s.part.delete()
             AppLogger.info(TAG, "Memo recording dropped ($reason, ${s.dataBytes} B)")
