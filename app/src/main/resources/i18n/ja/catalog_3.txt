@@ -1316,6 +1316,10 @@
 : 音声覚書を破棄
 = End the voice memo and throw it away. Skipped when no memo is being recorded.
 : 音声覚書の録音を終了して破棄します。録音中でない場合は実行されません。
+= Voice Memo Mark Done
+: 音声覚書の終わりを車に伝える
+= Tells the car (白い熊 車) that the voice memo's last sound has ended, so its music may resume. Sent once per memo; does nothing when no memo ended.
+: 音声覚書の最後の音が終わったことを車（白い熊 車）に伝え、音楽を再開してよいと知らせます。録音ごとに一度だけ送られ、終わった録音がなければ何もしません。
 = Close Dialog
 : ダイアログを閉じる
 = Close the dialog another task opened under a tag — it answers as if cancelled. Skipped when no such dialog is open.

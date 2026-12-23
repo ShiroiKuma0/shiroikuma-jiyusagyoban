@@ -136,6 +136,7 @@ object AutomationSensitivityRegistry {
         "audio.memo.start",
         "audio.memo.stop",
         "audio.memo.cancel",
+        "audio.memo.mark_done",
         "brightness.auto",
         "bubble.flash_add",
         "bubble.flash_clear",

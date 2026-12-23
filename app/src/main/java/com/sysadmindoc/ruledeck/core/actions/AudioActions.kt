@@ -148,3 +148,19 @@ class AudioMemoCancelAction : Action {
             if (MemoRecorder.cancel(ctx.app)) { ctx.logger("Memo discarded"); ActionResult.Success } else ActionResult.Skip
         }
 }
+
+/**
+ * Tells 白い熊 車 that the voice memo's last sound has ended: `car_mark` `done`, after the end beeps
+ * of the task (docs/sister-app-contract-run-task.md). Sent once per memo, whatever ended it; a call
+ * with no memo ended since the last `done` does nothing, so a task may call it on every path.
+ */
+class AudioMemoMarkDoneAction : Action {
+    override val id = "audio.memo.mark_done"
+    override val category = ActionCategory.MEDIA
+
+    override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult =
+        withContext(Dispatchers.IO) {
+            CarMark.done(ctx.app)
+            ActionResult.Success
+        }
+}

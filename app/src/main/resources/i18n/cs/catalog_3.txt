@@ -1316,6 +1316,10 @@
 : Zahodit hlasovou poznámku
 = End the voice memo and throw it away. Skipped when no memo is being recorded.
 : Ukončí hlasovou poznámku a zahodí ji. Přeskočí se, pokud se žádná poznámka nenahrává.
+= Voice Memo Mark Done
+: Oznámit autu konec hlasové poznámky
+= Tells the car (白い熊 車) that the voice memo's last sound has ended, so its music may resume. Sent once per memo; does nothing when no memo ended.
+: Oznámí autu (白い熊 車), že skončil poslední zvuk hlasové poznámky, a že hudbu lze znovu spustit. Odešle se jednou za poznámku; pokud žádná neskončila, nic nedělá.
 = Close Dialog
 : Zavřít dialog
 = Close the dialog another task opened under a tag — it answers as if cancelled. Skipped when no such dialog is open.

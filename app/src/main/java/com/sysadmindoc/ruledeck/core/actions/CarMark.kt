@@ -24,6 +24,8 @@ object CarMark {
 
     private val worker = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "car-mark").apply { isDaemon = true } }
     private var again: ScheduledFuture<*>? = null
+    /** A memo has ended and its `done` is still owed: set by `off`, cleared by [done], so it goes out once per memo. */
+    private var doneOwed = false
 
     @Synchronized
     fun recording(app: Context, on: Boolean) {
@@ -31,21 +33,36 @@ object CarMark {
         again?.cancel(false)
         again = null
         if (on) {
-            again = worker.scheduleWithFixedDelay({ send(ctx, true) }, 0, AGAIN_S, TimeUnit.SECONDS)
+            doneOwed = false
+            again = worker.scheduleWithFixedDelay({ send(ctx, "on") }, 0, AGAIN_S, TimeUnit.SECONDS)
         } else {
-            worker.execute { send(ctx, false) }
+            doneOwed = true
+            worker.execute { send(ctx, "off") }
         }
     }
 
-    private fun send(ctx: Context, on: Boolean) {
+    /**
+     * The memo's last sound has ended (its end beeps, if any, were played): `car_mark` `done`, so that
+     * 白い熊 車 may resume the music at once. Sent once per memo, after `off`; a second call, or a call
+     * with no memo ended, does nothing. Runs on the same thread as `off`, so the order holds.
+     */
+    @Synchronized
+    fun done(app: Context) {
+        if (!doneOwed) return
+        doneOwed = false
+        val ctx = app.applicationContext
+        worker.execute { send(ctx, "done") }
+    }
+
+    private fun send(ctx: Context, state: String) {
         val answer = runCatching {
             val extras = Bundle().apply {
                 putString("mark", "recording")
-                putString("state", if (on) "on" else "off")
-                if (on) putInt("limit_s", LIMIT_S)
+                putString("state", state)
+                if (state == "on") putInt("limit_s", LIMIT_S)
             }
             ctx.contentResolver.call(Uri.parse("content://$AUTHORITY"), METHOD, null, extras)?.getString("result") ?: "no answer"
         }.getOrElse { "failed: ${it.message}" }
-        AppLogger.info(TAG, "car_mark recording ${if (on) "on" else "off"} → $answer")
+        AppLogger.info(TAG, "car_mark recording $state → $answer")
     }
 }

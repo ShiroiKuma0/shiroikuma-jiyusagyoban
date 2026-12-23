@@ -93,3 +93,25 @@ the bar's status group, colour role “Bar: recording”, red by default; it goe
 `limit_s`, when the car session ends and when 車's process dies; a repeated `on` starts the time
 again. 自由作業盤 sends `on` when a recording starts — for every memo, whatever started it —
 again every few minutes while it runs, and `off` at every end. Built on both sides: 白い熊 車 from +007 (released in +013), 自由作業盤 from 1.4.3+000 (`CarMark`: `on` at once and every 240 s with `limit_s` 600, `off` once; a failed call is only logged). Seen on the bench head unit on 2026-12-22: shown within 1.3 s of the start, hidden with the end.
+
+### The `done` state — the music may resume (2026-12-23, 自由作業盤 1.5.1+001, proposed by 白い熊 車)
+
+A third state, additive, nothing above changes. `off` still means the recording has closed. It does not
+mean the end sounds are over: the three end beeps of a voice memo come after it, from the task. So:
+
+- **`state` = `done`** (extras `mark` = `recording`, no `limit_s`): the memo is over AND its last sound
+  has ended. 自由作業盤 sends it once per memo, after the last end beep, whatever ended the memo: the key
+  (after the beeps, before the memo is filed), the dialog's “Save”, a notification tap, silence with
+  or without voice, the longest duration, storage, an error, or cancelling (no beep, so right after `off`).
+  A second `done` in the same memo is not sent; a call with no memo ended does nothing.
+- **Answers** as for `on` / `off`: `OK:done` (or `OK:no_car` without a car). 白い熊 車 plays the music it
+  had paused for the recording at once, unless a call or an assistant is active. It hides the mark too,
+  if `off` was missed.
+- **Order** (the task of 自由作業盤, `audio.memo.mark_done`, a new action): key and dialog “Save” — after
+  the three beeps of the end sign, after `audio.memo.stop` has been called; automatic ends — after
+  the three beeps of the task 「終了」 (`T_SELF`) or the filing task (`T_FILE`), before Emacs and the
+  transcription; the cancel paths — right after `audio.memo.cancel`.
+- **Failure**: a missed `done` (the task killed, the phone asleep before its last step) leaves the
+  music paused, so 白い熊 車 keeps its own timeout for that case.
+- **Older builds**: a 車 that does not know `done` answers `ERROR:state is on or off`, which 自由作業盤
+  only logs. A 自由作業盤 without `done` leaves 白い熊 車 to its 5 s wait.

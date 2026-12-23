@@ -4018,6 +4018,16 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "audio.memo.mark_done",
+            name = "Voice Memo Mark Done",
+            description = "Tells the car (白い熊 車) that the voice memo's last sound has ended, so its music may resume. Sent once per memo; does nothing when no memo ended.",
+            category = "Media",
+            fields = emptyList()
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "audio.memo.cancel",
             name = "Discard Voice Memo",
             description = "End the voice memo and throw it away. Skipped when no memo is being recorded.",

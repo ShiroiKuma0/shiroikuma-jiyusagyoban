@@ -218,6 +218,7 @@ object ActionCatalog {
         define("audio.memo.start", ActionCategory.MEDIA, ActionRetrySafety.NEVER, ::AudioMemoStartAction),
         define("audio.memo.stop", ActionCategory.MEDIA, ActionRetrySafety.IDEMPOTENT, ::AudioMemoStopAction),
         define("audio.memo.cancel", ActionCategory.MEDIA, ActionRetrySafety.IDEMPOTENT, ::AudioMemoCancelAction),
+        define("audio.memo.mark_done", ActionCategory.MEDIA, ActionRetrySafety.IDEMPOTENT, ::AudioMemoMarkDoneAction),
         define("power.off", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::PowerOffAction),
         define("var.clear", ActionCategory.VARIABLE, ActionRetrySafety.IDEMPOTENT, ::ClearVariableAction),
         define("var.split", ActionCategory.VARIABLE, ActionRetrySafety.IDEMPOTENT, ::SplitVariableAction),
