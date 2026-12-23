@@ -318,7 +318,8 @@ const val SKIP_START_FRAMES = 7 // 210 ms
  * A frame is 30 ms and counts as voice when it passes two tests:
  *  - **loud in the voice band.** The signal is high-passed at [HIGH_PASS_HZ] first, which takes out
  *    most of what a road and an engine produce, and its loudness is held against a noise floor
- *    that drops at once to any quieter frame and creeps up slowly.
+ *    that drops at once to any quieter frame and creeps up slowly, but only over frames that do not
+ *    sound like a voice — a voice holds it.
  *  - **pitched.** A voiced sound repeats itself at the pitch of the voice ([PITCH_LOW_HZ] to
  *    [PITCH_HIGH_HZ]); wind, tyres and bumps do not. The frame's autocorrelation at those lags
  *    must reach [PITCHED]. This is what tells a voice from noise that merely gets louder.
@@ -409,6 +410,8 @@ class SilenceGate(private val sampleRate: Int, private val silenceMs: Long, priv
             // Never start on a loud frame: someone who speaks at once must not become the floor.
             floor < 0 -> minOf(rms, FIRST_FLOOR)
             rms < floor -> rms
+            // Held on a voiced frame: speech that keeps its level must not lift the floor over its own peaks.
+            pitched -> floor
             else -> floor * FLOOR_RISE
         }
         val voice = pitched && rms > maxOf(floor * OVER_FLOOR, MIN_LOUDNESS)

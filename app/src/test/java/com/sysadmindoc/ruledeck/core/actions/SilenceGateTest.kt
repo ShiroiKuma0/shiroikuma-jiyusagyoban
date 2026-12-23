@@ -13,12 +13,15 @@ class SilenceGateTest {
     private val quiet = 60.0
     private val voice = 1500.0
 
-    /** Feed [ms] of one loudness; the time (ms from the start) at which the gate closed, or null. */
-    private fun SilenceGate.run(ms: Long, loudness: Double, from: Long = 0): Long? {
+    /**
+     * Feed [ms] of one loudness; the time (ms from the start) at which the gate closed, or null.
+     * [pitched] says whether the frames sound like a voice: a steady engine does not, so it is fed unpitched.
+     */
+    private fun SilenceGate.run(ms: Long, loudness: Double, from: Long = 0, pitched: Boolean = true): Long? {
         var t = from
         while (t < from + ms) {
             t += SilenceGate.FRAME_MS
-            if (feedLoudness(loudness)) return t
+            if (feedLoudness(loudness, pitched)) return t
         }
         return null
     }
@@ -42,18 +45,20 @@ class SilenceGateTest {
     }
 
     @Test
-    fun `a steady engine becomes the floor and the memo still ends`() {
+    fun `a steady unpitched engine is never speech, and the memo still ends`() {
         val gate = SilenceGate(16_000, silenceMs = 4_000, seamMs = 2_000)
-        val ended = gate.run(30_000, 800.0)
-        assertTrue("ended at $ended", ended != null && ended in 5_000L..9_000L)
+        val ended = gate.run(30_000, 800.0, pitched = false)
+        assertFalse(gate.heardSpeech)
+        // No voice at all: the seam, the silence and the wait for a first word, as in the test above.
+        assertTrue("ended at $ended", ended != null && ended in 11_900L..12_200L)
     }
 
     @Test
     fun `a voice over a steady engine holds the memo open`() {
         val gate = SilenceGate(16_000, silenceMs = 4_000, seamMs = 2_000)
-        assertEquals(null, gate.run(4_000, 800.0))
+        assertEquals(null, gate.run(4_000, 800.0, pitched = false))
         assertEquals(null, gate.run(3_000, 4_000.0, from = 4_000))
-        val ended = gate.run(30_000, 800.0, from = 7_000)
+        val ended = gate.run(30_000, 800.0, from = 7_000, pitched = false)
         // Four seconds after the voice — give or take the frames the floor needs to follow it.
         assertTrue("ended at $ended", ended != null && ended in 10_500L..12_000L)
     }
