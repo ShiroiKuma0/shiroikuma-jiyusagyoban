@@ -20,15 +20,26 @@ import java.io.File
  * Draws the launcher icon of 通知履歴 for one count, as 雷起動盤 shows it.
  *
  * Nothing new: the Ensō alone, bright. Otherwise the count in kanji, bright and edged in black,
- * over the Ensō dimmed — the round shape stays, so the icon always reads as the same thing.
+ * over the Ensō dimmed, small enough to sit in the opening of the stroke — the Ensō stays an Ensō,
+ * so the icon always reads as the same thing.
  */
 object NotificationIconRenderer {
     const val SIZE = 768
     private const val BRIGHT = 0xFFFFFF00.toInt()
     private const val DIMMED = 0xFFAAAA00.toInt()
 
-    /** How much of the cell the number may take, in either direction. */
+    /** How wide the number may become, as a share of the cell — the limit for a long count. */
     private const val NUMBER_SHARE = 0.68f
+
+    /**
+     * How tall a full-height kanji of the number stands, as a share of the cell. One size for every
+     * count: a number scaled to fill the cell covered the opening of the brush stroke, and with it
+     * what makes the picture an Ensō (白い熊, 2026-12-22).
+     */
+    private const val KANJI_SHARE = 0.38f
+
+    /** The kanji the size is measured on: it fills its square, unlike 一 or 二. */
+    private const val MEASURE = "五"
 
     /** The black edge round the number, as a share of the cell. */
     private const val EDGE_SHARE = 0.025f
@@ -42,7 +53,7 @@ object NotificationIconRenderer {
         val text = KanjiNumber.format(count)
         val font = fontFile(context)
         val dir = File(context.cacheDir, "notification-icon").apply { mkdirs() }
-        val name = "icon-v1-${if (text.isEmpty()) "0" else count.coerceAtMost(100)}-${font.hashCode().toUInt().toString(16)}.png"
+        val name = "icon-v2-${if (text.isEmpty()) "0" else count.coerceAtMost(100)}-${font.hashCode().toUInt().toString(16)}.png"
         val out = File(dir, name)
         if (out.length() > 0) return out
         val bitmap = render(context, text, typeface(font))
@@ -80,8 +91,9 @@ object NotificationIconRenderer {
         val number = packed(text, typeface)
         val bounds = RectF().also { number.computeBounds(it, true) }
         if (bounds.isEmpty) return out
-        val room = SIZE * NUMBER_SHARE
-        val scale = minOf(room / bounds.width(), room / bounds.height())
+        val tall = RectF().also { packed(MEASURE, typeface).computeBounds(it, true) }.height()
+            .takeIf { it > 0f } ?: bounds.height()
+        val scale = minOf(SIZE * KANJI_SHARE / tall, SIZE * NUMBER_SHARE / bounds.width())
         number.transform(
             Matrix().apply {
                 postTranslate(-bounds.centerX(), -bounds.centerY())
