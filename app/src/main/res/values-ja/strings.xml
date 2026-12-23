@@ -2184,4 +2184,5 @@
     <string name="dialog_password_open">開く</string>
     <string name="ui_message_automation_imported">インポートしました：%1$s、%2$s</string>
     <string name="notification_history_title">通知履歴</string>
+    <string name="inbox_title">受信箱</string>
 </resources>

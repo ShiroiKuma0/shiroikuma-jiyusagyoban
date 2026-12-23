@@ -416,6 +416,21 @@
             android:theme="@style/Theme.RuleDeck" />
 
         <!--
+          受信箱, the inbox of the Org file. A NEW component, so it lives in the new package. Not
+          exported: the action org.inbox opens it. Emacs's answers reach it through a receiver it
+          registers while it is open.
+        -->
+        <activity
+            android:name="com.sysadmindoc.ruledeck.ui.inbox.InboxActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=".inbox"
+            android:label="@string/inbox_title"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
+            android:theme="@style/Theme.RuleDeck" />
+
+        <!--
           通知履歴, the notification history. A NEW component, so it lives in the new package.
           Exported: 雷起動盤's icon opens it with the action below. It shows what this app recorded
           and takes nothing from the caller.

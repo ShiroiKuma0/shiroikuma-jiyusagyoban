@@ -714,6 +714,8 @@ internal fun TextDialog(
     linksProject: String = "",
     /** With markup: what a tap on an `{act:…}` icon does with the act's value. Null = the icons are inert. */
     onAct: ((String) -> Unit)? = null,
+    /** Something of the caller's own under the text — a switch the answer depends on. */
+    extra: (@Composable () -> Unit)? = null,
     onOpenSettings: (String) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
@@ -817,6 +819,7 @@ internal fun TextDialog(
                     } else if (markup) MarkupBody(text, bodyScale, scroll)
                     else Text(text, style = MaterialTheme.typography.bodyMedium.scaledBy(bodyScale))
                 }
+                extra?.invoke()
                 // One tap-through pill per missing permission → opens its System settings page.
                 settingsTargets.forEach { (reqName, label) -> SettingsPill(label) { onOpenSettings(reqName) } }
             }

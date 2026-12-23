@@ -2278,4 +2278,5 @@
     <string name="diagnostics_exit_reason_user_requested">Ukončen na vaši žádost</string>
     <string name="diagnostics_exit_reason_user_stopped">Zastaven vámi</string>
     <string name="notification_history_title">Historie oznámení</string>
+    <string name="inbox_title">Schránka</string>
 </resources>

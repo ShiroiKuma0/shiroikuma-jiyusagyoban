@@ -56,6 +56,7 @@ object AutomationSensitivityRegistry {
         "gengoshima.capture",
         "gengoshima.inbox",
         "gengoshima.board",
+        "org.inbox",
         "var.set",
         "var.set_multiple",
         "var.persist",

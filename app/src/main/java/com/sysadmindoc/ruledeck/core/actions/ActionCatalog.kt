@@ -346,6 +346,7 @@ object ActionCatalog {
         define("gengoshima.islands", ActionCategory.APP, ActionRetrySafety.IDEMPOTENT, ::GengoshimaIslandsAction),
         define("gengoshima.capture", ActionCategory.MEDIA, ActionRetrySafety.NEVER, ::GengoshimaCaptureAction),
         define("gengoshima.board", ActionCategory.APP, ActionRetrySafety.IDEMPOTENT, ::GengoshimaBoardAction),
+        define("org.inbox", ActionCategory.APP, ActionRetrySafety.IDEMPOTENT, ::OrgInboxAction),
         define("gengoshima.inbox", ActionCategory.APP, ActionRetrySafety.IDEMPOTENT, ::GengoshimaInboxAction),
         define("gengoshima.stats", ActionCategory.APP, ActionRetrySafety.IDEMPOTENT, ::GengoshimaStatsAction),
         define("gengoshima.import", ActionCategory.APP, ActionRetrySafety.IDEMPOTENT, ::GengoshimaImportAction),

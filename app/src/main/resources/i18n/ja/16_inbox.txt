@@ -1,0 +1,88 @@
+# 受信箱 — the inbox of the Org file: core/inbox, ui/inbox, the action org.inbox
+
+= inbox|Outline
+: アウトライン
+= Rows
+: 一覧
+= Voice memo
+: 音声覚書
+= Link
+: リンク
+= inbox|Text
+: 文章
+= inbox|Note
+: 覚書
+= corrected
+: 修正済み
+= uncorrected
+: 未修正
+= awaiting text
+: 転写待ち
+= Try again
+: もう一度
+= Waiting for Emacs…
+: Emacs を待っています…
+= Asking Emacs…
+: Emacs に問い合わせています…
+= Emacs is started in the background when it is not running. That can take a while.
+: Emacs が動いていなければ、裏で起動します。しばらくかかることがあります。
+= The inbox is empty
+: 受信箱は空です
+= No date
+: 日付なし
+= Transcription
+: 転写
+= Entered on %1$s
+: 記入 %1$s
+= Heading
+: 見出し
+= Delete this entry?
+: この項目を削除しますか？
+= “%1$s” is removed from the Org file.
+: 「%1$s」を Org ファイルから削除します。
+= “%1$s” is removed from the Org file, and its recording is deleted.
+: 「%1$s」を Org ファイルから削除し、録音も消します。
+= The shared storage is not there, so Emacs has nowhere to write its answer.
+: 共有ストレージが見つからないため、Emacs が返事を書き込めません。
+= 白い熊 GNU Emacs could not be started.
+: 白い熊 GNU Emacs を起動できませんでした。
+= Emacs did not answer.
+: Emacs から返事がありません。
+= Emacs answered, but its list could not be read.
+: Emacs から返事はありましたが、一覧を読めませんでした。
+= The file changed in the meantime. Nothing was changed; the list is fresh.
+: その間にファイルが変わっていました。何も変更していません。一覧は最新です。
+= Emacs: %1$s
+: Emacs：%1$s
+= The recording is not there: %1$s
+: 録音が見つかりません：%1$s
+= 白い熊 MPV 拡張 could not be started.
+: 白い熊 MPV 拡張を起動できませんでした。
+= Nothing opens this link: %1$s
+: このリンクを開けるアプリがありません：%1$s
+= Org: Inbox
+: Org：受信箱
+= Open 受信箱, the inbox of the Org file, in this app's own window — play a memo, edit a heading or a text, delete an entry. Every change is made by Emacs, started in the background when it is not running
+: Org ファイルの受信箱を、このアプリ自身の画面で開きます。音声覚書の再生、見出しや本文の編集、項目の削除ができます。変更はすべて Emacs が行い、動いていなければ裏で起動します
+= View
+: 表示
+= rows — one line per entry, one of them open; outline — as Org draws it
+: rows — 項目ごとに一行、一つだけ開く。outline — Org の表示のとおり
+= Section
+: 節
+= empty: 受信箱
+: 空欄：受信箱
+= Org file
+: Org ファイル
+= empty: Emacs's own notes file
+: 空欄：Emacs の既定のノートファイル
+= only if Emacs asks for one
+: Emacs が求める場合のみ
+= Opens 受信箱, the inbox of the Org file, in this app's own window: entries listed, memos played, headings and texts edited, entries deleted. Every change is made by 白い熊 GNU Emacs, which must be installed; a memo plays in 白い熊 MPV 拡張.
+: Org ファイルの受信箱を、このアプリ自身の画面で開きます。項目の一覧、音声覚書の再生、見出しと本文の編集、項目の削除ができます。変更はすべて 白い熊 GNU Emacs が行うため、インストールされている必要があります。音声覚書は 白い熊 MPV 拡張で再生します。
+= Delete the recording?
+: 録音を削除しますか？
+= The recording of “%1$s” is deleted. The entry stays in the inbox with its text.
+: 「%1$s」の録音を削除します。項目は本文とともに受信箱に残ります。
+= Delete the entry
+: 項目も削除する

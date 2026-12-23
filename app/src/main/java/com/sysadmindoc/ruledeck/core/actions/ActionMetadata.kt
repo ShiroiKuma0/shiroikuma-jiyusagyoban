@@ -1624,6 +1624,21 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "org.inbox",
+            name = "Org: Inbox",
+            description = "Open 受信箱, the inbox of the Org file, in this app's own window — play a memo, edit a heading or a text, delete an entry. Every change is made by Emacs, started in the background when it is not running",
+            category = "App",
+            fields = listOf(
+                ActionField("view", "View", FieldType.DROPDOWN, hint = "rows — one line per entry, one of them open; outline — as Org draws it", options = listOf("rows", "outline")),
+                ActionField("heading", "Section", hint = "empty: 受信箱"),
+                ActionField("file", "Org file", hint = "empty: Emacs's own notes file", pathPicker = true),
+                ActionField("token", "Token", hint = "only if Emacs asks for one"),
+            ),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "notify.history",
             name = "Notification History",
             description = "Open the notification history — the notifications that arrived, newest first, with app, text, time and whether each sounded",

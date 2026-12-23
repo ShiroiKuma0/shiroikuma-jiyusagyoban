@@ -1,0 +1,88 @@
+# 受信箱 — the inbox of the Org file: core/inbox, ui/inbox, the action org.inbox
+
+= inbox|Outline
+: Osnova
+= Rows
+: Řádky
+= Voice memo
+: Hlasová poznámka
+= Link
+: Odkaz
+= inbox|Text
+: Text
+= inbox|Note
+: Poznámka
+= corrected
+: opraveno
+= uncorrected
+: neopraveno
+= awaiting text
+: čeká na přepis
+= Try again
+: Zkusit znovu
+= Waiting for Emacs…
+: Čeká se na Emacs…
+= Asking Emacs…
+: Dotaz na Emacs…
+= Emacs is started in the background when it is not running. That can take a while.
+: Pokud Emacs neběží, spustí se na pozadí. Může to chvíli trvat.
+= The inbox is empty
+: Schránka je prázdná
+= No date
+: Bez data
+= Transcription
+: Přepis
+= Entered on %1$s
+: Zapsáno %1$s
+= Heading
+: Nadpis
+= Delete this entry?
+: Smazat tuto položku?
+= “%1$s” is removed from the Org file.
+: Položka „%1$s“ se odstraní ze souboru Org.
+= “%1$s” is removed from the Org file, and its recording is deleted.
+: Položka „%1$s“ se odstraní ze souboru Org a její nahrávka se smaže.
+= The shared storage is not there, so Emacs has nowhere to write its answer.
+: Sdílené úložiště není dostupné, Emacs nemá kam zapsat odpověď.
+= 白い熊 GNU Emacs could not be started.
+: 白い熊 GNU Emacs se nepodařilo spustit.
+= Emacs did not answer.
+: Emacs neodpověděl.
+= Emacs answered, but its list could not be read.
+: Emacs odpověděl, ale jeho seznam se nepodařilo přečíst.
+= The file changed in the meantime. Nothing was changed; the list is fresh.
+: Soubor se mezitím změnil. Nic nebylo změněno; seznam je aktuální.
+= Emacs: %1$s
+: Emacs: %1$s
+= The recording is not there: %1$s
+: Nahrávka neexistuje: %1$s
+= 白い熊 MPV 拡張 could not be started.
+: 白い熊 MPV 拡張 se nepodařilo spustit.
+= Nothing opens this link: %1$s
+: Tento odkaz nelze ničím otevřít: %1$s
+= Org: Inbox
+: Org: schránka
+= Open 受信箱, the inbox of the Org file, in this app's own window — play a memo, edit a heading or a text, delete an entry. Every change is made by Emacs, started in the background when it is not running
+: Otevře 受信箱, schránku souboru Org, ve vlastním okně této aplikace — přehrát hlasovou poznámku, upravit nadpis nebo text, smazat položku. Každou změnu provádí Emacs, který se spustí na pozadí, pokud neběží
+= View
+: Zobrazení
+= rows — one line per entry, one of them open; outline — as Org draws it
+: rows — jeden řádek na položku, jedna otevřená; outline — jak ji kreslí Org
+= Section
+: Oddíl
+= empty: 受信箱
+: prázdné: 受信箱
+= Org file
+: Soubor Org
+= empty: Emacs's own notes file
+: prázdné: výchozí soubor poznámek Emacsu
+= only if Emacs asks for one
+: jen pokud jej Emacs vyžaduje
+= Opens 受信箱, the inbox of the Org file, in this app's own window: entries listed, memos played, headings and texts edited, entries deleted. Every change is made by 白い熊 GNU Emacs, which must be installed; a memo plays in 白い熊 MPV 拡張.
+: Otevře 受信箱, schránku souboru Org, ve vlastním okně této aplikace: seznam položek, přehrávání hlasových poznámek, úprava nadpisů a textů, mazání položek. Každou změnu provádí 白い熊 GNU Emacs, který musí být nainstalován; hlasová poznámka se přehrává v 白い熊 MPV 拡張.
+= Delete the recording?
+: Smazat nahrávku?
+= The recording of “%1$s” is deleted. The entry stays in the inbox with its text.
+: Nahrávka položky „%1$s“ se smaže. Položka zůstane ve schránce i s textem.
+= Delete the entry
+: Smazat i položku
