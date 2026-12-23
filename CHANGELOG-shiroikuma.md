@@ -5,6 +5,17 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.5.1+003 — 2026-12-23
+
+### 白い熊 自由作業盤
+
+- **The music comes back at the save, not after the encoding.** When a voice memo is ended by its
+  key, the second press saves the file, and the file was encoded before the car received
+  `car_mark` `done`. The music stayed paused for about two seconds on a 33 s memo, and longer on a
+  longer one. On that path the end beeps have already sounded at the first press, so `done` now
+  goes out as the recording closes, before the encoding. A notification tap is left out, as its
+  end beeps still follow; its task sends `done` as before.
+
 ## 1.5.1+002 — 2026-12-23
 
 ### 白い熊 自由作業盤
