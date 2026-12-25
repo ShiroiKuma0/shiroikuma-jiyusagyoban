@@ -7,9 +7,9 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.5.2+003`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.6.0+011`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
-[![version](https://img.shields.io/badge/version-1.5.2%2B003-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
+[![version](https://img.shields.io/badge/version-1.6.0%2B011-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 > The version is the fork's own since 2026-12-14: `<three numbers>+<build>`, from `1.1.0+000`.
@@ -71,6 +71,9 @@ A **long press of volume-down** records a voice memo — with the screen off, in
 
 ### 📥 「受信箱」 — the Emacs inbox, without opening Emacs
 The inbox of an Org file as a **full-page window**: a line per entry, grouped by day, or the outline just as Org draws it. Voice memos show their **waveform** and play at a tap; every entry can be edited or deleted in place, and a memo's recording can go while its text stays. The app never touches the file: **白い熊 GNU Emacs makes every change itself**, started in the background when it is not running, so the Org file is always as Emacs would have written it.
+
+### 🌃 「常時表示」 — an always-on clock of our own
+The phone's always-on display shows what its maker decided. This one shows **the time and the date in kanji and the battery**, in a black window over the lock screen, with a layout for each fold state — and under the clock **the unread notification** that 通知明滅 holds, in its app's colour, with the edge of the screen flashing for a minute. Lit always, dark and lit in turns, or **dark until a notification, a movement or a knock**: dark is “panel off, phone awake”, switched through Shizuku, so the clock is back without waking anything. The **fingerprint reader rests** while the phone lies still and is armed by picking it up. The backlight follows the light of the room in five steps, and 暗 / 明 on the clock tune a step. Against burn-in **every part takes a new place, order and size each minute** and the glyphs are traced, not filled — and because that is a guess until it is measured, the layer sums the light each area of the screen has received and **draws the wear as a map**. Every setting is a line of the project's settings task, edited in a form that shows the clock live at its top.
 
 ### 🛒 A dialog you act in
 A formatted dialog can carry **action icons and pills**: `{act:edit|accent|rename:Novo}` is a pencil in an outlined circle, and a tap hands `rename:Novo` back to the task, which acts and shows the dialog again. With boxes in a colour of their own, badges and a right-aligned icon row, a task builds a real management screen out of one text — the shop dialog of the GNU Emacs project lists every shop as a card in its colour, with its Wi-Fi networks as removable pills, its count of items to buy, and icons to rename it, record its networks, pick its colour or delete it. A form field of several pills (`multi`) takes more than one choice at once.

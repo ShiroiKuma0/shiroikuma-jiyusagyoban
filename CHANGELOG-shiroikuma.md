@@ -5,6 +5,65 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.6.0+011 — 2026-12-25
+
+### 白い熊 自由作業盤
+
+Builds `1.6.0+000` to `1.6.0+010` were not released; this section covers them all.
+
+- **常時表示 — an always-on clock of our own, in place of the phone's.** While the project is
+  switched on, a black window comes up over the lock screen at every screen-off and shows the time
+  and the date in kanji and the battery, with 充電中 under it on the charger. It has a layout for
+  each fold state — folded, half unfolded and fully unfolded, the two unfolded ones in two columns
+  — and can turn with the phone.
+- **Three modes.** `always` is lit all the time; `blink` is dark and lit in turns (5 s and 5 s by
+  default); `dark` is lit only by a notification, a movement or a knock. A movement, a knock or a
+  touch keeps the clock lit for a settable time, a new notification for another, and the strength
+  a knock needs is a setting (0.5 m/s² answers to a light tap).
+- **Dark means “panel off, phone awake”.** A Shizuku user service switches the panel alone, so
+  lighting the clock again costs no wake of the phone. Without Shizuku the layer stays lit, with
+  the reader on.
+- **The fingerprint reader rests while the phone lies still.** In the mode `armed` the reader is off
+  on the layer and switched on for a settable time by a movement, a knock or a touch — through an
+  off-and-on of the screen too short to see; `on` leaves it listening. The clock closes when the
+  phone is unlocked behind it: it asks the lock screen itself, because EMUI does not always
+  announce that unlock.
+- **Rules.** Dark while face down, dark in a pocket, steadily lit on the charger, and another mode
+  at night between two times of day (off by default).
+- **The backlight follows the light of the room** in five steps, with the borders in lux, the
+  backlight and the strength of the yellow of each step as settings. A small control on the clock,
+  暗 · the step · 明, tunes the current step, and a touch on the lit clock makes it brighter for a
+  while.
+- **An unread notification stands under the clock**, read from 通知明滅: sender and text in a rounded
+  border in the app's colour, and the edge of the screen flashing for a minute after it arrives.
+  The colours of 通知明滅 are dark on purpose, so each is raised to full strength here, and a colour
+  the eye reads weakly (red, blue) is drawn heavy — bold text, a doubled border, the sender traced
+  in a thick line.
+- **Against burn-in, nothing stays where it was.** By default every part — time, date, battery,
+  brightness control, notification — takes a new place, order and size each minute, anywhere on the
+  screen, and the glyphs are traced instead of filled. The older ways remain as settings: the whole
+  picture moving, three groups moving separately, or nothing moving; filled glyphs; the width of the
+  time.
+- **The wear is measured, not guessed.** The layer sums the light every area of the screen has
+  received (lit minutes × backlight × strength) and draws it as a map: the pill “Wear map” in the
+  settings form, or `standby.show` with `map=1`. A wear record, off by default, writes down every
+  minute what was drawn and where, as a `.tsv` file per day.
+- **The overlays step aside.** The clock strip, the battery line and the notification frame stay
+  switched on in their own projects and are only hidden while the layer stands.
+- **Actions** `standby.config` (hands the settings over; a clock that is up takes them at once),
+  `standby.show` (shows the layer for a few seconds, whatever the screen does) and `standby.hide`.
+- **`dialog.form` learnt the rows a settings page needs:** `number` (− and +, or typed; `min`, `max`,
+  `step`, `unit`, `decimals`), `time` (a 24-hour picker, `HH:mm`) and `preview` (a live view that
+  stays pinned at the top while the form scrolls — here the clock as the settings would draw it).
+  Every row may carry an icon, and a section a colour that the icons of its rows take too. `key`
+  may stand for `var`.
+- **Project 常時表示 [666]:** the guide 「常時表示 -- [666][000]」, the settings 「常時表示の設定 --
+  [666][01]」 with their form 「常時表示の設定管理 -- [666][01][724]」, 「常時表示 ⇨ 起動 -- [666][71]」
+  and 「常時表示 ⇨ 無効 -- [666][37]」. Every setting is a line of the settings task.
+- The actions, the form and the wear map are in English, Japanese and Czech. The layouts are
+  rendered as screenshot previews, and the placement, the brightness steps, the modes, the kanji and
+  the colours are covered by unit tests.
+
 ## 1.5.2+003 — 2026-12-24
 
 ### 白い熊 自由作業盤
