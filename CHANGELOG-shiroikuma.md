@@ -5,6 +5,54 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.6.1+000 — 2026-12-25
+
+### 白い熊 自由作業盤
+
+- **自動改名 — files the phone names by itself are renamed by themselves.** Photos and videos from
+  the camera lose their prefix a few seconds after the camera is left: `IMG_20261225_124656.jpg`
+  becomes `20261225_124656.jpg`. Screenshots and screen videos get `000_` and a dashed date:
+  `Screenshot_20261225_111318_shiroikuma.mpvkakucho.jpg` becomes
+  `000_2026-12-25_11-13-18_shiroikuma.mpvkakucho.jpg`, `SVID_20261225_174059_1.mp4` becomes
+  `000_2026-12-25_17-40-59_1.mp4`. Files that were there before are renamed along.
+- **Nothing is overwritten and nothing unfinished is touched.** A file whose new name exists
+  already is kept back, with a message. A file that changed or appeared within the last seconds
+  waits for the next pass — the camera gives a video its final name only after closing it. No
+  screenshot is renamed while the system's thumbnail, a scrollshot or the screenshot editor is on
+  screen: a scrollshot deletes the picture it began with and saves its result under a new name, so
+  a rename in between would leave the first picture behind.
+- **A send button beside the thumbnail.** After a screenshot, and after a screen recording is
+  stopped, a round button with the icon of the share tile 「端末へ送る」 stands to the right of the
+  system's thumbnail, at the height of its middle. One tap renames that file at once and sends it
+  to the PC — no share sheet, no searching for the tile. The button leaves after a few seconds or
+  at a touch beside it.
+- **New trigger: a file arrives in a directory.** The event `file` fires when a file in the
+  directory `dir` was written and closed or moved into it; `name` narrows by the file's name
+  (`Screenshot_*`, several separated by commas, or a regular expression). The task gets
+  `%FILE_PATH`, `%FILE_NAME`, `%FILE_DIR` and `%FILE_CHANGE`. Shared storage hides from a plain
+  watch what the system saves through its media index, so that index is observed as well, and one
+  file seen by both is reported once. Only the directories of enabled profiles are watched.
+- **New action `ui.find` — “Find on screen”.** It says where a label is, or the first window of an
+  app, without touching it: found or not, the four edges, width and height, the text and the app,
+  under a prefix of the task's choice. Several candidate labels may be given, because a caption
+  follows the phone's language; it can wait for the label, and it can store the list of all
+  windows. It needs the accessibility service.
+- **`scene.show` takes a place in pixels** (`x`, `y` — the left and the top edge) for a scene that
+  is not modal, so a scene can be put beside something another app shows.
+- **A finger resting on the screen no longer blocks a gesture on an overlay.** Overlays that are
+  not modal split touches now; the right-bottom swipe of 画面操作 that takes a screenshot works
+  while another finger holds something down.
+- **「端末へ送る」 can be called by another task**, which hands it the files in the parameters
+  `share_paths` and `share_count`; from the share tile it works as before.
+- **Project 自動改名 [617]:** the guide 「自動改名 -- [617][000]」 in English and Japanese, the
+  settings 「自動改名の設定 -- [617][01]」 (directories, prefixes, the new prefix, the settling time,
+  the flashes, the button's time, distance and height), 「自動改名 ⇨ 起動 -- [617][71]」 and
+  「自動改名 ⇨ 無効 -- [617][37]」, the tasks 「自動改名 写真 -- [617]」 and 「自動改名 画面 -- [617]」
+  that may also be run by hand, five profiles and the scene 「自動改名・送る」. The last pass of each
+  kind is kept in `%Kaimei_Last`, `%Kaimei_LastShot` and `%Kaimei_LastSend`.
+- The trigger, the action and the new fields are in English, Japanese and Czech, and the trigger's
+  matching and the tasks' loop conditions are covered by unit tests.
+
 ## 1.6.0+011 — 2026-12-25
 
 ### 白い熊 自由作業盤
