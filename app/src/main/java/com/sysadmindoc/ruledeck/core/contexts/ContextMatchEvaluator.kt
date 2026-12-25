@@ -264,6 +264,20 @@ object ContextMatchEvaluator {
             if (actualPress !in expectedPresses) return false
         }
 
+        // File trigger (event=file): the directory must be the configured one — every file event comes
+        // from one flow, whichever profile asked for its directory — and `name` narrows by file name:
+        // patterns with * and ? that match the whole name, or one regex with `regex`.
+        if (actualEvent.equals(FileContextEvents.EVENT_FILE, ignoreCase = true)) {
+            val dir = firstConfig(spec, "dir", "directory")
+            if (dir.isBlank() || FileContextEvents.normalise(dir) != event.metadata["dir"].orEmpty()) return false
+            val nameFilter = spec.config["name"]?.trim().orEmpty()
+            if (nameFilter.isNotEmpty()) {
+                val fileName = event.metadata["name"].orEmpty()
+                val hit = if (regex) textMatches(fileName, nameFilter, true) else FileContextEvents.nameMatches(fileName, nameFilter)
+                if (!hit) return false
+            }
+        }
+
         // Broadcast (Intent Received) trigger: narrow by the intent action(s). Case-sensitive.
         val configuredActions = firstConfig(spec, "action", "actions")
             .splitCsv()

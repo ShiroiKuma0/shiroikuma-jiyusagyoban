@@ -1,0 +1,34 @@
+# 自動改名 — files that arrive: the event “file” (core/contexts/FileContextEvents), the action ui.find, Show Scene's x / y
+
+= Find on screen
+: 画面上で探す
+= Where a control or a window of another app is on screen, in pixels, using the accessibility service — to place a scene beside it. Nothing is pressed
+: ユーザー補助サービスを使い、他のアプリの操作部品やウィンドウが画面のどこにあるかをピクセルで調べます — その横にシーンを置くためです。何も押しません
+= comma-separated alternatives, e.g. Scrollshot,スクロールショット — empty: the first window of the app below
+: コンマ区切りの候補。例：Scrollshot,スクロールショット — 空欄なら、下のアプリの最初のウィンドウ
+= package name — with no label, the app's first window is found, which also tells whether it shows one at all
+: パッケージ名 — ラベルが空欄なら、そのアプリの最初のウィンドウを探します。ウィンドウが出ているかどうかも、これで分かります
+= default 0: look once. Up to 30000
+: 既定は 0：一度だけ見ます。30000 まで
+= Store under (prefix)
+: 保存先（接頭辞）
+= default ui → %ui_found (true / false), %ui_left, %ui_top, %ui_right, %ui_bottom, %ui_width, %ui_height, %ui_text, %ui_package
+: 既定は ui → %ui_found（true / false）、%ui_left、%ui_top、%ui_right、%ui_bottom、%ui_width、%ui_height、%ui_text、%ui_package
+= Store the window list in
+: ウィンドウの一覧の保存先
+= variable: every window on screen, one per line, as package|type|title|left,top,right,bottom
+: 変数：画面上のすべてのウィンドウを、一行に一つ、package|type|title|left,top,right,bottom の形で入れます
+= Left edge (px)
+: 左端（px）
+= with Top edge: puts the card's top-left corner at that pixel of the screen, whatever Position says — for a scene beside something “Find on screen” located. A %variable works
+: 「上端」と合わせて指定します：「位置」の指定にかかわらず、カードの左上の角を画面のそのピクセルに置きます —「画面上で探す」で見つけたものの横にシーンを置くためです。%変数も使えます
+= Top edge (px)
+: 上端（px）
+= see Left edge
+: 「左端」を参照
+= Tells where a control or a window of another app is on screen, using the accessibility service. It reads the on-screen labels of whatever is shown and presses nothing.
+: ユーザー補助サービスを使い、他のアプリの操作部品やウィンドウが画面のどこにあるかを調べます。表示されているものの画面上のラベルを読み取りますが、何も押しません。
+= for event=file: the directory to watch, e.g. /sdcard/Pictures/Screenshots
+: event=fileの場合：見張るディレクトリ。例：/sdcard/Pictures/Screenshots
+= for event=file: Screenshot_*, SVID_* — * and ? match the whole name; a regex with “Use regex matching”
+: event=fileの場合：Screenshot_*, SVID_* — * と ? で名前の全体に照合します。「正規表現で照合」をオンにすると正規表現になります

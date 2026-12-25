@@ -376,7 +376,7 @@ private fun contextFields(type: ContextType): List<ActionField> = when (type) {
         ActionField("value", tr("Expected value"), required = true, hint = "true/false, connected/disconnected, on/off, 80"),
     )
     ContextType.EVENT -> listOf(
-        ActionField("event", tr("Event type"), required = true, hint = "boot_completed, notification, nfc, bluetooth, calendar, sunrise, sunset, shake, package_added, package_removed, package_replaced, orientation, fold, app_foreground, hardware_key"),
+        ActionField("event", tr("Event type"), required = true, hint = "boot_completed, notification, nfc, bluetooth, calendar, sunrise, sunset, shake, package_added, package_removed, package_replaced, orientation, fold, app_foreground, hardware_key, file"),
         ActionField("state", tr("Event state"), hint = "during, upcoming, connected, disconnected"),
         ActionField("fold", tr("Fold posture"), hint = tr("for event=fold: folded, semi, unfolded")),
         ActionField("key", tr("Hardware key"), hint = tr("for event=hardware_key: volume_up, volume_down, power")),
@@ -388,6 +388,8 @@ private fun contextFields(type: ContextType): List<ActionField> = when (type) {
         // the editor field for it in 0.2.93. Sender and extra filters stay out — this fork's
         // BroadcastContextEvents does not match on them.
         ActionField("action", tr("Broadcast action"), hint = tr("for event=broadcast: com.example.ACTION (comma-separated for several)")),
+        ActionField("dir", tr("Directory"), hint = tr("for event=file: the directory to watch, e.g. /sdcard/Pictures/Screenshots")),
+        ActionField("name", tr("File name"), hint = tr("for event=file: Screenshot_*, SVID_* — * and ? match the whole name; a regex with “Use regex matching”")),
         ActionField("tagId", tr("NFC tag ID"), hint = "04AABBCC"),
         ActionField("latitude", tr("Latitude"), FieldType.NUMBER, hint = "40.7128"),
         ActionField("longitude", tr("Longitude"), FieldType.NUMBER, hint = "-74.0060"),

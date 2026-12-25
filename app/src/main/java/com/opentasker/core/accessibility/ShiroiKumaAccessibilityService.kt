@@ -212,6 +212,78 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
             return null
         }
 
+        /** What [find] saw: the words on the node (empty for a whole window), its app, its place on screen. */
+        data class Found(val label: String, val packageName: String, val bounds: android.graphics.Rect)
+
+        /**
+         * Where something is on screen, without touching it.
+         *
+         * With [candidates]: the first node whose text or description is one of them — in any
+         * window, or only in windows of [packageName]. Without candidates: the first window of
+         * [packageName] itself. The bounds are screen pixels, as the system reports them.
+         *
+         * Looks once when [timeoutMs] is 0, else again every 120 ms until it turns up.
+         * Made for placing an overlay beside a system control (the screenshot thumbnail, 自動改名):
+         * the Mate XT's three fold states put it somewhere else each time, and a remembered x/y
+         * would be right in one of them.
+         */
+        fun find(candidates: List<String>, packageName: String? = null, timeoutMs: Long = 0): Found? {
+            val want = candidates.map { it.trim() }.filter { it.isNotEmpty() }
+            if (want.isEmpty() && packageName.isNullOrEmpty()) return null
+            val deadline = System.currentTimeMillis() + timeoutMs
+            while (true) {
+                val svc = instance ?: return null
+                val wins = runCatching { svc.windows }.getOrNull().orEmpty()
+                for (w in wins) {
+                    val root = runCatching { w.root }.getOrNull() ?: continue
+                    val pkg = root.packageName?.toString().orEmpty()
+                    if (!packageName.isNullOrEmpty() && pkg != packageName) continue
+                    if (want.isEmpty()) {
+                        return Found("", pkg, android.graphics.Rect().also { w.getBoundsInScreen(it) })
+                    }
+                    findNode(root, want)?.let { node ->
+                        val label = (node.text?.toString() ?: node.contentDescription?.toString()).orEmpty().trim()
+                        return Found(label, pkg, android.graphics.Rect().also { node.getBoundsInScreen(it) })
+                    }
+                }
+                if (System.currentTimeMillis() >= deadline) return null
+                Thread.sleep(120)
+            }
+        }
+
+        private fun findNode(node: AccessibilityNodeInfo?, want: List<String>): AccessibilityNodeInfo? {
+            if (node == null) return null
+            val label = (node.text?.toString() ?: node.contentDescription?.toString())?.trim()
+            if (label != null && want.any { it.equals(label, ignoreCase = true) }) return node
+            for (i in 0 until node.childCount) {
+                findNode(node.getChild(i), want)?.let { return it }
+            }
+            return null
+        }
+
+        /**
+         * Every window the service can see, front to back, one per line:
+         * `package|type|title|left,top,right,bottom`. Type is application / system / input /
+         * overlay / split. A window the system does not let the service into has an empty package.
+         */
+        fun windowList(): List<String> {
+            val svc = instance ?: return emptyList()
+            return runCatching { svc.windows }.getOrNull().orEmpty().map { w ->
+                val pkg = runCatching { w.root?.packageName?.toString() }.getOrNull().orEmpty()
+                val type = when (w.type) {
+                    AccessibilityWindowInfo.TYPE_APPLICATION -> "application"
+                    AccessibilityWindowInfo.TYPE_INPUT_METHOD -> "input"
+                    AccessibilityWindowInfo.TYPE_SYSTEM -> "system"
+                    AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY -> "overlay"
+                    AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER -> "split"
+                    else -> w.type.toString()
+                }
+                val b = android.graphics.Rect().also { w.getBoundsInScreen(it) }
+                val title = w.title?.toString().orEmpty().replace('|', ' ').replace('\n', ' ')
+                "$pkg|$type|$title|${b.left},${b.top},${b.right},${b.bottom}"
+            }
+        }
+
         /**
          * Type [text] into a text field of the app in front — the focused one when it is a text
          * field, else the first in the tree. Returns the field's hint or label (for the run log),

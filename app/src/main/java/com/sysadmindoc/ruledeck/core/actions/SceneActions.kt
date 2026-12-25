@@ -93,6 +93,10 @@ class ShowSceneAction : Action {
         val keepScreenOn = boolArg("keepScreenOn") ?: false
         // stretch: a tap-through card as wide as the screen, re-sized on every fold/rotation (衛星予測 画面).
         val stretch = boolArg("stretch") ?: false
+        // x / y: the card's top-left corner in screen pixels (both, or neither) — beside something
+        // `Find on screen` located. A decimal from a variable's arithmetic is rounded.
+        val xPx = args["x"]?.trim()?.toDoubleOrNull()?.let { Math.round(it).toInt() }
+        val yPx = args["y"]?.trim()?.toDoubleOrNull()?.let { Math.round(it).toInt() }
         if (showWhenLocked) {
             // Over the lockscreen: an Activity with setShowWhenLocked is the path EMUI honours (the
             // accessibility overlay sits UNDER the keyguard there, and FLAG_SHOW_WHEN_LOCKED on it is
@@ -109,7 +113,7 @@ class ShowSceneAction : Action {
             ctx.app.startActivity(intent)
             ctx.logger("Show scene \"${scene.name}\" over lockscreen (Activity)")
         } else if (SceneOverlayManager.canOverlay(ctx.app)) {
-            SceneOverlayManager.show(ctx.app, scene, position, modal, timeoutMs, dismissOnOutside, fullWidth, fullscreen, edgeCenter, insetDp, heightFraction, vAlign, widthFraction, hAlign, showWhenLocked, keepScreenOn, stretch)
+            SceneOverlayManager.show(ctx.app, scene, position, modal, timeoutMs, dismissOnOutside, fullWidth, fullscreen, edgeCenter, insetDp, heightFraction, vAlign, widthFraction, hAlign, showWhenLocked, keepScreenOn, stretch, xPx, yPx)
             ctx.logger("Show scene \"${scene.name}\" (overlay, ${if (modal) "modal" else "tap-through"})")
         } else {
             val intent = Intent(ctx.app, SceneActivity::class.java).apply {

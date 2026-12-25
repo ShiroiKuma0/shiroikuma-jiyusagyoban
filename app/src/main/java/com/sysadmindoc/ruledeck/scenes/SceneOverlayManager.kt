@@ -200,7 +200,7 @@ object SceneOverlayManager {
      * card and placed by [position] ("top"/"center"/"bottom"). [timeoutMs] > 0 auto-dismisses.
      * Safe to call from any thread.
      */
-    fun show(context: Context, scene: Scene, position: String? = null, modal: Boolean = true, timeoutMs: Long = 0L, dismissOnOutside: Boolean = true, fullWidth: Boolean = false, fullscreen: Boolean = false, edgeCenter: Boolean = false, insetDp: Int = 0, heightFraction: Float = 0f, vAlign: String? = null, widthFraction: Float = 0f, hAlign: String? = null, showWhenLocked: Boolean = false, keepScreenOn: Boolean = false, stretch: Boolean = false) {
+    fun show(context: Context, scene: Scene, position: String? = null, modal: Boolean = true, timeoutMs: Long = 0L, dismissOnOutside: Boolean = true, fullWidth: Boolean = false, fullscreen: Boolean = false, edgeCenter: Boolean = false, insetDp: Int = 0, heightFraction: Float = 0f, vAlign: String? = null, widthFraction: Float = 0f, hAlign: String? = null, showWhenLocked: Boolean = false, keepScreenOn: Boolean = false, stretch: Boolean = false, xPx: Int? = null, yPx: Int? = null) {
         val app = context.applicationContext
         main.post {
             appContext = app
@@ -215,6 +215,11 @@ object SceneOverlayManager {
             }
             // Exactly the windows that get FLAG_NOT_TOUCHABLE below — kept in one place because the
             // window TYPE now depends on it too (see the trusted-overlay note on the a11y routing).
+            // x / y: the card's top-left corner at that screen pixel, whatever [position] says — for a
+            // scene put beside something another app shows (自動改名's send button beside the system's
+            // screenshot thumbnail, found by `Find on screen`). Only for a plain tap-through card.
+            val absolute = xPx != null && yPx != null && !modal && !fullscreen && !fullWidth &&
+                heightFraction <= 0f && widthFraction <= 0f && !stretch
             val passThrough = !modal && when {
                 fullscreen -> true
                 fullWidth -> displayOnly
@@ -316,6 +321,10 @@ object SceneOverlayManager {
                     heightFraction > 0f || widthFraction > 0f ->
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                    // Absolute x / y are pixels of the whole screen, so the window is laid out in it —
+                    // not in the area under the status bar, which would shift it down by the bar's height.
+                    absolute -> WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or through
                     else -> through
                 }
                 // For fullscreen, size to the REAL physical display at (0,0): MATCH_PARENT gives the
@@ -361,6 +370,12 @@ object SceneOverlayManager {
                     // falls back to a focusable window (NOT_TOUCH_MODAL) — captures, but holds focus.
                     (if (widthFraction > 0f && a11y == null) WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) or
                         WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or edgeFlags or
+                        // A finger that lands on this window while another finger already rests on
+                        // the app behind it is delivered here only if this window takes split touches;
+                        // without the flag the input dispatcher drops it. That is why the edge strips'
+                        // swipes (画面操作's screenshot swipe) did nothing while one finger held
+                        // something on screen (白い熊, 2026-12-25).
+                        WindowManager.LayoutParams.FLAG_SPLIT_TOUCH or
                         (if (dismissOnOutside) WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH else 0) or
                         // keepScreenOn: this window blocks the screen timeout while it is shown. The 音楽
                         // 良/削除 HUDs use it — they exist exactly while music plays in the foreground
@@ -379,6 +394,11 @@ object SceneOverlayManager {
                     val pos = position?.trim()?.lowercase()
                     when {
                         fullscreen -> { x = 0; y = 0 }
+                        absolute -> {
+                            gravity = Gravity.TOP or Gravity.START
+                            x = xPx!!.coerceIn(0, (real.widthPixels - cardW).coerceAtLeast(0))
+                            y = yPx!!.coerceIn(0, (real.heightPixels - cardH).coerceAtLeast(0))
+                        }
                         // Edge HUDs (the music 良/削) sit in the lower-middle, dropping further on the
                         // wider fold states (where the app's controls move down). y is from the v-centre.
                         pos == "left" || pos == "right" -> {
@@ -445,7 +465,7 @@ object SceneOverlayManager {
                         dismissOnOutside = dismissOnOutside, fullWidth = fullWidth, fullscreen = fullscreen,
                         edgeCenter = edgeCenter, insetDp = insetDp, heightFraction = heightFraction, vAlign = vAlign,
                         widthFraction = widthFraction, hAlign = hAlign, showWhenLocked = showWhenLocked,
-                        keepScreenOn = keepScreenOn, stretch = stretch,
+                        keepScreenOn = keepScreenOn, stretch = stretch, xPx = xPx, yPx = yPx,
                     )
                 }
             }

@@ -1534,6 +1534,22 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "ui.find",
+            name = "Find on screen",
+            description = "Where a control or a window of another app is on screen, in pixels, using the accessibility service — to place a scene beside it. Nothing is pressed",
+            category = "System",
+            fields = listOf(
+                ActionField("text", "Label(s)", hint = "comma-separated alternatives, e.g. Scrollshot,スクロールショット — empty: the first window of the app below"),
+                ActionField("package", "Only in this app", hint = "package name — with no label, the app's first window is found, which also tells whether it shows one at all"),
+                ActionField("timeout", "Wait for it (ms)", FieldType.NUMBER, hint = "default 0: look once. Up to 30000"),
+                ActionField("prefix", "Store under (prefix)", hint = "default ui → %ui_found (true / false), %ui_left, %ui_top, %ui_right, %ui_bottom, %ui_width, %ui_height, %ui_text, %ui_package"),
+                ActionField("windows", "Store the window list in", hint = "variable: every window on screen, one per line, as package|type|title|left,top,right,bottom"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "ui.type",
             name = "Type into field",
             description = "Put text into a text field of the app in front (a search box), using the accessibility service",
@@ -2586,6 +2602,8 @@ fun registerActionMetadata() {
                 ActionField("fullWidth", "Full width", FieldType.CHECKBOX, hint = "span the whole screen width over the status bar, keeping the scene's height (the battery line / clock strip)"),
                 ActionField("stretch", "Stretch to screen width", FieldType.CHECKBOX, hint = "tap-through only: widen the card to the screen in every fold state, keeping its height — elements stretch sideways with it, text keeps its size"),
                 ActionField("fullscreen", "Fullscreen", FieldType.CHECKBOX, hint = "cover the whole screen and pass every touch through — a purely visual overlay (the music edge light)"),
+                ActionField("x", "Left edge (px)", hint = "with Top edge: puts the card's top-left corner at that pixel of the screen, whatever Position says — for a scene beside something “Find on screen” located. A %variable works"),
+                ActionField("y", "Top edge (px)", hint = "see Left edge"),
                 ActionField("edgeCenter", "Centre vertically (legacy)", FieldType.CHECKBOX, hint = "left/right only: sit at the vertical centre instead of the media-HUD drop. Superseded by Vertical centre"),
                 ActionField("showWhenLocked", "Show over lockscreen", FieldType.CHECKBOX, hint = "render over the lockscreen without unlocking, waking the screen (shown as an Activity, so it covers the screen)"),
             )

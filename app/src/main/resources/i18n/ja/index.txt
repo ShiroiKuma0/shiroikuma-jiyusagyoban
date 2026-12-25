@@ -13,6 +13,7 @@
 14_core.txt
 15_notifications.txt
 16_inbox.txt
+17_files.txt
 catalog_0.txt
 catalog_1.txt
 catalog_2.txt

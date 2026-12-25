@@ -74,7 +74,7 @@ class RuntimeRegistriesTest {
             "scene.show",
             "scene", "keepScreenOn", "position", "modal", "dismissOnOutside", "timeout",
             "inset", "vAlign", "heightFraction", "widthFraction", "hAlign",
-            "fullWidth", "stretch", "fullscreen", "edgeCenter", "showWhenLocked",
+            "fullWidth", "stretch", "fullscreen", "x", "y", "edgeCenter", "showWhenLocked",
         )
         assertFieldKeys("scene.hide", "scene")
     }

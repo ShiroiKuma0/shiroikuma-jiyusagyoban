@@ -42,6 +42,7 @@ import com.sysadmindoc.ruledeck.core.storage.recoveryMessage
 import com.sysadmindoc.ruledeck.core.contexts.BluetoothContextEvents
 import com.sysadmindoc.ruledeck.core.contexts.BootContextEvents
 import com.sysadmindoc.ruledeck.core.contexts.BroadcastContextEvents
+import com.sysadmindoc.ruledeck.core.contexts.FileContextEvents
 import com.sysadmindoc.ruledeck.core.contexts.CameraMicContextEvents
 import com.sysadmindoc.ruledeck.core.contexts.PackageContextEvents
 import com.sysadmindoc.ruledeck.core.contexts.PluginConditionSubscription
@@ -369,6 +370,7 @@ class AutomationService : Service() {
         CameraMicContextEvents.stop(this)
         PluginConditionSubscriptions.clear()
         BroadcastContextEvents.stop(this)
+        FileContextEvents.stop(this)
         shakeOn = false
         orientationOn = false
         foldOn = false
@@ -480,6 +482,13 @@ class AutomationService : Service() {
             .filter { it.isNotEmpty() }
             .toSet()
         BroadcastContextEvents.setActions(this, broadcastActions)
+        // The same for the file trigger: watch exactly the directories the enabled profiles name.
+        val fileDirs = domains
+            .flatMap { it.contexts }
+            .filter { it.type == ContextType.EVENT && it.config["event"]?.trim().equals(FileContextEvents.EVENT_FILE, ignoreCase = true) }
+            .mapNotNull { (it.config["dir"] ?: it.config["directory"])?.trim()?.takeIf { dir -> dir.isNotEmpty() } }
+            .toSet()
+        FileContextEvents.setDirs(this, fileDirs)
         applyContextSourceGating(domains)
         for (domain in domains) {
             if (domain.id in kept) continue

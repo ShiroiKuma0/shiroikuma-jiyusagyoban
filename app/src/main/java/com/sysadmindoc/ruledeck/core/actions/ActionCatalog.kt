@@ -355,6 +355,7 @@ object ActionCatalog {
         define("gengoshima.import", ActionCategory.APP, ActionRetrySafety.IDEMPOTENT, ::GengoshimaImportAction),
         define("gengoshima.vocab", ActionCategory.APP, ActionRetrySafety.IDEMPOTENT, ::GengoshimaVocabAction),
         define("ui.click", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::UiClickAction),
+        define("ui.find", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::UiFindAction),
         define("ui.type", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::UiTypeAction),
         define("huawei.workouts", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::HuaweiWorkoutsAction),
         define("ocr.recognize", ActionCategory.VARIABLE, ActionRetrySafety.NEVER, ::OcrRecognizeAction),

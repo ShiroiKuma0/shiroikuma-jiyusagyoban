@@ -1,0 +1,34 @@
+# 自動改名 — files that arrive: the event “file” (core/contexts/FileContextEvents), the action ui.find, Show Scene's x / y
+
+= Find on screen
+: Najít na obrazovce
+= Where a control or a window of another app is on screen, in pixels, using the accessibility service — to place a scene beside it. Nothing is pressed
+: Zjistí pomocí služby přístupnosti, kde na obrazovce je ovládací prvek nebo okno jiné aplikace, v pixelech — aby vedle něj šlo umístit scénu. Nic se nestiskne
+= comma-separated alternatives, e.g. Scrollshot,スクロールショット — empty: the first window of the app below
+: varianty oddělené čárkou, např. Scrollshot,スクロールショット — prázdné: první okno aplikace uvedené níže
+= package name — with no label, the app's first window is found, which also tells whether it shows one at all
+: název balíčku — bez popisku se najde první okno aplikace, čímž se také zjistí, zda vůbec nějaké zobrazuje
+= default 0: look once. Up to 30000
+: výchozí 0: podívat se jednou. Nejvýše 30000
+= Store under (prefix)
+: Uložit pod (předpona)
+= default ui → %ui_found (true / false), %ui_left, %ui_top, %ui_right, %ui_bottom, %ui_width, %ui_height, %ui_text, %ui_package
+: výchozí ui → %ui_found (true / false), %ui_left, %ui_top, %ui_right, %ui_bottom, %ui_width, %ui_height, %ui_text, %ui_package
+= Store the window list in
+: Seznam oken uložit do
+= variable: every window on screen, one per line, as package|type|title|left,top,right,bottom
+: proměnná: všechna okna na obrazovce, jedno na řádek, ve tvaru package|type|title|left,top,right,bottom
+= Left edge (px)
+: Levý okraj (px)
+= with Top edge: puts the card's top-left corner at that pixel of the screen, whatever Position says — for a scene beside something “Find on screen” located. A %variable works
+: spolu s horním okrajem: umístí levý horní roh karty na daný pixel obrazovky bez ohledu na Pozici — pro scénu vedle něčeho, co našla akce „Najít na obrazovce“. Lze použít %proměnnou
+= Top edge (px)
+: Horní okraj (px)
+= see Left edge
+: viz Levý okraj
+= Tells where a control or a window of another app is on screen, using the accessibility service. It reads the on-screen labels of whatever is shown and presses nothing.
+: Zjistí pomocí služby přístupnosti, kde na obrazovce je ovládací prvek nebo okno jiné aplikace. Čte popisky toho, co je zobrazeno, a nic nestiskne.
+= for event=file: the directory to watch, e.g. /sdcard/Pictures/Screenshots
+: pro event=file: sledovaný adresář, např. /sdcard/Pictures/Screenshots
+= for event=file: Screenshot_*, SVID_* — * and ? match the whole name; a regex with “Use regex matching”
+: pro event=file: Screenshot_*, SVID_* — * a ? se porovnávají s celým názvem; s volbou „Porovnávat regulárním výrazem“ jde o regulární výraz

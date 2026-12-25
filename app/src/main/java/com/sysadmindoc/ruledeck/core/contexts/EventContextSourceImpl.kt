@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
  *   - "share": sanitized Android Sharesheet text, URI, or file delivery
  *   - "broadcast": a named intent from another app, with bounded string extras
  *   - "fold": foldable posture changed (folded / semi / unfolded), also exposed as %FOLD
+ *   - "file": a file was written or moved into a watched directory, or indexed there by MediaStore
  */
 class EventContextSourceImpl : EventDemandContextSource {
     override val type = "event"
@@ -79,5 +80,6 @@ class EventContextSourceImpl : EventDemandContextSource {
         FoldContextEvents.events,
         AppForegroundChangedContextEvents.events,
         HardwareKeyContextEvents.events,
+        FileContextEvents.events,
     )
 }
