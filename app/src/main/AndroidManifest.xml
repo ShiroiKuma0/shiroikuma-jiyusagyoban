@@ -991,6 +991,17 @@
             android:excludeFromRecents="true"
             android:taskAffinity="" />
 
+        <!-- 常時表示: the always-on clock layer, a black window over the lock screen. A new component of
+             the fork, so it lives in the new package. Folds and rotations are handled in place. -->
+        <activity
+            android:name="com.sysadmindoc.ruledeck.standby.StandbyActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|uiMode" />
+
         <activity
             android:name="com.opentasker.widget.TaskWidgetConfigActivity"
             android:exported="true"

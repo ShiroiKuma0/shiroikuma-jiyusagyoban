@@ -23,7 +23,7 @@
         "work": "2.12.0"
     },
     "capabilities": {
-        "registeredActions": 277,
+        "registeredActions": 280,
         "engineHandledActions": 13,
         "contextFamilies": 7,
         "bundleSchemaVersion": 5,

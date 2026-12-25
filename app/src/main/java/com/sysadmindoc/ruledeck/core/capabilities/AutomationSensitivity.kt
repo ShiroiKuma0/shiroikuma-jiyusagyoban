@@ -231,6 +231,9 @@ object AutomationSensitivityRegistry {
         "wallpaper.live",
         "widget.refresh",
         "widget.set",
+        "standby.config",
+        "standby.show",
+        "standby.hide",
         "wifi.settings",
         "wifi.bands",
     )

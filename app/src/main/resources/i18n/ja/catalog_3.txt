@@ -808,6 +808,8 @@
 : フォームダイアログ
 = Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, switches, sliders, a font, action pills, sections and notes. Every field edits the variable it names: opens on its current value, writes back on OK or on an action pill.
 : ラベル付きの設定をいくつも1つのダイアログにまとめます — 文字入力、選択（ピルまたはドロップダウン）、色見本、バッジの実況プレビュー、スイッチ、スライダー、フォント、操作のピル、セクションとメモがあります。各入力欄は、そこで指定した変数を編集します。現在の値で開き、OKまたは操作のピルを押したときに書き戻します。
+= Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, switches, sliders, numbers, times of day, a font, action pills, a live preview, sections and notes. A row may carry an icon, and a section a colour. Every field edits the variable it names: opens on its current value, writes back on OK or on an action pill.
+: ラベル付きの設定をいくつも1つのダイアログにまとめます — 文字入力、選択（ピルまたはドロップダウン）、色見本、バッジの実況プレビュー、スイッチ、スライダー、数値、時刻、フォント、操作のピル、実況プレビュー、セクションとメモがあります。行にはアイコンを、セクションには色を付けられます。各入力欄は、そこで指定した変数を編集します。現在の値で開き、OKまたは操作のピルを押したときに書き戻します。
 = Intro
 : 導入文
 = optional line under the title
@@ -816,6 +818,8 @@
 : 入力欄（JSON）
 = [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars), and the rows of the settings page, each with a description: switch (on/off = the two values, default true/false), slider (min, max, unit such as “{n} days”), font (an imported font's file name; empty = the text shown for none), action (a pill: action = what %<prefix>_action gets, main / opens / destructive)
 : [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — 種類は section、note、text、choice（options/values または options_array/values_array、none）、multi（choice と同じだが、丸ボタンをいくつも選べる。変数には、選んだ値を separator でつないだものが入る。既定はカンマ）、color、badge（text/fill/ink/border = 変数）、および設定ページと同じ行（それぞれ description で説明を付けられる）：switch（on/off = 2つの値。既定は true/false）、slider（min、max、「{n} days」のような unit）、font（取り込んだフォントのファイル名。empty = 未選択のときに出す文字）、action（ピル。action = %<prefix>_action に入る値。main / opens / destructive）
+= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars), and the rows of the settings page, each with a description: switch (on/off = the two values, default true/false), slider (min, max, step, unit such as “{n} days”), font (an imported font's file name; empty = the text shown for none), action (a pill: action = what %<prefix>_action gets, main / opens / destructive), number (min, max, step — default 1, unit such as “s”, decimals; set with − and +, or typed after a tap on the value; the variable gets plain text such as 5 or 0.5), time (HH:mm, set in a 24-hour picker), and preview (kind = a registered live preview, height in dp — default 200; it has no variable). Every field may have an icon (the name of a project icon: clock, bell, battery, sun, lock, …; or palette, sleep, …), and a section a color (#RRGGBB) that the icons of its rows take too
+: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — 種類は section、note、text、choice（options/values または options_array/values_array、none）、multi（choice と同じだが、丸ボタンをいくつも選べる。変数には、選んだ値を separator でつないだものが入る。既定はカンマ）、color、badge（text/fill/ink/border = 変数）、および設定ページと同じ行（それぞれ description で説明を付けられる）：switch（on/off = 2つの値。既定は true/false）、slider（min、max、step、「{n} days」のような unit）、font（取り込んだフォントのファイル名。empty = 未選択のときに出す文字）、action（ピル。action = %<prefix>_action に入る値。main / opens / destructive）、number（min、max、step — 既定は 1、「s」のような unit、decimals。− と + で変えるか、値を押して入力する。変数には 5 や 0.5 のような数字だけが入る）、time（HH:mm。24時間制の時刻選択で決める）、preview（kind = 登録済みの実況プレビュー、height は dp で既定 200。変数はない）。どの入力欄にも icon を付けられる（プロジェクトのアイコンの名前：clock、bell、battery、sun、lock など。palette、sleep なども使える）。section には color（#RRGGBB）を付けられ、その下の行のアイコンも同じ色になる
 = Skip label
 : スキップのラベル
 = optional middle button: close without saving, %<prefix>_button = skip
@@ -1348,3 +1352,145 @@
 : 音を取るのだけ止める
 = saves nothing yet: the sign of the end can sound at once, and a second Stop Voice Memo saves the file
 : まだ保存しません。終了の合図をすぐに鳴らせます。次の「音声覚書を停止」がファイルを保存します
+= Always-on Clock Settings
+: 常時表示の設定
+= Hand settings to the always-on clock layer: the kanji time, date and battery shown over the lock screen while the screen would otherwise be off. Every field is optional — one left empty keeps its value.
+: 常時表示に設定を渡します。常時表示は、画面が消えているはずの間、漢字の時刻・日付・電池残量をロック画面の上に表示するものです。項目はどれも省略でき、空欄のものは今の値のままです。
+= Switched on
+: 有効
+= 1 = the clock comes up at every screen-off, 0 = never. Empty = unchanged
+: 1＝画面が消えるたびに時計を表示、0＝表示しない。空欄＝変更なし
+= always = always lit; blink = dark and lit in turns; dark = lit only by a notification, a movement or a knock
+: always＝常に点灯、blink＝消灯と点灯を繰り返す、dark＝通知・動き・ノックがあったときだけ点灯
+= Seconds dark
+: 消灯の秒数
+= blink mode, and dark mode while a notification is unread
+: blink 方式のとき、および dark 方式で未読の通知がある間
+= Seconds lit
+: 点灯の秒数
+= Lit after a movement (s)
+: 動きの後の点灯（秒）
+= how long a movement, a knock or a touch keeps the clock lit
+: 動き・ノック・画面へのタッチの後、時計を点灯しておく時間
+= Lit after a notification (s)
+: 通知の後の点灯（秒）
+= how long a new notification keeps the clock lit before dark and lit take turns
+: 新しい通知が届いてから、消灯と点灯の繰り返しに移るまで点灯しておく時間
+= Movement threshold (m/s²)
+: 動きのしきい値（m/s²）
+= how strong a movement or a knock must be; 0.5 answers to a light tap
+: 動きやノックをどのくらいの強さで検知するか。0.5 なら軽く叩くだけで反応します
+= Follow the rotation
+: 回転に合わせる
+= 1 = the clock turns with the phone, 0 = always upright
+: 1＝端末の向きに合わせて回転、0＝常に縦向き
+= Burn-in protection
+: 焼き付き防止
+= parts = every part takes a new place, order and size by itself, anywhere on the screen; block = the whole picture moves; groups = date, time and battery move separately and change their order; off = nothing moves
+: parts＝各部分がそれぞれ毎回新しい位置・順序・大きさになり、画面全体を使う、block＝全体をまとめて動かす、groups＝日付・時刻・電池を別々に動かし、並び順も入れ替える、off＝動かさない
+= Minutes between moves
+: 移動の間隔（分）
+= Width of the time (%)
+: 時刻の幅（%）
+= of the screen's width, 30–100
+: 画面の幅に対する割合、30〜100
+= Glyphs
+: 字形
+= Show the date
+: 日付を表示
+= 1 or 0
+: 1 または 0
+= Show the battery
+: 電池残量を表示
+= Brightness borders (lx)
+: 明るさの境目（lx）
+= four rising values between the five brightness steps, e.g. 10,50,300,2000
+: 明るさ五段階の境目となる四つの値を小さい順に。例：10,50,300,2000
+= Backlight per step (%)
+: 段階ごとのバックライト（%）
+= five values, darkest step first, e.g. 1,2,4,15,60
+: 五つの値を暗い段階から順に。例：1,2,4,15,60
+= Strength of the yellow per step (%)
+: 段階ごとの黄色の濃さ（%）
+= five values, darkest step first, e.g. 45,70,100,100,100
+: 五つの値を暗い段階から順に。例：45,70,100,100,100
+= Notification frame (dp)
+: 通知の枠（dp）
+= width of the flashing frame; 0 = no frame
+: 点滅する枠の太さ。0＝枠なし
+= Frame flashes (s)
+: 枠が明滅する時間（秒）
+= after a new notification; then the box alone stays. 0 = as long as it is unread
+: 新しい通知のあと。そのあとは通知の枠だけが残る。0＝未読の間ずっと
+= Notification box (%)
+: 通知の枠の大きさ（%）
+= its size under the clock, 20–100 % of the largest
+: 時計の下に出る大きさ。最大の 20〜100 %
+= Backlight after a touch (%)
+: 触れたあとのバックライト（%）
+= a touch on the lit clock makes it this bright for a while; 0 = a touch changes nothing
+: 点灯中の時計に触れると、しばらくこの明るさになる。0＝触れても変わらない
+= Bright after a touch (s)
+: 触れたあと明るい時間（秒）
+= Brightness box
+: 明るさの枠
+= 1 = the small box under the clock, where 暗 and 明 change the backlight; 0 = no box
+: 1＝時計の下の小さな枠を出す（「暗」「明」でバックライトを変える）。0＝出さない
+= Screen off while the reader is switched (ms)
+: センサー切り替え時に画面を消す時間（ミリ秒）
+= the reader is switched by a short off-and-on of the screen; 0 = as short as it goes
+: センサーは、画面を一瞬消して点け直すことで切り替わる。0＝できるだけ短く
+= The reader's switch is written
+: センサーの設定を書く時点
+= before the off-and-on of the screen, or while the screen is off
+: 画面を消す前か、消えている間か
+= Dark while face down
+: 伏せている間は消灯
+= Dark in a pocket
+: ポケットの中では消灯
+= Steadily lit on the charger
+: 充電中は常に点灯
+= Another mode at night
+: 夜間は別の方式
+= Night from
+: 夜間の開始
+= HH:mm
+: HH:mm
+= Night until
+: 夜間の終了
+= Mode at night
+: 夜間の方式
+= Fingerprint reader
+: 指紋センサー
+= armed = off while the phone lies still, switched on for a while by a movement, a knock or a touch; on = always listening
+: armed＝端末が静止している間は切り、動き・ノック・タッチがあるとしばらく入れる。on＝常に待ち受け
+= Reader stays armed (s)
+: センサーを入れておく時間（秒）
+= Wear record
+: 焼き付きの記録
+= 1 = write down every minute what was drawn and where, 0 = nothing is written
+: 1＝何をどこに描いたかを毎分記録、0＝記録しない
+= Show Always-on Clock
+: 常時表示を表示
+= Show the always-on clock layer for a few seconds, whatever the screen does — to look at its settings. A touch closes it.
+: 画面の状態にかかわらず、常時表示を数秒間表示します。設定の見え方を確かめるためのもので、タッチすると閉じます。
+= Seconds
+: 秒数
+= how long it stays; empty = 8
+: 表示しておく時間。空欄＝8
+= Wear map
+: 摩耗図
+= 1 = the wear map in place of the clock: the light every area has received so far
+: 1＝時計の代わりに摩耗図を表示（画面の各部分がこれまでに受けた光の量）
+= Hide Always-on Clock
+: 常時表示を隠す
+= Take the always-on clock layer down if it is up. While it is switched on it comes back at the next screen-off.
+: 常時表示が出ていれば閉じます。有効になっている間は、次に画面が消えたときにまた表示されます。
+= Lit for %1$s h
+: 点灯 %1$s 時間
+= Most-lit area: %1$s × the mean
+: 最も光った部分：平均の %1$s 倍
+= Nothing recorded yet
+: まだ記録がありません
+= Ever lit: %1$s %% of the screen
+: 一度でも光った範囲：画面の %1$s %%

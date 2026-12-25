@@ -457,6 +457,7 @@ object SceneOverlayManager {
                         respawn = respawn)
                     active[scene.id] = overlay
                     shownNames[scene.id] = scene.name
+                    if (suspended) composeView.visibility = android.view.View.GONE
                     if (fullscreen || heightFraction > 0f || widthFraction > 0f || stretchMarginPx > 0) ensureDisplayListener(app)
                     // Exclude the strip's whole area from the system edge gestures (back swipe, and on
                     // devices that honour it the bottom home/recents swipe) so the slide reaches the
@@ -491,6 +492,22 @@ object SceneOverlayManager {
         "left" -> Gravity.START or Gravity.CENTER_VERTICAL
         "right" -> Gravity.END or Gravity.CENTER_VERTICAL
         else -> Gravity.CENTER
+    }
+
+    /**
+     * True while 常時表示, the always-on clock layer, stands: every overlay is kept, yet not shown.
+     * The layer is a window of its own under the overlays, so the clock strip, the battery line and
+     * the notification frame would lie on top of it. They are not dismissed — the projects that own
+     * them know nothing of this — only made invisible, and come back as they were.
+     */
+    @Volatile
+    private var suspended = false
+
+    fun setSuspended(on: Boolean) {
+        main.post {
+            suspended = on
+            active.values.forEach { it.view.visibility = if (on) android.view.View.GONE else android.view.View.VISIBLE }
+        }
     }
 
     /** Dismiss the overlay for [sceneId], if shown. */

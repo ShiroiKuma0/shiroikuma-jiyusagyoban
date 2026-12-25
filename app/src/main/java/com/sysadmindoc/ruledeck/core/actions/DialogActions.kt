@@ -422,6 +422,11 @@ class InfoDialogAction : Action {
  * array variables (`"options_array"`, `"values_array"` — e.g. a provider.call result), optionally
  * headed by a `"none"` option whose value is empty. See [com.sysadmindoc.ruledeck.core.dialog.FormField] for the
  * field types. `%<prefix>_button` says how it closed: ok, skip or cancel.
+ *
+ * Every field may carry an `"icon"`, and a `"section"` a `"color"` that its rows' icons take too.
+ * A `"number"` (`min`, `max`, `step`, `unit`, `decimals`) writes the number as plain text, a
+ * `"time"` writes `HH:mm`, and a `"preview"` (`kind`, `height`) shows a live view registered with
+ * [com.sysadmindoc.ruledeck.core.dialog.FormPreviews] and writes nothing. `"key"` may stand for `"var"`.
  */
 class FormDialogAction : Action {
     override val id = "dialog.form"
@@ -435,7 +440,8 @@ class FormDialogAction : Action {
         for (i in 0 until spec.length()) {
             val f = spec.optJSONObject(i) ?: continue
             val o = org.json.JSONObject(f.toString())
-            val name = f.optString("var").removePrefix("%")
+            // "var" names the variable; "key" is read as the same word.
+            val name = f.optString("var").ifEmpty { f.optString("key") }.removePrefix("%")
             if (name.isNotEmpty()) {
                 o.put("var", name)
                 val current = ctx.variables.get(name).orEmpty()

@@ -808,6 +808,8 @@
 : Formulářový dialog
 = Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, switches, sliders, a font, action pills, sections and notes. Every field edits the variable it names: opens on its current value, writes back on OK or on an action pill.
 : Mnoho popsaných nastavení v jednom dialogu — text, volba (tlačítka nebo rozbalovací seznam), vzorky barev, živý náhled odznaku, přepínače, posuvníky, písmo, tlačítka akcí, oddíly a poznámky. Každé pole upravuje proměnnou, kterou uvádí: otevře se s její aktuální hodnotou a zapíše zpět po OK nebo po stisknutí tlačítka akce.
+= Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, switches, sliders, numbers, times of day, a font, action pills, a live preview, sections and notes. A row may carry an icon, and a section a colour. Every field edits the variable it names: opens on its current value, writes back on OK or on an action pill.
+: Mnoho popsaných nastavení v jednom dialogu — text, volba (tlačítka nebo rozbalovací seznam), vzorky barev, živý náhled odznaku, přepínače, posuvníky, čísla, denní časy, písmo, tlačítka akcí, živý náhled, oddíly a poznámky. Řádek může mít ikonu a oddíl barvu. Každé pole upravuje proměnnou, kterou uvádí: otevře se s její aktuální hodnotou a zapíše zpět po OK nebo po stisknutí tlačítka akce.
 = Intro
 : Úvod
 = optional line under the title
@@ -816,6 +818,8 @@
 : Pole (JSON)
 = [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars), and the rows of the settings page, each with a description: switch (on/off = the two values, default true/false), slider (min, max, unit such as “{n} days”), font (an imported font's file name; empty = the text shown for none), action (a pill: action = what %<prefix>_action gets, main / opens / destructive)
 : [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — typy section, note, text, choice (options/values nebo options_array/values_array, none), multi (jako choice, ale zapnutých tlačítek může být více; do proměnné se uloží jejich hodnoty spojené oddělovačem separator, výchozí je čárka), color, badge (text/fill/ink/border = proměnné) a řádky stránky nastavení, každý s popisem description: switch (on/off = obě hodnoty, výchozí true/false), slider (min, max, unit například „{n} days“), font (název souboru importovaného písma; empty = text zobrazený, když není zvoleno žádné), action (tlačítko: action = hodnota pro %<prefix>_action, main / opens / destructive)
+= [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars), and the rows of the settings page, each with a description: switch (on/off = the two values, default true/false), slider (min, max, step, unit such as “{n} days”), font (an imported font's file name; empty = the text shown for none), action (a pill: action = what %<prefix>_action gets, main / opens / destructive), number (min, max, step — default 1, unit such as “s”, decimals; set with − and +, or typed after a tap on the value; the variable gets plain text such as 5 or 0.5), time (HH:mm, set in a 24-hour picker), and preview (kind = a registered live preview, height in dp — default 200; it has no variable). Every field may have an icon (the name of a project icon: clock, bell, battery, sun, lock, …; or palette, sleep, …), and a section a color (#RRGGBB) that the icons of its rows take too
+: [{"type":"text","var":"MyName","label":"Name","info":"…","default":"…"}, {"type":"choice","var":"Mode","options":["a","b"]}, …] — typy section, note, text, choice (options/values nebo options_array/values_array, none), multi (jako choice, ale zapnutých tlačítek může být více; do proměnné se uloží jejich hodnoty spojené oddělovačem separator, výchozí je čárka), color, badge (text/fill/ink/border = proměnné) a řádky stránky nastavení, každý s popisem description: switch (on/off = obě hodnoty, výchozí true/false), slider (min, max, step, unit například „{n} days“), font (název souboru importovaného písma; empty = text zobrazený, když není zvoleno žádné), action (tlačítko: action = hodnota pro %<prefix>_action, main / opens / destructive), number (min, max, step — výchozí 1, unit například „s“, decimals; nastavuje se tlačítky − a +, nebo se po klepnutí na hodnotu napíše; do proměnné se uloží prostý text, například 5 nebo 0.5), time (HH:mm, nastavuje se ve 24hodinovém výběru času) a preview (kind = zaregistrovaný živý náhled, height v dp — výchozí 200; nemá proměnnou). Každé pole může mít icon (název ikony projektu: clock, bell, battery, sun, lock, …; nebo palette, sleep, …) a oddíl section může mít color (#RRGGBB), kterou převezmou i ikony jeho řádků
 = Skip label
 : Popisek přeskočení
 = optional middle button: close without saving, %<prefix>_button = skip
@@ -1348,3 +1352,145 @@
 : Jen přestat nahrávat zvuk
 = saves nothing yet: the sign of the end can sound at once, and a second Stop Voice Memo saves the file
 : zatím nic neukládá: znamení konce může zaznít hned a soubor uloží až další „Zastavit hlasovou poznámku“
+= Always-on Clock Settings
+: Nastavení stále zapnutých hodin
+= Hand settings to the always-on clock layer: the kanji time, date and battery shown over the lock screen while the screen would otherwise be off. Every field is optional — one left empty keeps its value.
+: Předá nastavení vrstvě stále zapnutých hodin: čas, datum a baterie v kandži zobrazené nad zamykací obrazovkou v době, kdy by jinak byl displej zhasnutý. Každé pole je volitelné — prázdné ponechá svou hodnotu.
+= Switched on
+: Zapnuto
+= 1 = the clock comes up at every screen-off, 0 = never. Empty = unchanged
+: 1 = hodiny se zobrazí při každém zhasnutí displeje, 0 = nikdy. Prázdné = beze změny
+= always = always lit; blink = dark and lit in turns; dark = lit only by a notification, a movement or a knock
+: always = stále svítí; blink = střídavě zhasnuto a rozsvíceno; dark = rozsvítí se jen při oznámení, pohybu nebo zaklepání
+= Seconds dark
+: Sekundy zhasnutí
+= blink mode, and dark mode while a notification is unread
+: v režimu blink a v režimu dark, dokud je oznámení nepřečtené
+= Seconds lit
+: Sekundy svícení
+= Lit after a movement (s)
+: Svítit po pohybu (s)
+= how long a movement, a knock or a touch keeps the clock lit
+: jak dlouho pohyb, zaklepání nebo dotyk udrží hodiny rozsvícené
+= Lit after a notification (s)
+: Svítit po oznámení (s)
+= how long a new notification keeps the clock lit before dark and lit take turns
+: jak dlouho nové oznámení udrží hodiny rozsvícené, než se začne střídat zhasnutí a svícení
+= Movement threshold (m/s²)
+: Práh pohybu (m/s²)
+= how strong a movement or a knock must be; 0.5 answers to a light tap
+: jak silný musí být pohyb nebo zaklepání; 0,5 reaguje na lehké ťuknutí
+= Follow the rotation
+: Otáčet s telefonem
+= 1 = the clock turns with the phone, 0 = always upright
+: 1 = hodiny se otáčejí s telefonem, 0 = vždy na výšku
+= Burn-in protection
+: Ochrana proti vypálení
+= parts = every part takes a new place, order and size by itself, anywhere on the screen; block = the whole picture moves; groups = date, time and battery move separately and change their order; off = nothing moves
+: parts = každá část si sama bere nové místo, pořadí a velikost, kdekoli na displeji; block = pohybuje se celý obraz; groups = datum, čas a baterie se pohybují zvlášť a mění pořadí; off = nic se nehýbe
+= Minutes between moves
+: Minuty mezi posuny
+= Width of the time (%)
+: Šířka času (%)
+= of the screen's width, 30–100
+: ze šířky displeje, 30–100
+= Glyphs
+: Znaky
+= Show the date
+: Zobrazit datum
+= 1 or 0
+: 1 nebo 0
+= Show the battery
+: Zobrazit baterii
+= Brightness borders (lx)
+: Hranice jasu (lx)
+= four rising values between the five brightness steps, e.g. 10,50,300,2000
+: čtyři rostoucí hodnoty mezi pěti stupni jasu, např. 10,50,300,2000
+= Backlight per step (%)
+: Podsvícení pro každý stupeň (%)
+= five values, darkest step first, e.g. 1,2,4,15,60
+: pět hodnot, nejtmavší stupeň první, např. 1,2,4,15,60
+= Strength of the yellow per step (%)
+: Sytost žluté pro každý stupeň (%)
+= five values, darkest step first, e.g. 45,70,100,100,100
+: pět hodnot, nejtmavší stupeň první, např. 45,70,100,100,100
+= Notification frame (dp)
+: Rámeček oznámení (dp)
+= width of the flashing frame; 0 = no frame
+: šířka blikajícího rámečku; 0 = bez rámečku
+= Frame flashes (s)
+: Rámeček bliká (s)
+= after a new notification; then the box alone stays. 0 = as long as it is unread
+: po novém oznámení; pak zůstane jen pole oznámení. 0 = dokud není přečteno
+= Notification box (%)
+: Pole oznámení (%)
+= its size under the clock, 20–100 % of the largest
+: jeho velikost pod hodinami, 20–100 % největší
+= Backlight after a touch (%)
+: Podsvícení po dotyku (%)
+= a touch on the lit clock makes it this bright for a while; 0 = a touch changes nothing
+: dotyk rozsvícených hodin je na chvíli takto zjasní; 0 = dotyk nic nezmění
+= Bright after a touch (s)
+: Jasné po dotyku (s)
+= Brightness box
+: Rámeček jasu
+= 1 = the small box under the clock, where 暗 and 明 change the backlight; 0 = no box
+: 1 = malý rámeček pod hodinami, kde 暗 a 明 mění podsvícení; 0 = bez rámečku
+= Screen off while the reader is switched (ms)
+: Zhasnutí obrazovky při přepnutí čtečky (ms)
+= the reader is switched by a short off-and-on of the screen; 0 = as short as it goes
+: čtečka se přepíná krátkým zhasnutím a rozsvícením obrazovky; 0 = co nejkratší
+= The reader's switch is written
+: Přepínač čtečky se zapíše
+= before the off-and-on of the screen, or while the screen is off
+: před zhasnutím obrazovky, nebo během něj
+= Dark while face down
+: Zhasnout, když leží displejem dolů
+= Dark in a pocket
+: Zhasnout v kapse
+= Steadily lit on the charger
+: Na nabíječce svítit trvale
+= Another mode at night
+: V noci jiný režim
+= Night from
+: Noc od
+= HH:mm
+: HH:mm
+= Night until
+: Noc do
+= Mode at night
+: Režim v noci
+= Fingerprint reader
+: Čtečka otisků
+= armed = off while the phone lies still, switched on for a while by a movement, a knock or a touch; on = always listening
+: armed = vypnutá, dokud telefon leží v klidu, na chvíli ji zapne pohyb, zaklepání nebo dotyk; on = naslouchá stále
+= Reader stays armed (s)
+: Čtečka zůstane zapnutá (s)
+= Wear record
+: Záznam opotřebení
+= 1 = write down every minute what was drawn and where, 0 = nothing is written
+: 1 = každou minutu zapsat, co a kde bylo vykresleno, 0 = nic se nezapisuje
+= Show Always-on Clock
+: Zobrazit stále zapnuté hodiny
+= Show the always-on clock layer for a few seconds, whatever the screen does — to look at its settings. A touch closes it.
+: Na několik sekund zobrazí vrstvu stále zapnutých hodin bez ohledu na stav displeje — pro kontrolu nastavení. Dotyk ji zavře.
+= Seconds
+: Sekundy
+= how long it stays; empty = 8
+: jak dlouho zůstane; prázdné = 8
+= Wear map
+: Mapa opotřebení
+= 1 = the wear map in place of the clock: the light every area has received so far
+: 1 = mapa opotřebení místo hodin: kolik světla dosud dostala každá část displeje
+= Hide Always-on Clock
+: Skrýt stále zapnuté hodiny
+= Take the always-on clock layer down if it is up. While it is switched on it comes back at the next screen-off.
+: Skryje vrstvu stále zapnutých hodin, pokud je zobrazená. Dokud je zapnutá, vrátí se při příštím zhasnutí displeje.
+= Lit for %1$s h
+: Svítilo %1$s h
+= Most-lit area: %1$s × the mean
+: Nejvíce svítící místo: %1$s × průměr
+= Nothing recorded yet
+: Zatím nic zaznamenáno
+= Ever lit: %1$s %% of the screen
+: Někdy svítilo: %1$s %% displeje

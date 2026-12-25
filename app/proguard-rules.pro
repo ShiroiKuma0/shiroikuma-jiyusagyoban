@@ -98,3 +98,13 @@
 -keep class ai.onnxruntime.** { *; }
 -keepclassmembers class ai.onnxruntime.** { *; }
 -dontwarn ai.onnxruntime.**
+
+# 常時表示 (the always-on clock layer): the Shizuku user service that switches the panel and the
+# fingerprint reader. Shizuku instantiates it by name in its own process, and the binder interface is
+# matched by method ids — neither may be renamed or stripped.
+-keep class com.sysadmindoc.ruledeck.standby.StandbyBridgeService {
+    <init>();
+    <init>(android.content.Context);
+}
+-keep class com.sysadmindoc.ruledeck.standby.IStandbyBridge { *; }
+-keep class com.sysadmindoc.ruledeck.standby.IStandbyBridge$* { *; }

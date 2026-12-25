@@ -2700,6 +2700,75 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "standby.config",
+            name = "Always-on Clock Settings",
+            description = "Hand settings to the always-on clock layer: the kanji time, date and battery shown over the lock screen while the screen would otherwise be off. Every field is optional — one left empty keeps its value.",
+            category = "System",
+            fields = listOf(
+                ActionField("enabled", "Switched on", hint = "1 = the clock comes up at every screen-off, 0 = never. Empty = unchanged"),
+                ActionField("mode", "Mode", FieldType.DROPDOWN, options = listOf("always", "blink", "dark"), hint = "always = always lit; blink = dark and lit in turns; dark = lit only by a notification, a movement or a knock"),
+                ActionField("dark_sec", "Seconds dark", hint = "blink mode, and dark mode while a notification is unread"),
+                ActionField("lit_sec", "Seconds lit", hint = "blink mode, and dark mode while a notification is unread"),
+                ActionField("move_lit_sec", "Lit after a movement (s)", hint = "how long a movement, a knock or a touch keeps the clock lit"),
+                ActionField("notif_lit_sec", "Lit after a notification (s)", hint = "how long a new notification keeps the clock lit before dark and lit take turns"),
+                ActionField("knock", "Movement threshold (m/s²)", hint = "how strong a movement or a knock must be; 0.5 answers to a light tap"),
+                ActionField("rotate", "Follow the rotation", hint = "1 = the clock turns with the phone, 0 = always upright"),
+                ActionField("shift", "Burn-in protection", FieldType.DROPDOWN, options = listOf("parts", "block", "groups", "off"), hint = "parts = every part takes a new place, order and size by itself, anywhere on the screen; block = the whole picture moves; groups = date, time and battery move separately and change their order; off = nothing moves"),
+                ActionField("shift_min", "Minutes between moves"),
+                ActionField("time_width", "Width of the time (%)", hint = "of the screen's width, 30–100"),
+                ActionField("style", "Glyphs", FieldType.DROPDOWN, options = listOf("filled", "outline")),
+                ActionField("show_date", "Show the date", hint = "1 or 0"),
+                ActionField("show_battery", "Show the battery", hint = "1 or 0"),
+                ActionField("lux", "Brightness borders (lx)", hint = "four rising values between the five brightness steps, e.g. 10,50,300,2000"),
+                ActionField("backlight", "Backlight per step (%)", hint = "five values, darkest step first, e.g. 1,2,4,15,60"),
+                ActionField("text", "Strength of the yellow per step (%)", hint = "five values, darkest step first, e.g. 45,70,100,100,100"),
+                ActionField("frame", "Notification frame (dp)", hint = "width of the flashing frame; 0 = no frame"),
+                ActionField("frame_sec", "Frame flashes (s)", hint = "after a new notification; then the box alone stays. 0 = as long as it is unread"),
+                ActionField("notice_size", "Notification box (%)", hint = "its size under the clock, 20–100 % of the largest"),
+                ActionField("touch_backlight", "Backlight after a touch (%)", hint = "a touch on the lit clock makes it this bright for a while; 0 = a touch changes nothing"),
+                ActionField("touch_sec", "Bright after a touch (s)"),
+                ActionField("level_box", "Brightness box", hint = "1 = the small box under the clock, where 暗 and 明 change the backlight; 0 = no box"),
+                ActionField("face_down", "Dark while face down", hint = "1 or 0"),
+                ActionField("pocket", "Dark in a pocket", hint = "1 or 0"),
+                ActionField("charger_lit", "Steadily lit on the charger", hint = "1 or 0"),
+                ActionField("night", "Another mode at night", hint = "1 or 0"),
+                ActionField("night_from", "Night from", hint = "HH:mm"),
+                ActionField("night_to", "Night until", hint = "HH:mm"),
+                ActionField("night_mode", "Mode at night", FieldType.DROPDOWN, options = listOf("always", "blink", "dark")),
+                ActionField("reader", "Fingerprint reader", FieldType.DROPDOWN, options = listOf("armed", "on"), hint = "armed = off while the phone lies still, switched on for a while by a movement, a knock or a touch; on = always listening"),
+                ActionField("arm_sec", "Reader stays armed (s)"),
+                ActionField("arm_blink_ms", "Screen off while the reader is switched (ms)", hint = "the reader is switched by a short off-and-on of the screen; 0 = as short as it goes"),
+                ActionField("arm_write", "The reader's switch is written", FieldType.DROPDOWN, options = listOf("before", "asleep"), hint = "before the off-and-on of the screen, or while the screen is off"),
+                ActionField("record", "Wear record", hint = "1 = write down every minute what was drawn and where, 0 = nothing is written"),
+            ),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "standby.show",
+            name = "Show Always-on Clock",
+            description = "Show the always-on clock layer for a few seconds, whatever the screen does — to look at its settings. A touch closes it.",
+            category = "System",
+            fields = listOf(
+                ActionField("seconds", "Seconds", hint = "how long it stays; empty = 8"),
+                ActionField("map", "Wear map", hint = "1 = the wear map in place of the clock: the light every area has received so far"),
+            ),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "standby.hide",
+            name = "Hide Always-on Clock",
+            description = "Take the always-on clock layer down if it is up. While it is switched on it comes back at the next screen-off.",
+            category = "System",
+            fields = emptyList(),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "tts.speak",
             name = "Say (Text-to-Speech)",
             description = "Speak text aloud using the device speaker",
@@ -3639,12 +3708,12 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "dialog.form",
             name = "Form Dialog",
-            description = "Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, switches, sliders, a font, action pills, sections and notes. Every field edits the variable it names: opens on its current value, writes back on OK or on an action pill.",
+            description = "Many labelled settings in one dialog — text, choice (pills or drop-down), colour swatches, a live badge preview, switches, sliders, numbers, times of day, a font, action pills, a live preview, sections and notes. A row may carry an icon, and a section a colour. Every field edits the variable it names: opens on its current value, writes back on OK or on an action pill.",
             category = "Alert",
             fields = listOf(
                 ActionField("title", "Title", hint = "dialog title"),
                 ActionField("text", "Intro", FieldType.MULTILINE, hint = "optional line under the title"),
-                ActionField("fields", "Fields (JSON)", FieldType.MULTILINE, required = true, hint = "[{\"type\":\"text\",\"var\":\"MyName\",\"label\":\"Name\",\"info\":\"…\",\"default\":\"…\"}, {\"type\":\"choice\",\"var\":\"Mode\",\"options\":[\"a\",\"b\"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars), and the rows of the settings page, each with a description: switch (on/off = the two values, default true/false), slider (min, max, unit such as “{n} days”), font (an imported font's file name; empty = the text shown for none), action (a pill: action = what %<prefix>_action gets, main / opens / destructive)"),
+                ActionField("fields", "Fields (JSON)", FieldType.MULTILINE, required = true, hint = "[{\"type\":\"text\",\"var\":\"MyName\",\"label\":\"Name\",\"info\":\"…\",\"default\":\"…\"}, {\"type\":\"choice\",\"var\":\"Mode\",\"options\":[\"a\",\"b\"]}, …] — types section, note, text, choice (options/values or options_array/values_array, none), multi (as choice, but several pills may be on at once; the variable gets their values joined by separator, default a comma), color, badge (text/fill/ink/border = vars), and the rows of the settings page, each with a description: switch (on/off = the two values, default true/false), slider (min, max, step, unit such as “{n} days”), font (an imported font's file name; empty = the text shown for none), action (a pill: action = what %<prefix>_action gets, main / opens / destructive), number (min, max, step — default 1, unit such as “s”, decimals; set with − and +, or typed after a tap on the value; the variable gets plain text such as 5 or 0.5), time (HH:mm, set in a 24-hour picker), and preview (kind = a registered live preview, height in dp — default 200; it has no variable). Every field may have an icon (the name of a project icon: clock, bell, battery, sun, lock, …; or palette, sleep, …), and a section a color (#RRGGBB) that the icons of its rows take too"),
                 ActionField("ok", "OK label", hint = "default OK"),
                 ActionField("skip", "Skip label", hint = "optional middle button: close without saving, %<prefix>_button = skip"),
                 ActionField("cancel", "Cancel label", hint = "default Cancel"),

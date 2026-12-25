@@ -205,6 +205,9 @@ class RuleDeckApp_NoHilt : Application() {
             com.sysadmindoc.ruledeck.core.storage.RunLogSeenStore.init(this)
             registerActionMetadata()
             registerCoreRuntime()
+            // 常時表示: the always-on clock layer comes up by itself at screen-off while its project is
+            // switched on, and the fingerprint reader is never left switched off by a start.
+            com.sysadmindoc.ruledeck.standby.StandbyController.init(this)
             // The reverse tunnel is held by this process: open it again if it was meant to be up
             // (and leave it closed if it was closed by hand). Off the main thread — it reads files.
             applicationScope.launch { com.sysadmindoc.ruledeck.core.tunnel.SshTunnel.resume(this@RuleDeckApp_NoHilt) }
