@@ -1370,8 +1370,8 @@
 : Sekundy svícení
 = Lit after a movement (s)
 : Svítit po pohybu (s)
-= how long a movement, a knock or a touch keeps the clock lit
-: jak dlouho pohyb, zaklepání nebo dotyk udrží hodiny rozsvícené
+= how long a movement, a knock or a double tap keeps the clock lit
+: jak dlouho pohyb, zaklepání nebo dvojité klepnutí udrží hodiny rozsvícené
 = Lit after a notification (s)
 : Svítit po oznámení (s)
 = how long a new notification keeps the clock lit before dark and lit take turns
@@ -1426,12 +1426,12 @@
 : Pole oznámení (%)
 = its size under the clock, 20–100 % of the largest
 : jeho velikost pod hodinami, 20–100 % největší
-= Backlight after a touch (%)
-: Podsvícení po dotyku (%)
-= a touch on the lit clock makes it this bright for a while; 0 = a touch changes nothing
-: dotyk rozsvícených hodin je na chvíli takto zjasní; 0 = dotyk nic nezmění
-= Bright after a touch (s)
-: Jasné po dotyku (s)
+= Backlight after a double tap (%)
+: Podsvícení po dvojitém klepnutí (%)
+= a double tap on the lit clock makes it this bright for a while; 0 = it stays as it is. A single tap never lights it up
+: dvojité klepnutí na rozsvícené hodiny je na chvíli takto zjasní; 0 = nezjasní. Jedno klepnutí je nezjasní nikdy
+= Bright after a double tap (s)
+: Jasné po dvojitém klepnutí (s)
 = Brightness box
 : Rámeček jasu
 = 1 = the small box under the clock, where 暗 and 明 change the backlight; 0 = no box

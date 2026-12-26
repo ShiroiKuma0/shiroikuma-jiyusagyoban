@@ -1370,8 +1370,8 @@
 : 点灯の秒数
 = Lit after a movement (s)
 : 動きの後の点灯（秒）
-= how long a movement, a knock or a touch keeps the clock lit
-: 動き・ノック・画面へのタッチの後、時計を点灯しておく時間
+= how long a movement, a knock or a double tap keeps the clock lit
+: 動き・ノック・ダブルタップの後、時計を点灯しておく時間
 = Lit after a notification (s)
 : 通知の後の点灯（秒）
 = how long a new notification keeps the clock lit before dark and lit take turns
@@ -1426,12 +1426,12 @@
 : 通知の枠の大きさ（%）
 = its size under the clock, 20–100 % of the largest
 : 時計の下に出る大きさ。最大の 20〜100 %
-= Backlight after a touch (%)
-: 触れたあとのバックライト（%）
-= a touch on the lit clock makes it this bright for a while; 0 = a touch changes nothing
-: 点灯中の時計に触れると、しばらくこの明るさになる。0＝触れても変わらない
-= Bright after a touch (s)
-: 触れたあと明るい時間（秒）
+= Backlight after a double tap (%)
+: ダブルタップ後のバックライト（%）
+= a double tap on the lit clock makes it this bright for a while; 0 = it stays as it is. A single tap never lights it up
+: 点灯中の時計をダブルタップすると、しばらくこの明るさになる。0＝明るくしない。一度触れただけでは明るくならない
+= Bright after a double tap (s)
+: ダブルタップ後に明るい時間（秒）
 = Brightness box
 : 明るさの枠
 = 1 = the small box under the clock, where 暗 and 明 change the backlight; 0 = no box

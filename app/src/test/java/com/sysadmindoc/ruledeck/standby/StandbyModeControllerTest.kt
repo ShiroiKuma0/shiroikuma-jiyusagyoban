@@ -29,6 +29,7 @@ class StandbyModeControllerTest {
         minuteOfDay: Int = NOON,
         lastMoveMs: Long = 0L,
         lastTouchMs: Long = 0L,
+        lastDoubleTapMs: Long = 0L,
         unreadSinceMs: Long = 0L,
         faceDown: Boolean = false,
         covered: Boolean = false,
@@ -38,6 +39,7 @@ class StandbyModeControllerTest {
         minuteOfDay = minuteOfDay,
         lastMoveMs = lastMoveMs,
         lastTouchMs = lastTouchMs,
+        lastDoubleTapMs = lastDoubleTapMs,
         unreadSinceMs = unreadSinceMs,
         faceDown = faceDown,
         covered = covered,
@@ -297,13 +299,14 @@ class StandbyModeControllerTest {
     }
 
     @Test
-    fun blinkStaysLitAfterAMovementOrATouch() {
+    fun blinkStaysLitAfterAMovementOrADoubleTap() {
         check(
             // The window ends at T + 20 s, the start of a cycle: dark at once.
             Row("moved 10 s ago", blink, inputs(lastMoveMs = T - 10_000), lit = true, readerArmed = true, nextChangeMs = T + 20_000),
-            Row("touched 10 s ago", blink, inputs(lastTouchMs = T - 10_000), lit = true, readerArmed = true, nextChangeMs = T + 20_000),
+            Row("double-tapped 10 s ago", blink, inputs(lastDoubleTapMs = T - 10_000), lit = true, readerArmed = true, nextChangeMs = T + 20_000),
+            Row("a single touch lights nothing", blink, inputs(lastTouchMs = T - 10_000), lit = false, readerArmed = true, nextChangeMs = T + 5_000),
             Row(
-                "the later of the two counts", blink, inputs(lastMoveMs = T - 25_000, lastTouchMs = T - 10_000),
+                "the later of the two counts", blink, inputs(lastMoveMs = T - 25_000, lastDoubleTapMs = T - 10_000),
                 lit = true, readerArmed = true, nextChangeMs = T + 20_000,
             ),
             // The window ends at T + 7 s, in the lit part of the grid: lit until the grid's dark at T + 10 s.
@@ -334,12 +337,13 @@ class StandbyModeControllerTest {
     // ---- Rule 7: dark ----
 
     @Test
-    fun darkWithNothingUnreadIsLitOnlyAfterAMovementOrATouch() {
+    fun darkWithNothingUnreadIsLitOnlyAfterAMovementOrADoubleTap() {
         check(
             Row("nothing going on", dark, inputs(), lit = false, readerArmed = true, nextChangeMs = Long.MAX_VALUE),
             Row("nothing going on, any phase of the grid", dark, inputs(nowMs = T + 7_000), lit = false, readerArmed = true, nextChangeMs = Long.MAX_VALUE),
             Row("moved 10 s ago", dark, inputs(lastMoveMs = T - 10_000), lit = true, readerArmed = true, nextChangeMs = T + 20_000),
-            Row("touched 10 s ago", dark, inputs(lastTouchMs = T - 10_000), lit = true, readerArmed = true, nextChangeMs = T + 20_000),
+            Row("double-tapped 10 s ago", dark, inputs(lastDoubleTapMs = T - 10_000), lit = true, readerArmed = true, nextChangeMs = T + 20_000),
+            Row("a single touch lights nothing", dark, inputs(lastTouchMs = T - 10_000), lit = false, readerArmed = true, nextChangeMs = Long.MAX_VALUE),
             // No grid without an unread notification: dark at the window's end, wherever the grid stands.
             Row("the window ends where the grid would be lit", dark, inputs(lastMoveMs = T - 23_000), lit = true, readerArmed = true, nextChangeMs = T + 7_000),
             Row("the window has ended", dark, inputs(lastMoveMs = T - 30_000), lit = false, readerArmed = true, nextChangeMs = Long.MAX_VALUE),

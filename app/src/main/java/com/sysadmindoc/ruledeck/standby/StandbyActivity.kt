@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.core.view.WindowCompat
@@ -108,16 +109,37 @@ class StandbyActivity : Activity() {
         session?.reconfigure(next)
     }
 
+    /** Two taps in the same place, a moment apart, light the clock up; one alone does not. */
+    private val taps by lazy {
+        GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                session?.onDoubleTap()
+                return true
+            }
+        }, handler)
+    }
+
+    /** The finger now down began on 暗 or 明: none of its events is part of a double tap. */
+    private var onLevelBox = false
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             // 暗 and 明 change the backlight and nothing else; any other touch is a touch.
             val notch = if (showing) 0 else clock.levelTap(event.x, event.y)
+            onLevelBox = notch != 0
             when {
                 showing -> leave("touch")
                 notch != 0 -> session?.onLevel(notch)
                 else -> session?.onTouch()
             }
+            if (onLevelBox) {
+                // A tap beside the box just before is not the first half of a double tap any more.
+                val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+                taps.onTouchEvent(cancel)
+                cancel.recycle()
+            }
         }
+        if (!showing && !onLevelBox) taps.onTouchEvent(event)
         return true
     }
 

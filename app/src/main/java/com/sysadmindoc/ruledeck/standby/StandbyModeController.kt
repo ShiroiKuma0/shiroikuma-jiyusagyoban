@@ -6,7 +6,7 @@ package com.sysadmindoc.ruledeck.standby
  *
  * It holds no state and reads no clock: everything it needs is in [Inputs], so the same inputs
  * always give the same [Output]. The layer calls [evaluate] on every event (a movement, a touch, a
- * notification, the charger, a sensor) and once more at [Output.nextChangeMs].
+ * double tap, a notification, the charger, a sensor) and once more at [Output.nextChangeMs].
  *
  * The rules. For the panel, the first of 3 to 7 that applies decides:
  *
@@ -20,13 +20,14 @@ package com.sysadmindoc.ruledeck.standby
  *    panel is dark, the reader does not listen, and only an event can change it.
  * 4. **Forced lit**: on the charger while that rule is on.
  * 5. Mode **always**: lit.
- * 6. Mode **blink**: lit while a movement or touch is recent or an unread notification is fresh;
+ * 6. Mode **blink**: lit while a movement or double tap is recent or an unread notification is fresh;
  *    otherwise dark and lit take turns on the grid (below).
- * 7. Mode **dark**: lit while a movement or touch is recent or an unread notification is fresh;
+ * 7. Mode **dark**: lit while a movement or double tap is recent or an unread notification is fresh;
  *    after that, as long as a notification is unread, dark and lit take turns on the grid; with
  *    nothing unread, dark.
  *
- * "Recent" is less than `moveLitSec` since the later of the last movement and the last touch;
+ * "Recent" is less than `moveLitSec` since the later of the last movement and the last double
+ * tap — a single touch arms the reader and lights nothing;
  * "fresh" is less than `notifLitSec` since the newest unread notification arrived. A time of 0
  * means "never" and opens no window.
  *
@@ -45,6 +46,8 @@ class StandbyModeController(private val config: StandbyConfig) {
         val lastMoveMs: Long,
         /** When the panel was last touched, epoch milliseconds; 0 = never. */
         val lastTouchMs: Long,
+        /** When the panel was last double-tapped, epoch milliseconds; 0 = never. */
+        val lastDoubleTapMs: Long,
         /** When the newest unread notification arrived, epoch milliseconds; 0 = nothing unread. */
         val unreadSinceMs: Long,
         val faceDown: Boolean,
@@ -91,7 +94,7 @@ class StandbyModeController(private val config: StandbyConfig) {
             return Output(lit = true, nextChangeMs = armChange, readerArmed = readerArmed, mode = mode)
         }
 
-        val state = byMode(mode, i, lastEvent)
+        val state = byMode(mode, i, maxOf(i.lastMoveMs, i.lastDoubleTapMs))
         val nightChange = if (config.nightMode != config.mode) nextNightBorder(i.nowMs, i.minuteOfDay) else Long.MAX_VALUE
         return Output(
             lit = state.lit,

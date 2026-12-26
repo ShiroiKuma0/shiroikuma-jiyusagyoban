@@ -67,6 +67,7 @@ class StandbySession(
     // What the mode controller is fed with.
     private var lastMoveMs = 0L
     private var lastTouchMs = 0L
+    private var lastDoubleTapMs = 0L
     private var unreadSinceMs = 0L
     private var faceDown = false
     private var pocket = false
@@ -303,10 +304,19 @@ class StandbySession(
         note("settings", "taken while up")
     }
 
-    /** A touch on the lit panel: arms the reader and keeps a blinking clock lit; it never leaves the clock. */
+    /**
+     * A touch on the lit panel: arms the reader and changes nothing on the screen — a finger that
+     * only brushes the clock must not light it up (白い熊, 2026-12-26). It never leaves the clock.
+     */
     fun onTouch() {
         lastTouchMs = System.currentTimeMillis()
-        // And the clock is made bright for a while: at the room's own step a notification in a dark
+        evaluate("touch")
+    }
+
+    /** A double tap on the lit panel: keeps a blinking clock lit, and makes the clock bright. */
+    fun onDoubleTap() {
+        lastDoubleTapMs = System.currentTimeMillis()
+        // The clock is made bright for a while: at the room's own step a notification in a dark
         // colour is hard to read (白い熊, 2026-12-24).
         if (config.touchBacklight > 0) {
             val fresh = SystemClock.elapsedRealtime() >= touchUntil
@@ -314,9 +324,9 @@ class StandbySession(
             handler.removeCallbacks(dimAgain)
             handler.postDelayed(dimAgain, config.touchSec * 1000L + 50L)
             if (lit) applyBrightness()
-            if (fresh) note("touch", "bright for ${config.touchSec} s")
+            if (fresh) note("double tap", "bright for ${config.touchSec} s")
         }
-        evaluate("touch")
+        evaluate("double tap")
     }
 
     private val dimAgain = Runnable { if (running && lit) applyBrightness() }
@@ -362,7 +372,7 @@ class StandbySession(
         val out = controller.evaluate(
             StandbyModeController.Inputs(
                 nowMs = now, minuteOfDay = time.hour * 60 + time.minute, lastMoveMs = lastMoveMs,
-                lastTouchMs = lastTouchMs, unreadSinceMs = unreadSinceMs, faceDown = faceDown,
+                lastTouchMs = lastTouchMs, lastDoubleTapMs = lastDoubleTapMs, unreadSinceMs = unreadSinceMs, faceDown = faceDown,
                 covered = pocket, charging = charging,
             ),
         )

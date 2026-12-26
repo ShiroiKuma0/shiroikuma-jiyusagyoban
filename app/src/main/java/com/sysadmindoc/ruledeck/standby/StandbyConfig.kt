@@ -19,7 +19,7 @@ data class StandbyConfig(
     /** [MODE_BLINK], and [MODE_DARK] while a notification is unread: seconds dark, seconds lit. */
     val darkSec: Int = 5,
     val litSec: Int = 5,
-    /** How long the panel stays lit after a movement, a knock or a touch. */
+    /** How long the panel stays lit after a movement, a knock or a double tap. */
     val moveLitSec: Int = 30,
     /** How long a new notification keeps the panel lit before dark and lit take turns. */
     val notifLitSec: Int = 60,
@@ -53,7 +53,7 @@ data class StandbyConfig(
     val frameSec: Int = 60,
     /** The size of the notification's box under the clock, in percent of the largest. */
     val noticeSize: Int = 50,
-    /** A touch on the lit clock raises the backlight to this many percent — 0 = a touch changes nothing. */
+    /** A double tap on the lit clock raises the backlight to this many percent — 0 = it does not. */
     val touchBacklight: Int = 40,
     /** … for this many seconds. */
     val touchSec: Int = 10,
