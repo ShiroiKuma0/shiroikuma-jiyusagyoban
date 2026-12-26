@@ -5,6 +5,23 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.6.1+001 — 2026-12-26
+
+### 白い熊 自由作業盤
+
+- **常時表示 — only a double tap lights the clock up.** A single tap on the always-on clock used to
+  raise the backlight to 40 % for ten seconds, so a finger that merely brushed the screen lit it
+  up. Now two taps in the same place do that, and a single tap leaves the picture and its
+  brightness as they are. The two settings stay, `touch_backlight` (0 = a double tap does not
+  brighten either) and `touch_sec`.
+- **In the modes `blink` and `dark` a double tap keeps the clock lit** for `move_lit_sec`, where any
+  touch did before. A movement or a knock does so as it did.
+- **A single tap still switches the fingerprint reader on** for its settable time, so touching the
+  screen and then laying a finger on the power key opens the phone as before.
+- **暗 and 明 keep answering to one tap.** Two taps on them are two notches, never a double tap.
+- The settings' descriptions in the app say so in English, Japanese and Czech, and the project's
+  settings, form and guide in English and Japanese.
+
 ## 1.6.1+000 — 2026-12-25
 
 ### 白い熊 自由作業盤
