@@ -1550,6 +1550,111 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "screen.context",
+            name = "Remember what is on screen",
+            description = "Ask the app in front for its page, article or place in a book and for the words it shows, just before a screenshot is taken. It does not wait for the answer",
+            category = "System",
+            fields = emptyList(),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "image.enrich",
+            name = "File screenshots",
+            description = "Write link and title into a screenshot, make it small, and move it into the directory of its category",
+            category = "File",
+            fields = listOf(
+                ActionField("path", "Picture or directory", required = true, hint = "one screenshot, or a directory whose screenshots are filed one after the other"),
+                ActionField("names", "Names in the directory", hint = "how the names begin, separated by spaces, e.g. Screenshot_"),
+                ActionField("min_age", "Leave out the last … seconds", FieldType.NUMBER, hint = "in a directory: files changed more recently wait for the next pass. Default 0"),
+                ActionField("directory", "Directory", required = true, hint = "the categories become subdirectories of it"),
+                ActionField("rules", "Rules for the category", FieldType.MULTILINE, hint = "one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules"),
+                ActionField("quality", "Quality", FieldType.NUMBER, hint = "of the WebP picture, 1–99. Default 80"),
+                ActionField("skip", "Apps without a link", hint = "package names separated by spaces, * allowed — banks and the like"),
+                ActionField("originals", "Keep the originals in", required = true, hint = "a directory, or the word delete: then the original is removed once the new file has been read back and checked"),
+                ActionField("prefix", "Store under (prefix)", hint = "default shot → %shot_count, %shot_waiting, %shot_failed, %shot_error, and of the last one %shot_path, %shot_category, %shot_link"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "shot.pills",
+            name = "Buttons beside the screenshot",
+            description = "Show “Highlight” and “To PC”, and in a browser “Whole page”, to the right of the system's screenshot thumbnail as soon as it is in sight. They never come without it, and go when a scrollshot starts",
+            category = "System",
+            fields = listOf(
+                ActionField("path", "Picture", required = true, hint = "the file of the screenshot"),
+                ActionField("package", "App that shows the thumbnail", required = true, hint = "its package name, e.g. com.huawei.HwMultiScreenShot"),
+                ActionField("mark_task", "Task of “Highlight”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
+                ActionField("send_task", "Task of “To PC”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
+                ActionField("page_task", "Task of “Whole page”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
+                ActionField("mark_apps", "Apps with “Highlight”", hint = "package names separated by spaces, * for any characters. Default *"),
+                ActionField("page_apps", "Apps with “Whole page”", hint = "package names separated by spaces. Only 白い熊 火狐 can draw a whole page: shiroikuma.kako. Empty: nowhere"),
+                ActionField("timeout", "Seconds they stay", FieldType.NUMBER, hint = "default 5. A touch beside them removes them earlier"),
+                ActionField("gap", "Distance from the thumbnail (px)", FieldType.NUMBER, hint = "default 24"),
+                ActionField("shift", "Shift down (px)", FieldType.NUMBER, hint = "negative moves them up. Default 0: level with the middle of the thumbnail"),
+                ActionField("mark_colour", "Colour of “Highlight”", FieldType.COLOR, hint = "default #FFFF00"),
+                ActionField("send_colour", "Colour of “To PC”", FieldType.COLOR, hint = "default #0050FF"),
+                ActionField("page_colour", "Colour of “Whole page”", FieldType.COLOR, hint = "its frame and word. Default #FFFF00"),
+                ActionField("scrollshot", "Word under the thumbnail", hint = "alternatives separated by commas. Default Scrollshot,スクロールショット"),
+                ActionField("share", "Word at its lower end", hint = "alternatives separated by commas. Default Share,共有"),
+                ActionField("prefix", "Store under (prefix)", hint = "default pills → %pills_shown, %pills_ms, %pills_why"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "shot.highlight",
+            name = "Highlight in a screenshot",
+            description = "Open a screenshot in a window where text is marked with a marker and a pen draws freely. On closing, the picture is filed with what was marked and drawn",
+            category = "File",
+            fields = listOf(
+                ActionField("path", "Picture", required = true, hint = "the file of the screenshot"),
+                ActionField("directory", "Directory", required = true, hint = "the categories become subdirectories of it"),
+                ActionField("rules", "Rules for the category", FieldType.MULTILINE, hint = "one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules"),
+                ActionField("quality", "Quality", FieldType.NUMBER, hint = "of the WebP picture, 1–99. Default 80"),
+                ActionField("skip", "Apps without a link", hint = "package names separated by spaces, * allowed — banks and the like"),
+                ActionField("originals", "Keep the originals in", required = true, hint = "a directory, or the word delete: then the original is removed once the new file has been read back and checked"),
+                ActionField("ocr", "Read the text where no app gives it", FieldType.CHECKBOX, hint = "default on"),
+                ActionField("colour", "Colour of the marker", FieldType.COLOR, hint = "default #FFF000"),
+                ActionField("pen_colour", "Colour of the pen", FieldType.COLOR, hint = "default #FFFF00"),
+                ActionField("pen_width", "Thickness of the pen", FieldType.NUMBER, hint = "in dp, 1–40. Default 4"),
+                ActionField("send_task", "Task that sends it to the PC", hint = "the task's name; it gets the picture's path as %shot_path. Empty: the window has no “To PC”"),
+                ActionField("show", "Say where it was filed", FieldType.CHECKBOX, hint = "a short flash after filing. Default off; a failure is always shown"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
+            id = "shot.page",
+            name = "Whole page of a screenshot",
+            description = "Have the browser in a screenshot draw its whole page, and file that picture in place of the screenshot. A button “Highlight” then offers to mark something in it. If it cannot be done, the screenshot itself is filed",
+            category = "File",
+            fields = listOf(
+                ActionField("path", "Picture", required = true, hint = "the file of the screenshot"),
+                ActionField("directory", "Directory", required = true, hint = "the categories become subdirectories of it"),
+                ActionField("rules", "Rules for the category", FieldType.MULTILINE, hint = "one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules"),
+                ActionField("quality", "Quality", FieldType.NUMBER, hint = "of the WebP picture, 1–99. Default 80"),
+                ActionField("skip", "Apps without a link", hint = "package names separated by spaces, * allowed — banks and the like"),
+                ActionField("originals", "Keep the originals in", required = true, hint = "a directory, or the word delete: then the original is removed once the new file has been read back and checked"),
+                ActionField("show", "Say where it was filed", FieldType.CHECKBOX, hint = "a short flash after filing. Default off; a failure is always shown"),
+                ActionField("timeout", "Seconds “Highlight” is offered", FieldType.NUMBER, hint = "after the page is drawn. Default 5, 0 = never"),
+                ActionField("mark_colour", "Colour of “Highlight”", FieldType.COLOR, hint = "default #FFFF00"),
+                ActionField("colour", "Colour of the marker", FieldType.COLOR, hint = "default #FFF000"),
+                ActionField("pen_colour", "Colour of the pen", FieldType.COLOR, hint = "default #FFFF00"),
+                ActionField("pen_width", "Thickness of the pen", FieldType.NUMBER, hint = "in dp, 1–40. Default 4"),
+                ActionField("gap", "Distance from the thumbnail (px)", FieldType.NUMBER, hint = "default 24"),
+                ActionField("shift", "Shift down (px)", FieldType.NUMBER, hint = "negative moves them up. Default 0: level with the middle of the thumbnail"),
+            )
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "ui.type",
             name = "Type into field",
             description = "Put text into a text field of the app in front (a search box), using the accessibility service",
@@ -2604,6 +2709,7 @@ fun registerActionMetadata() {
                 ActionField("fullscreen", "Fullscreen", FieldType.CHECKBOX, hint = "cover the whole screen and pass every touch through — a purely visual overlay (the music edge light)"),
                 ActionField("x", "Left edge (px)", hint = "with Top edge: puts the card's top-left corner at that pixel of the screen, whatever Position says — for a scene beside something “Find on screen” located. A %variable works"),
                 ActionField("y", "Top edge (px)", hint = "see Left edge"),
+                ActionField("yMiddle", "Top edge is the middle", FieldType.CHECKBOX, hint = "the height given as Top edge is where the card's middle goes"),
                 ActionField("edgeCenter", "Centre vertically (legacy)", FieldType.CHECKBOX, hint = "left/right only: sit at the vertical centre instead of the media-HUD drop. Superseded by Vertical centre"),
                 ActionField("showWhenLocked", "Show over lockscreen", FieldType.CHECKBOX, hint = "render over the lockscreen without unlocking, waking the screen (shown as an Activity, so it covers the screen)"),
             )

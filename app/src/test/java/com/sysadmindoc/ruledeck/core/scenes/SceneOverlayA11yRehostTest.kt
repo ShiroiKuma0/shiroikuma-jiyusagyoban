@@ -5,9 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The bottom edge bars are the only overlays hosted by the accessibility service (they carry a
- * `widthFraction`, which is what buys them a TYPE_ACCESSIBILITY_OVERLAY and with it the bottom system
- * gesture). A window added through that service dies with it, and the framework tears every
+ * The edge strips and the other scenes of `TrustedOverlay` are hosted by the accessibility service.
+ * A window added through that service dies with it, and the framework tears every
  * accessibility service down and re-reads them on any package install.
  *
  * Before 2026-09-12 nothing noticed: `active` kept the dead scene ids, `show()`'s "already showing"
@@ -53,11 +52,29 @@ class SceneOverlayA11yRehostTest {
         val recorded = ProductionSources.block(
             manager,
             start = "val respawn: (() -> Unit)? =",
-            end = "runCatching { wm.addView",
+            end = "if (suspended) composeView.visibility",
         )
         assertTrue(
-            "An app-context overlay is never taken away behind our back, so it needs no respawn",
-            recorded.contains("if (a11y == null) null"),
+            "An app-context overlay is never taken away behind our back, so none is recorded with it",
+            recorded.contains("respawn = respawn.takeIf { a11y != null }"),
+        )
+        assertTrue(
+            "A scene that never belongs on the service must not be moved there",
+            recorded.contains("if (!trusted) null"),
+        )
+    }
+
+    /** After an update or a start the strips may be shown before the service is up (2026-12-27). */
+    @Test
+    fun aStripShownBeforeTheServiceIsUpIsMovedToItLater() {
+        val shown = ProductionSources.block(
+            manager,
+            start = "active[scene.id] = overlay",
+            end = "if (suspended) composeView.visibility",
+        )
+        assertTrue(
+            "A plain fallback stays plain for good, and an app that hides overlays hides it",
+            shown.contains("if (a11y == null && respawn != null) pendingA11yRespawn[scene.id] = respawn"),
         )
     }
 

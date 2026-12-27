@@ -1,6 +1,7 @@
 package com.sysadmindoc.ruledeck.core.ocr
 
 import ai.onnxruntime.OnnxTensor
+import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.os.SystemClock
 import java.nio.FloatBuffer
@@ -51,13 +52,17 @@ object OcrEngine {
             longArrayOf(1, 3, height.toLong(), width.toLong()),
         )
         val (probability, mapWidth, mapHeight) = tensor.use {
-            session.run(mapOf(session.inputNames.first() to it)).use { results ->
-                val output = results[0] as OnnxTensor
-                val shape = output.info.shape
-                val buffer = output.floatBuffer
-                val values = FloatArray(buffer.remaining())
-                buffer.get(values)
-                Triple(values, shape[shape.size - 1].toInt(), shape[shape.size - 2].toInt())
+            OcrModels.behindTheScreen {
+                OcrModels.lastRun().use { options ->
+                    session.run(mapOf(session.inputNames.first() to it), options).use { results ->
+                        val output = results[0] as OnnxTensor
+                        val shape = output.info.shape
+                        val buffer = output.floatBuffer
+                        val values = FloatArray(buffer.remaining())
+                        buffer.get(values)
+                        Triple(values, shape[shape.size - 1].toInt(), shape[shape.size - 2].toInt())
+                    }
+                }
             }
         }
 
@@ -114,8 +119,9 @@ object OcrEngine {
                 .coerceIn(OcrImage.RECOGNITION_HEIGHT, MAX_BATCH_WIDTH)
 
             val data = FloatArray(chunk.size * 3 * OcrImage.RECOGNITION_HEIGHT * batchWidth)
+            val filled = IntArray(chunk.size)
             chunk.forEachIndexed { row, index ->
-                page.lines[index].image.writeRecognitionRow(data, row, batchWidth)
+                filled[row] = page.lines[index].image.writeRecognitionRow(data, row, batchWidth)
             }
 
             val tensor = OnnxTensor.createTensor(
@@ -126,8 +132,9 @@ object OcrEngine {
                     OcrImage.RECOGNITION_HEIGHT.toLong(), batchWidth.toLong(),
                 ),
             )
-            tensor.use {
-                session.run(mapOf(inputName to it)).use { results ->
+            val last = start + BATCH >= order.size
+            (if (last) OcrModels.lastRun() else OrtSession.RunOptions()).use { options -> tensor.use { OcrModels.behindTheScreen {
+                session.run(mapOf(inputName to it), options).use { results ->
                     val output = results[0] as OnnxTensor
                     val shape = output.info.shape
                     val timesteps = shape[1].toInt()
@@ -137,10 +144,14 @@ object OcrEngine {
                     chunk.forEachIndexed { rowIndex, index ->
                         buffer.position(rowIndex * timesteps * classes)
                         buffer.get(row)
-                        decoded[index] = CtcDecoder.decode(row, timesteps, classes, charset)
+                        // Places are wanted along the line itself, not along the padded row.
+                        val stretch = batchWidth.toFloat() / filled[rowIndex]
+                        decoded[index] = CtcDecoder.decode(row, timesteps, classes, charset).let { d ->
+                            d.copy(centres = d.centres.map { (it * stretch).coerceIn(0f, 1f) })
+                        }
                     }
                 }
-            }
+            } } }
             onBatch(++batch, batches)
         }
 
@@ -148,7 +159,7 @@ object OcrEngine {
             val line = decoded[index] ?: return@mapNotNull null
             if (line.text.isBlank()) null
             else ReadingOrder.Candidate(
-                line.text, line.confidence, line.lowestCharacter, page.boxes[index].quad,
+                line.text, line.confidence, line.lowestCharacter, page.boxes[index].quad, line.centres,
             )
         }
         val (blocks, text) = ReadingOrder.assemble(candidates, page.vertical)

@@ -59,6 +59,22 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
         if (EngineShutdown.isStopped(this)) return
         val kind = event?.eventType ?: return
         if (kind != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && kind != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return
+        // Copied, because the system recycles the event; and off the main thread, because asking a window
+        // for its package waits for the app that owns it — up to five seconds when that app is busy, in
+        // which nothing of ours could be drawn or touched (白い熊, 2026-12-27: buttons far too late).
+        val change = Change(kind, event.packageName?.toString(), event.className?.toString(), event.windowId)
+        synchronized(changes) { changes += change }
+        lookups.post(::noteForeground)
+    }
+
+    private class Change(val kind: Int, val pkg: String?, val className: String?, val windowId: Int)
+
+    private val changes = ArrayList<Change>()
+
+    /** Takes everything that has come in meanwhile together: a busy app is waited for once, not once per event. */
+    private fun noteForeground() {
+        val now = synchronized(changes) { changes.toList().also { changes.clear() } }
+        if (now.isEmpty()) return
         // Fork: the app in front is the one whose APPLICATION window holds the focus. Asked of the window
         // list itself, so a widget, popup, toast or overlay (which fire events under their own package)
         // cannot pass for it, and a return to the launcher counts even when it fires no Activity-named
@@ -68,8 +84,10 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
             recordForeground(front)
             return
         }
-        if (kind != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        val pkg = event.packageName?.toString() ?: return
+        now.forEach { if (it.kind == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && it.pkg != null) noteActivity(it.pkg, it.className, it.windowId) }
+    }
+
+    private fun noteActivity(pkg: String, className: String?, windowId: Int) {
         // A window-state change is NOT proof that `pkg` came to the front. Anything that adds or replaces
         // a window inside somebody else's screen fires one tagged with its OWN package: an app widget on
         // the launcher's desktop, a popup, a toast — and our own scene / bubble overlays. On 白い熊's
@@ -78,10 +96,10 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
         // raikidoban held the only application window, so every per-app rule keyed on it read the wrong
         // app — the 相撲字時計 blacklist never matched raikidoban and the clock stayed up over it.
         // A real switch names an Activity of `pkg`; a widget or an overlay names a plain View class.
-        if (!isActivityOf(pkg, event.className?.toString())) return
+        if (!isActivityOf(pkg, className)) return
         // Record only real APPLICATION windows — never the IME (keyboard), system tools (screenshot), or
         // overlays. Prefer the window type; if it can't be read, at least exclude IME packages.
-        val type = runCatching { windows.firstOrNull { it.id == event.windowId }?.type }.getOrNull()
+        val type = runCatching { windows.firstOrNull { it.id == windowId }?.type }.getOrNull()
         if (type != null && type != AccessibilityWindowInfo.TYPE_APPLICATION) return
         if (type == null && isIme(pkg)) return
         recordForeground(pkg)
@@ -89,8 +107,7 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
 
     /** The package of the focused APPLICATION window, or null when none has the focus (shade, IME, …). */
     private fun focusedAppPackage(): String? = runCatching {
-        windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }
-            ?.root?.packageName?.toString()
+        windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }?.let(::packageOf)
     }.getOrNull()?.takeIf { it.isNotBlank() && !isIme(it) }
 
     private fun recordForeground(pkg: String) {
@@ -144,6 +161,24 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
         private val launchable = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
         private val imeCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
         private val activityCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+        /** Asks windows whose they are, one after the other, so that the app in front is always the last one asked. */
+        private val lookups by lazy {
+            android.os.Handler(android.os.HandlerThread("app-in-front").apply { start() }.looper)
+        }
+
+        /** The app behind each window id. An id is never used again, and its app never changes. */
+        private val windowPackages = object : LinkedHashMap<Int, String>(64, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, String>?) = size > 64
+        }
+
+        /** Asks the app that owns [w] only the first time; null when it does not answer. */
+        private fun packageOf(w: AccessibilityWindowInfo): String? {
+            synchronized(windowPackages) { windowPackages[w.id] }?.let { return it }
+            val name = runCatching { w.root?.packageName?.toString() }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+            synchronized(windowPackages) { windowPackages[w.id] = name }
+            return name
+        }
 
         /** Foreground-app history, most-recent-first — captures every real app the user switches to. */
         val recentApps: List<String> get() = synchronized(mru) { mru.toList() }
@@ -235,9 +270,14 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
                 val svc = instance ?: return null
                 val wins = runCatching { svc.windows }.getOrNull().orEmpty()
                 for (w in wins) {
+                    if (!packageName.isNullOrEmpty()) {
+                        // Our own overlays answer on our main thread, a busy app late or never: neither
+                        // is asked for its content when its window cannot be the one looked for.
+                        if (w.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY && packageName != svc.packageName) continue
+                        if (packageOf(w) != packageName) continue
+                    }
                     val root = runCatching { w.root }.getOrNull() ?: continue
                     val pkg = root.packageName?.toString().orEmpty()
-                    if (!packageName.isNullOrEmpty() && pkg != packageName) continue
                     if (want.isEmpty()) {
                         return Found("", pkg, android.graphics.Rect().also { w.getBoundsInScreen(it) })
                     }
@@ -249,6 +289,23 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
                 if (System.currentTimeMillis() >= deadline) return null
                 Thread.sleep(120)
             }
+        }
+
+        /** One window of an app as [windowsOf] found it. */
+        class AppWindow(val id: Int, val bounds: android.graphics.Rect, private val window: AccessibilityWindowInfo) {
+            /** The place of the first visible node with one of these [labels]. */
+            fun place(labels: List<String>): android.graphics.Rect? {
+                val node = findNode(runCatching { window.root }.getOrNull(), labels)?.takeIf { it.isVisibleToUser } ?: return null
+                return android.graphics.Rect().also { node.getBoundsInScreen(it) }
+            }
+        }
+
+        /** The system windows of [packageName] — a thumbnail, not a screen of that app; null without the service. */
+        fun windowsOf(packageName: String): List<AppWindow>? {
+            val svc = instance ?: return null
+            return runCatching { svc.windows }.getOrNull().orEmpty()
+                .filter { it.type == AccessibilityWindowInfo.TYPE_SYSTEM && packageOf(it) == packageName }
+                .map { w -> AppWindow(w.id, android.graphics.Rect().also { w.getBoundsInScreen(it) }, w) }
         }
 
         private fun findNode(node: AccessibilityNodeInfo?, want: List<String>): AccessibilityNodeInfo? {

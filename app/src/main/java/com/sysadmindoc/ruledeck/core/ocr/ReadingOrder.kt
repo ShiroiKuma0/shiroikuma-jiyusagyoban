@@ -15,6 +15,8 @@ data class OcrBlock(
     /** Where this block's text starts in [OcrResult.text] — lets a tap on the image move the cursor. */
     val start: Int,
     val end: Int,
+    /** Where each character of [text] sits along the line, 0–1. */
+    val centres: List<Float> = emptyList(),
 )
 
 /** Everything one recognition pass produced. */
@@ -48,6 +50,7 @@ object ReadingOrder {
         val confidence: Float,
         val lowestCharacter: Float,
         val quad: OcrQuad,
+        val centres: List<Float> = emptyList(),
     )
 
     fun assemble(candidates: List<Candidate>, vertical: Boolean): Pair<List<OcrBlock>, String> {
@@ -97,6 +100,7 @@ object ReadingOrder {
                     lineIndex = lineIndex,
                     start = start,
                     end = text.length,
+                    centres = entry.candidate.centres,
                 )
             }
         }

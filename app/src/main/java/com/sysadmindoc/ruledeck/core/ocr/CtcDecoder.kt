@@ -19,7 +19,13 @@ object CtcDecoder {
      * barely separates a correct line from a wrong one (worst correct 0.918 against worst wrong 0.932,
      * and one wrong line scored 0.983), while the weakest character does far better at the median.
      */
-    data class Decoded(val text: String, val confidence: Float, val lowestCharacter: Float)
+    data class Decoded(
+        val text: String,
+        val confidence: Float,
+        val lowestCharacter: Float,
+        /** Where each character of [text] sits along the row, 0–1 of the row's width, padding included. */
+        val centres: List<Float> = emptyList(),
+    )
 
     /**
      * @param probabilities one row of the batch, `[timesteps, classes]` flattened row-major. The
@@ -38,6 +44,7 @@ object CtcDecoder {
         }
 
         val builder = StringBuilder()
+        val centres = ArrayList<Float>()
         var confidenceSum = 0f
         var lowest = 1f
         var emitted = 0
@@ -58,7 +65,9 @@ object CtcDecoder {
             // A repeat of the previous class is one character held across timesteps, not a second one;
             // the blank is the separator that lets a genuine double letter through.
             if (bestIndex != previous && bestIndex != 0) {
-                builder.append(charset.getOrElse(bestIndex) { "" })
+                val character = charset.getOrElse(bestIndex) { "" }
+                builder.append(character)
+                repeat(character.length) { centres += (step + 0.5f) / timesteps }
                 // Taken straight from the graph. Applying softmax here as well — which this did until
                 // 2026-08-08 — spreads a row that already sums to 1 across 18 385 classes and pins every
                 // confidence at about 1/18385. It never touched the TEXT, because argmax survives any
@@ -76,6 +85,7 @@ object CtcDecoder {
             text = builder.toString(),
             confidence = if (emitted == 0) 0f else confidenceSum / emitted,
             lowestCharacter = if (emitted == 0) 0f else lowest,
+            centres = centres,
         )
     }
 }

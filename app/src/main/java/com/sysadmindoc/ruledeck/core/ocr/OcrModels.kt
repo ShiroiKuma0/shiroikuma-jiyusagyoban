@@ -4,6 +4,7 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.net.Uri
+import android.os.Process
 import com.sysadmindoc.ruledeck.BuildConfig
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
@@ -145,9 +146,40 @@ object OcrModels {
         val options = OrtSession.SessionOptions().apply {
             setIntraOpNumThreads(THREADS)
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            // Every picture has other widths: a remembered pattern never fits the next one.
+            setMemoryPatternOptimization(false)
         }
-        environment.createSession(path, options)
+        // The session's own threads inherit the priority of the thread that creates it.
+        behindTheScreen { environment.createSession(path, options) }
     }
+
+    /**
+     * Runs [block] at a priority below everything that draws. Reading a screenshot takes seconds of every
+     * core; at the ordinary priority the buttons beside the next thumbnail waited for it (2026-12-27).
+     * Alone on the processor it is as fast as before.
+     */
+    internal inline fun <T> behindTheScreen(block: () -> T): T {
+        val thread = Process.myTid()
+        val before = runCatching { Process.getThreadPriority(thread) }.getOrDefault(Process.THREAD_PRIORITY_DEFAULT)
+        runCatching { Process.setThreadPriority(thread, PRIORITY) }
+        try {
+            return block()
+        } finally {
+            runCatching { Process.setThreadPriority(thread, before) }
+        }
+    }
+
+    /**
+     * Options of the LAST run over a picture: the working memory goes back to the system after it. Kept, it
+     * grew with every new width — four screenshots held 1.6 GB, with this 0.37 GB at the same speed
+     * (measured on the PC, 2026-12-27), and on the phone the whole app stood still for seconds.
+     */
+    internal fun lastRun(): OrtSession.RunOptions = OrtSession.RunOptions().apply {
+        addRunConfigEntry("memory.enable_memory_arena_shrinkage", "cpu:0")
+    }
+
+    /** One above THREAD_PRIORITY_BACKGROUND, which would move the thread to the slow cores for good. */
+    private const val PRIORITY = Process.THREAD_PRIORITY_BACKGROUND - 1
 
     /**
      * A picked document copied into app storage once, because ONNX Runtime wants a path and a

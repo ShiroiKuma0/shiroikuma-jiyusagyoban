@@ -1,0 +1,226 @@
+# Screenshots that know where they came from: screen.context, image.enrich, shot.highlight and the window 「印す」 (ui/shot)
+
+= Remember what is on screen
+: 画面の内容を覚える
+= Ask the app in front for its page, article or place in a book and for the words it shows, just before a screenshot is taken. It does not wait for the answer
+: スクリーンショットを撮る直前に、前面のアプリに、表示中のページ・記事・本の位置と画面の文字を尋ねます。答えは待ちません
+= File screenshots
+: スクリーンショットを整理する
+= Write link and title into a screenshot, make it small, and move it into the directory of its category
+: リンクと題名をスクリーンショットに書き込み、小さくして、分類のディレクトリへ移します
+= Picture or directory
+: 画像またはディレクトリ
+= one screenshot, or a directory whose screenshots are filed one after the other
+: 一枚のスクリーンショット、またはディレクトリ — その中のものを順に整理します
+= Names in the directory
+: ディレクトリ内の名前
+= how the names begin, separated by spaces, e.g. Screenshot_
+: 名前の始まり。空白で区切る。例：Screenshot_
+= Leave out the last … seconds
+: 直前の何秒を除くか
+= in a directory: files changed more recently wait for the next pass. Default 0
+: ディレクトリの場合：これより新しく変わったファイルは次に回します。既定は 0
+= the categories become subdirectories of it
+: 分類はその下のディレクトリになります
+= Rules for the category
+: 分類の規則
+= one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules
+: 一行に一つ、上から最初に合ったもの：網 = kind:page, site:*.example.org — 条件は app: site: kind: title: text: code:、* は任意の文字。空欄なら組み込みの規則
+= Quality
+: 画質
+= of the WebP picture, 1–99. Default 80
+: WebP 画像の画質、1–99。既定は 80
+= Apps without a link
+: リンクを残さないアプリ
+= package names separated by spaces, * allowed — banks and the like
+: パッケージ名を空白で区切る。* も使えます — 銀行など
+= Keep the originals in
+: 元の画像の保存先
+= a directory, or the word delete: then the original is removed once the new file has been read back and checked
+: ディレクトリ、または delete という語。delete なら、新しいファイルを読み戻して確かめたあと、元の画像を削除します
+= Read the text where no app gives it
+: アプリが文字を渡さないときは画像から読み取る
+= default on
+: 既定はオン
+= default shot → %shot_count, %shot_waiting, %shot_failed, %shot_error, and of the last one %shot_path, %shot_category, %shot_link
+: 既定は shot → %shot_count、%shot_waiting、%shot_failed、%shot_error、最後の一枚の %shot_path、%shot_category、%shot_link
+= Highlight in a screenshot
+: スクリーンショットに印を付ける
+= Open a screenshot in a window where text is marked with a marker and a pen draws freely. On closing, the picture is filed with what was marked and drawn
+: スクリーンショットをウィンドウで開きます。マーカーで文字に印を付け、ペンで自由に描けます。閉じると、印と線の入った画像を整理します
+= the file of the screenshot
+: スクリーンショットのファイル
+= Colour of the marker
+: マーカーの色
+= default #FFF000
+: 既定は #FFF000
+= Say where it was filed
+: どこに整理したかを知らせる
+= a short flash after filing. Default off; a failure is always shown
+: 整理のあとに短く表示します。既定はオフ。失敗はいつも知らせます
+= Asks the app in front which page, article or place in a book it shows, and for the words on the screen. Only apps with a door for it answer; which app is in front is known from the accessibility service. The answer stays in this app's cache for a day.
+: 前面のアプリに、表示中のページ・記事・本の位置と画面の文字を尋ねます。答えるのは、そのための窓口を持つアプリだけです。どのアプリが前面かはユーザー補助サービスで分かります。答えはこのアプリのキャッシュに一日残ります。
+= Writes link and title into a screenshot, makes it smaller and files it; everything happens on the phone. Needs access to all files.
+: リンクと題名をスクリーンショットに書き込み、小さくして整理します。すべて端末の中で行います。すべてのファイルへのアクセスが必要です。
+= Opens a window over a screenshot in which text is marked and a pen draws, then files the picture. Everything happens on the phone, unless you hand the picture to the sending task.
+: スクリーンショットに印を付けたり描いたりするウィンドウを開き、そのあと画像を整理します。送信のタスクに渡さないかぎり、すべて端末の中で行います。
+= Reading the text… The pen can be used already.
+: 文字を読み取っています… ペンはもう使えます。
+= Tap a sentence, or draw a finger over the exact words. Drag the ends of a highlight to change it, tap it to remove it.
+: 文をタップするか、言葉だけを指でなぞります。印の両端を引くと範囲が変わり、印をタップすると消えます。
+= No text was found in this picture. You can still draw on it with the pen.
+: この画像に文字は見つかりませんでした。ペンで描くことはできます。
+= The picture cannot be read.
+: 画像を読めません。
+= Filed: %s
+: 整理しました：%s
+= The screenshot was not filed: %s
+: スクリーンショットを整理できませんでした：%s
+= Top edge is the middle
+: 「上端」は中央の高さ
+= the height given as Top edge is where the card's middle goes
+: 「上端」に入れた高さに、カードの中央を合わせます
+= Colour of the pen
+: ペンの色
+= default #FFFF00
+: 既定は #FFFF00
+= Thickness of the pen
+: ペンの太さ
+= in dp, 1–40. Default 4
+: dp で、1–40。既定は 4
+= Task that sends it to the PC
+: PC へ送るタスク
+= the task's name; it gets the picture's path as %shot_path. Empty: the window has no “To PC”
+: タスクの名前。画像の場所を %shot_path として受け取ります。空欄ならウィンドウに「PCへ」は出ません
+= Draw with one finger. Two fingers zoom and move the picture.
+: 一本の指で描きます。二本の指で画像を拡大・移動します。
+= Pen
+: ペン
+= To PC
+: PCへ
+= The screenshot was not sent: %s
+: スクリーンショットを送れませんでした：%s
+= Buttons beside the screenshot
+: スクリーンショットの横のボタン
+= App that shows the thumbnail
+: サムネイルを出すアプリ
+= its package name, e.g. com.huawei.HwMultiScreenShot
+: パッケージ名。例：com.huawei.HwMultiScreenShot
+= Task of “Highlight”
+: 「印す」のタスク
+= Task of “To PC”
+: 「PCへ」のタスク
+= the task's name; it gets the picture's path as %shot_path. Empty: no such button
+: タスクの名前。画像の場所は %shot_path で渡ります。空欄ならこのボタンは出ません
+= Apps with “Highlight”
+: 「印す」を出すアプリ
+= package names separated by spaces, * for any characters. Default *
+: パッケージ名を空白で区切る。* は任意の文字。既定は *
+= Seconds they stay
+: 出ている秒数
+= default 5. A touch beside them removes them earlier
+: 既定は 5。外に触れると先に消えます
+= Distance from the thumbnail (px)
+: サムネイルからの間隔（px）
+= default 24
+: 既定は 24
+= Shift down (px)
+: 下へずらす（px）
+= negative moves them up. Default 0: level with the middle of the thumbnail
+: 負の数で上へ。既定は 0：サムネイルの真ん中の高さ
+= Colour of “Highlight”
+: 「印す」の色
+= Colour of “To PC”
+: 「PCへ」の色
+= default #0050FF
+: 既定は #0050FF
+= Word under the thumbnail
+: サムネイルの下の言葉
+= alternatives separated by commas. Default Scrollshot,スクロールショット
+: 候補をコンマで区切る。既定は Scrollshot,スクロールショット
+= Word at its lower end
+: サムネイルの下端の言葉
+= alternatives separated by commas. Default Share,共有
+: 候補をコンマで区切る。既定は Share,共有
+= default pills → %pills_shown, %pills_ms, %pills_why
+: 既定は pills → %pills_shown、%pills_ms、%pills_why
+= Highlight
+: 印す
+= Screenshot buttons
+: スクリーンショットのボタン
+= Panel · handle
+: パネル・つまみ
+= The line under the hint and round the panel at the bottom
+: 説明の下の線と、下のパネルを囲む線
+= The short bar at the top of the panel, and the line between its rows
+: パネルの上端の短い横棒と、段のあいだの線
+= What the hint and the buttons stand on
+: 説明とボタンの地の色
+= Hint
+: 説明
+= The words above the picture
+: 画像の上の文
+= Icon · text
+: アイコン・文字
+= The tool that marks text
+: 文字に印を付ける道具
+= Icon · pen
+: アイコン・ペン
+= The tool that draws
+: 描く道具
+= Icon · cancel
+: アイコン・キャンセル
+= Leaves the window without a drawing
+: 何も描かずにウィンドウを閉じる
+= Icon · undo
+: アイコン・元に戻す
+= Takes the last highlight or line back
+: 最後の印や線を取り消す
+= Icon · to PC
+: アイコン・PCへ
+= Sends the picture to the PC
+: 画像を PC へ送る
+= Icon · save
+: アイコン・保存
+= Files the picture as drawn
+: 描いたとおりに画像を整理する
+= Shows buttons beside the system's screenshot thumbnail. Where that is, and when it goes, is known from the accessibility service.
+: システムのスクリーンショットのサムネイルの横にボタンを出します。サムネイルの場所と、いつ消えるかは、ユーザー補助サービスから分かります。
+= Show “Highlight” and “To PC”, and in a browser “Whole page”, to the right of the system's screenshot thumbnail as soon as it is in sight. They never come without it, and go when a scrollshot starts
+: システムのスクリーンショットのサムネイルが見えたら、すぐ右に「印す」と「PCへ」を、ブラウザーでは「全体」も出します。サムネイルが無ければ出さず、スクロールショットが始まれば消えます
+= Whole page
+: 全体
+= Task of “Whole page”
+: 「全体」のタスク
+= Apps with “Whole page”
+: 「全体」を出すアプリ
+= package names separated by spaces. Only 白い熊 火狐 can draw a whole page: shiroikuma.kako. Empty: nowhere
+: パッケージ名を空白で区切る。ページ全体を描けるのは白い熊 火狐（shiroikuma.kako）だけです。空欄ならどこにも出ません
+= Colour of “Whole page”
+: 「全体」の色
+= its frame and word. Default #FFFF00
+: 枠と文字の色。既定は #FFFF00
+= Whole page of a screenshot
+: スクリーンショットのページ全体
+= Has the browser in the screenshot draw its whole page, and files that picture in place of the screenshot. Only 白い熊 火狐 can do it. It loads the page's remaining images, and otherwise everything happens on the phone. Needs access to all files.
+: スクリーンショットに写っているブラウザーにページ全体を描かせ、その画像をスクリーンショットの代わりに整理します。できるのは白い熊 火狐だけです。ページの残りの画像を読み込むほかは、すべて端末の中で行います。すべてのファイルへのアクセスが必要です。
+= Saving the whole page…
+: ページ全体を保存しています…
+= it is a private tab
+: プライベートタブです
+= The page is very long: only its first %s parts were filed, from %s
+: ページがとても長いため、はじめの %s 個だけを整理しました：%s から
+= Filed in %s parts, from %s
+: %s 個に分けて整理しました：%s から
+= The whole page could not be saved: %s
+: ページ全体を保存できませんでした：%s
+= Have the browser in a screenshot draw its whole page, and file that picture in place of the screenshot. A button “Highlight” then offers to mark something in it. If it cannot be done, the screenshot itself is filed
+: スクリーンショットに写っているブラウザーにページ全体を描かせ、その画像をスクリーンショットの代わりに整理します。そのあと「印す」のボタンで、印を付けることもできます。できなければ、スクリーンショットそのものを整理します
+= Seconds “Highlight” is offered
+: 「印す」が出ている秒数
+= after the page is drawn. Default 5, 0 = never
+: ページを描き終えてから。既定は 5、0 なら出さない
+= The highlights could not be saved: %s
+: 印を保存できませんでした：%s
+= Move the page
+: ページを動かす

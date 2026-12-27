@@ -96,7 +96,10 @@ class ShowSceneAction : Action {
         // x / y: the card's top-left corner in screen pixels (both, or neither) — beside something
         // `Find on screen` located. A decimal from a variable's arithmetic is rounded.
         val xPx = args["x"]?.trim()?.toDoubleOrNull()?.let { Math.round(it).toInt() }
-        val yPx = args["y"]?.trim()?.toDoubleOrNull()?.let { Math.round(it).toInt() }
+        // yMiddle: y is the height of the card's middle instead — the caller need not know how high the
+        // card is in the pixels of this screen's density.
+        val rise = if (boolArg("yMiddle") == true) scene.heightDp * ctx.app.resources.displayMetrics.density / 2 else 0f
+        val yPx = args["y"]?.trim()?.toDoubleOrNull()?.let { Math.round(it - rise).toInt() }
         if (showWhenLocked) {
             // Over the lockscreen: an Activity with setShowWhenLocked is the path EMUI honours (the
             // accessibility overlay sits UNDER the keyguard there, and FLAG_SHOW_WHEN_LOCKED on it is

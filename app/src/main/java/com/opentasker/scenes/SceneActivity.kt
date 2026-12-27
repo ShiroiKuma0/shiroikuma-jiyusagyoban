@@ -1,5 +1,6 @@
 package com.opentasker.scenes
 
+import com.sysadmindoc.ruledeck.core.diagnostics.SceneLoad
 import com.sysadmindoc.ruledeck.core.engine.ArgLanguage
 import com.sysadmindoc.ruledeck.core.scenes.SceneLanguage
 import com.sysadmindoc.ruledeck.scenes.*
@@ -24,6 +25,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
@@ -158,6 +161,12 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
+
+/** Pictures the app brings along; an IMAGE names one instead of a file. */
+private val SCENE_IMAGES = mapOf(
+    "builtin:marker" to com.sysadmindoc.ruledeck.R.drawable.ic_shot_marker,
+    "builtin:to-pc" to com.sysadmindoc.ruledeck.R.drawable.ic_shot_to_pc,
+)
 
 /**
  * Runtime display of a [Scene]: a modal overlay (scrim + the scene laid out by its elements'
@@ -426,6 +435,13 @@ private fun SceneCard(
     val backgroundInteraction = remember { MutableInteractionSource() }
     Box(
         Modifier
+            // Only a clock around the card's own layout, for the record of standstills.
+            .layout { measurable, constraints ->
+                val from = System.nanoTime()
+                val placeable = measurable.measure(constraints)
+                SceneLoad.add(scene.name, System.nanoTime() - from)
+                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+            }
             // fullscreen (e.g. the music edge-light): cover the whole screen. fullWidth: span the
             // screen width, keep the configured height (e.g. a top status bar). Else a fixed card.
             .then(
@@ -1031,6 +1047,10 @@ internal fun SceneElementView(
                                     onLongPress = { longPressRef?.let(onRunTask) },
                                 )
                             }
+                        } else if (sceneBool(v("holdTaps"))) {
+                            // Takes a touch and does nothing, where the card's own ground would close
+                            // the panel: for the space between two buttons.
+                            Modifier.pointerInput(element.id) { detectTapGestures { } }
                         } else Modifier,
                     ),
             )
@@ -1038,10 +1058,18 @@ internal fun SceneElementView(
 
         SceneElementType.IMAGE -> {
             val source = v("source")
-            val bmp = remember(source) {
+            val own = SCENE_IMAGES[source.trim()]
+            val bmp = if (own != null) null else remember(source) {
                 runCatching { File(source).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) } }.getOrNull()
             }
-            if (bmp != null) {
+            if (own != null) {
+                // Drawn in yellow; `tint` gives it the colour of the word beside it on a filled button.
+                val tint = sceneColor(v("tint"))
+                Image(
+                    painterResource(own), contentDescription = null, modifier = Modifier.fillMaxSize(),
+                    colorFilter = tint?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) },
+                )
+            } else if (bmp != null) {
                 Image(bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
             } else {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

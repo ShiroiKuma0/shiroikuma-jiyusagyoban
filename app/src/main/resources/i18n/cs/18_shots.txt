@@ -1,0 +1,226 @@
+# Screenshots that know where they came from: screen.context, image.enrich, shot.highlight and the window 「印す」 (ui/shot)
+
+= Remember what is on screen
+: Zapamatovat si, co je na obrazovce
+= Ask the app in front for its page, article or place in a book and for the words it shows, just before a screenshot is taken. It does not wait for the answer
+: Těsně před pořízením snímku obrazovky se zeptá aplikace v popředí na stránku, článek nebo místo v knize a na zobrazená slova. Na odpověď nečeká
+= File screenshots
+: Zařadit snímky obrazovky
+= Write link and title into a screenshot, make it small, and move it into the directory of its category
+: Zapíše do snímku obrazovky odkaz a název, zmenší ho a přesune do adresáře jeho kategorie
+= Picture or directory
+: Obrázek nebo adresář
+= one screenshot, or a directory whose screenshots are filed one after the other
+: jeden snímek, nebo adresář, jehož snímky se zařadí jeden po druhém
+= Names in the directory
+: Názvy v adresáři
+= how the names begin, separated by spaces, e.g. Screenshot_
+: jak názvy začínají, oddělené mezerami, např. Screenshot_
+= Leave out the last … seconds
+: Vynechat posledních … sekund
+= in a directory: files changed more recently wait for the next pass. Default 0
+: v adresáři: později změněné soubory počkají na příští průchod. Výchozí 0
+= the categories become subdirectories of it
+: kategorie se stanou jeho podadresáři
+= Rules for the category
+: Pravidla pro kategorii
+= one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules
+: jedno na řádek, platí první vyhovující: 網 = kind:page, site:*.example.org — podmínky app: site: kind: title: text: code: a * pro libovolné znaky. Prázdné: vestavěná pravidla
+= Quality
+: Kvalita
+= of the WebP picture, 1–99. Default 80
+: obrázku WebP, 1–99. Výchozí 80
+= Apps without a link
+: Aplikace bez odkazu
+= package names separated by spaces, * allowed — banks and the like
+: názvy balíčků oddělené mezerami, * povoleno — banky a podobně
+= Keep the originals in
+: Originály ponechat v
+= a directory, or the word delete: then the original is removed once the new file has been read back and checked
+: adresář, nebo slovo delete: originál se pak odstraní, jakmile je nový soubor znovu načten a ověřen
+= Read the text where no app gives it
+: Rozpoznat text tam, kde ho aplikace nedá
+= default on
+: výchozí: zapnuto
+= default shot → %shot_count, %shot_waiting, %shot_failed, %shot_error, and of the last one %shot_path, %shot_category, %shot_link
+: výchozí shot → %shot_count, %shot_waiting, %shot_failed, %shot_error a z posledního %shot_path, %shot_category, %shot_link
+= Highlight in a screenshot
+: Zvýraznit ve snímku obrazovky
+= Open a screenshot in a window where text is marked with a marker and a pen draws freely. On closing, the picture is filed with what was marked and drawn
+: Otevře snímek obrazovky v okně, kde se text zvýrazňuje a perem se volně kreslí. Po zavření se obrázek zařadí i se zvýrazněním a kresbou
+= the file of the screenshot
+: soubor snímku obrazovky
+= Colour of the marker
+: Barva zvýrazňovače
+= default #FFF000
+: výchozí #FFF000
+= Say where it was filed
+: Oznámit, kam byl zařazen
+= a short flash after filing. Default off; a failure is always shown
+: krátké oznámení po zařazení. Výchozí: vypnuto; neúspěch se ukáže vždy
+= Asks the app in front which page, article or place in a book it shows, and for the words on the screen. Only apps with a door for it answer; which app is in front is known from the accessibility service. The answer stays in this app's cache for a day.
+: Zeptá se aplikace v popředí, jakou stránku, článek nebo místo v knize ukazuje, a na slova na obrazovce. Odpovídají jen aplikace, které to umožňují; která je v popředí, se zjišťuje ze služby usnadnění. Odpověď zůstává den v mezipaměti této aplikace.
+= Writes link and title into a screenshot, makes it smaller and files it; everything happens on the phone. Needs access to all files.
+: Zapíše do snímku obrazovky odkaz a název, zmenší ho a zařadí; vše probíhá v telefonu. Vyžaduje přístup ke všem souborům.
+= Opens a window over a screenshot in which text is marked and a pen draws, then files the picture. Everything happens on the phone, unless you hand the picture to the sending task.
+: Otevře nad snímkem obrazovky okno, ve kterém se zvýrazňuje text a kreslí perem, a potom obrázek zařadí. Vše probíhá v telefonu, pokud obrázek nepředáte úloze pro odeslání.
+= Reading the text… The pen can be used already.
+: Načítá se text… Pero už můžete používat.
+= Tap a sentence, or draw a finger over the exact words. Drag the ends of a highlight to change it, tap it to remove it.
+: Klepněte na větu, nebo přejeďte prstem přes přesná slova. Tažením za konce zvýraznění změníte, klepnutím je zrušíte.
+= No text was found in this picture. You can still draw on it with the pen.
+: Na tomto obrázku se nenašel žádný text. Perem na něj ale můžete kreslit.
+= The picture cannot be read.
+: Obrázek nelze přečíst.
+= Filed: %s
+: Zařazeno: %s
+= The screenshot was not filed: %s
+: Snímek obrazovky nebyl zařazen: %s
+= Top edge is the middle
+: Horní okraj znamená střed
+= the height given as Top edge is where the card's middle goes
+: výška zadaná jako horní okraj je místo, kam přijde střed karty
+= Colour of the pen
+: Barva pera
+= default #FFFF00
+: výchozí #FFFF00
+= Thickness of the pen
+: Tloušťka pera
+= in dp, 1–40. Default 4
+: v dp, 1–40. Výchozí 4
+= Task that sends it to the PC
+: Úloha, která obrázek pošle do PC
+= the task's name; it gets the picture's path as %shot_path. Empty: the window has no “To PC”
+: název úlohy; cestu k obrázku dostane jako %shot_path. Prázdné: okno tlačítko „Do PC“ nenabízí
+= Draw with one finger. Two fingers zoom and move the picture.
+: Kreslete jedním prstem. Dvěma prsty obrázek zvětšíte a posunete.
+= Pen
+: Pero
+= To PC
+: Do PC
+= The screenshot was not sent: %s
+: Snímek obrazovky se nepodařilo odeslat: %s
+= Buttons beside the screenshot
+: Tlačítka vedle snímku obrazovky
+= App that shows the thumbnail
+: Aplikace, která zobrazuje miniaturu
+= its package name, e.g. com.huawei.HwMultiScreenShot
+: název jejího balíčku, např. com.huawei.HwMultiScreenShot
+= Task of “Highlight”
+: Úloha tlačítka „Zvýraznit“
+= Task of “To PC”
+: Úloha tlačítka „Do PC“
+= the task's name; it gets the picture's path as %shot_path. Empty: no such button
+: název úlohy; cestu k obrázku dostane v %shot_path. Prázdné: tlačítko se nezobrazí
+= Apps with “Highlight”
+: Aplikace s tlačítkem „Zvýraznit“
+= package names separated by spaces, * for any characters. Default *
+: názvy balíčků oddělené mezerami, * pro libovolné znaky. Výchozí *
+= Seconds they stay
+: Kolik sekund zůstanou
+= default 5. A touch beside them removes them earlier
+: výchozí 5. Dotyk vedle nich je odstraní dříve
+= Distance from the thumbnail (px)
+: Vzdálenost od miniatury (px)
+= default 24
+: výchozí 24
+= Shift down (px)
+: Posun dolů (px)
+= negative moves them up. Default 0: level with the middle of the thumbnail
+: záporné číslo je posune nahoru. Výchozí 0: ve výšce středu miniatury
+= Colour of “Highlight”
+: Barva tlačítka „Zvýraznit“
+= Colour of “To PC”
+: Barva tlačítka „Do PC“
+= default #0050FF
+: výchozí #0050FF
+= Word under the thumbnail
+: Slovo pod miniaturou
+= alternatives separated by commas. Default Scrollshot,スクロールショット
+: varianty oddělené čárkami. Výchozí Scrollshot,スクロールショット
+= Word at its lower end
+: Slovo u jejího dolního okraje
+= alternatives separated by commas. Default Share,共有
+: varianty oddělené čárkami. Výchozí Share,共有
+= default pills → %pills_shown, %pills_ms, %pills_why
+: výchozí pills → %pills_shown, %pills_ms, %pills_why
+= Highlight
+: Zvýraznit
+= Screenshot buttons
+: Tlačítka snímku
+= Panel · handle
+: Panel · úchyt
+= The line under the hint and round the panel at the bottom
+: Čára pod nápovědou a kolem panelu dole
+= The short bar at the top of the panel, and the line between its rows
+: Krátký proužek nahoře na panelu a čára mezi jeho řadami
+= What the hint and the buttons stand on
+: Podklad nápovědy a tlačítek
+= Hint
+: Nápověda
+= The words above the picture
+: Text nad obrázkem
+= Icon · text
+: Ikona · text
+= The tool that marks text
+: Nástroj, který zvýrazňuje text
+= Icon · pen
+: Ikona · pero
+= The tool that draws
+: Nástroj, který kreslí
+= Icon · cancel
+: Ikona · zrušit
+= Leaves the window without a drawing
+: Zavře okno bez kresby
+= Icon · undo
+: Ikona · zpět
+= Takes the last highlight or line back
+: Vezme zpět poslední zvýraznění nebo čáru
+= Icon · to PC
+: Ikona · do PC
+= Sends the picture to the PC
+: Pošle obrázek do PC
+= Icon · save
+: Ikona · uložit
+= Files the picture as drawn
+: Zařadí obrázek i s kresbou
+= Shows buttons beside the system's screenshot thumbnail. Where that is, and when it goes, is known from the accessibility service.
+: Zobrazí tlačítka vedle systémového náhledu snímku obrazovky. Kde náhled je a kdy zmizí, se zjišťuje ze služby usnadnění.
+= Show “Highlight” and “To PC”, and in a browser “Whole page”, to the right of the system's screenshot thumbnail as soon as it is in sight. They never come without it, and go when a scrollshot starts
+: Vpravo vedle systémového náhledu snímku obrazovky zobrazí „Zvýraznit“ a „Do PC“, v prohlížeči i „Celá stránka“, jakmile je náhled vidět. Bez náhledu se neukážou a při zahájení rolovacího snímku zmizí
+= Whole page
+: Celá stránka
+= Task of “Whole page”
+: Úloha tlačítka „Celá stránka“
+= Apps with “Whole page”
+: Aplikace s tlačítkem „Celá stránka“
+= package names separated by spaces. Only 白い熊 火狐 can draw a whole page: shiroikuma.kako. Empty: nowhere
+: názvy balíčků oddělené mezerami. Celou stránku umí vykreslit jen 白い熊 火狐: shiroikuma.kako. Prázdné: nikde
+= Colour of “Whole page”
+: Barva tlačítka „Celá stránka“
+= its frame and word. Default #FFFF00
+: barva rámečku a nápisu. Výchozí #FFFF00
+= Whole page of a screenshot
+: Celá stránka ze snímku obrazovky
+= Has the browser in the screenshot draw its whole page, and files that picture in place of the screenshot. Only 白い熊 火狐 can do it. It loads the page's remaining images, and otherwise everything happens on the phone. Needs access to all files.
+: Prohlížeč ze snímku obrazovky vykreslí celou stránku a tento obrázek se zařadí místo snímku. Umí to jen 白い熊 火狐. Načtou se zbývající obrázky stránky, jinak vše probíhá v telefonu. Vyžaduje přístup ke všem souborům.
+= Saving the whole page…
+: Ukládá se celá stránka…
+= it is a private tab
+: je to anonymní panel
+= The page is very long: only its first %s parts were filed, from %s
+: Stránka je velmi dlouhá: zařadilo se jen prvních %s částí, od %s
+= Filed in %s parts, from %s
+: Zařazeno po částech (%s), od %s
+= The whole page could not be saved: %s
+: Celou stránku se nepodařilo uložit: %s
+= Have the browser in a screenshot draw its whole page, and file that picture in place of the screenshot. A button “Highlight” then offers to mark something in it. If it cannot be done, the screenshot itself is filed
+: Prohlížeč ze snímku obrazovky vykreslí celou stránku a tento obrázek se zařadí místo snímku. Tlačítko „Zvýraznit“ pak nabídne v něm něco označit. Když to nejde, zařadí se samotný snímek
+= Seconds “Highlight” is offered
+: Jak dlouho se nabízí „Zvýraznit“ (s)
+= after the page is drawn. Default 5, 0 = never
+: po vykreslení stránky. Výchozí 5, 0 = nikdy
+= The highlights could not be saved: %s
+: Zvýraznění se nepodařilo uložit: %s
+= Move the page
+: Posunout stránku

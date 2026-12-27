@@ -332,6 +332,12 @@ object AutomationSensitivityRegistry {
         "ui.click",
         "ui.find",
         "ui.type",
+        // Reads the address, title and words another app shows; files and rewrites pictures.
+        "screen.context",
+        "image.enrich",
+        "shot.pills",
+        "shot.highlight",
+        "shot.page",
         "huawei.workouts",
         // Drops a bond and a credential — device control in its most consequential form here.
         "huawei.unpair",

@@ -6,7 +6,7 @@
     bridge.py info   <target>             what the phone's bridge says about itself
     bridge.py offer  <target>             offer the public key; 白い熊 approves it on the phone
     bridge.py send   <target> <ACTION> [--path P] [--local FILE] [--task T] [--project P]
-                                          [--extra NAME VALUE]...
+                                          [--fetch FILE] [--extra NAME VALUE]...
 
 <target>  an adb serial (RFCX61K7H3X, skhw:15555, 192.168.1.65:5555) or ssh:<host> (ssh:skhw).
 <ACTION>  the last word of the action: IMPORT_BUNDLE, RUN_TASK, EXPORT_WORKSPACE, EXPORT_DATA,
@@ -14,7 +14,9 @@
 --path    the file ON THE PHONE (a bare name means /sdcard/tmp/<name>).
 --local   the same file on the PC. Its SHA-256 goes into the signed part, so the phone refuses a
           file that was swapped after the push. Compulsory for a command that reads a file once
-          the phone asks for signatures. This script does not push the file.
+          the phone asks for signatures. This script does not push the file, but it removes it from
+          /sdcard/tmp once the phone has read it.
+--fetch   for an export: where to put it on the PC. It is then removed from the phone.
 --extra   any other extra, by the last word of its name (GENERATE, START_TASKS, BOOT_START …).
 
 What is signed (must match BridgeAuth.canonical in the app): one line each — "jsb-bridge-1", the
@@ -86,6 +88,28 @@ def broadcast(target, action, extras, int_extras=("PROTOCOL",)):
     return run_on(target, " ".join(shlex.quote(w) for w in words))
 
 
+def in_tmp(path):
+    """The full path of a file directly in the phone's /sdcard/tmp, or None. An APK is never ours to remove."""
+    name = path.rsplit("/", 1)[-1]
+    if not name or name in (".", "..") or name.endswith((".apk", ".xpi")):
+        return None
+    at = path[: -len(name)].rstrip("/")
+    return f"/sdcard/tmp/{name}" if at in ("", "/sdcard/tmp", "/storage/emulated/0/tmp") else None
+
+
+def remove(target, path):
+    full = in_tmp(path)
+    if full is None:
+        print(f"left on the phone: {path}")
+        return
+    print(run_on(target, "rm " + shlex.quote(full)) or f"removed from the phone: {full}")
+
+
+def pull(target, path, to):
+    argv = ["scp", "-q", f"{target[4:]}:{shlex.quote(path)}", to] if target.startswith("ssh:") else ["adb", "-s", target, "pull", path, to]
+    return subprocess.run(argv, capture_output=True, text=True).returncode == 0
+
+
 def info(target):
     out = broadcast(target, ACTION + "BRIDGE_INFO", {EXTRA + "PROTOCOL": "1"})
     m = re.search(r'data="([^"]*)"', out)
@@ -141,7 +165,7 @@ def main():
         die("which action?")
     action = ACTION + args.pop(0)
     extras = {EXTRA + "PROTOCOL": "1"}
-    local = None
+    local = fetch = None
     while args:
         flag = args.pop(0)
         try:
@@ -153,6 +177,8 @@ def main():
                 extras[EXTRA + "PROJECT"] = args.pop(0)
             elif flag == "--local":
                 local = args.pop(0)
+            elif flag == "--fetch":
+                fetch = args.pop(0)
             elif flag == "--extra":
                 name = args.pop(0)
                 extras[EXTRA + name] = args.pop(0)
@@ -175,7 +201,18 @@ def main():
         die(f"this phone wants signed commands and there is no key at {KEY}")
     out = broadcast(target, action, extras)
     print(out)
-    return 0 if "result=-1" in out else 1
+    done = "result=-1" in out
+    # /sdcard/tmp is 白い熊's, not ours: what this PC pushed there goes as soon as it has been read,
+    # and an export goes as soon as it has been fetched.
+    if local is not None and EXTRA + "PATH" in extras:
+        remove(target, extras[EXTRA + "PATH"])
+    if fetch is not None and done:
+        made = re.search(r'data="([^"|]+)', out)
+        if not made or not pull(target, made.group(1), fetch):
+            die("the export could not be fetched; it is still on the phone")
+        remove(target, made.group(1))
+        print(f"fetched to {fetch}")
+    return 0 if done else 1
 
 
 sys.exit(main())

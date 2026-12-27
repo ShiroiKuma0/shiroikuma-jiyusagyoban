@@ -239,7 +239,11 @@ object SceneOverlayManager {
             // so the launcher below received nothing at all. A TYPE_ACCESSIBILITY_OVERLAY is a TRUSTED
             // overlay and is exempt from that check entirely, so the frame keeps full opacity AND lets
             // taps through. Without the service we fall back to capping the alpha (see [PASS_THROUGH_ALPHA]).
-            val a11y = if (widthFraction > 0f || passThrough) ShiroiKumaAccessibilityService.service else null
+            //
+            // The side strips, the pills beside a thumbnail and the edge panels go that way for a THIRD
+            // reason: an app in front may hide every plain overlay. See [TrustedOverlay].
+            val trusted = TrustedOverlay.wanted(modal, passThrough, widthFraction, heightFraction, absolute, dismissOnOutside)
+            val a11y = if (trusted) ShiroiKumaAccessibilityService.service else null
             val wm = (a11y ?: app).getSystemService(Context.WINDOW_SERVICE) as WindowManager
             val owner = OverlayLifecycleOwner().apply { onCreate() }
             val composeView = ComposeView(a11y ?: app).apply {
@@ -456,9 +460,9 @@ object SceneOverlayManager {
                 @Suppress("DEPRECATION")
                 params.flags = params.flags or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
             }
-            // Only an a11y-hosted window needs one: the app context outlives every overlay it owns,
-            // so an APPLICATION_OVERLAY is never taken away behind our back.
-            val respawn: (() -> Unit)? = if (a11y == null) null else {
+            // Only a window that belongs on the service needs one: the app context outlives every overlay
+            // it owns, so an APPLICATION_OVERLAY is never taken away behind our back.
+            val respawn: (() -> Unit)? = if (!trusted) null else {
                 {
                     show(
                         context = app, scene = scene, position = position, modal = modal, timeoutMs = timeoutMs,
@@ -474,8 +478,11 @@ object SceneOverlayManager {
                     owner.onResume()
                     val overlay = Overlay(composeView, owner, params, wm, fullscreen, heightFraction, widthFraction, timeoutMs, stretchMarginPx = stretchMarginPx,
                         stretchHeightPx = (scene.heightDp.coerceAtLeast(1) * app.resources.displayMetrics.density).toInt(),
-                        respawn = respawn)
+                        respawn = respawn.takeIf { a11y != null })
                     active[scene.id] = overlay
+                    // Shown before the service was up (a start, an update): a plain window for now, and
+                    // the trusted one takes its place as soon as the service connects.
+                    if (a11y == null && respawn != null) pendingA11yRespawn[scene.id] = respawn
                     shownNames[scene.id] = scene.name
                     if (suspended) composeView.visibility = android.view.View.GONE
                     if (fullscreen || heightFraction > 0f || widthFraction > 0f || stretchMarginPx > 0) ensureDisplayListener(app)
@@ -552,8 +559,8 @@ object SceneOverlayManager {
      * The accessibility service is going away — take its overlays off the books.
      *
      * A window added through the service dies with it, and only those windows do: the bottom edge bars
-     * (`widthFraction`) and the trusted pass-through frames are hosted there, everything else by the
-     * application context. Nothing used to notice, so [active] kept the dead ids forever and [show]'s
+     * (`widthFraction`), the side strips and the other scenes of [TrustedOverlay] are hosted there,
+     * everything else by the application context. Nothing used to notice, so [active] kept the dead ids forever and [show]'s
      * "already showing" guard turned every later 辺表示 into a no-op for exactly those scenes — the
      * bottom toolbar was gone until the next reboot and re-running 起動 could not bring it back.
      * The framework rebuilds its accessibility registry on any package install, so this fired often

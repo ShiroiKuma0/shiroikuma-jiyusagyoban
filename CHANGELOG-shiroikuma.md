@@ -5,6 +5,160 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.7.5+000 — 2026-12-28
+
+### 白い熊 自由作業盤
+
+- **A whole page can be highlighted.** Once it is drawn, a button “Highlight” is offered for a few seconds; the window
+  opens at the place where one was reading. The picture is filed at once, whether the button is tapped or not, and
+  the marks go into the filed picture on Save. The words come from 火狐 itself; nothing is read out of the picture.
+- The highlight window shows long pictures: it cuts them into pieces as they come into view, and has a bar at the
+  right edge for moving them. It needs far less memory for ordinary screenshots too.
+- A whole page is no longer searched for QR codes.
+
+## 1.7.4+000 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **“Whole page” beside the screenshot thumbnail, in 白い熊 火狐**: the browser draws the page from its top to its
+  end by itself, with the images further down, without scrolling and without joining frames. The picture is filed
+  with link and title in place of the screenshot; a very long page comes in parts, five at most. If it cannot be
+  done, the screenshot itself is filed and a flash says why. Needs 火狐 162.0.2+007.
+- New action `Whole page of a screenshot` (`shot.page`); `Buttons beside the screenshot` has `page_task`,
+  `page_apps` and `page_colour`.
+
+## 1.7.3+000 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **A filed screenshot no longer carries the whole text of its screen**, and nothing is read out of the picture for
+  it: the link leads to the text. Kept are link, app, title, author, the place in the book or on the map, and the
+  highlights. Pictures filed before keep their text.
+- **Each highlight brings the paragraph it stands in** (`sk:highlightParagraphs`).
+- **Text is read out of a picture only for the highlight window**, where the app gives no words. The later reading
+  of long scrollshots on the charger (1.7.2+003) is gone again.
+- A ring drawn with the pen takes its words from the window, also those moved onto the print of a scanned book.
+- `File screenshots` has lost its field “Read the text where no app gives it”.
+
+## 1.7.2+003 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **“Highlight” and “To PC” no longer wait for the thumbnail to land.** They come as soon as it is in sight, at the
+  place where it came to rest the last time, and move only if it lands elsewhere. The first screenshot in each
+  shape of the screen still waits, because the place is not known yet.
+- **The text of a very long scrollshot is read later**, while the phone is charging and locked or its screen is off,
+  and not while it is warm. The picture itself is filed at once with its link and title. Reading one of 30000
+  pixels kept four cores busy for three and a half minutes.
+
+## 1.7.2+002 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **“Highlight” and “To PC” no longer give up while the thumbnail is still settling.** Its words vanish for a
+  moment when it lands, and that was taken for its end.
+- **A very long scrollshot is filed.** It was loaded as a whole and did not fit into the app’s memory
+  (2048 × 30106 pixels = 235 MB); now it is read piece by piece and steps aside for the next screenshot. It
+  stays a JPEG of its full size, because WebP ends at 16383 pixels. Codes are not looked for in it.
+- **A picture that cannot be filed is reported once** and left alone for six hours. Before, every further
+  screenshot tried it again. One that is still being read is no longer started a second time.
+- The message “not filed” waits until a running scrollshot is over, instead of lying over its next frame.
+
+## 1.7.2+001 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **“Highlight” and “To PC” come as soon as the thumbnail lies still**, in 地図 and 音楽 too. They were
+  drawn by the same thread as everything else and waited for it, up to many seconds. They now have a thread
+  of their own, never come once the thumbnail has gone, and leave when a scrollshot starts.
+- **Reading the text of a screenshot gives its memory back** and stays behind whatever is being drawn.
+  Before, it kept more with every picture, until the whole app stood still for seconds at a time.
+- **An app that is busy no longer holds up everything of ours** while it is asked whether it is in front.
+- **The highlight window has a new look**: a line under the hint, a pull-up panel with round corners at
+  the bottom, and coloured icons on every button. The colours are in the section “Screenshots” of the UI
+  page. The viewer of 書類管理 has the same panel.
+- The colours of the two pills are settings: `%Kaimei_MarkPill` and `%Kaimei_SendPill`.
+- New action “Buttons beside the screenshot” (`shot.pills`). `%Kaimei_LastPills` records when they came, or
+  why not.
+- The record “Main thread stalls” says of every pause of 1.5 seconds or more whether the app worked, waited
+  for a processor core or slept, how fast and how warm the processor was, and which scenes were laid out.
+
+## 1.7.2+000 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **“Highlight” and “To PC” are bigger, further apart and filled**: “Highlight” yellow, “To PC” blue. A
+  touch between them does nothing; before, it closed both.
+- **A screenshot remembers what was playing**: title, artist and position of the video or music, from any
+  player that tells the system. The app on the picture comes before one playing behind it. Not in private
+  tabs and not in the apps of `%Kaimei_RefSkip`.
+- **A screenshot of a map can carry a link to its spot**, once 白い熊 地図 answers for it.
+- **A line sets the picture apart from the buttons** in the highlight window.
+- Scenes: a built-in picture takes a colour (`tint`), and a rectangle can swallow touches (`holdTaps`).
+
+## 1.7.1+001 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **The highlight window starts with “Text” in every app.** Only a picture in which no text is found
+  starts with the pen. While the text is still being read, the pen can be chosen already.
+
+## 1.7.1+000 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **A pen in the highlight window.** Besides marking text one can draw freely, a ring round something
+  for instance. “Text” and “Pen” change the tool, “Undo” takes the last line or highlight back. The pen
+  is yellow with a thin black edge; colour and thickness are the settings `%Kaimei_PenColour` and
+  `%Kaimei_PenWidth`.
+- **“Highlight” is offered in every app.** Outside 火狐, 記事 and 書籍閲覧 the window starts with the pen
+  and is ready at once, while the words are still being read out of the picture.
+- **What stands inside a ring is saved as highlighted text**, and a page's link leads to it when the
+  ring holds at least three words in a row.
+- **“To PC” in the window** sends the screenshot as drawn, as an ordinary `000_…` JPEG.
+
+## 1.7.0+001 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **A highlight is not lost any more when you take your time.** The automatic filing took the picture
+  away under the open window, because the two knew it by different names of the same directory.
+- **Part of a sentence can be marked.** The highlight touched last has a round end on each side to
+  drag, and a finger drawn inside a highlight keeps only the words drawn over.
+- **The side strips work in 考直 too.** That app hides other apps' overlays while it is in front, and
+  the strips on the left and right edge went with them: no screenshot swipe, no Back, no volume and
+  brightness panel. They, both panels and the pills beside the thumbnail are now shown through the
+  accessibility service, as the bottom strips were already.
+- **The originals of filed screenshots are deleted** once the new file has been read back and checked;
+  the setting `%Kaimei_RefOriginals` is `delete`.
+- `scripts/bridge.py` removes what it sent to `/sdcard/tmp` as soon as it has been read, and
+  `EXPORT_WORKSPACE --fetch` fetches an export and removes it from the phone.
+
+## 1.7.0+000 — 2026-12-27
+
+### 白い熊 自由作業盤
+
+- **A screenshot knows where it came from.** The swipe at the bottom right asks 火狐, 記事 or 書籍閲覧
+  which page, article or place in a book is on the screen. Link, title and the text are written into
+  the picture itself (XMP), so they survive copying and moving. 書類管理 shows them and opens the link.
+- **Two pills beside the thumbnail, “Highlight” and “To PC”,** in place of the round send button.
+- **Highlight a sentence with a yellow marker.** A tap marks the sentence, a finger drawn over the
+  text exactly those words, a tap on a highlight takes it away, two fingers zoom. The highlighted text
+  is saved in the picture too, and the link leads to that sentence.
+- **Screenshots that are not sent to the PC file themselves** as small WebP files, named by date and
+  site, book or app, in one directory per category: 本, 網, 地図, 会話, 符号, 他. Directory, categories,
+  quality and the apps without link and text are lines of the settings task.
+- **The original is never lost by accident.** It is moved to its own directory; it is deleted only
+  where the setting says `delete`, and only after the new file has been read back and compared.
+- **Text is read out of the picture where no app gives it**: other apps, scrollshots, pictures taken
+  with the keys. QR codes and barcodes are read too.
+- **「端末へ送る」 names screenshots `000_<date>…`** also when they are sent from the screenshot editor
+  or shared from 書類管理.
+- New actions “Remember what is on screen”, “File screenshots” and “Highlight in a screenshot”;
+  “Show scene” can place a scene by its middle; scene pictures can be the two built-in ones.
+- All of it in English, Japanese and Czech; the guides of 自動改名, 画面操作 and 隧道 in English and
+  Japanese. How it is built: `docs/enriched-screenshots.md`.
+
 ## 1.6.1+001 — 2026-12-26
 
 ### 白い熊 自由作業盤

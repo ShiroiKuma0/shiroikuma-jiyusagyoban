@@ -38,6 +38,7 @@ enum class RoleSection(val title: String) {
     CHARTS("Health screens"),
     ISLANDS("Language islands"),
     FILTERS("Filters"),
+    SHOTS("Screenshots"),
     SCREENS("Shared screens"),
 }
 
@@ -210,6 +211,18 @@ enum class UiRole(
     STATE_HELD("state_held", RoleSection.FILTERS, "Run state · held", "Its segment of the Run Log's share bar, its chip and its icon", { ThemePrefs.LIGHT_BLUE }),
     STATE_CANCELLED("state_cancelled", RoleSection.FILTERS, "Run state · cancelled", "Its segment of the Run Log's share bar, its chip and its icon", { ThemePrefs.HEAVY_BLUE }),
     STATE_INTERRUPTED("state_interrupted", RoleSection.FILTERS, "Run state · interrupted", "Its segment of the Run Log's share bar, its chip and its icon", { ThemePrefs.ROSE }),
+
+    // ---- the highlight window over a screenshot (its marker and pen are settings of 自動改名)
+    SHOT_FRAME("shot_frame", RoleSection.SHOTS, "Panel · frame", "The line under the hint and round the panel at the bottom", { accent }),
+    SHOT_HANDLE("shot_handle", RoleSection.SHOTS, "Panel · handle", "The short bar at the top of the panel, and the line between its rows", { mix(background, accent, 0.7f) }),
+    SHOT_GROUND("shot_ground", RoleSection.SHOTS, "Panel · ground", "What the hint and the buttons stand on", { background }),
+    SHOT_HINT("shot_hint", RoleSection.SHOTS, "Hint", "The words above the picture", { text }),
+    SHOT_TEXT("shot_text", RoleSection.SHOTS, "Icon · text", "The tool that marks text", { ThemePrefs.LIGHT_BLUE }),
+    SHOT_PEN("shot_pen", RoleSection.SHOTS, "Icon · pen", "The tool that draws", { ThemePrefs.HEAVY_BLUE }),
+    SHOT_CANCEL("shot_cancel", RoleSection.SHOTS, "Icon · cancel", "Leaves the window without a drawing", { ThemePrefs.ROSE }),
+    SHOT_UNDO("shot_undo", RoleSection.SHOTS, "Icon · undo", "Takes the last highlight or line back", { ThemePrefs.HEAVY_GREEN }),
+    SHOT_SEND("shot_send", RoleSection.SHOTS, "Icon · to PC", "Sends the picture to the PC", { ThemePrefs.HEAVY_BLUE }),
+    SHOT_SAVE("shot_save", RoleSection.SHOTS, "Icon · save", "Files the picture as drawn", { accent }),
 
     // ---- screens: the Material scheme entries that upstream's screens name (the mixed way)
     SCHEME_PRIMARY("scheme_primary", RoleSection.SCREENS, "Primary", "Accent of upstream's screens: icons, marks, highlighted text", { accent }),

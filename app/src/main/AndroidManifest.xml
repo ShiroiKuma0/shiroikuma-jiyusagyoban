@@ -556,6 +556,16 @@
 
         <!-- 文字認識: the OCR review window. Opened by the share tile below, never exported — the only
              way in is a screenshot we have already copied into our own cache. -->
+        <!-- 「印す」: sentences are marked in the screenshot just taken; it files the picture on closing. -->
+        <activity
+            android:name="com.sysadmindoc.ruledeck.ui.shot.ShotHighlightActivity"
+            android:exported="false"
+            android:taskAffinity=".shot"
+            android:excludeFromRecents="true"
+            android:label="印す"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
+            android:theme="@style/Theme.RuleDeck" />
+
         <activity
             android:name="com.opentasker.ui.ocr.OcrReviewActivity"
             android:exported="false"

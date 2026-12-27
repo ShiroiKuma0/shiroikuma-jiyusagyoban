@@ -150,6 +150,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Screenshot
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Storage
@@ -1854,6 +1855,7 @@ private fun roleSection(group: RoleSection): PageSection {
         RoleSection.CHARTS -> Triple("Health screens", Icons.Filled.BarChart, UiRole.SECTION_BASE)
         RoleSection.ISLANDS -> Triple("Language islands", Icons.Filled.Translate, UiRole.SECTION_WORDS)
         RoleSection.FILTERS -> Triple("Filters", Icons.Filled.FilterList, UiRole.SECTION_CONTROLS)
+        RoleSection.SHOTS -> Triple("Screenshots", Icons.Filled.Screenshot, UiRole.SECTION_REACH)
         RoleSection.SCREENS -> Triple("Shared screens", Icons.Filled.Smartphone, UiRole.SECTION_BASE)
     }
     return PageSection("role_" + group.name.lowercase(), group.title, chip, icon, color, group)
@@ -1888,6 +1890,7 @@ internal val PAGE_SECTIONS: List<PageSection> = listOf(
     roleSection(RoleSection.CHARTS),
     roleSection(RoleSection.ISLANDS),
     roleSection(RoleSection.FILTERS),
+    roleSection(RoleSection.SHOTS),
     roleSection(RoleSection.SCREENS),
     PageSection("typography", "App font", "App font", Icons.Filled.TextFields, UiRole.SECTION_WORDS),
     PageSection("flash", "Flash / toast", "Flash / toast", Icons.Filled.Notifications, UiRole.SECTION_FLASH),

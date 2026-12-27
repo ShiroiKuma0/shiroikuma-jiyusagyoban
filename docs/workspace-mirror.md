@@ -46,6 +46,10 @@ python3 scripts/bridge.py offer <target>                   # new phone: 白い�
 ```
 
 `<target>` is an adb serial (`RFCX61K7H3X`, `192.168.1.87:5555`, `skhw:15555`) or `ssh:skhw`.
+**Nothing of ours stays in `/sdcard/tmp`** (白い熊, 2026-11-01, again 2026-12-27): with `--local` the script
+removes the pushed file as soon as the phone has read it, and `EXPORT_WORKSPACE --fetch <file on the PC>`
+fetches an export and removes it there. Only APKs stay.
+
 `--local` is compulsory for a command that reads a file once the phone wants signatures: the file's
 SHA-256 is signed, so push the very file you name. The switch “Allow control over adb” (same settings
 section, on by default) closes the bridge entirely — the answer is then `ERROR:control over adb is
