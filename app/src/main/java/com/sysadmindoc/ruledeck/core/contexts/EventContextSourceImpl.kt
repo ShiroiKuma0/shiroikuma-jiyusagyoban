@@ -70,7 +70,7 @@ class EventContextSourceImpl : EventDemandContextSource {
         NotificationContextEvents.events,
         NfcContextEvents.events,
         BootContextEvents.events,
-        CalendarSunContextEvents.events(app),
+        CalendarSunContextEvents.events(app, requestedEvent),
         LocalePluginRequestQueryEvents.events(app),
         QuickSettingsTileContextEvents.events,
         PushContextEvents.events,

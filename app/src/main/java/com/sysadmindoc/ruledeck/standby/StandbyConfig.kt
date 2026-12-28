@@ -19,7 +19,7 @@ data class StandbyConfig(
     /** [MODE_BLINK], and [MODE_DARK] while a notification is unread: seconds dark, seconds lit. */
     val darkSec: Int = 5,
     val litSec: Int = 5,
-    /** How long the panel stays lit after a movement, a knock or a double tap. */
+    /** How long the panel stays lit after a movement or a double tap. */
     val moveLitSec: Int = 30,
     /** How long a new notification keeps the panel lit before dark and lit take turns. */
     val notifLitSec: Int = 60,

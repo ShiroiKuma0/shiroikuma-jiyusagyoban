@@ -18,7 +18,15 @@ import java.time.Instant
 import java.time.ZoneId
 
 object CalendarSunContextEvents {
-    fun events(app: Context): Flow<ContextEvent> = callbackFlow {
+    /**
+     * [requestedEvent] is the event one profile condition waits for. The tick of every second goes
+     * only to a condition that can fire on it: one that names `sec_tick`, or one that names no
+     * event and takes them all. Until 1.7.5+002 it went to every event condition there is — sixty
+     * of them on 白い熊's phone, one of which wanted it — and each of them carried it to the main
+     * thread to drop it there: a third of that thread's time with the phone lying still.
+     */
+    fun events(app: Context, requestedEvent: String? = null): Flow<ContextEvent> = callbackFlow {
+        val seconds = wantsSeconds(requestedEvent)
         // Seed with the CURRENT minute so a fresh subscription does NOT emit a sun_tick immediately — the
         // engine re-subscribes on every reloadProfiles (each bundle import, every profile.toggle, every Doze
         // wake / resurrect), and an immediate tick re-fired every minute-pulse profile for the current minute.
@@ -34,7 +42,7 @@ object CalendarSunContextEvents {
             trySend(buildSunTick(startMs, refresh = true))
             while (isActive) {
                 val now = System.currentTimeMillis()
-                trySend(buildSecTick(now)) // per-second tick for sub-minute `interval` event profiles
+                if (seconds) trySend(buildSecTick(now)) // per-second tick for sub-minute `interval` event profiles
                 val minute = now / MILLIS_PER_MINUTE
                 if (minute != lastMinute) {
                     lastMinute = minute
@@ -48,6 +56,10 @@ object CalendarSunContextEvents {
 
         awaitClose { tickJob.cancel() }
     }
+
+    /** Whether a condition waiting for [requestedEvent] can fire on the tick of every second. */
+    internal fun wantsSeconds(requestedEvent: String?): Boolean =
+        requestedEvent.isNullOrBlank() || requestedEvent.trim().equals("sec_tick", ignoreCase = true)
 
     internal fun buildCalendarEvent(app: Context, nowMs: Long): List<ContextEvent> {
         if (!hasCalendarPermission(app)) {

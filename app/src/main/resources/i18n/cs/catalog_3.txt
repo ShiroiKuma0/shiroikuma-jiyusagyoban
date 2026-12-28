@@ -1360,8 +1360,8 @@
 : Zapnuto
 = 1 = the clock comes up at every screen-off, 0 = never. Empty = unchanged
 : 1 = hodiny se zobrazí při každém zhasnutí displeje, 0 = nikdy. Prázdné = beze změny
-= always = always lit; blink = dark and lit in turns; dark = lit only by a notification, a movement or a knock
-: always = stále svítí; blink = střídavě zhasnuto a rozsvíceno; dark = rozsvítí se jen při oznámení, pohybu nebo zaklepání
+= always = always lit; blink = dark and lit in turns; dark = lit only by a notification or a movement
+: always = stále svítí; blink = střídavě zhasnuto a rozsvíceno; dark = rozsvítí se jen při oznámení nebo pohybu
 = Seconds dark
 : Sekundy zhasnutí
 = blink mode, and dark mode while a notification is unread
@@ -1370,16 +1370,16 @@
 : Sekundy svícení
 = Lit after a movement (s)
 : Svítit po pohybu (s)
-= how long a movement, a knock or a double tap keeps the clock lit
-: jak dlouho pohyb, zaklepání nebo dvojité klepnutí udrží hodiny rozsvícené
+= how long a movement or a double tap keeps the clock lit
+: jak dlouho pohyb nebo dvojité klepnutí udrží hodiny rozsvícené
 = Lit after a notification (s)
 : Svítit po oznámení (s)
 = how long a new notification keeps the clock lit before dark and lit take turns
 : jak dlouho nové oznámení udrží hodiny rozsvícené, než se začne střídat zhasnutí a svícení
 = Movement threshold (m/s²)
 : Práh pohybu (m/s²)
-= how strong a movement or a knock must be; 0.5 answers to a light tap
-: jak silný musí být pohyb nebo zaklepání; 0,5 reaguje na lehké ťuknutí
+= how strong a movement must be; 0.5 answers to the phone being picked up gently
+: jak silný musí být pohyb; 0,5 reaguje na šetrné zvednutí telefonu
 = Follow the rotation
 : Otáčet s telefonem
 = 1 = the clock turns with the phone, 0 = always upright
@@ -1462,8 +1462,8 @@
 : Režim v noci
 = Fingerprint reader
 : Čtečka otisků
-= armed = off while the phone lies still, switched on for a while by a movement, a knock or a touch; on = always listening
-: armed = vypnutá, dokud telefon leží v klidu, na chvíli ji zapne pohyb, zaklepání nebo dotyk; on = naslouchá stále
+= armed = off while the phone lies still, switched on for a while by a movement or a touch; on = always listening
+: armed = vypnutá, dokud telefon leží v klidu, na chvíli ji zapne pohyb nebo dotyk; on = naslouchá stále
 = Reader stays armed (s)
 : Čtečka zůstane zapnutá (s)
 = Wear record

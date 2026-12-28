@@ -11,12 +11,12 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.BatteryManager
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
 import com.sysadmindoc.ruledeck.core.engine.variables.expandAgainstGlobals
 import java.time.LocalDateTime
 import java.util.concurrent.Executors
-import kotlin.math.sqrt
 
 /**
  * One showing of 常時表示, from the window coming up to its leaving: everything that changes the
@@ -24,13 +24,14 @@ import kotlin.math.sqrt
  *
  *  - the minute: new texts, a new place, a row in the wear record;
  *  - the light sensor: one of five brightness steps, for the window's backlight and the yellow;
- *  - the accelerometer: movement and knocks (lights a dark panel, arms the fingerprint reader) and
- *    lying face down; the proximity sensor: a pocket;
+ *  - the accelerometer: movement (lights a dark panel, arms the fingerprint reader) and lying
+ *    face down; the proximity sensor: a pocket;
  *  - the unread notifications of 通知明滅 (`%Tsuchi_Lit`), read every few seconds;
  *  - [StandbyModeController], which makes "lit or dark, reader armed or not" out of all of it.
  *
- * Runs on the main thread. The phone is awake the whole time (the window's wakelock), so a plain
- * Handler keeps time.
+ * Runs on the main thread, except for the accelerometer: its readings are judged on a thread of
+ * their own ([StandbyMotion]) and only a movement or a turn is handed over. The phone is awake the
+ * whole time (the window's wakelock), so a plain Handler keeps time.
  */
 class StandbySession(
     private val activity: StandbyActivity,
@@ -94,31 +95,30 @@ class StandbySession(
 
     // ---- the sensors -------------------------------------------------------------------------------
 
-    private var mean: FloatArray? = null
-    private var lastMoveCheck = 0L
-    private var gravityZ = 0f
+    private val motion = StandbyMotion()
+    private var motionThread: HandlerThread? = null
+
+    /** Read on the accelerometer's thread. */
+    @Volatile private var threshold = config.knock
 
     private val accelerometer = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
             val values = event.values
-            val slow = mean ?: values.clone().also { mean = it; gravityZ = values[2] }
-            val dx = values[0] - slow[0]
-            val dy = values[1] - slow[1]
-            val dz = values[2] - slow[2]
-            for (i in 0..2) slow[i] += 0.05f * (values[i] - slow[i])
-            gravityZ += 0.02f * (values[2] - gravityZ)
-            val now = SystemClock.elapsedRealtime()
             // The first moments belong to the hand that has just locked the phone and put it down.
-            if (now - startedAt < SETTLE_MS) return
-            if (sqrt(dx * dx + dy * dy + dz * dz) >= config.knock && now - lastMoveCheck >= MOVE_REPEAT_MS) {
-                lastMoveCheck = now
-                lastMoveMs = System.currentTimeMillis()
-                evaluate("move")
-            }
-            val down = gravityZ < FACE_DOWN_Z
-            if (down != faceDown) {
-                faceDown = down
-                evaluate(if (down) "face down" else "face up")
+            val settled = SystemClock.elapsedRealtime() - startedAt >= SETTLE_MS
+            val what = motion.feed(event.timestamp, values[0], values[1], values[2], threshold, settled)
+            if (what == 0) return
+            val down = motion.faceDown
+            handler.post {
+                if (!running) return@post
+                if (what and StandbyMotion.MOVED != 0) {
+                    lastMoveMs = System.currentTimeMillis()
+                    evaluate("move")
+                }
+                if (what and StandbyMotion.TURNED != 0 && down != faceDown) {
+                    faceDown = down
+                    evaluate(if (down) "face down" else "face up")
+                }
             }
         }
 
@@ -192,9 +192,9 @@ class StandbySession(
         readBattery(context.registerReceiver(power, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
         running = true
         sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
-            // 200 Hz, as the knock was measured; handed over in batches so the processor is not
-            // woken for every sample.
-            sensors.registerListener(accelerometer, it, 5_000, 100_000, handler)
+            val thread = HandlerThread("standby-motion").apply { start() }
+            motionThread = thread
+            sensors.registerListener(accelerometer, it, StandbyMotion.PERIOD_US, Handler(thread.looper))
         }
         sensors.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let {
             sensors.registerListener(proximity, it, SensorManager.SENSOR_DELAY_NORMAL, handler)
@@ -242,6 +242,8 @@ class StandbySession(
         running = false
         handler.removeCallbacksAndMessages(null)
         sensors.unregisterListener(accelerometer)
+        motionThread?.quitSafely()
+        motionThread = null
         sensors.unregisterListener(proximity)
         sensors.unregisterListener(light)
         runCatching { context.unregisterReceiver(power) }
@@ -292,6 +294,7 @@ class StandbySession(
         // under the new one nothing would touch it any more.
         if (next.reader != StandbyConfig.READER_ARMED) setReader(true, "settings")
         config = next
+        threshold = next.knock
         controller = StandbyModeController(next)
         brightness = StandbyBrightness(next.lux)
         if (!lux.isNaN()) step = brightness.step(lux)
@@ -590,8 +593,6 @@ class StandbySession(
     private companion object {
         const val SETTLE_MS = 1_500L
         const val FIRST_DECISION_MS = 1_200L
-        const val MOVE_REPEAT_MS = 500L
-        const val FACE_DOWN_Z = -7.5f
         const val POLL_MS = 3_000L
         const val LOCK_WATCH_FAST_MS = 250L
         private const val MAP_BACKLIGHT = 40f

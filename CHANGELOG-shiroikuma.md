@@ -5,6 +5,62 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.7.5+006 — 2026-12-28
+
+### 画面操作
+
+- **The edge strips no longer make the graphics processor redraw the screen** — a trial. A window is a layer for the
+  compositor even when nothing is drawn in it, and past eight layers the display hardware of the phone stops composing
+  by itself: the nine strips took the home screen from five layers to fourteen, about 14 % of a processor core while
+  anything on screen moved (measured 2026-12-28; found by the 白い熊 Matrix chat). A strip that paints nothing now has
+  a window of opacity 0, which is no layer. The swipes are unchanged; 「辺デバッグ表示」 gives the strips their colour
+  and their layers back while it is on. (1.7.5+005 did this for the four strips without a gesture only: it took
+  the gestures bound to the other five for something painted.)
+
+### 常時表示
+
+- The setting `hz` of 1.7.5+004 is gone again: the panel takes the request and stays at 60 or 90 Hz (measured
+  2026-12-28 — in fourteen days it never ran at 30).
+
+## 1.7.5+004 — 2026-12-28
+
+### 常時表示
+
+- **The clock can ask the screen for a slower refresh rate** — a trial. New setting `hz` of `standby.config`: 30, 60
+  or 90, or 0 for the system's own choice (60 under the clock). The lit panel is the largest part of what the clock
+  costs (about 71 of 121 mA, measured 2026-12-28), and what is drawn on it makes no measurable difference; the
+  refresh rate is the one thing left to try. Off by default — nothing changes until it is set.
+
+## 1.7.5+003 — 2026-12-28
+
+### 白い熊 自由作業盤
+
+- **The tick of every second goes only to the profile that waits for it.** It went to every event condition of
+  every profile — sixty on 白い熊's phone, one of which uses it — and each carried it to the main thread to drop it
+  there: about a third of that thread's time with the phone lying still. What fires, and when, is unchanged.
+- **The orientation listener reads the sensor on a thread of its own.** Android gives every listener the readings
+  at the fastest rate any app asks for, so a game in front that reads the accelerometer fast sent its whole stream
+  through this app's main thread. The directions reported are the same.
+
+## 1.7.5+002 — 2026-12-28
+
+### 白い熊 自由作業盤
+
+- **A written variable no longer makes every scene copy all variables.** Each text of each element on screen took
+  its own copy of the whole table at every write; now one table is built per change and shared. Nothing looks
+  different — it only costs less, most of all while a task sets many variables.
+- The app's list of variables is read again only while the app is on the screen.
+- The orientation listener asks the display which way it is built once a second, not at every reading.
+
+## 1.7.5+001 — 2026-12-28
+
+### 白い熊 自由作業盤
+
+- **常時表示 no longer costs a quarter of a core.** The clock read the accelerometer 200 times a second, to feel
+  a knock, and each reading is expensive on EMUI. It now reads it five times a second, off the main thread.
+  A knock no longer lights the clock or switches the fingerprint reader on: a touch or picking the phone up does.
+- Whole page: words that 火狐 reports as unreadable are ignored, and the reading place is written to the trace.
+
 ## 1.7.5+000 — 2026-12-28
 
 ### 白い熊 自由作業盤

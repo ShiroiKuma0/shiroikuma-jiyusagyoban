@@ -31,13 +31,17 @@ import com.opentasker.core.accessibility.ShiroiKumaAccessibilityService
 import com.sysadmindoc.ruledeck.core.engine.executeAndLogTask
 import com.sysadmindoc.ruledeck.core.engine.resolveTaskByName
 import com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope
+import com.sysadmindoc.ruledeck.core.engine.variables.expandAgainstGlobals
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
 import com.sysadmindoc.ruledeck.core.model.Scene
 import com.sysadmindoc.ruledeck.ui.theme.RuleDeckTheme
 import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -101,7 +105,42 @@ object SceneOverlayManager {
          */
         val respawn: (() -> Unit)? = null,
         var dismissRunnable: Runnable? = null,
+        /** The scene of an edge strip, kept to ask again whether it paints anything. See [UnseenStrip]. */
+        val strip: Scene? = null,
     )
+
+    /**
+     * Follows the variables for the edge strips: a strip that paints nothing has a window of
+     * opacity 0, and gets its opacity back when a variable gives it a colour (the debug colour).
+     */
+    private var unseenWatch: Job? = null
+
+    private fun ensureUnseenWatch() {
+        if (unseenWatch != null) return
+        unseenWatch = io.launch {
+            PersistentGlobalScope.revision.collectLatest {
+                delay(UNSEEN_SETTLE_MS)
+                main.post { refreshUnseen() }
+            }
+        }
+    }
+
+    private fun refreshUnseen() {
+        active.values.forEach { ov ->
+            val scene = ov.strip ?: return@forEach
+            val alpha = stripAlpha(scene)
+            if (ov.params.alpha != alpha) {
+                ov.params.alpha = alpha
+                runCatching { ov.wm.updateViewLayout(ov.view, ov.params) }
+            }
+        }
+    }
+
+    private fun stripAlpha(scene: Scene): Float =
+        if (UnseenStrip.paintsNothing(scene, ::expandAgainstGlobals)) 0f else 1f
+
+    /** Variables change in bursts while a task runs; the strips are looked at once the burst is over. */
+    private const val UNSEEN_SETTLE_MS = 300L
 
     /** Restart the auto-dismiss countdown of every timed overlay (called when a panel is interacted with). */
     private fun resetTimeouts() {
@@ -394,6 +433,8 @@ object SceneOverlayManager {
                     // maximum obscuring opacity. Dims the overlay slightly; still far better than a screen
                     // that ignores every tap.
                     if (passThrough && a11y == null) alpha = PASS_THROUGH_ALPHA
+                    // An edge strip that paints nothing is no layer for the compositor. See [UnseenStrip].
+                    if (heightFraction > 0f || widthFraction > 0f) alpha = stripAlpha(scene)
                     gravity = if (fullscreen) Gravity.TOP or Gravity.START else sceneGravity(position)
                     val pos = position?.trim()?.lowercase()
                     when {
@@ -478,7 +519,9 @@ object SceneOverlayManager {
                     owner.onResume()
                     val overlay = Overlay(composeView, owner, params, wm, fullscreen, heightFraction, widthFraction, timeoutMs, stretchMarginPx = stretchMarginPx,
                         stretchHeightPx = (scene.heightDp.coerceAtLeast(1) * app.resources.displayMetrics.density).toInt(),
-                        respawn = respawn.takeIf { a11y != null })
+                        respawn = respawn.takeIf { a11y != null },
+                        strip = scene.takeIf { !modal && (heightFraction > 0f || widthFraction > 0f) })
+                    if (overlay.strip != null) ensureUnseenWatch()
                     active[scene.id] = overlay
                     // Shown before the service was up (a start, an update): a plain window for now, and
                     // the trusted one takes its place as soon as the service connects.

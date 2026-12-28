@@ -109,6 +109,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -439,7 +440,9 @@ fun ActiveAutomationUi(
         profiles.filter { it.id in brokenProfileIds }.map { it.projectId }.toSet()
     }
     val runLogs by viewModel.runLogs.collectAsState()
-    val globalVariables by viewModel.globalVariables.collectAsState()
+    // Only while the app is shown: every write of a variable reads all of them again for this list,
+    // and tasks write them all day behind a screen nobody is looking at.
+    val globalVariables by viewModel.globalVariables.collectAsStateWithLifecycle()
     // Vars tab is project-scoped like the others: super-globals (projectId 0) always show (they're visible
     // in every project); project-globals only for the selected project. "All" shows every scope.
     val visibleVariables = when (val f = projectFilter) {
@@ -1188,7 +1191,7 @@ fun ActiveAutomationUi(
         },
     ) { innerPadding ->
         // Read so the Projects screen looks again when a variable (an export recipe) appears or goes.
-        val variableRevision by com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope.revision.collectAsState()
+        val variableRevision by com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope.revision.collectAsStateWithLifecycle()
         androidx.compose.runtime.CompositionLocalProvider(
             LocalTabCollapse provides tabCollapse,
             LocalProjectTabHost provides projectTabHost,

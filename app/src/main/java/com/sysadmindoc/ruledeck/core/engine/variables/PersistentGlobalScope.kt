@@ -48,6 +48,8 @@ object PersistentGlobalScope : GlobalVariableScope {
                 bucket(e.projectId)[e.name] = e.value
             }
         }
+        // Whatever was read before the variables were there is read again.
+        _revision.update { it + 1 }
         // One serial writer drains the queue in order, so same-key writes converge correctly.
         io.launch { for (op in writeOps) runCatching { op() } }
     }

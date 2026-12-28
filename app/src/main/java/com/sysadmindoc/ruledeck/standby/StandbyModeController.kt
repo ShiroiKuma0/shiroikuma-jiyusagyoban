@@ -42,7 +42,7 @@ class StandbyModeController(private val config: StandbyConfig) {
         val nowMs: Long,
         /** The local time of day in minutes, 0–1439. */
         val minuteOfDay: Int,
-        /** When the phone last moved or was knocked, epoch milliseconds; 0 = never. */
+        /** When the phone last moved, epoch milliseconds; 0 = never. */
         val lastMoveMs: Long,
         /** When the panel was last touched, epoch milliseconds; 0 = never. */
         val lastTouchMs: Long,

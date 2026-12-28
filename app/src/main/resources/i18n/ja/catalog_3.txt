@@ -1360,8 +1360,8 @@
 : 有効
 = 1 = the clock comes up at every screen-off, 0 = never. Empty = unchanged
 : 1＝画面が消えるたびに時計を表示、0＝表示しない。空欄＝変更なし
-= always = always lit; blink = dark and lit in turns; dark = lit only by a notification, a movement or a knock
-: always＝常に点灯、blink＝消灯と点灯を繰り返す、dark＝通知・動き・ノックがあったときだけ点灯
+= always = always lit; blink = dark and lit in turns; dark = lit only by a notification or a movement
+: always＝常に点灯、blink＝消灯と点灯を繰り返す、dark＝通知・動きがあったときだけ点灯
 = Seconds dark
 : 消灯の秒数
 = blink mode, and dark mode while a notification is unread
@@ -1370,16 +1370,16 @@
 : 点灯の秒数
 = Lit after a movement (s)
 : 動きの後の点灯（秒）
-= how long a movement, a knock or a double tap keeps the clock lit
-: 動き・ノック・ダブルタップの後、時計を点灯しておく時間
+= how long a movement or a double tap keeps the clock lit
+: 動き・ダブルタップの後、時計を点灯しておく時間
 = Lit after a notification (s)
 : 通知の後の点灯（秒）
 = how long a new notification keeps the clock lit before dark and lit take turns
 : 新しい通知が届いてから、消灯と点灯の繰り返しに移るまで点灯しておく時間
 = Movement threshold (m/s²)
 : 動きのしきい値（m/s²）
-= how strong a movement or a knock must be; 0.5 answers to a light tap
-: 動きやノックをどのくらいの強さで検知するか。0.5 なら軽く叩くだけで反応します
+= how strong a movement must be; 0.5 answers to the phone being picked up gently
+: 動きをどのくらいの強さで検知するか。0.5 なら、そっと持ち上げるだけで反応します
 = Follow the rotation
 : 回転に合わせる
 = 1 = the clock turns with the phone, 0 = always upright
@@ -1462,8 +1462,8 @@
 : 夜間の方式
 = Fingerprint reader
 : 指紋センサー
-= armed = off while the phone lies still, switched on for a while by a movement, a knock or a touch; on = always listening
-: armed＝端末が静止している間は切り、動き・ノック・タッチがあるとしばらく入れる。on＝常に待ち受け
+= armed = off while the phone lies still, switched on for a while by a movement or a touch; on = always listening
+: armed＝端末が静止している間は切り、動き・タッチがあるとしばらく入れる。on＝常に待ち受け
 = Reader stays armed (s)
 : センサーを入れておく時間（秒）
 = Wear record

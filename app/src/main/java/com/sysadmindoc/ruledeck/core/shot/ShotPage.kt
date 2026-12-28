@@ -63,11 +63,14 @@ object ShotPage {
         val result = answer.getString("result").orEmpty()
         check(result == "OK") { result.removePrefix("ERROR:").ifEmpty { "$packageName cannot draw a whole page" } }
         check(!answer.getBoolean("private")) { tr("it is a private tab") }
+        // -1: the words could not be read, and what stands in their file is not to be believed.
+        val count = answer.getInt("words", -1)
+        if (count < 0) words?.writeText("")
         return Part(
             next = answer.getInt("next"), width = answer.getInt("width"), height = answer.getInt("height"),
             url = answer.getString("url").orEmpty(), title = answer.getString("title").orEmpty(),
             viewTop = answer.getString("view")?.split(',')?.getOrNull(1)?.trim()?.toFloatOrNull()?.toInt() ?: 0,
-            note = "words ${answer.getInt("words", -1)}, images missing ${answer.getInt("lazy_missing")}, changed ${answer.getBoolean("changed")}, ${answer.getString("debug").orEmpty()}",
+            note = "words $count, view ${answer.getString("view").orEmpty()}, images missing ${answer.getInt("lazy_missing")}, changed ${answer.getBoolean("changed")}, ${answer.getString("debug").orEmpty()}",
         )
     }
 }
