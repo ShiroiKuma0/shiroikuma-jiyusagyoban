@@ -5,6 +5,51 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.7.6+005 — 2026-12-28
+
+### The run trace
+
+- **The trace is open before the first change of app is reported.** The trace file was opened by the first task
+  run. A change of app reported before that, right after a start of the process, left no `front …` line (seen
+  2026-12-28, 18:28). Both readers of the app in front now open it themselves: the accessibility service when it
+  connects, and the usage reader when it starts.
+- **A reload says which profiles it built anew.** A line `reload: N kept, M rebuilt: 'name' (conditions)` is
+  written whenever a change of the profile table makes the engine rebuild a profile's matcher; a reload that keeps
+  everything writes nothing. On 2026-12-28 a condition added by an import was in the database and not in force,
+  and nothing said whether the reload had rebuilt that profile.
+
+### The engine
+
+- **The `text.*` steps keep their compiled patterns.** `text.match`, `text.replace` and `text.split` compiled their
+  pattern anew on every run, as `var.replace` and the `~R` conditions did until `1.7.6+000`. The newest 256 are
+  kept; a pattern that does not compile is remembered as such.
+
+## 1.7.6+004 — 2026-12-28
+
+### The app in front
+
+- **The screen of a shortcut tap is skipped by all three readers.** `1.7.6+003` taught one reader of the app in
+  front — the focused window — that the see-through screen behind a shortcut or widget tap is not this app coming
+  to the front. Two more read it: the system's usage record, which names the screen resumed last, and a window
+  event taken by its class name when no application window holds the focus. Both still reported the tap's screen
+  when the task behind it locks the phone: after each of three taps on such a shortcut, 0.4 s later (2026-12-28,
+  17:14). Both now know the screen by its name.
+- **The run trace names who reported an app in front.** Every reported change writes a line `front <package> by
+  windows` or `front <package> by usage <screen>`. Which of the readers had spoken could only be reasoned out
+  before. A package name and a class name of a screen; nothing of what the screen shows.
+
+## 1.7.6+003 — 2026-12-28
+
+### The app in front
+
+- **A tap on a shortcut or a widget is not “this app came to the front”.** The see-through screen behind such a tap
+  is a window of this app and holds the focus while the task runs, so the app in front changed twice with every
+  tap: to this app, and back to where the tap came from. Each change ran every task that follows the app in front,
+  and `%APP_PACKAGE` named this app to a task that asked where it was started. Seven of nine shortcut taps were
+  followed by such a change within half a second (2026-12-28) — among them the shortcut that locks the phone, whose
+  change arrived just before the always-on clock, so the profiles held back under the clock ran once more. While
+  such a screen is up, this app no longer passes for the app in front (`widget/TapScreens.kt`).
+
 ## 1.7.6+002 — 2026-12-28
 
 ### 常時表示 — under the clock

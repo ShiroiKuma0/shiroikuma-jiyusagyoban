@@ -27,6 +27,9 @@ import kotlinx.coroutines.delay
 class ShiroiKumaAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
+        // The trace is otherwise opened by the first task run; a change of app reported before that,
+        // right after a start of the process, left no line (seen 2026-12-28).
+        com.sysadmindoc.ruledeck.core.engine.RunTrace.attach(this)
         instance = this
         rebindGaveUpAt = 0L
         // Windows we host died with the previous binding — see [SceneOverlayManager.onAccessibilityServiceGone].
@@ -99,6 +102,8 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
         // app — the 相撲字時計 blacklist never matched raikidoban and the clock stayed up over it.
         // A real switch names an Activity of `pkg`; a widget or an overlay names a plain View class.
         if (!isActivityOf(pkg, className)) return
+        // The screen of a shortcut or widget tap, named by an event that is read after it has gone.
+        if (com.sysadmindoc.ruledeck.widget.TapScreens.isTapScreen(pkg, className, packageName)) return
         // Record only real APPLICATION windows — never the IME (keyboard), system tools (screenshot), or
         // overlays. Prefer the window type; if it can't be read, at least exclude IME packages.
         val type = runCatching { windows.firstOrNull { it.id == windowId }?.type }.getOrNull()
@@ -113,6 +118,9 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
     }.getOrNull()?.takeIf { it.isNotBlank() && !isIme(it) }
 
     private fun recordForeground(pkg: String) {
+        // The see-through screen of a shortcut or widget tap is ours and focused, but nobody opened this
+        // app: what is in front is still what the tap came from (TapScreens has the measurement).
+        if (!com.sysadmindoc.ruledeck.widget.TapScreens.passesForFront(pkg, packageName)) return
         val isApp = launchable.getOrPut(pkg) { packageManager.getLaunchIntentForPackage(pkg) != null }
         if (!isApp) return
         val changed: Boolean
@@ -124,7 +132,7 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
         }
         // Feed the app_foreground EVENT trigger (sets %APP_PACKAGE). Accessibility is reliable on EMUI
         // where UsageStats yields nothing; publish() dedups so the UsageStats poll can't double-fire.
-        if (changed) AppForegroundChangedContextEvents.publish(pkg)
+        if (changed) AppForegroundChangedContextEvents.publish(pkg, "windows")
     }
 
     /**

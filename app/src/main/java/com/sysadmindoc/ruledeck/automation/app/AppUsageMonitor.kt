@@ -30,6 +30,8 @@ class AppUsageMonitor(
 
     fun start(scope: CoroutineScope): Boolean {
         if (monitorJob?.isActive == true) return true
+        // Opened here too: this reader may report the app in front before any task has run.
+        com.sysadmindoc.ruledeck.core.engine.RunTrace.attach(appContext)
         monitorJob = scope.launch(Dispatchers.Default) {
             var followUp = false
             while (isActive) {
@@ -76,11 +78,14 @@ class AppUsageMonitor(
         val previous = lastForegroundIdentity
 
         if (identity == previous) return
+        // The see-through screen of a shortcut or widget tap is the screen resumed last, and stays so
+        // when the task behind it locks the phone — but it is not this app coming to the front.
+        if (com.sysadmindoc.ruledeck.widget.TapScreens.isTapScreen(currentPackage, currentComponent, appContext.packageName)) return
 
         ApplicationContextEvents.publishForeground(currentPackage, currentComponent)
         // Fork: the 回転 port's per-app rotation rules ride on app_foreground events, which are
         // package-level — upstream's component precision above does not replace them.
-        AppForegroundChangedContextEvents.publish(currentPackage)
+        AppForegroundChangedContextEvents.publish(currentPackage, "usage ${currentComponent.orEmpty()}")
         lastForegroundIdentity = identity
         AppLogger.debug(TAG, "Foreground app changed: ${previous?.packageName} -> $currentPackage/$currentComponent")
     }

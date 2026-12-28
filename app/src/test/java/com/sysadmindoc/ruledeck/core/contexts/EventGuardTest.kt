@@ -32,6 +32,28 @@ class EventGuardTest {
         scope.set(project, "Tsuchi_N", "0")
         assertFalse(EventGuard.holds("%Tsuchi_N > 0", project, scope))
     }
+
+    @Test fun `a guard on a word, as the bundles write it`() {
+        val scope = InMemoryGlobalScope()
+        // 「回転 向き」 listens to the phone's direction only while a mode follows it.
+        scope.set(project, "Kaiten_Watch", "0")
+        assertFalse(EventGuard.holds("%Kaiten_Watch != 0", project, scope))
+        scope.set(project, "Kaiten_Watch", "portrait")
+        assertTrue(EventGuard.holds("%Kaiten_Watch != 0", project, scope))
+        // 「通知履歴・常駐」 takes the ongoing notifications only while they are wanted.
+        scope.set(project, "Rireki_SkipPermanent", "on")
+        assertFalse(EventGuard.holds("%Rireki_SkipPermanent != on", project, scope))
+        scope.set(project, "Rireki_SkipPermanent", "off")
+        assertTrue(EventGuard.holds("%Rireki_SkipPermanent != on", project, scope))
+    }
+
+    @Test fun `a guard on “is not empty”, as 「店に滞在」 writes it`() {
+        val scope = InMemoryGlobalScope()
+        scope.set(project, "Emacs_ShopHere", "")
+        assertFalse(EventGuard.holds("x%Emacs_ShopHere != x", project, scope))
+        scope.set(project, "Emacs_ShopHere", "Lidl")
+        assertTrue(EventGuard.holds("x%Emacs_ShopHere != x", project, scope))
+    }
 }
 
 class NotificationFilterTest {

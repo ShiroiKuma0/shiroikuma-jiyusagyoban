@@ -46,4 +46,18 @@ class TextOpsTest {
         assertEquals("hello", TextOps.substring("hello", -5, 999)) // clamped
         assertEquals("", TextOps.substring("hello", 3, 1)) // end < start -> clamped empty
     }
+
+    @Test
+    fun aPatternIsCompiledOnceAndStillAnswersRight() {
+        val before = TextOps.keptPatterns()
+        repeat(3) {
+            assertEquals(listOf("b42", "42"), TextOps.match("a b42 c", "b(\\d+)(?:zq)?"))
+            assertEquals("a-b-c", TextOps.replaceAll("a b c", "\\s{1}", "-"))
+        }
+        assertEquals(before + 2, TextOps.keptPatterns())
+        // A pattern that does not compile is remembered as such, and answers null every time.
+        assertNull(TextOps.match("x", "(zq"))
+        assertNull(TextOps.match("x", "(zq"))
+        assertEquals(before + 3, TextOps.keptPatterns())
+    }
 }

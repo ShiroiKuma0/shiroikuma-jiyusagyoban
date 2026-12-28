@@ -490,6 +490,16 @@ class AutomationService : Service() {
             .toSet()
         FileContextEvents.setDirs(this, fileDirs)
         applyContextSourceGating(domains)
+        // Which profiles a reload built anew, for the run trace: on 2026-12-28 a condition added by an
+        // import was in the database and not in force, and nothing said whether the reload had
+        // rebuilt that profile's matcher. Names only; a reload that keeps everything writes nothing.
+        domains.filter { it.id !in kept }.takeIf { it.isNotEmpty() }?.let { rebuilt ->
+            com.sysadmindoc.ruledeck.core.engine.RunTrace.attach(this)
+            com.sysadmindoc.ruledeck.core.engine.RunTrace.line(
+                "reload: ${kept.size} kept, ${rebuilt.size} rebuilt" +
+                    if (rebuilt.size <= 6) rebuilt.joinToString(prefix = ": ") { "'${it.name}' (${it.contexts.size})" } else "",
+            )
+        }
         for (domain in domains) {
             if (domain.id in kept) continue
             // A later reload can keep this matcher for an edited profile, so the handlers read the

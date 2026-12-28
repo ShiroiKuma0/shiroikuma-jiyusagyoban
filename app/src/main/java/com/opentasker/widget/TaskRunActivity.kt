@@ -36,6 +36,8 @@ class TaskRunActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // This screen is not this app coming to the front: see TapScreens.
+        TapScreens.entered()
 
         // Built anew by the system, not opened by a tap — a task that switches the phone's language
         // used to make the system build this screen a second time while its own run was still going,
@@ -224,6 +226,11 @@ class TaskRunActivity : ComponentActivity() {
         fun finish(key: String) {
             running.remove(key)
         }
+    }
+
+    override fun onDestroy() {
+        TapScreens.left()
+        super.onDestroy()
     }
 
     companion object {

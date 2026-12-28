@@ -69,8 +69,20 @@ object TextOps {
         return source.substring(from, to)
     }
 
+    /**
+     * The compiled patterns of the `text.*` steps, kept: a task's patterns are the same few texts
+     * for as long as the task exists, and each was compiled anew on every run. A compiled RE2
+     * pattern holds no state of a match, so one may serve several runs at once.
+     */
+    private val patterns = com.sysadmindoc.ruledeck.core.engine.variables.PatternCache<String, Re2Pattern> { pattern ->
+        runCatching { Re2Pattern.compile(pattern) }.getOrNull()
+    }
+
+    /** How many compiled patterns are kept now — for the test. */
+    internal fun keptPatterns(): Int = patterns.size()
+
     private fun compile(pattern: String): Re2Pattern? {
         if (pattern.isEmpty() || pattern.length > MAX_PATTERN_CHARS) return null
-        return runCatching { Re2Pattern.compile(pattern) }.getOrNull()
+        return patterns.get(pattern)
     }
 }

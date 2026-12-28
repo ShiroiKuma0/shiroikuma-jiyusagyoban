@@ -18,12 +18,18 @@ object AppForegroundChangedContextEvents {
     @Volatile
     private var lastPublished: String? = null
 
-    fun publish(packageName: String) {
+    /**
+     * [by] says which reader reported it, for the run trace: without it the question “who said this
+     * app came to the front?” (2026-12-28) could only be answered by reasoning. A package name is no
+     * secret of anybody's; nothing else of the screen is written.
+     */
+    fun publish(packageName: String, by: String = "") {
         val pkg = packageName.trim()
         // Skip blanks and consecutive repeats — both the accessibility service and the UsageStats poll
         // feed this, so dedup here keeps a single switch from firing the trigger twice.
         if (pkg.isBlank() || pkg == lastPublished) return
         lastPublished = pkg
+        com.sysadmindoc.ruledeck.core.engine.RunTrace.line("front $pkg by ${by.ifBlank { "-" }}")
         PersistentGlobalScope.set(0L, "APP_PACKAGE", pkg)
         changes.tryEmit(
             ContextEvent(
