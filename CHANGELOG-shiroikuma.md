@@ -7,7 +7,17 @@ OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote
 
 ## 1.7.6+005 — 2026-12-28
 
-### The run trace
+### 白い熊 自由作業盤
+
+Builds `1.7.0+000` to `1.7.6+004` were not released; this section covers them all, build by build,
+newest first. In short: screenshots that know where they came from, with a highlight window and the
+whole page of 白い熊 火狐 (`1.7.0` – `1.7.5+000`), and an app that is light on the phone — one clock
+for the whole engine, events only where they are named, rest under the always-on clock, edge strips
+that are no compositor layers (`1.7.5+001` – `1.7.6+005`).
+
+#### 1.7.6+005 — 2026-12-28
+
+##### The run trace
 
 - **The trace is open before the first change of app is reported.** The trace file was opened by the first task
   run. A change of app reported before that, right after a start of the process, left no `front …` line (seen
@@ -18,15 +28,15 @@ OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote
   everything writes nothing. On 2026-12-28 a condition added by an import was in the database and not in force,
   and nothing said whether the reload had rebuilt that profile.
 
-### The engine
+##### The engine
 
 - **The `text.*` steps keep their compiled patterns.** `text.match`, `text.replace` and `text.split` compiled their
   pattern anew on every run, as `var.replace` and the `~R` conditions did until `1.7.6+000`. The newest 256 are
   kept; a pattern that does not compile is remembered as such.
 
-## 1.7.6+004 — 2026-12-28
+#### 1.7.6+004 — 2026-12-28
 
-### The app in front
+##### The app in front
 
 - **The screen of a shortcut tap is skipped by all three readers.** `1.7.6+003` taught one reader of the app in
   front — the focused window — that the see-through screen behind a shortcut or widget tap is not this app coming
@@ -38,9 +48,9 @@ OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote
   windows` or `front <package> by usage <screen>`. Which of the readers had spoken could only be reasoned out
   before. A package name and a class name of a screen; nothing of what the screen shows.
 
-## 1.7.6+003 — 2026-12-28
+#### 1.7.6+003 — 2026-12-28
 
-### The app in front
+##### The app in front
 
 - **A tap on a shortcut or a widget is not “this app came to the front”.** The see-through screen behind such a tap
   is a window of this app and holds the focus while the task runs, so the app in front changed twice with every
@@ -50,9 +60,9 @@ OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote
   change arrived just before the always-on clock, so the profiles held back under the clock ran once more. While
   such a screen is up, this app no longer passes for the app in front (`widget/TapScreens.kt`).
 
-## 1.7.6+002 — 2026-12-28
+#### 1.7.6+002 — 2026-12-28
 
-### 常時表示 — under the clock
+##### 常時表示 — under the clock
 
 - **The orientation listener rests under the clock.** With `1.7.6+001` more than half of what the app still took
   under the clock was sensor readings, and the engine's orientation listener (回転) took 0.5–0.7 % of a core for a
@@ -63,12 +73,12 @@ OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote
   14:11:26), and every pass darkened or lit the panel and blinked the fingerprint reader — eighteen blinks. A phone
   laid face down goes dark about a second later than before.
 
-## 1.7.6+001 — 2026-12-28
+#### 1.7.6+001 — 2026-12-28
 
 The second build of the plan “light on the system”: under the always-on clock the app rests as it does with the
 screen off. The screen counts as on there, so everything that draws for the home screen went on drawing behind it.
 
-### 常時表示 — under the clock
+##### 常時表示 — under the clock
 
 - **The overlays stand still.** The clock strip, the battery line and the edge strips were only made invisible while
   the clock stood: each hidden scene went on expanding its texts at every write of a variable and running its
@@ -86,17 +96,17 @@ screen off. The screen counts as on there, so everything that draws for the home
 - **The lock is asked every five seconds while the fingerprint reader is off** (it was every second); four times a
   second while the reader listens, as before.
 
-### ウィジェット
+##### ウィジェット
 
 - **A widget's text is expanded from the table of variables that the scenes share.** Each widget copied all of them
   — over a thousand — at each refresh.
 
-## 1.7.6+000 — 2026-12-28
+#### 1.7.6+000 — 2026-12-28
 
 The first build of the plan “light on the system”: the engine does its standing work once, and only where it is
 wanted. Nothing in the workspace changes with this build; the projects follow as bundles.
 
-### エンジン — load
+##### エンジン — load
 
 - **One clock for the whole engine.** Every event condition of every profile ran a loop of its own that woke once a
   second to see whether the minute had changed: sixty loops, for thirteen conditions that wait for a minute and one
@@ -123,7 +133,7 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
 - Smaller: the key listener reads its one switch without copying every variable; the Wi-Fi band keeper starts no
   shell while the screen is off and Wi-Fi is connected; the stall watch sleeps while it is switched off.
 
-### エンジン — faults
+##### エンジン — faults
 
 - **A busy moment no longer drops task runs.** Upstream's limit of 32 task starts in ten seconds, app-wide, is 200:
   on 2026-12-28 at 12:59:36 there were 41 (sixteen from one app re-posting its notification, four tasks for every
@@ -132,7 +142,7 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
 - **The watchdog no longer “recovers” a running engine.** The heartbeat it read was written by nothing, so every
   run of it replaced the minute alarm by a recovery alarm five seconds ahead.
 
-### New for tasks and profiles
+##### New for tasks and profiles
 
 - **State `standby`** — `true` while the always-on clock is up. The screen counts as on under the clock, so this is
   what tells “under the clock” from “in use”: a profile whose task only redraws something carries “not `standby`”.
@@ -143,9 +153,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
 - **Notification filters** `ongoing` and `summary` (each `true` or `false`) and `packageNot` (“Package blocklist”,
   for any event that names an app).
 
-## 1.7.5+006 — 2026-12-28
+#### 1.7.5+006 — 2026-12-28
 
-### 画面操作
+##### 画面操作
 
 - **The edge strips no longer make the graphics processor redraw the screen** — a trial. A window is a layer for the
   compositor even when nothing is drawn in it, and past eight layers the display hardware of the phone stops composing
@@ -155,23 +165,23 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
   and their layers back while it is on. (1.7.5+005 did this for the four strips without a gesture only: it took
   the gestures bound to the other five for something painted.)
 
-### 常時表示
+##### 常時表示
 
 - The setting `hz` of 1.7.5+004 is gone again: the panel takes the request and stays at 60 or 90 Hz (measured
   2026-12-28 — in fourteen days it never ran at 30).
 
-## 1.7.5+004 — 2026-12-28
+#### 1.7.5+004 — 2026-12-28
 
-### 常時表示
+##### 常時表示
 
 - **The clock can ask the screen for a slower refresh rate** — a trial. New setting `hz` of `standby.config`: 30, 60
   or 90, or 0 for the system's own choice (60 under the clock). The lit panel is the largest part of what the clock
   costs (about 71 of 121 mA, measured 2026-12-28), and what is drawn on it makes no measurable difference; the
   refresh rate is the one thing left to try. Off by default — nothing changes until it is set.
 
-## 1.7.5+003 — 2026-12-28
+#### 1.7.5+003 — 2026-12-28
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **The tick of every second goes only to the profile that waits for it.** It went to every event condition of
   every profile — sixty on 白い熊's phone, one of which uses it — and each carried it to the main thread to drop it
@@ -180,9 +190,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
   at the fastest rate any app asks for, so a game in front that reads the accelerometer fast sent its whole stream
   through this app's main thread. The directions reported are the same.
 
-## 1.7.5+002 — 2026-12-28
+#### 1.7.5+002 — 2026-12-28
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **A written variable no longer makes every scene copy all variables.** Each text of each element on screen took
   its own copy of the whole table at every write; now one table is built per change and shared. Nothing looks
@@ -190,18 +200,18 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
 - The app's list of variables is read again only while the app is on the screen.
 - The orientation listener asks the display which way it is built once a second, not at every reading.
 
-## 1.7.5+001 — 2026-12-28
+#### 1.7.5+001 — 2026-12-28
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **常時表示 no longer costs a quarter of a core.** The clock read the accelerometer 200 times a second, to feel
   a knock, and each reading is expensive on EMUI. It now reads it five times a second, off the main thread.
   A knock no longer lights the clock or switches the fingerprint reader on: a touch or picking the phone up does.
 - Whole page: words that 火狐 reports as unreadable are ignored, and the reading place is written to the trace.
 
-## 1.7.5+000 — 2026-12-28
+#### 1.7.5+000 — 2026-12-28
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **A whole page can be highlighted.** Once it is drawn, a button “Highlight” is offered for a few seconds; the window
   opens at the place where one was reading. The picture is filed at once, whether the button is tapped or not, and
@@ -210,9 +220,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
   right edge for moving them. It needs far less memory for ordinary screenshots too.
 - A whole page is no longer searched for QR codes.
 
-## 1.7.4+000 — 2026-12-27
+#### 1.7.4+000 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **“Whole page” beside the screenshot thumbnail, in 白い熊 火狐**: the browser draws the page from its top to its
   end by itself, with the images further down, without scrolling and without joining frames. The picture is filed
@@ -221,9 +231,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
 - New action `Whole page of a screenshot` (`shot.page`); `Buttons beside the screenshot` has `page_task`,
   `page_apps` and `page_colour`.
 
-## 1.7.3+000 — 2026-12-27
+#### 1.7.3+000 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **A filed screenshot no longer carries the whole text of its screen**, and nothing is read out of the picture for
   it: the link leads to the text. Kept are link, app, title, author, the place in the book or on the map, and the
@@ -234,9 +244,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
 - A ring drawn with the pen takes its words from the window, also those moved onto the print of a scanned book.
 - `File screenshots` has lost its field “Read the text where no app gives it”.
 
-## 1.7.2+003 — 2026-12-27
+#### 1.7.2+003 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **“Highlight” and “To PC” no longer wait for the thumbnail to land.** They come as soon as it is in sight, at the
   place where it came to rest the last time, and move only if it lands elsewhere. The first screenshot in each
@@ -245,9 +255,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
   and not while it is warm. The picture itself is filed at once with its link and title. Reading one of 30000
   pixels kept four cores busy for three and a half minutes.
 
-## 1.7.2+002 — 2026-12-27
+#### 1.7.2+002 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **“Highlight” and “To PC” no longer give up while the thumbnail is still settling.** Its words vanish for a
   moment when it lands, and that was taken for its end.
@@ -258,9 +268,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
   screenshot tried it again. One that is still being read is no longer started a second time.
 - The message “not filed” waits until a running scrollshot is over, instead of lying over its next frame.
 
-## 1.7.2+001 — 2026-12-27
+#### 1.7.2+001 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **“Highlight” and “To PC” come as soon as the thumbnail lies still**, in 地図 and 音楽 too. They were
   drawn by the same thread as everything else and waited for it, up to many seconds. They now have a thread
@@ -277,9 +287,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
 - The record “Main thread stalls” says of every pause of 1.5 seconds or more whether the app worked, waited
   for a processor core or slept, how fast and how warm the processor was, and which scenes were laid out.
 
-## 1.7.2+000 — 2026-12-27
+#### 1.7.2+000 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **“Highlight” and “To PC” are bigger, further apart and filled**: “Highlight” yellow, “To PC” blue. A
   touch between them does nothing; before, it closed both.
@@ -290,16 +300,16 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
 - **A line sets the picture apart from the buttons** in the highlight window.
 - Scenes: a built-in picture takes a colour (`tint`), and a rectangle can swallow touches (`holdTaps`).
 
-## 1.7.1+001 — 2026-12-27
+#### 1.7.1+001 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **The highlight window starts with “Text” in every app.** Only a picture in which no text is found
   starts with the pen. While the text is still being read, the pen can be chosen already.
 
-## 1.7.1+000 — 2026-12-27
+#### 1.7.1+000 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **A pen in the highlight window.** Besides marking text one can draw freely, a ring round something
   for instance. “Text” and “Pen” change the tool, “Undo” takes the last line or highlight back. The pen
@@ -311,9 +321,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
   ring holds at least three words in a row.
 - **“To PC” in the window** sends the screenshot as drawn, as an ordinary `000_…` JPEG.
 
-## 1.7.0+001 — 2026-12-27
+#### 1.7.0+001 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **A highlight is not lost any more when you take your time.** The automatic filing took the picture
   away under the open window, because the two knew it by different names of the same directory.
@@ -328,9 +338,9 @@ wanted. Nothing in the workspace changes with this build; the projects follow as
 - `scripts/bridge.py` removes what it sent to `/sdcard/tmp` as soon as it has been read, and
   `EXPORT_WORKSPACE --fetch` fetches an export and removes it from the phone.
 
-## 1.7.0+000 — 2026-12-27
+#### 1.7.0+000 — 2026-12-27
 
-### 白い熊 自由作業盤
+##### 白い熊 自由作業盤
 
 - **A screenshot knows where it came from.** The swipe at the bottom right asks 火狐, 記事 or 書籍閲覧
   which page, article or place in a book is on the screen. Link, title and the text are written into
