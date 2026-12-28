@@ -34,7 +34,6 @@ object StallWatch {
     private const val TICK_MS = 1_000L
     private const val STALL_MS = 4_000L
     private const val REPEAT_MS = 10_000L
-    private const val OFF_SLEEP_MS = 5_000L
 
     /** From here on a pause is written down, with what was seen during it. */
     private const val SHORT_MS = 1_500L
@@ -43,6 +42,12 @@ object StallWatch {
     @Volatile private var started = false
     @Volatile private var lastTick = SystemClock.uptimeMillis()
     @Volatile private var front: String = "none"
+
+    private val gate = Object()
+    private const val OFF_WAIT_MS = 600_000L
+
+    /** The switch was turned on: start watching now. */
+    fun wake() = synchronized(gate) { gate.notifyAll() }
 
     /** Called once from the main process's start. */
     fun start(context: Context) {
@@ -65,7 +70,10 @@ object StallWatch {
         Thread {
             while (true) {
                 if (!Diag.isOn(app, Diag.Kind.STALLS)) {
-                    runCatching { Thread.sleep(OFF_SLEEP_MS) }
+                    // Switched off, the thread waits to be told ([wake]) instead of waking up to
+                    // look at the switch; the long wait is only a safeguard for a switch set by
+                    // something other than the Diagnostics page, such as an import.
+                    runCatching { synchronized(gate) { gate.wait(OFF_WAIT_MS) } }
                     lastTick = SystemClock.uptimeMillis()
                     continue
                 }

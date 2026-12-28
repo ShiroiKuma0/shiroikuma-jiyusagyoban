@@ -52,7 +52,7 @@ class SceneOverlayA11yRehostTest {
         val recorded = ProductionSources.block(
             manager,
             start = "val respawn: (() -> Unit)? =",
-            end = "if (suspended) composeView.visibility",
+            end = "if (suspended) {",
         )
         assertTrue(
             "An app-context overlay is never taken away behind our back, so none is recorded with it",
@@ -70,7 +70,7 @@ class SceneOverlayA11yRehostTest {
         val shown = ProductionSources.block(
             manager,
             start = "active[scene.id] = overlay",
-            end = "if (suspended) composeView.visibility",
+            end = "if (suspended) {",
         )
         assertTrue(
             "A plain fallback stays plain for good, and an app that hides overlays hides it",

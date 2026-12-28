@@ -29,7 +29,13 @@ object PersistentGlobalScope : GlobalVariableScope {
 
     @Volatile private var dao: VariableDao? = null
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val writeOps = Channel<suspend () -> Unit>(Channel.UNLIMITED)
+    /**
+     * What still has to reach the database: the newest value of each variable written since the
+     * writer last looked (null = deleted). A task that sets one variable ten times in a burst
+     * stores it once.
+     */
+    private val pendingWrites = LinkedHashMap<Pair<Long, String>, String?>()
+    private val writerWake = Channel<Unit>(Channel.CONFLATED)
 
     // Bumped on every change so reactive readers (live scene overlays) re-expand their %vars.
     private val _revision = MutableStateFlow(0)
@@ -51,7 +57,22 @@ object PersistentGlobalScope : GlobalVariableScope {
         // Whatever was read before the variables were there is read again.
         _revision.update { it + 1 }
         // One serial writer drains the queue in order, so same-key writes converge correctly.
-        io.launch { for (op in writeOps) runCatching { op() } }
+        io.launch {
+            for (wake in writerWake) {
+                while (true) {
+                    val batch = synchronized(pendingWrites) {
+                        pendingWrites.entries.map { it.key to it.value }.also { pendingWrites.clear() }
+                    }
+                    if (batch.isEmpty()) break
+                    batch.forEach { (key, value) ->
+                        runCatching {
+                            if (value == null) dao.delete(key.first, key.second)
+                            else dao.insert(VariableEntity(key.first, key.second, value))
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun bucket(projectId: Long) = buckets.getOrPut(projectId) { ConcurrentHashMap() }
@@ -70,10 +91,22 @@ object PersistentGlobalScope : GlobalVariableScope {
 
     /** A write made in the Variables tab — the one hand a locked variable still obeys. */
     fun setByHand(projectId: Long, name: String, value: String) {
-        bucket(projectId)[name] = value
+        // A value written again as it stands changes nothing: no scene has anything to redraw and
+        // the database already holds it. `dt.tick` alone wrote 38 variables a minute of which three
+        // had changed, and each write made every scene element on screen expand its texts again.
+        if (bucket(projectId).put(name, value) == value) return
         _revision.update { it + 1 }
-        val d = dao ?: return
-        writeOps.trySend { d.insert(VariableEntity(projectId, name, value)) }
+        store(projectId, name, value)
+    }
+
+    private fun store(projectId: Long, name: String, value: String?) {
+        if (dao == null) return
+        synchronized(pendingWrites) {
+            val key = projectId to name
+            pendingWrites.remove(key)
+            pendingWrites[key] = value
+        }
+        writerWake.trySend(Unit)
     }
 
     override fun unset(projectId: Long, name: String) {
@@ -83,10 +116,9 @@ object PersistentGlobalScope : GlobalVariableScope {
 
     /** As [setByHand], for a delete made in the Variables tab. */
     fun unsetByHand(projectId: Long, name: String) {
-        buckets[projectId]?.remove(name)
+        if (buckets[projectId]?.remove(name) == null) return
         _revision.update { it + 1 }
-        val d = dao ?: return
-        writeOps.trySend { d.delete(projectId, name) }
+        store(projectId, name, null)
     }
 
     /**
@@ -112,6 +144,16 @@ object PersistentGlobalScope : GlobalVariableScope {
 
     /** Each project's persisted globals, copied: project id → name → value. */
     fun bucketsSnapshot(): Map<Long, Map<String, String>> = buckets.mapValues { (_, m) -> HashMap(m) }
+
+    /**
+     * One variable by its name, whichever project holds it — what `snapshotAll()[name]` answers,
+     * without copying every variable of every project to read one of them.
+     */
+    fun anyByName(name: String): String? {
+        var found: String? = null
+        buckets.forEach { (pid, m) -> if (pid != SUPER_GLOBAL_PROJECT_ID) m[name]?.let { found = it } }
+        return found ?: buckets[SUPER_GLOBAL_PROJECT_ID]?.get(name)
+    }
 
     /** Every persisted global merged (super-globals first, then each project) — for rendering a widget
      *  outside any task run, where the owning project isn't known. */

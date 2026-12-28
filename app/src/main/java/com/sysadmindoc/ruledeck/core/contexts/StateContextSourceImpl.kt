@@ -112,18 +112,15 @@ class StateContextSourceImpl : StateDemandContextSource {
             }
         }
 
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_BATTERY_CHANGED)
-            addAction(Intent.ACTION_HEADSET_PLUG)
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_USER_PRESENT)
-            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
-            addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
-            WorkProfileState.ACTIONS.forEach(::addAction)
+        // Only the broadcasts this condition's own key can come from. Every state condition used
+        // to hear all of them: thirteen conditions woke on each change of the battery's reading,
+        // of which two test the battery.
+        val actions = stateBroadcastActions(requestedStateKey)
+        val registered = actions.isNotEmpty()
+        if (registered) {
+            val filter = IntentFilter().apply { actions.forEach(::addAction) }
+            ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         }
-
-        ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         val deviceStateJob = launch {
             DeviceStateEvents.events.collect(::publishPatch)
         }
@@ -150,9 +147,34 @@ class StateContextSourceImpl : StateDemandContextSource {
             mediaPlaybackJob?.cancel()
             healthJob?.cancel()
             sensorJob.cancel()
-            runCatching { app.unregisterReceiver(receiver) }
+            if (registered) runCatching { app.unregisterReceiver(receiver) }
         }
     }
+}
+
+/**
+ * The system broadcasts from which the value of state key [requestedStateKey] can change. A key
+ * that none of them carries (Wi-Fi, a sensor, a state the app publishes itself) needs none; no key
+ * at all, or one that could not be resolved, gets every broadcast, as before.
+ */
+internal fun stateBroadcastActions(requestedStateKey: String?): Set<String> = when (requestedStateKey) {
+    null, UNRESOLVED_STATE_KEY -> buildSet {
+        add(Intent.ACTION_BATTERY_CHANGED)
+        add(Intent.ACTION_HEADSET_PLUG)
+        add(Intent.ACTION_SCREEN_ON)
+        add(Intent.ACTION_SCREEN_OFF)
+        add(Intent.ACTION_USER_PRESENT)
+        add(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+        add(Intent.ACTION_AIRPLANE_MODE_CHANGED)
+        addAll(WorkProfileState.ACTIONS)
+    }
+    "battery_level", "charging" -> setOf(Intent.ACTION_BATTERY_CHANGED)
+    "headphones" -> setOf(Intent.ACTION_HEADSET_PLUG)
+    "screen", "unlocked" -> setOf(Intent.ACTION_SCREEN_ON, Intent.ACTION_SCREEN_OFF, Intent.ACTION_USER_PRESENT)
+    "power_save" -> setOf(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+    "airplane" -> setOf(Intent.ACTION_AIRPLANE_MODE_CHANGED)
+    WorkProfileState.KEY -> WorkProfileState.ACTIONS.toSet()
+    else -> emptySet()
 }
 
 /**

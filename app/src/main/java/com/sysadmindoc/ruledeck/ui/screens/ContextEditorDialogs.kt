@@ -371,7 +371,7 @@ private fun contextFields(type: ContextType): List<ActionField> = when (type) {
         ActionField("outside", tr("Match when outside"), FieldType.CHECKBOX, hint = tr("Fire when away from this place instead of at it (with dwell)")),
     )
     ContextType.STATE -> listOf(
-        ActionField("key", tr("State key"), required = true, hint = "battery_level, charging, headphones, screen"),
+        ActionField("key", tr("State key"), required = true, hint = "battery_level, charging, headphones, screen, standby"),
         ActionField("operator", tr("Operator"), hint = "=, >=, <=, >, <"),
         ActionField("value", tr("Expected value"), required = true, hint = "true/false, connected/disconnected, on/off, 80"),
     )
@@ -384,6 +384,10 @@ private fun contextFields(type: ContextType): List<ActionField> = when (type) {
         ActionField("calendar", tr("Calendar name"), hint = "Work"),
         ActionField("beforeMinutes", tr("Before minutes"), FieldType.NUMBER, hint = "15"),
         ActionField("package", tr("Package allowlist"), hint = "com.example.app, com.chat.app"),
+        ActionField("packageNot", tr("Package blocklist"), hint = tr("apps whose events are never taken: com.example.app, com.chat.app")),
+        ActionField("ongoing", tr("Ongoing notification"), hint = tr("for event=notification: true = only ongoing ones, false = never ongoing ones")),
+        ActionField("summary", tr("Group summary"), hint = tr("for event=notification: true = only the summary of a group, false = never a summary")),
+        ActionField("when", tr("Only when"), hint = tr("a comparison of stored variables, e.g. %Count > 0 — while it is false the event is not listened for")),
         // The broadcast trigger has always read config["action"] in AutomationService; upstream added
         // the editor field for it in 0.2.93. Sender and extra filters stay out — this fork's
         // BroadcastContextEvents does not match on them.

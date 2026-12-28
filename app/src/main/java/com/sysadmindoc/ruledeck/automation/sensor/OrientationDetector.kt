@@ -13,6 +13,7 @@ import android.view.Surface
 import android.view.WindowManager
 import com.sysadmindoc.ruledeck.core.contexts.OrientationContextEvents
 import com.sysadmindoc.ruledeck.core.logging.AppLogger
+import com.sysadmindoc.ruledeck.standby.StandbyHold
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 
@@ -33,6 +34,11 @@ import kotlin.math.roundToInt
  * accelerometer fifty times a second, this listener — which asks for five — got all fifty, and on
  * this phone each costs about 0.6 ms (measured 2026-12-28: a quarter of the main thread's time).
  * The angle is computed exactly as the platform's listener does, see [degreesOf].
+ *
+ * Under the always-on clock nothing turns with the phone, and the sensor is not listened to
+ * ([StandbyHold]): its readings took half a percent of a core for a covered screen (measured
+ * 2026-12-28). When the clock leaves the listening starts again, and a phone that was turned
+ * meanwhile reports its new direction with the first reading.
  */
 class OrientationDetector(context: Context) {
 
@@ -40,6 +46,7 @@ class OrientationDetector(context: Context) {
     private val sensors = appContext.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
     private val accelerometer = sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
     private var thread: HandlerThread? = null
+    private var standby: AutoCloseable? = null
 
     // Everything below is touched on the sensor thread only.
     private var last: String? = null
@@ -100,18 +107,38 @@ class OrientationDetector(context: Context) {
         }
         if (thread != null) return
         val own = HandlerThread("orientation").apply { start() }
-        // The rate the platform's listener asked for: five readings a second.
-        if (manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL, Handler(own.looper))) {
-            thread = own
+        thread = own
+        standby = StandbyHold.listen(::onStandby)
+        if (StandbyHold.up || listen(own)) {
             AppLogger.info(TAG, "Orientation detector started")
         } else {
+            standby?.close()
+            standby = null
+            thread = null
             own.quitSafely()
             AppLogger.warn(TAG, "Orientation cannot be detected on this device")
         }
     }
 
+    // The rate the platform's listener asked for: five readings a second.
+    private fun listen(own: HandlerThread): Boolean =
+        sensors?.registerListener(listener, accelerometer, SensorManager.SENSOR_DELAY_NORMAL, Handler(own.looper)) == true
+
+    /** The always-on clock has come ([up]) or left. */
+    @Synchronized
+    private fun onStandby(up: Boolean) {
+        val own = thread ?: return
+        sensors?.unregisterListener(listener)
+        if (up) return
+        // The first reading is judged anew: the direction may have changed under the clock.
+        Handler(own.looper).post { lastDegrees = UNKNOWN }
+        listen(own)
+    }
+
     @Synchronized
     fun stop() {
+        standby?.close()
+        standby = null
         sensors?.unregisterListener(listener)
         thread?.quitSafely()
         thread = null

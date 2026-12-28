@@ -1294,13 +1294,16 @@ class VariableExpander {
                 text.drop(1).all(::isVariableNameChar) && expanded?.trim() == text
         }
 
-        private fun compileLinearRegex(pattern: String): Re2Pattern? {
-            return try {
+        private val linearRegexes = PatternCache<String, Re2Pattern> { pattern ->
+            try {
                 Re2Pattern.compile(pattern)
             } catch (_: RuntimeException) {
                 null
             }
         }
+
+        /** A compiled pattern is safe to share: every use makes a matcher of its own. */
+        private fun compileLinearRegex(pattern: String): Re2Pattern? = linearRegexes.get(pattern)
 
         /**
          * Android's regex `\s`, which is `\p{IsWhite_Space}` there and only ASCII on the JVM the unit

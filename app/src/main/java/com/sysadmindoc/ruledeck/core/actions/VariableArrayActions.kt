@@ -85,6 +85,10 @@ class JoinVariableAction : Action {
 
 /** `Variable Search Replace` (Tasker 598) — regex replace in a variable, optionally store matches. */
 class SearchReplaceVariableAction : Action {
+    private val searchPatterns =
+        com.sysadmindoc.ruledeck.core.engine.variables.PatternCache<Pair<String, Set<RegexOption>>, Regex> { (search, options) ->
+            runCatching { Regex(search, options) }.getOrNull()
+        }
     override val id = "var.replace"
     override val category = ActionCategory.VARIABLE
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
@@ -97,7 +101,7 @@ class SearchReplaceVariableAction : Action {
             if (truthy(args["ignore_case"])) add(RegexOption.IGNORE_CASE)
             if (truthy(args["multiline"])) add(RegexOption.MULTILINE)
         }
-        val regex = try {
+        val regex = searchPatterns.get(search to options) ?: try {
             Regex(search, options)
         } catch (e: Exception) {
             return ActionResult.Failure("bad regex: ${e.message}")

@@ -162,6 +162,17 @@ object WifiBandKeeper {
         }
     }
 
+    /** Whether a Wi-Fi network is connected, by the system's own list of networks. */
+    @Suppress("DEPRECATION")
+    private fun wifiConnected(context: Context): Boolean = runCatching {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        cm.allNetworks.any { network ->
+            cm.getNetworkCapabilities(network)?.let {
+                it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !it.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+            } == true
+        }
+    }.getOrDefault(false)
+
     private suspend fun tick(context: Context) {
         val auto = autoSsids(context)
         val held = heldSsids(context) - auto
@@ -173,7 +184,9 @@ object WifiBandKeeper {
         val recentDrops = drops.count { elapsed - it <= DROPS_WITHIN_MS }
         // Screen off: nobody waits for throughput, so nothing is tuned — but a falling link is
         // still rescued, and so is a network tied to an access point that is gone.
-        if (!power.isInteractive && recentDrops < 2 && ConnectionBridge.wifiNow()?.ssid?.isNotEmpty() == true) return
+        // Whether Wi-Fi is connected is asked of the system here, not of a shell: this line runs
+        // every half minute all night, and the shell call behind `wifiNow` started a process each time.
+        if (!power.isInteractive && recentDrops < 2 && wifiConnected(context)) return
         val now = withContext(Dispatchers.IO) { ConnectionBridge.wifiNow() }
         if (elapsed - lastScan >= 60_000L) {
             lastScan = elapsed

@@ -1092,7 +1092,12 @@ class TaskRunner(
         if (rawArgs.isEmpty()) return ActionArgumentExpansionReport.Empty
         val args = if (actionType == null) rawArgs else ArgLanguage.forAction(actionType, rawArgs)
 
-        val templateScope = ctx.variables.toTemplateScope(ctx.eventVariables, ctx.parameters)
+        // The scope copies every variable of the project, the task and the arrays. Only a value
+        // with a `{{ }}` expression reads it — 25 of 白い熊's 10 389 steps on 2026-12-28 — so the
+        // copy is made when such a value turns up, not for every step of every task.
+        val templateScope by lazy(LazyThreadSafetyMode.NONE) {
+            ctx.variables.toTemplateScope(ctx.eventVariables, ctx.parameters)
+        }
         val expansions = mutableListOf<ActionArgumentExpansionTrace>()
         val expandedArgs = args.mapValues { (name, rawValue) ->
             val legacy = ctx.variables.expandTracked(rewriteParamSugar(rawValue))

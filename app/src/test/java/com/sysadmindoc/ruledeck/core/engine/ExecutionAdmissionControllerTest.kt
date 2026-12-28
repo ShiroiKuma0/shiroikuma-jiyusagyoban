@@ -247,4 +247,38 @@ class ExecutionAdmissionControllerTest {
         assertTrue(state.lastReason.orEmpty().contains("Too many runs of this profile started at once"))
         assertEquals(2, state.strikeCount)
     }
+
+    /** 2026-12-28, 12:59:26–12:59:36: 41 starts in ten seconds, of which upstream's 32 refused the last ones. */
+    @Test
+    fun theStartsOfAnOrdinaryBusyMomentAreAllAdmitted() {
+        val controller = ExecutionAdmissionController(ExecutionAdmissionLimits())
+        val refused = (1..41).count { n ->
+            val decision = controller.tryAcquire(profileId = 100L + n)
+            decision.lease?.close()
+            !decision.accepted
+        }
+        assertEquals(0, refused)
+    }
+
+    @Test
+    fun aRunawayLoopIsStillStopped() {
+        val controller = ExecutionAdmissionController(ExecutionAdmissionLimits())
+        val admitted = (1..500).count { n ->
+            val decision = controller.tryAcquire(profileId = 1_000L + n)
+            decision.lease?.close()
+            decision.accepted
+        }
+        assertEquals(ExecutionAdmissionLimits.DEFAULT_GLOBAL_BURST_LIMIT, admitted)
+    }
+
+    @Test
+    fun anExitTaskIsNeverRefusedAsOneStartTooMany() {
+        val controller = ExecutionAdmissionController(limits())
+        val profile = com.sysadmindoc.ruledeck.core.model.Profile(id = 30L, name = "前面", enterTaskId = 1L)
+        // The burst limit of six is long spent …
+        repeat(20) { controller.tryAcquire(profileId = 50L + it).lease?.release() }
+        assertFalse(controller.tryAcquire(profile.id, profile.admissionLimits(isExit = false)).accepted)
+        // … and the exit task still runs, every time.
+        repeat(20) { assertTrue(controller.tryAcquire(profile.id, profile.admissionLimits(isExit = true)).accepted) }
+    }
 }

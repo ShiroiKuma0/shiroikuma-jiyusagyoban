@@ -89,6 +89,7 @@ object Diag {
         if (on) {
             line(app, kind, "diag ${kind.key} on, ${BuildConfig.VERSION_NAME}")
             if (kind == Kind.CRASHES) CrashCapture.install(app)
+            if (kind == Kind.STALLS) StallWatch.wake()
         }
         refreshNotification(app)
     }

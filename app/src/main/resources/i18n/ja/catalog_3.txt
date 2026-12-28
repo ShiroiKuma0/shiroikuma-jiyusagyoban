@@ -1494,3 +1494,7 @@
 : まだ記録がありません
 = Ever lit: %1$s %% of the screen
 : 一度でも光った範囲：画面の %1$s %%
+= Kanji Clock Texts
+: 漢字時計の文字列
+= Store this minute's kanji clock texts in %DT_… and %ST_Batt… — hour, minute, era year, month, day, weekday and battery, as the project 時間と日付 reads them. One step in place of the tasks that worked them out.
+: この分の漢字時計の文字列を %DT_… と %ST_Batt… に入れます。時、分、元号の年、月、日、曜日、電池残量で、プロジェクト「時間と日付」が読む形です。これまでタスクで求めていたものを、一つのステップで済ませます。

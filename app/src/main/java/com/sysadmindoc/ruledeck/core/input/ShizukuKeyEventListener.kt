@@ -625,7 +625,7 @@ class ShizukuKeyEventListener {
     // MixedCase project-global by name across every bucket (snapshotAll), like widget rendering does.
     // Falls back to the pre-demotion ALL-CAPS super-global so either naming keeps working.
     private fun config(name: String, legacyName: String): String? =
-        PersistentGlobalScope.snapshotAll()[name] ?: PersistentGlobalScope.get(0L, legacyName)
+        PersistentGlobalScope.anyByName(name) ?: PersistentGlobalScope.get(0L, legacyName)
 
     // Default OFF: the grabber only runs when %Pkey_On is explicitly on (set by the 物理鍵 設定/起動 task),
     // so opening the app never starts grabbing on its own.

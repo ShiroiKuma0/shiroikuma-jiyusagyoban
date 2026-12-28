@@ -13,6 +13,8 @@ import com.sysadmindoc.ruledeck.R
 import com.sysadmindoc.ruledeck.core.engine.VariableStore
 import com.sysadmindoc.ruledeck.core.engine.variables.InMemoryGlobalScope
 import com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope
+import com.sysadmindoc.ruledeck.core.engine.variables.expandAgainstGlobals
+import com.sysadmindoc.ruledeck.standby.StandbyHold
 import com.sysadmindoc.ruledeck.core.storage.SUPER_GLOBAL_PROJECT_ID
 import com.sysadmindoc.ruledeck.core.widget.WidgetLayoutCodec
 import com.sysadmindoc.ruledeck.core.widget.WidgetRenderer
@@ -34,7 +36,7 @@ class StyledWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
-        ids.forEach { StyledWidgetStore.clear(context, it) }
+        ids.forEach { StyledWidgetStore.clear(context, it); forgetDrawn() }
     }
 
     companion object {
@@ -43,7 +45,23 @@ class StyledWidgetProvider : AppWidgetProvider() {
         // anyway, so this only lifts the artificial limit.
         private const val MAX_PX = 2880
 
-        fun renderWidget(context: Context, manager: AppWidgetManager, id: Int) {
+        /** What each placed widget was last drawn from; lost with the process, so a new start draws all. */
+        private val drawn = java.util.concurrent.ConcurrentHashMap<Int, String>()
+
+        /** Makes the next [refreshAll] draw every widget again: a font file was added, replaced or removed. */
+        fun forgetDrawn() = drawn.clear()
+
+        /** Everything a widget's picture and tap are made of, as one text. */
+        internal fun drawnFrom(layoutJson: String?, wPx: Int, hPx: Int, tapName: String, legacyTapId: Long): String =
+            "$wPx×$hPx\u0000$tapName\u0000$legacyTapId\u0000${layoutJson.orEmpty()}"
+
+        /**
+         * Draws widget [id] and hands the picture to the launcher. With [onlyIfChanged] a widget
+         * whose layout, values, size and tap are what they were at the last drawing is left alone:
+         * `widget.refresh` runs every minute for 21 widgets, of which the minute changes a few —
+         * each of the others cost a bitmap, a transfer to the launcher and a redraw there.
+         */
+        fun renderWidget(context: Context, manager: AppWidgetManager, id: Int, onlyIfChanged: Boolean = false) {
             val dm = context.resources.displayMetrics
             val opts = manager.getAppWidgetOptions(id)
             val wDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceAtLeast(40)
@@ -59,6 +77,10 @@ class StyledWidgetProvider : AppWidgetProvider() {
             } else {
                 StyledWidgetStore.getLayout(context, id)
             }
+            val tapName = StyledWidgetStore.getTapTaskName(context, id)
+            val legacyTapId = StyledWidgetStore.getTapTask(context, id)
+            val from = drawnFrom(layoutJson, wPx, hPx, tapName, legacyTapId.toLong())
+            if (onlyIfChanged && drawn[id] == from) return
             val node = layoutJson?.let { WidgetLayoutCodec.decode(it) } ?: WidgetLayoutCodec.PLACEHOLDER
             val renderer = WidgetRenderer(dm.density) { ThemeStore.typeface(it) }
             val bitmap = runCatching { renderer.render(node, wPx, hPx) }.getOrNull()
@@ -67,8 +89,6 @@ class StyledWidgetProvider : AppWidgetProvider() {
             if (bitmap != null) views.setImageViewBitmap(R.id.styled_widget_image, bitmap)
 
             // Prefer the task NAME (survives bundle re-imports that change ids); fall back to a legacy id.
-            val tapName = StyledWidgetStore.getTapTaskName(context, id)
-            val legacyTapId = StyledWidgetStore.getTapTask(context, id)
             if (tapName.isNotBlank() || legacyTapId > 0) {
                 val intent = Intent(context, TaskRunActivity::class.java).apply {
                     if (tapName.isNotBlank()) putExtra(TaskRunActivity.EXTRA_TASK_NAME, tapName)
@@ -84,6 +104,8 @@ class StyledWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.styled_widget_image, pi)
             }
             manager.updateAppWidget(id, views)
+            // A picture that could not be drawn is tried again at the next refresh.
+            if (bitmap != null) drawn[id] = from else drawn.remove(id)
         }
 
         /** Set the layout of every placed widget bound to [name] and re-render. Returns how many updated. */
@@ -97,12 +119,18 @@ class StyledWidgetProvider : AppWidgetProvider() {
             return ids.size
         }
 
+        /** What [refreshAll] answers when the redraw was put aside until the always-on clock leaves. */
+        const val WAITS = -1
+
         /** Pull model: re-render every placed styled widget (template-bound ones pull fresh `%var` values). */
         fun refreshAll(context: Context): Int {
+            // Under the always-on clock nobody sees the home screen: one redraw, when the clock leaves.
+            val app = context.applicationContext
+            if (StandbyHold.putAside("widget.refresh") { refreshAll(app) }) return WAITS
             val manager = AppWidgetManager.getInstance(context)
             val ids = StyledWidgetStore.allIds(context)
             val entries = ids.map { id ->
-                renderWidget(context, manager, id)
+                renderWidget(context, manager, id, onlyIfChanged = true)
                 val name = StyledWidgetStore.getName(context, id)
                 val template = StyledWidgetStore.getTemplate(context, id)
                 val label = when {
@@ -123,12 +151,13 @@ class StyledWidgetProvider : AppWidgetProvider() {
          * With a [context], a template naming `%JIKAN_*` also gets 白い熊 時間's values ([JikanValues]).
          */
         internal fun expandGlobals(raw: String, context: Context? = null): String {
+            val jikan = if (context == null) emptyMap() else com.sysadmindoc.ruledeck.core.widget.JikanValues.resolve(context, raw)
+            // Nothing to lay over the variables: the table every scene shares, instead of a copy of
+            // all of them — over a thousand — for each widget at each refresh.
+            if (jikan.isEmpty()) return expandAgainstGlobals(raw)
             val scope = InMemoryGlobalScope()
             PersistentGlobalScope.snapshotAll().forEach { (k, v) -> scope.set(SUPER_GLOBAL_PROJECT_ID, k, v) }
-            if (context != null) {
-                com.sysadmindoc.ruledeck.core.widget.JikanValues.resolve(context, raw)
-                    .forEach { (k, v) -> scope.set(SUPER_GLOBAL_PROJECT_ID, k, v) }
-            }
+            jikan.forEach { (k, v) -> scope.set(SUPER_GLOBAL_PROJECT_ID, k, v) }
             return runCatching { VariableStore(scope, SUPER_GLOBAL_PROJECT_ID).expand(raw) }.getOrDefault(raw)
         }
     }

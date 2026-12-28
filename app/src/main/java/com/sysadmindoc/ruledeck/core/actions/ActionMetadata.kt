@@ -2893,6 +2893,16 @@ fun registerActionMetadata() {
 
     ActionMetadataRegistry.register(
         ActionMetadata(
+            id = "datetime.kanji",
+            name = "Kanji Clock Texts",
+            description = "Store this minute's kanji clock texts in %DT_… and %ST_Batt… — hour, minute, era year, month, day, weekday and battery, as the project 時間と日付 reads them. One step in place of the tasks that worked them out.",
+            category = "Variable",
+            fields = emptyList(),
+        )
+    )
+
+    ActionMetadataRegistry.register(
+        ActionMetadata(
             id = "tts.speak",
             name = "Say (Text-to-Speech)",
             description = "Speak text aloud using the device speaker",

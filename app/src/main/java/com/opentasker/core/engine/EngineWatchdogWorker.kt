@@ -31,7 +31,13 @@ class EngineWatchdogWorker(
     private suspend fun runWork(): Result {
         val now = System.currentTimeMillis()
         val scheduler = TimeEventScheduler(applicationContext)
-        val heartbeat = EngineHeartbeatStore(applicationContext).read()
+        val store = EngineHeartbeatStore(applicationContext)
+        // The stored heartbeat was never written by anything (`recordAlive` had no caller), so it
+        // always read as stale: every run of this watchdog replaced the minute alarm by a recovery
+        // alarm five seconds ahead, and the engine was "restarted" while it ran. The watchdog runs
+        // in the engine's own process, so it can see whether the engine is alive, and says so.
+        if (AutomationService.isRunning && !EngineHeartbeat.isStale(now)) store.recordAlive(now)
+        val heartbeat = store.read()
         return runCatching {
             val expectedTriggers = ExpectedTriggerLedger(applicationContext)
             expectedTriggers.consumeMissed(now)?.let { missed ->

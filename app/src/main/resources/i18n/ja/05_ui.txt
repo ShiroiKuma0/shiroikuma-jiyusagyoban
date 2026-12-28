@@ -637,3 +637,19 @@
 : 高
 = severe
 : 深刻
+= Package blocklist
+: パッケージの除外リスト
+= apps whose events are never taken: com.example.app, com.chat.app
+: イベントを受け取らないアプリ：com.example.app, com.chat.app
+= Ongoing notification
+: 継続中の通知
+= for event=notification: true = only ongoing ones, false = never ongoing ones
+: event=notificationの場合：true = 継続中の通知のみ、false = 継続中の通知は除く
+= Group summary
+: グループの要約
+= for event=notification: true = only the summary of a group, false = never a summary
+: event=notificationの場合：true = グループの要約のみ、false = 要約は除く
+= Only when
+: 次の場合のみ
+= a comparison of stored variables, e.g. %Count > 0 — while it is false the event is not listened for
+: 保存された変数の比較。例：%Count > 0 — 成り立たない間は、このイベントを待ち受けません

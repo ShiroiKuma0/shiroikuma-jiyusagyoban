@@ -46,6 +46,9 @@ class TimeEventReceiver : BroadcastReceiver() {
                         }
                         EngineHeartbeat.isStale() -> AutomationService.rearm(context)
                     }
+                    // This alarm is what wakes a sleeping phone for the minute; the engine's clock is
+                    // told at once, instead of finding out at the end of its own sleep.
+                    com.sysadmindoc.ruledeck.core.contexts.TickHub.nudge()
                 } catch (e: Exception) {
                     AppLogger.error(TAG, "Error processing time event", e)
                 } finally {

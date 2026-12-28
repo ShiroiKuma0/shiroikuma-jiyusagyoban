@@ -53,6 +53,8 @@ object NotificationContextEvents {
             "title" to sanitizeText(title),
             "body" to sanitizeText(body),
             "ongoing" to ongoing.toString(),
+            // For the profile's own filter `summary`; the task still gets %NOTIF_SUMMARY.
+            "summary" to facts.summary.toString(),
             "protected" to isProtected.toString(),
             "channel" to channel.trim(),
         ),

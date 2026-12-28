@@ -120,7 +120,8 @@ object SceneOverlayManager {
         unseenWatch = io.launch {
             PersistentGlobalScope.revision.collectLatest {
                 delay(UNSEEN_SETTLE_MS)
-                main.post { refreshUnseen() }
+                // Under the always-on clock no strip is on screen; they are looked at when it leaves.
+                if (!suspended) main.post { refreshUnseen() }
             }
         }
     }
@@ -527,7 +528,10 @@ object SceneOverlayManager {
                     // the trusted one takes its place as soon as the service connects.
                     if (a11y == null && respawn != null) pendingA11yRespawn[scene.id] = respawn
                     shownNames[scene.id] = scene.name
-                    if (suspended) composeView.visibility = android.view.View.GONE
+                    if (suspended) {
+                        composeView.visibility = android.view.View.GONE
+                        owner.onStop()
+                    }
                     if (fullscreen || heightFraction > 0f || widthFraction > 0f || stretchMarginPx > 0) ensureDisplayListener(app)
                     // Exclude the strip's whole area from the system edge gestures (back swipe, and on
                     // devices that honour it the bottom home/recents swipe) so the slide reaches the
@@ -569,14 +573,24 @@ object SceneOverlayManager {
      * The layer is a window of its own under the overlays, so the clock strip, the battery line and
      * the notification frame would lie on top of it. They are not dismissed — the projects that own
      * them know nothing of this — only made invisible, and come back as they were.
+     *
+     * Invisible is not idle: a hidden scene went on expanding its texts at every write of a variable
+     * and running its animations frame by frame, for nobody (until 1.7.6+000). So each overlay is
+     * also stopped — its lifecycle goes below "started", which halts the frame clock of its
+     * composition — and started again when the clock leaves; what changed meanwhile is drawn then.
      */
     @Volatile
     private var suspended = false
 
     fun setSuspended(on: Boolean) {
         main.post {
+            if (suspended == on) return@post
             suspended = on
-            active.values.forEach { it.view.visibility = if (on) android.view.View.GONE else android.view.View.VISIBLE }
+            active.values.forEach {
+                it.view.visibility = if (on) android.view.View.GONE else android.view.View.VISIBLE
+                if (on) it.owner.onStop() else it.owner.onResume()
+            }
+            if (!on) refreshUnseen()
         }
     }
 
@@ -691,6 +705,11 @@ internal class OverlayLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, Save
 
     fun onResume() {
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+    }
+
+    /** Below "started": the composition's frame clock halts — nothing is recomposed or animated. */
+    fun onStop() {
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
     }
 
     fun onDestroy() {

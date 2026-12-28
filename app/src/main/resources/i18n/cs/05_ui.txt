@@ -637,3 +637,19 @@
 : vysoké
 = severe
 : kritické
+= Package blocklist
+: Seznam vyloučených balíčků
+= apps whose events are never taken: com.example.app, com.chat.app
+: aplikace, jejichž události se nikdy neberou: com.example.app, com.chat.app
+= Ongoing notification
+: Trvalé oznámení
+= for event=notification: true = only ongoing ones, false = never ongoing ones
+: pro event=notification: true = jen trvalá, false = trvalá nikdy
+= Group summary
+: Souhrn skupiny
+= for event=notification: true = only the summary of a group, false = never a summary
+: pro event=notification: true = jen souhrn skupiny, false = souhrn nikdy
+= Only when
+: Jen když
+= a comparison of stored variables, e.g. %Count > 0 — while it is false the event is not listened for
+: porovnání uložených proměnných, např. %Count > 0 — dokud neplatí, na událost se nečeká

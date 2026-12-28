@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.standby
 
+import com.sysadmindoc.ruledeck.core.contexts.DeviceStateEvents
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -25,8 +26,9 @@ import java.lang.ref.WeakReference
  *  - a call or an alarm that opens over the lock screen simply covers it.
  *
  * While the layer stands, every scene overlay — the clock strip, the battery line, the frame of
- * 通知明滅 — is hidden and comes back as it was when the layer leaves; the projects that own them
- * are not touched.
+ * 通知明滅 — is hidden and stands still (see [SceneOverlayManager.setSuspended]), and comes back as
+ * it was when the layer leaves; the projects that own them are not touched. What is drawn only
+ * for the home screen waits likewise ([StandbyHold]).
  *
  * The fingerprint reader (see [IStandbyBridge]): EMUI reads its switch only when the lock screen
  * changes state. So the switch is written "off" at the screen-off, before the layer wakes the
@@ -176,7 +178,9 @@ object StandbyController {
     fun onUp(activity: StandbyActivity) {
         up = WeakReference(activity)
         showing = activity.intent.getIntExtra(StandbyActivity.EXTRA_SECONDS, 0) > 0
+        StandbyHold.enter()
         SceneOverlayManager.setSuspended(true)
+        DeviceStateEvents.publishStandby(true)
     }
 
     /** Called by the window when it has gone, for whatever reason. */
@@ -184,6 +188,12 @@ object StandbyController {
         if (up?.get() !== activity) return
         up = null
         SceneOverlayManager.setSuspended(false)
+        DeviceStateEvents.publishStandby(false)
+        // What waited for the clock to leave (the widgets' redraw) is done now, off this thread.
+        val waited = StandbyHold.leave()
+        if (waited.isNotEmpty()) {
+            Thread({ waited.forEach { runCatching(it) } }, "standby-waited").apply { isDaemon = true }.start()
+        }
         if (!showing) {
             // Lit panel and reader on: whatever comes next finds the phone as it should be.
             StandbyBridge.restore()

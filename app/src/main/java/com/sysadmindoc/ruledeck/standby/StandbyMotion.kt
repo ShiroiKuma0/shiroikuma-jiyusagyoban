@@ -26,9 +26,18 @@ class StandbyMotion {
     private var lastMoveNs = 0L
     private var moved = false
 
-    /** Whether the phone lies face down, by the slow part of the reading across the screen. */
+    /**
+     * Whether the phone lies face down, by the slow part of the reading across the screen — once
+     * it has lain so for [TURN_SETTLE_NS]. A phone that is being unfolded, or turned in the hand,
+     * passes the border several times within a second, and every turn darkens or lights the panel
+     * and blinks the fingerprint reader: on 2026-12-28 at 14:11:26 twelve turns in three seconds
+     * blinked the reader eighteen times.
+     */
     var faceDown = false
         private set
+
+    /** Since when the reading has stood on the other side than [faceDown]; [NOT_TURNING] while it does not. */
+    private var turningSinceNs = NOT_TURNING
 
     /**
      * One reading. Returns [MOVED], [TURNED], both or 0.
@@ -58,9 +67,14 @@ class StandbyMotion {
             what = what or MOVED
         }
         val down = gravityZ < FACE_DOWN_Z
-        if (down != faceDown) {
-            faceDown = down
-            what = what or TURNED
+        when {
+            down == faceDown -> turningSinceNs = NOT_TURNING
+            turningSinceNs == NOT_TURNING -> turningSinceNs = timeNs
+            timeNs - turningSinceNs >= TURN_SETTLE_NS -> {
+                faceDown = down
+                turningSinceNs = NOT_TURNING
+                what = what or TURNED
+            }
         }
         return what
     }
@@ -79,5 +93,9 @@ class StandbyMotion {
         private const val LONGEST_STEP_S = 0.5f
         private const val MOVE_REPEAT_NS = 500_000_000L
         private const val FACE_DOWN_Z = -7.5f
+
+        /** How long the phone must lie the other way round before that is taken for a turn. */
+        private const val TURN_SETTLE_NS = 1_000_000_000L
+        private const val NOT_TURNING = Long.MIN_VALUE
     }
 }

@@ -889,6 +889,7 @@ object ThemeStore {
         val deleted = runCatching { File(fontsDir(), fileName).delete() }.getOrDefault(false)
         typefaceCache.remove(fileName)
         fontFamilyCache.remove(fileName)
+        com.opentasker.widget.StyledWidgetProvider.forgetDrawn()
         if (_state.value.fontFileName == fileName) update { it.copy(fontFileName = "") }
         return deleted
     }
@@ -929,6 +930,9 @@ object ThemeStore {
             error("corrupt font: $rawName")
         }
         fontFamilyCache.remove(dest.name)
+        // A font that was missing when a widget asked for it can be read now.
+        typefaceCache.remove(dest.name)
+        com.opentasker.widget.StyledWidgetProvider.forgetDrawn()
         dest.name
     }.getOrNull()
 

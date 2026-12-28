@@ -29,6 +29,7 @@ object DeviceStateEvents {
         "recording" to "false",
         "gengoshima_capture" to "false",
         "memo_recording" to "false",
+        "standby" to "false",
     )
 
     private val state = MutableStateFlow(initialState)
@@ -60,6 +61,13 @@ object DeviceStateEvents {
 
     /** A voice memo is being recorded (音声覚書), apart from `recording`: `memo_recording=true`. */
     fun publishMemoRecording(active: Boolean) = publish(mapOf("memo_recording" to active.toString()))
+
+    /**
+     * The always-on clock of 常時表示 is up: `standby=true`. While it is, the screen counts as on for
+     * Android although nobody looks at what lies under the clock, so a profile whose task only
+     * redraws something there carries `NOT standby=true` and rests.
+     */
+    fun publishStandby(up: Boolean) = publish(mapOf("standby" to up.toString()))
 
     /** 言語島 walk-capture mode, so 物理鍵's profiles can route vol-down singles: `gengoshima_capture=true`. */
     fun publishGengoshimaCapture(active: Boolean) = publish(mapOf("gengoshima_capture" to active.toString()))

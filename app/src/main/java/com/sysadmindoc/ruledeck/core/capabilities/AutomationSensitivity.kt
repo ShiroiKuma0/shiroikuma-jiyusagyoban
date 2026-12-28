@@ -151,6 +151,7 @@ object AutomationSensitivityRegistry {
         "clipboard.get",
         "clipboard.set",
         "datetime",
+        "datetime.kanji",
         "dialog.input",
         "dialog.list",
         "dialog.text",

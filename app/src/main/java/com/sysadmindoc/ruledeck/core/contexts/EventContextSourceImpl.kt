@@ -43,6 +43,8 @@ class EventContextSourceImpl : EventDemandContextSource {
         requestedEvent: String?,
         onSubscribed: () -> Unit,
     ): Flow<ContextEvent> = channelFlow {
+        // Every event condition keeps the engine's one clock running, whatever it waits for.
+        val clock = TickHub.hold()
         val collectors = eventFlows(app, requestedEvent).map { upstream ->
             launch(start = CoroutineStart.UNDISPATCHED) {
                 upstream.collect { event -> send(event) }
@@ -52,10 +54,33 @@ class EventContextSourceImpl : EventDemandContextSource {
         // Managed pulse flows are subscribed by undispatched collectors before this callback. The
         // service waits for it before starting a newly required sensor, receiver, or AppOps watcher.
         onSubscribed()
-        awaitClose { collectors.forEach { it.cancel() } }
+        awaitClose {
+            collectors.forEach { it.cancel() }
+            clock.close()
+        }
     }
 
-    private fun eventFlows(app: Context, requestedEvent: String?): List<Flow<ContextEvent>> = listOfNotNull(
+    /** The one source that can produce [requestedEvent], or all of them when it is not known. See [EventRoute]. */
+    private fun eventFlows(app: Context, requestedEvent: String?): List<Flow<ContextEvent>> =
+        when (EventRoute.of(requestedEvent)) {
+            EventRoute.TICK -> listOf(CalendarSunContextEvents.events(app, requestedEvent))
+            EventRoute.NOTIFICATION -> listOf(NotificationContextEvents.events)
+            EventRoute.BROADCAST -> listOf(BroadcastContextEvents.events)
+            EventRoute.HARDWARE_KEY -> listOf(HardwareKeyContextEvents.events)
+            EventRoute.APP_FOREGROUND -> listOf(AppForegroundChangedContextEvents.events)
+            EventRoute.FILE -> listOf(FileContextEvents.events)
+            EventRoute.BOOT -> listOf(BootContextEvents.events)
+            EventRoute.FOLD -> listOf(FoldContextEvents.events)
+            EventRoute.SHARE -> listOf(ShareContextEvents.events)
+            EventRoute.ORIENTATION -> listOf(OrientationContextEvents.events)
+            EventRoute.SHAKE -> listOf(ShakeContextEvents.events)
+            EventRoute.NFC -> listOf(NfcContextEvents.events)
+            EventRoute.USB -> listOf(UsbDeviceContextEvents.events)
+            EventRoute.SMS -> listOf(SmsContextEvents.events)
+            null -> allEventFlows(app, requestedEvent)
+        }
+
+    private fun allEventFlows(app: Context, requestedEvent: String?): List<Flow<ContextEvent>> = listOfNotNull(
         // Keep service-owned pulse bridges first so onSubscribed is a strict producer barrier.
         ShakeContextEvents.events,
         CameraMicContextEvents.flow,

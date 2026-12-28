@@ -36,7 +36,14 @@ data class ExecutionAdmissionLimits(
          */
         const val DEFAULT_GLOBAL_MAX_ACTIVE = 16
         const val DEFAULT_PROFILE_MAX_ACTIVE = 2
-        const val DEFAULT_GLOBAL_BURST_LIMIT = 32
+        /**
+         * Fork: 200, where upstream has 32. The limit is there to stop a runaway loop, and 32
+         * starts in ten seconds is ordinary use here: every change of the app in front starts four
+         * tasks, and one app re-posting its notification started sixteen (2026-12-28, 12:59:36 —
+         * 41 starts in ten seconds). What was refused then were the two tasks that take 音楽's
+         * buttons down, so they stayed over the next app for eight minutes.
+         */
+        const val DEFAULT_GLOBAL_BURST_LIMIT = 200
         const val DEFAULT_PROFILE_BURST_LIMIT = 8
         const val DEFAULT_BURST_WINDOW_MS = 10_000L
         const val DEFAULT_CIRCUIT_TRIP_COUNT = 3
@@ -63,6 +70,19 @@ data class ExecutionAdmissionProfileLimits(
     val unthrottled: Boolean
         get() = maxActive == ProfileConcurrencyPolicy.MAX_MAX_ACTIVE && burstLimit == ProfileConcurrencyPolicy.MAX_BURST_LIMIT
 }
+
+/**
+ * The limits for one run of this profile's task. An exit task is never refused for being one start
+ * too many: it puts back what the enter task changed, and a refused one leaves the phone in the
+ * state of a profile that is no longer on, until something else happens to correct it.
+ */
+fun Profile.admissionLimits(isExit: Boolean): ExecutionAdmissionProfileLimits? =
+    if (isExit) EXIT_TASK_ADMISSION else toExecutionAdmissionProfileLimits()
+
+private val EXIT_TASK_ADMISSION = ExecutionAdmissionProfileLimits(
+    maxActive = ProfileConcurrencyPolicy.MAX_MAX_ACTIVE,
+    burstLimit = ProfileConcurrencyPolicy.MAX_BURST_LIMIT,
+)
 
 fun Profile.toExecutionAdmissionProfileLimits(): ExecutionAdmissionProfileLimits? {
     val maxActive = maxActiveExecutions?.takeIf {

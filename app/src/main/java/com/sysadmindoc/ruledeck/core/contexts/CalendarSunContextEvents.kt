@@ -6,13 +6,11 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
-import com.sysadmindoc.ruledeck.core.engine.EngineHeartbeat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -25,41 +23,45 @@ object CalendarSunContextEvents {
      * of them on 白い熊's phone, one of which wanted it — and each of them carried it to the main
      * thread to drop it there: a third of that thread's time with the phone lying still.
      */
-    fun events(app: Context, requestedEvent: String? = null): Flow<ContextEvent> = callbackFlow {
+    fun events(app: Context, requestedEvent: String? = null): Flow<ContextEvent> = channelFlow {
         val seconds = wantsSeconds(requestedEvent)
-        // Seed with the CURRENT minute so a fresh subscription does NOT emit a sun_tick immediately — the
-        // engine re-subscribes on every reloadProfiles (each bundle import, every profile.toggle, every Doze
-        // wake / resurrect), and an immediate tick re-fired every minute-pulse profile for the current minute.
-        // That double-fired 話す時計 (and the clock/battery ticks, invisibly) when a reload landed on :00/:30.
-        // First sun_tick now waits for a real minute boundary — matching Tasker's "every N minutes".
-        var lastMinute = System.currentTimeMillis() / MILLIS_PER_MINUTE
-        val tickJob = launch(Dispatchers.IO) {
-            // One-shot refresh on (re)subscription: updates per-minute consumers (the kanji clock, the
-            // 電池線 battery line) immediately, but tagged refresh=true so interval profiles (everyMinutes>1,
-            // e.g. 話す時計) ignore it and don't re-fire. Real minute boundaries below emit a normal sun_tick.
-            val startMs = System.currentTimeMillis()
-            buildCalendarEvent(app, startMs).forEach { trySend(it) }
-            trySend(buildSunTick(startMs, refresh = true))
-            while (isActive) {
-                val now = System.currentTimeMillis()
-                if (seconds) trySend(buildSecTick(now)) // per-second tick for sub-minute `interval` event profiles
-                val minute = now / MILLIS_PER_MINUTE
-                if (minute != lastMinute) {
-                    lastMinute = minute
-                    buildCalendarEvent(app, now).forEach { trySend(it) }
-                    trySend(buildSunTick(now))
-                    EngineHeartbeat.markTick(now)
-                }
-                delay(1_000)
+        val minutes = wantsMinutes(requestedEvent)
+        val calendar = wantsCalendar(requestedEvent)
+        // One-shot refresh on (re)subscription: updates per-minute consumers (the kanji clock, the
+        // 電池線 battery line) immediately, but tagged refresh=true so interval profiles (everyMinutes>1,
+        // e.g. 話す時計) ignore it and don't re-fire. The first real sun_tick is the next minute boundary —
+        // the engine re-subscribes on every reloadProfiles (each bundle import, every profile.toggle),
+        // and an immediate plain tick re-fired every minute-pulse profile for the current minute.
+        val startMs = System.currentTimeMillis()
+        if (calendar) buildCalendarEvent(app, startMs).forEach { trySend(it) }
+        if (minutes) trySend(buildSunTick(startMs, refresh = true))
+        // The engine's one clock ([TickHub]) wakes for seconds only while a condition here wants them.
+        val everySecond = if (seconds) TickHub.wantSeconds() else null
+        if (seconds) launch { TickHub.seconds.collect { now -> trySend(buildSecTick(now)) } }
+        if (minutes || calendar) launch {
+            TickHub.minutes.collect { now ->
+                // The calendar is asked only for a condition that can fire on it. Until 1.7.5 every
+                // event condition asked it every minute, with no calendar profile in the workspace.
+                if (calendar) buildCalendarEvent(app, now).forEach { trySend(it) }
+                if (minutes) trySend(buildSunTick(now))
             }
         }
-
-        awaitClose { tickJob.cancel() }
-    }
+        awaitClose { everySecond?.close() }
+    }.flowOn(Dispatchers.IO)
 
     /** Whether a condition waiting for [requestedEvent] can fire on the tick of every second. */
     internal fun wantsSeconds(requestedEvent: String?): Boolean =
         requestedEvent.isNullOrBlank() || requestedEvent.trim().equals("sec_tick", ignoreCase = true)
+
+    /** Whether a condition waiting for [requestedEvent] can fire on a calendar entry. */
+    internal fun wantsCalendar(requestedEvent: String?): Boolean =
+        requestedEvent.isNullOrBlank() || requestedEvent.trim().equals("calendar", ignoreCase = true)
+
+    /** Whether a condition waiting for [requestedEvent] can fire on the minute: a clock, an interval, sunrise or sunset. */
+    internal fun wantsMinutes(requestedEvent: String?): Boolean =
+        requestedEvent.isNullOrBlank() || requestedEvent.trim().lowercase() in MINUTE_EVENTS
+
+    private val MINUTE_EVENTS = setOf("minute", "clock", "clock_tick", "tick", "sun_tick", "sunrise", "sunset")
 
     internal fun buildCalendarEvent(app: Context, nowMs: Long): List<ContextEvent> {
         if (!hasCalendarPermission(app)) {

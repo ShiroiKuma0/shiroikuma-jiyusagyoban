@@ -14,9 +14,15 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
-import com.sysadmindoc.ruledeck.core.engine.variables.expandAgainstGlobals
+import com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope
 import java.time.LocalDateTime
-import java.util.concurrent.Executors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * One showing of 常時表示, from the window coming up to its leaving: everything that changes the
@@ -26,12 +32,14 @@ import java.util.concurrent.Executors
  *  - the light sensor: one of five brightness steps, for the window's backlight and the yellow;
  *  - the accelerometer: movement (lights a dark panel, arms the fingerprint reader) and lying
  *    face down; the proximity sensor: a pocket;
- *  - the unread notifications of 通知明滅 (`%Tsuchi_Lit`), read every few seconds;
+ *  - the unread notifications of 通知明滅 (`%Tsuchi_Lit`), read when a variable is written;
  *  - [StandbyModeController], which makes "lit or dark, reader armed or not" out of all of it.
  *
- * Runs on the main thread, except for the accelerometer: its readings are judged on a thread of
- * their own ([StandbyMotion]) and only a movement or a turn is handed over. The phone is awake the
- * whole time (the window's wakelock), so a plain Handler keeps time.
+ * Runs on the main thread, except for the sensors: their readings are judged on a thread of their
+ * own, and only what changes something — a movement, a turn, a cover, another brightness step —
+ * is handed over. (On this phone every listener gets its readings at the fastest rate any app has
+ * asked for, whatever rate it asked for itself.) The phone is awake the whole time (the window's
+ * wakelock), so a plain Handler keeps time.
  */
 class StandbySession(
     private val activity: StandbyActivity,
@@ -43,10 +51,13 @@ class StandbySession(
 
     private val context: Context = activity.applicationContext
     private val handler = Handler(Looper.getMainLooper())
-    private val reader = Executors.newSingleThreadExecutor { Thread(it, "standby-notices").apply { isDaemon = true } }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var noticeWatch: Job? = null
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private var controller = StandbyModeController(config)
-    private var brightness = StandbyBrightness(config.lux)
+
+    /** Fed on the sensors' thread; replaced, ready fed, by [reconfigure]. */
+    @Volatile private var brightness = StandbyBrightness(config.lux)
     private var record = if (config.record) StandbyRecord(context) else null
 
     // The light every area has received (StandbyDose): the picture now standing, the weight it is
@@ -81,8 +92,11 @@ class StandbySession(
     private var readerOn = true
     private val graceUntil = System.currentTimeMillis() + config.armSec * 1000L
     private var mode = config.mode
-    private var step = 0
-    private var lux = Float.NaN
+
+    // Written on the main thread, read on the sensors' as well.
+    @Volatile private var step = 0
+    // Written on the sensors' thread.
+    @Volatile private var lux = Float.NaN
     private var boostUntil = 0L
     private var touchUntil = 0L
 
@@ -126,9 +140,14 @@ class StandbySession(
     }
 
     private val proximity = object : SensorEventListener {
+        private var seen = false
+
         override fun onSensorChanged(event: SensorEvent) {
             val near = event.values[0] < minOf(event.sensor.maximumRange, 5f)
-            if (near != pocket) {
+            if (near == seen) return
+            seen = near
+            handler.post {
+                if (!running || near == pocket) return@post
                 pocket = near
                 evaluate(if (near) "covered" else "uncovered")
             }
@@ -149,9 +168,12 @@ class StandbySession(
             lightCounts[event.sensor] = count
             val most = lightCounts.values.max()
             if (count < most && !(most == 1 && event.sensor.name.startsWith("als", ignoreCase = true))) return
-            lux = event.values[0]
-            val next = brightness.step(lux)
-            if (next != step) {
+            val reading = event.values[0]
+            lux = reading
+            val next = brightness.step(reading)
+            if (next == step) return
+            handler.post {
+                if (!running || next == step) return@post
                 step = next
                 if (lit) applyBrightness()
             }
@@ -191,16 +213,18 @@ class StandbySession(
         // picture is the one below — not a picture of its own for the battery.
         readBattery(context.registerReceiver(power, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
         running = true
+        // One thread for all three sensors; the main thread hears of a change only.
+        val thread = HandlerThread("standby-motion").apply { start() }
+        motionThread = thread
+        val onThread = Handler(thread.looper)
         sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
-            val thread = HandlerThread("standby-motion").apply { start() }
-            motionThread = thread
-            sensors.registerListener(accelerometer, it, StandbyMotion.PERIOD_US, Handler(thread.looper))
+            sensors.registerListener(accelerometer, it, StandbyMotion.PERIOD_US, onThread)
         }
         sensors.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.let {
-            sensors.registerListener(proximity, it, SensorManager.SENSOR_DELAY_NORMAL, handler)
+            sensors.registerListener(proximity, it, SensorManager.SENSOR_DELAY_NORMAL, onThread)
         }
         sensors.getSensorList(Sensor.TYPE_LIGHT).forEach {
-            sensors.registerListener(light, it, SensorManager.SENSOR_DELAY_NORMAL, handler)
+            sensors.registerListener(light, it, SensorManager.SENSOR_DELAY_NORMAL, onThread)
         }
         note("up", "reader ${if (readerOn) "on" else "off"}, bridge ${if (StandbyBridge.ready) "ready" else "absent"}")
         picture("start")
@@ -209,7 +233,7 @@ class StandbySession(
         // before that would be lit again by the wake itself.
         handler.postDelayed({ evaluate("start") }, FIRST_DECISION_MS)
         handler.postDelayed(minute, untilNextMinute())
-        handler.postDelayed(poll, 300)
+        watchNotices()
         handler.postDelayed(lockWatch, LOCK_WATCH_FAST_MS)
     }
 
@@ -222,6 +246,9 @@ class StandbySession(
      * Asks the system itself whether the phone is still locked, instead of waiting for USER_PRESENT
      * alone: a finger can open the phone behind our window without that broadcast ever coming. Only
      * a phone that was seen locked can be seen unlocked — “Show now” runs on an open phone.
+     *
+     * Four times a second while the reader listens, since that is when a finger can open the phone;
+     * with the reader off only now and then, as a net under the broadcast.
      */
     private val lockWatch = object : Runnable {
         override fun run() {
@@ -247,7 +274,8 @@ class StandbySession(
         sensors.unregisterListener(proximity)
         sensors.unregisterListener(light)
         runCatching { context.unregisterReceiver(power) }
-        reader.shutdown()
+        noticeWatch?.cancel()
+        scope.cancel()
         settleDose()
         dose?.save()
         note("gone", reason)
@@ -296,8 +324,11 @@ class StandbySession(
         config = next
         threshold = next.knock
         controller = StandbyModeController(next)
-        brightness = StandbyBrightness(next.lux)
-        if (!lux.isNaN()) step = brightness.step(lux)
+        // Fed here with the reading in force, and only then handed to the sensors' thread.
+        val steps = StandbyBrightness(next.lux)
+        val reading = lux
+        if (!reading.isNaN()) step = steps.step(reading)
+        brightness = steps
         record = if (next.record) record ?: StandbyRecord(context) else null
         levels.clear()
         levels += StandbyConfig.loadTuned(context, next.backlight) ?: next.backlight
@@ -527,16 +558,22 @@ class StandbySession(
 
     // ---- the notifications of 通知明滅 ----------------------------------------------------------------
 
-    private val poll = object : Runnable {
-        override fun run() {
-            if (!running) return
-            runCatching {
-                reader.execute {
-                    val raw = runCatching { expandAgainstGlobals("%Tsuchi_Lit") }.getOrDefault("")
+    /**
+     * `%Tsuchi_Lit` is read when a variable has been written, and no more than a few times a second
+     * — not every three seconds around the clock, as it was until 1.7.6+000. The one variable is
+     * read by its name; the table of all of them is not built for it.
+     */
+    private fun watchNotices() {
+        noticeWatch = scope.launch {
+            var last: String? = null
+            PersistentGlobalScope.revision.collect {
+                val raw = PersistentGlobalScope.anyByName(NOTICES).orEmpty()
+                if (raw != last) {
+                    last = raw
                     handler.post { if (running) unread(raw) }
                 }
+                delay(NOTICE_GAP_MS)
             }
-            handler.postDelayed(this, POLL_MS)
         }
     }
 
@@ -574,31 +611,37 @@ class StandbySession(
         evaluate(if (fresh != null) "notification" else "notifications changed")
     }
 
-    /** The frame flashes once in two seconds; every third flash the next unread app takes its turn. */
+    /**
+     * The frame flashes once in two seconds; every third flash the next unread app takes its turn.
+     * Once the frame has stopped flashing the timer keeps the turns only, and with one unread app
+     * it ends ([flashBeatMs]).
+     */
     private val flash = object : Runnable {
         override fun run() {
             if (!running || notices.isEmpty()) return
-            val tick = (SystemClock.elapsedRealtime() - flashStart) / FLASH_MS
-            val notice = notices[((tick / 6) % notices.size).toInt()]
-            val on = tick % 2 == 0L && SystemClock.elapsedRealtime() < frameUntil
+            val elapsed = SystemClock.elapsedRealtime() - flashStart
+            val flashing = SystemClock.elapsedRealtime() < frameUntil
+            val tick = elapsed / FLASH_MS
+            val notice = notices[((tick / FLASH_TURN) % notices.size).toInt()]
+            val on = flashing && tick % 2 == 0L
             if (notice != view.notice || on != view.frameOn) {
                 view.notice = notice
                 view.frameOn = on
                 if (lit) view.invalidate()
             }
-            handler.postDelayed(this, FLASH_MS - (SystemClock.elapsedRealtime() - flashStart) % FLASH_MS + 5)
+            flashBeatMs(elapsed, flashing, notices.size)?.let { handler.postDelayed(this, it) }
         }
     }
 
     private companion object {
         const val SETTLE_MS = 1_500L
         const val FIRST_DECISION_MS = 1_200L
-        const val POLL_MS = 3_000L
+        const val NOTICES = "Tsuchi_Lit"
+        const val NOTICE_GAP_MS = 300L
         const val LOCK_WATCH_FAST_MS = 250L
         private const val MAP_BACKLIGHT = 40f
-        const val LOCK_WATCH_SLOW_MS = 1_000L
+        const val LOCK_WATCH_SLOW_MS = 5_000L
         const val LISTEN_CHECK_MS = 500L
-        const val FLASH_MS = 1_000L
         const val BOOST_MS = 8_000L
 
         /** `%Tsuchi_Lit`: one line per unread app, `package=:=#RRGGBB=:=title=:=body`. */
@@ -613,4 +656,24 @@ class StandbySession(
             )
         }.toList()
     }
+}
+
+/** Half a flash of the notification frame: on for this long, off for this long. */
+internal const val FLASH_MS = 1_000L
+
+/** After this many half flashes the next unread app takes its turn in the box. */
+internal const val FLASH_TURN = 6
+
+/**
+ * When the flash timer of the clock is wanted next, [elapsedMs] after the newest notification —
+ * or null when it is not wanted again: every half flash while the frame is [flashing]; after that
+ * only when the next app takes its turn; and with one app in the box not at all.
+ */
+internal fun flashBeatMs(elapsedMs: Long, flashing: Boolean, apps: Int): Long? {
+    val beat = when {
+        flashing -> FLASH_MS
+        apps > 1 -> FLASH_MS * FLASH_TURN
+        else -> return null
+    }
+    return beat - elapsedMs % beat + 5
 }

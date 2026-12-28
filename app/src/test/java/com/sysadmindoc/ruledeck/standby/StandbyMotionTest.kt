@@ -72,6 +72,22 @@ class StandbyMotionTest {
         }
     }
 
+    /** 2026-12-28, 14:11:26: the phone was unfolded under the clock — twelve turns in three seconds. */
+    @Test fun `a phone turned to and fro within a second is no turn`() {
+        for (us in RATES) {
+            val m = StandbyMotion()
+            run(m, us, 2f) { floatArrayOf(0f, 0f, g) }
+            // Over and back every 0.8 s: the slow reading passes the border each time, and never stays.
+            val flapping = run(m, us, 4.8f, from = 2f, threshold = 100f) { t -> floatArrayOf(0f, 0f, if (((t - 2f) / 0.8f).toInt() % 2 == 0) -g else g) }
+            assertEquals("every $us µs", 0, flapping[1])
+            assertFalse(m.faceDown)
+            // Left lying face down, it is a turn — one.
+            val stays = run(m, us, 3f, from = 6.8f, threshold = 100f) { floatArrayOf(0f, 0f, -g) }
+            assertEquals("every $us µs", 1, stays[1])
+            assertTrue(m.faceDown)
+        }
+    }
+
     @Test fun `nothing is reported before the phone has settled`() {
         val m = StandbyMotion()
         var t = 0L

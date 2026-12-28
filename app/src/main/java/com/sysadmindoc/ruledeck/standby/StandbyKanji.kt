@@ -80,6 +80,44 @@ object StandbyKanji {
     )
 
     /**
+     * Every variable the three tasks `dt.calc.time`, `dt.calc.date` and `dt.batt` write in one
+     * minute, by its name and in the tasks' order — what the step `datetime.kanji` stores, so that
+     * the project 「時間と日付」 needs one step where it ran some 215 interpreted ones.
+     *
+     * Beyond [texts]: the bare numbers (`DT_Hourn`, `DT_Minuten`, `DT_Dayn`, `DT_Monthn`), the
+     * widgets' hour ([hourHybrid]), hour and minute side by side (`DT_Timen`), 午前 up to 11:59 and
+     * 午後 from 12:00 (`DT_Ampmn`), the weekday's one character (`DT_Weekshort`), month and day in
+     * one text (`DT_Daten`), the short battery text ([batteryShort]) and 充電 while a charger is
+     * connected, otherwise nothing (`ST_BattChg`).
+     */
+    fun variables(now: LocalDateTime, batteryPercent: Int, charging: Boolean): Map<String, String> {
+        val t = texts(now, batteryPercent)
+        val monthNumber = number(now.monthValue)
+        val dayNumber = number(now.dayOfMonth)
+        val weekShort = WEEKDAYS[now.dayOfWeek.value - 1]
+        return linkedMapOf(
+            "DT_Hourn" to number(now.hour % 12),
+            "DT_Hourhybrid" to hourHybrid(now),
+            "DT_Minuten" to number(now.minute),
+            "DT_Hoursn" to t.hour,
+            "DT_Minutesn" to t.minute,
+            "DT_Timen" to t.hour + t.minute,
+            "DT_Ampmn" to if (now.hour <= 11) "午前" else "午後",
+            "DT_Dayn" to dayNumber,
+            "DT_Monthn" to monthNumber,
+            "DT_Erayearn" to t.era,
+            "DT_Weekshort" to weekShort,
+            "DT_Weekdayn" to t.weekday,
+            "DT_Daten" to monthNumber + "月" + dayNumber + "日",
+            "DT_Monthline" to t.month,
+            "DT_Dayline" to t.day,
+            "ST_Batt" to t.battery,
+            "ST_BattShort" to batteryShort(batteryPercent),
+            "ST_BattChg" to if (charging) "充電" else "",
+        )
+    }
+
+    /**
      * The hour as the home-screen widgets show it (`dt.calc.time`, `%DT_Hourhybrid`): the number of
      * the twelve-hour clock and 時 — but the bare number 十一, with no 時, at 11 and 23 — and never
      * 正子 or 正午 (0:00 and 12:30 are 〇時 here).

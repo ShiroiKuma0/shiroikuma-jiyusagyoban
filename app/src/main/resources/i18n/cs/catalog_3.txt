@@ -1494,3 +1494,7 @@
 : Zatím nic zaznamenáno
 = Ever lit: %1$s %% of the screen
 : Někdy svítilo: %1$s %% displeje
+= Kanji Clock Texts
+: Texty hodin v kandži
+= Store this minute's kanji clock texts in %DT_… and %ST_Batt… — hour, minute, era year, month, day, weekday and battery, as the project 時間と日付 reads them. One step in place of the tasks that worked them out.
+: Uloží texty hodin v kandži pro tuto minutu do %DT_… a %ST_Batt… — hodinu, minutu, rok éry, měsíc, den, den v týdnu a baterii, tak jak je čte projekt 時間と日付. Jeden krok místo úloh, které je dosud počítaly.

@@ -11,7 +11,10 @@ import com.sysadmindoc.ruledeck.core.logging.AppLogger
 import com.sysadmindoc.ruledeck.core.permissions.UsageAccess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import com.opentasker.core.accessibility.ShiroiKumaAccessibilityService
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -28,6 +31,7 @@ class AppUsageMonitor(
     fun start(scope: CoroutineScope): Boolean {
         if (monitorJob?.isActive == true) return true
         monitorJob = scope.launch(Dispatchers.Default) {
+            var followUp = false
             while (isActive) {
                 if (appUsagePollAction(UsageAccess.hasUsageStatsAccess(appContext)) == AppUsagePollAction.PAUSE_FOR_MISSING_ACCESS) {
                     if (!warnedMissingAccess) {
@@ -40,7 +44,19 @@ class AppUsageMonitor(
 
                 warnedMissingAccess = false
                 pollForegroundComponent()
-                delay(POLL_INTERVAL_MS)
+                // Until 1.7.5 the system was asked every two seconds, around the clock, which app is
+                // in front. The accessibility service sees every change of windows as it happens, so
+                // while it is connected the question is asked when it says so — once the windows
+                // have settled and once more a second later, for the usage record trails the window
+                // — and otherwise only now and then, as a safeguard.
+                val poked = withTimeoutOrNull(idleWaitMs(ShiroiKumaAccessibilityService.isConnected, followUp)) { pokes.receive() }
+                if (poked != null) {
+                    delay(SETTLE_MS)
+                    pokes.tryReceive()
+                    followUp = true
+                } else {
+                    followUp = false
+                }
             }
         }
         return true
@@ -99,6 +115,25 @@ class AppUsageMonitor(
     companion object {
         private const val TAG = "AppUsageMonitor"
         private const val POLL_INTERVAL_MS = 2_000L
+        private const val WATCHED_INTERVAL_MS = 30_000L
+        private const val FOLLOW_UP_MS = 1_000L
+        private const val SETTLE_MS = 200L
+
+        private val pokes = Channel<Unit>(Channel.CONFLATED)
+
+        /** The windows changed: ask now which app is in front, not at the end of the wait. */
+        fun poke() { pokes.trySend(Unit) }
+
+        /**
+         * How long to wait for a [poke] before asking anyway: the old two seconds while nobody
+         * watches the windows for us, half a minute while the accessibility service does, and one
+         * second right after a change ([followUp]).
+         */
+        internal fun idleWaitMs(watched: Boolean, followUp: Boolean): Long = when {
+            followUp -> FOLLOW_UP_MS
+            watched -> WATCHED_INTERVAL_MS
+            else -> POLL_INTERVAL_MS
+        }
         private const val MISSING_ACCESS_RETRY_MS = 5_000L
         private const val LOOKBACK_WINDOW_MS = 10_000L
 

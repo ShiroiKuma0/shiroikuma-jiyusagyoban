@@ -10,6 +10,7 @@ import com.sysadmindoc.ruledeck.core.contexts.ContextEvent
 import com.sysadmindoc.ruledeck.core.contexts.ContextSourceRegistry
 import com.sysadmindoc.ruledeck.core.contexts.EventDemandContextSource
 import com.sysadmindoc.ruledeck.core.contexts.StateDemandContextSource
+import com.sysadmindoc.ruledeck.core.contexts.EventGuard
 import com.sysadmindoc.ruledeck.core.contexts.UNRESOLVED_STATE_KEY
 import com.sysadmindoc.ruledeck.core.contexts.bluetoothNearMatches
 import com.sysadmindoc.ruledeck.core.contexts.bluetoothNearTarget
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -100,7 +102,9 @@ internal class ProfileMatcher(
                 // As long as a first reading gets, so a restarted source has the same time to measure.
                 val standInHoldMs = firstReadingsWaitMs(listOf(spec))
                 val sourceEvents = if (isPulseContext && source is EventDemandContextSource) {
-                    source.events(app, spec.config["event"]) {
+                    // An inverted condition matches on every event that is NOT its own, so it must
+                    // go on hearing all of them; only a plain one is narrowed to its own source.
+                    source.events(app, spec.config["event"].takeUnless { spec.invert }) {
                         markPulseContextSubscribed(index, pulseContextCount)
                     }
                 } else if (spec.type == ContextType.STATE && source is StateDemandContextSource) {
@@ -114,7 +118,22 @@ internal class ProfileMatcher(
                     if (isPulseContext) markPulseContextSubscribed(index, pulseContextCount)
                     source.events(app)
                 }
-                timeBoundedEvents(profile, spec, sourceEvents, globalValues).scan(
+                // A guarded event condition (`when`) listens only while its comparison holds.
+                val guard = EventGuard.of(spec.config).takeIf { isPulseContext && !spec.invert }
+                val heardEvents = if (guard == null) {
+                    sourceEvents
+                } else {
+                    val projectId = profile.projectId ?: 0L
+                    EventGuard.changes(guard, projectId).transformLatest { holds ->
+                        if (holds) {
+                            emitAll(sourceEvents.filter { EventGuard.holds(guard, projectId) })
+                        } else {
+                            // Not listening is this condition's ready state while the guard is false.
+                            markPulseContextSubscribed(index, pulseContextCount)
+                        }
+                    }
+                }
+                timeBoundedEvents(profile, spec, heardEvents, globalValues).scan(
                     ContextMatchUpdate.initial(
                         pulseContext = isPulseContext,
                         pulseSequence = if (isPulseContext) pulseContinuity.currentSequence() else 0L,

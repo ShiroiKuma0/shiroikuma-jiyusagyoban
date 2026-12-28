@@ -49,7 +49,7 @@ class RefreshWidgetsAction : Action {
 
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult {
         val n = StyledWidgetProvider.refreshAll(ctx.app)
-        ctx.logger("Refreshed $n widget(s)")
+        ctx.logger(if (n == StyledWidgetProvider.WAITS) "Widgets are refreshed when the always-on clock leaves" else "Refreshed $n widget(s)")
         return ActionResult.Success
     }
 }

@@ -62,6 +62,8 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
         // Copied, because the system recycles the event; and off the main thread, because asking a window
         // for its package waits for the app that owns it — up to five seconds when that app is busy, in
         // which nothing of ours could be drawn or touched (白い熊, 2026-12-27: buttons far too late).
+        // The usage-stats reader asks the system now, in place of asking every two seconds.
+        com.sysadmindoc.ruledeck.automation.app.AppUsageMonitor.poke()
         val change = Change(kind, event.packageName?.toString(), event.className?.toString(), event.windowId)
         synchronized(changes) { changes += change }
         lookups.post(::noteForeground)

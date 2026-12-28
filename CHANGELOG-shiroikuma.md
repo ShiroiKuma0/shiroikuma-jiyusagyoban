@@ -5,6 +5,99 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.7.6+002 — 2026-12-28
+
+### 常時表示 — under the clock
+
+- **The orientation listener rests under the clock.** With `1.7.6+001` more than half of what the app still took
+  under the clock was sensor readings, and the engine's orientation listener (回転) took 0.5–0.7 % of a core for a
+  covered screen. It stops listening when the clock comes up and starts again when it leaves; a phone that was
+  turned meanwhile reports its new direction with the first reading.
+- **A turn counts after one second.** “Face down” and “face up” are taken once the phone has lain that way for a
+  second. Unfolding the phone under the clock passed the border twelve times in three seconds (2026-12-28,
+  14:11:26), and every pass darkened or lit the panel and blinked the fingerprint reader — eighteen blinks. A phone
+  laid face down goes dark about a second later than before.
+
+## 1.7.6+001 — 2026-12-28
+
+The second build of the plan “light on the system”: under the always-on clock the app rests as it does with the
+screen off. The screen counts as on there, so everything that draws for the home screen went on drawing behind it.
+
+### 常時表示 — under the clock
+
+- **The overlays stand still.** The clock strip, the battery line and the edge strips were only made invisible while
+  the clock stood: each hidden scene went on expanding its texts at every write of a variable and running its
+  animations frame by frame. Each overlay is now stopped while the clock is up and started again when it leaves;
+  what changed meanwhile is drawn then.
+- **`widget.refresh` waits.** However often it is asked for under the clock, the widgets are drawn once, when the
+  clock leaves.
+- **The clock's sensors are judged off the main thread.** Proximity and light share the accelerometer's thread; the
+  main thread hears of a cover or of another brightness step, not of every reading.
+- **`%Tsuchi_Lit` is read when a variable has been written**, at most about three times a second and by its name
+  alone — it was read every three seconds around the clock, through the table of all variables.
+- **The flash timer ends.** After the frame's flashing it went on ticking every second for as long as a
+  notification was unread. It now keeps the turns of several unread apps only (every six seconds), and stops with
+  one.
+- **The lock is asked every five seconds while the fingerprint reader is off** (it was every second); four times a
+  second while the reader listens, as before.
+
+### ウィジェット
+
+- **A widget's text is expanded from the table of variables that the scenes share.** Each widget copied all of them
+  — over a thousand — at each refresh.
+
+## 1.7.6+000 — 2026-12-28
+
+The first build of the plan “light on the system”: the engine does its standing work once, and only where it is
+wanted. Nothing in the workspace changes with this build; the projects follow as bundles.
+
+### エンジン — load
+
+- **One clock for the whole engine.** Every event condition of every profile ran a loop of its own that woke once a
+  second to see whether the minute had changed: sixty loops, for thirteen conditions that wait for a minute and one
+  that waits for a second. One loop serves them all now. It sleeps to the next full minute, ticks every second only
+  while a condition wants seconds, and the minute alarm wakes it at once. After a wake-up that no alarm announced,
+  the minute's tick can be up to five seconds late (it was one).
+- **An event goes only to the conditions that name it.** Each event condition listened to all twenty-four sources
+  and dropped what it had not asked for — 1 368 listeners, and every broadcast and key press handed to all sixty
+  conditions. A condition now listens to the one source of its event. One without an event name, with a name the
+  table does not know, or an inverted one, hears everything as before.
+- **The calendar is asked only for a calendar condition** — it was asked every minute by every event condition, with
+  no calendar profile in the workspace.
+- **A state condition registers only the broadcasts its own key comes from.** Thirteen conditions woke on every
+  change of the battery's reading; two of them test the battery.
+- **A value written again as it stands is no change**: no scene expands its texts again, and nothing goes to the
+  database. A burst of writes to one variable is stored once.
+- **Compiled patterns are kept** for `~R` conditions and `var.replace`, which compiled theirs on every run.
+- **A step copies the project's variables only when it has a `{{ }}` expression** (25 of 10 389 steps) — the copy
+  was made for every step of every task.
+- **`widget.refresh` leaves a widget alone whose content, size and tap did not change.** A font added or removed
+  draws all of them again.
+- **The app in front is asked when the windows change**, as the accessibility service reports it, and otherwise
+  every thirty seconds — it was every two seconds, around the clock. Without the service it stays at two seconds.
+- Smaller: the key listener reads its one switch without copying every variable; the Wi-Fi band keeper starts no
+  shell while the screen is off and Wi-Fi is connected; the stall watch sleeps while it is switched off.
+
+### エンジン — faults
+
+- **A busy moment no longer drops task runs.** Upstream's limit of 32 task starts in ten seconds, app-wide, is 200:
+  on 2026-12-28 at 12:59:36 there were 41 (sixteen from one app re-posting its notification, four tasks for every
+  change of the app in front), and the runs refused were the two that take 音楽's 良 and 削 buttons down — they
+  stayed over the next app for eight minutes. **An exit task is never refused as one start too many.**
+- **The watchdog no longer “recovers” a running engine.** The heartbeat it read was written by nothing, so every
+  run of it replaced the minute alarm by a recovery alarm five seconds ahead.
+
+### New for tasks and profiles
+
+- **State `standby`** — `true` while the always-on clock is up. The screen counts as on under the clock, so this is
+  what tells “under the clock” from “in use”: a profile whose task only redraws something carries “not `standby`”.
+- **Step `datetime.kanji`** (“Kanji Clock Texts”) — stores the eighteen variables `%DT_…` and `%ST_Batt…` of
+  「時間と日付」 for this minute, in place of some 215 interpreted steps.
+- **Setting `when` of an event condition** (“Only when”) — a comparison of stored variables, as in a task's If
+  (`%Tsuchi_N > 0`). While it is false the condition does not listen for its event at all.
+- **Notification filters** `ongoing` and `summary` (each `true` or `false`) and `packageNot` (“Package blocklist”,
+  for any event that names an app).
+
 ## 1.7.5+006 — 2026-12-28
 
 ### 画面操作

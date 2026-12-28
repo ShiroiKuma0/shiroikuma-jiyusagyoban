@@ -785,7 +785,7 @@ class AutomationService : Service() {
         scope.launch(start = CoroutineStart.DEFAULT) {
             val thisJob = currentCoroutineContext()[Job]
             try {
-                runTask(task, profile, eventVars)
+                runTask(task, profile, eventVars, isExit = slot < 0)
             } finally {
                 synchronized(profileTaskJobs) {
                     if (profileTaskJobs[slot] == thisJob) {
@@ -802,7 +802,7 @@ class AutomationService : Service() {
             try {
                 while (isActive && nextRun != null) {
                     val run = requireNotNull(nextRun)
-                    runTask(run.task, profile, run.eventVars)
+                    runTask(run.task, profile, run.eventVars, isExit = slot < 0)
                     nextRun = synchronized(queuedProfileTasks) {
                         val polled = queuedProfileTasks[slot]?.poll()
                         if (polled == null) {
@@ -837,6 +837,7 @@ class AutomationService : Service() {
         task: Task,
         profile: Profile,
         eventVars: Map<String, String> = emptyMap(),
+        isExit: Boolean = false,
     ) {
         val result = executeAndLogTask(
             appContext = this,
@@ -848,7 +849,8 @@ class AutomationService : Service() {
             admissionController = executionAdmission,
             profileId = profile.id,
             // The profile's own concurrency policy, honoured per run rather than only globally.
-            profileLimits = profile.toExecutionAdmissionProfileLimits(),
+            // An exit task is never refused as one start too many.
+            profileLimits = profile.admissionLimits(isExit),
             overflowPolicy = profile.overflowPolicy,
             profileFallbackTaskId = profile.fallbackTaskId,
             eventLocals = eventVars,

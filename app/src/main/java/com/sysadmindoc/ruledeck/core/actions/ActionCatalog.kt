@@ -10,6 +10,7 @@ import com.sysadmindoc.ruledeck.core.capabilities.ActionCapability
 import com.sysadmindoc.ruledeck.core.capabilities.ActionCapabilityRegistry
 import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
+import com.sysadmindoc.ruledeck.standby.KanjiClockAction
 import com.sysadmindoc.ruledeck.standby.StandbyConfigAction
 import com.sysadmindoc.ruledeck.standby.StandbyHideAction
 import com.sysadmindoc.ruledeck.standby.StandbyShowAction
@@ -373,6 +374,7 @@ object ActionCatalog {
         define("standby.config", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::StandbyConfigAction),
         define("standby.show", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::StandbyShowAction),
         define("standby.hide", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::StandbyHideAction),
+        define("datetime.kanji", ActionCategory.VARIABLE, ActionRetrySafety.IDEMPOTENT, ::KanjiClockAction),
         define("progress.show", ActionCategory.SYSTEM, ActionRetrySafety.IDEMPOTENT, ::ShowProgressPanelAction),
         define("progress.row", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::ProgressPanelStepAction),
         define("progress.item", ActionCategory.SYSTEM, ActionRetrySafety.NEVER, ::ProgressPanelItemAction),
