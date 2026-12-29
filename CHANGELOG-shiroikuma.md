@@ -5,6 +5,23 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.0+005 — 2026-12-29
+
+### 白い熊 自由作業盤
+
+One more in-between screen for the “previous app” gesture of `1.8.0+003`.
+
+##### Previous app
+
+- **The link dialog of 白い熊 連結浄化 is passed through as well.** A link opened in a mail or a message
+  goes through 連結浄化 to be cleaned, and on to the browser. Counted as a stay, 連結浄化 was the app
+  before the browser, and the swipe went there instead of back to the mail. Its link dialog is in the
+  list of in-between screens now, beside the scan screen and the install dialog of 白い熊 応用管理; the
+  phone's usage record names it as the only screen of such a stay, in a task of its own.
+- 連結浄化 opened for itself still counts as a previous app, also when a link was checked in it during
+  that stay: its own screens were shown.
+- Two tests hold the two cases.
+
 ## 1.8.0+004 — 2026-12-29
 
 ### 白い熊 自由作業盤
