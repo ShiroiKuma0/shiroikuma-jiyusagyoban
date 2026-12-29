@@ -10,6 +10,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import android.content.ClipData
+import android.content.ComponentName
+import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import com.sysadmindoc.ruledeck.core.shot.ShotTag
+import com.sysadmindoc.ruledeck.core.shot.ShotTagList
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -51,7 +59,7 @@ import java.io.File
 class ShotHighlightModel : ViewModel() {
     enum class State { LOADING, READY, NO_TEXT, NO_PICTURE }
     enum class Tool { TEXT, PEN }
-    private class Step(val marks: List<IntRange>, val strokes: List<ShotStroke>)
+    private class Step(val marks: List<IntRange>, val strokes: List<ShotStroke>, val kinds: Map<IntRange, Int>, val crop: ShotRect?)
 
     var state by mutableStateOf(State.LOADING)
         private set
@@ -64,7 +72,43 @@ class ShotHighlightModel : ViewModel() {
     var units: List<ShotUnit> = emptyList()
         private set
     val marks = mutableStateListOf<IntRange>()
+
+    /** What each highlight is: a quote, or something to look up later. One that is not named here is a quote. */
+    val kinds = mutableStateMapOf<IntRange, Int>()
+
+    /** The marker in hand. */
+    var kind by mutableIntStateOf(ShotMark.QUOTE)
     val strokes = mutableStateListOf<ShotStroke>()
+
+    /** The part of the picture that is kept, in its pixels; null is all of it. */
+    var crop by mutableStateOf<ShotRect?>(null)
+        private set
+    var note by mutableStateOf("")
+    val tags = mutableStateListOf<String>()
+
+    /** The tag list of the settings; empty where there is none. */
+    var tagList by mutableStateOf<List<ShotTag>>(emptyList())
+        private set
+
+    // The window that shares: whether the picture is also filed, where, and whether under its `000_…` name.
+    var save by mutableStateOf(false)
+        private set
+    var saveDirectory by mutableStateOf("")
+    var plainName by mutableStateOf(false)
+        private set
+
+    /** Without “Save” there is no name to choose. */
+    fun saving(on: Boolean) {
+        save = on
+        if (!on) plainName = false
+    }
+
+    /** The `000_…` name is a name of the saved picture: asking for it asks for the saving too. */
+    fun naming(plain: Boolean) {
+        plainName = plain
+        if (plain) save = true
+    }
+    var busy by mutableStateOf(false)
     var tool by mutableStateOf(Tool.TEXT)
         private set
     private var chosen = false
@@ -77,9 +121,18 @@ class ShotHighlightModel : ViewModel() {
     /** True once this picture has been handed on; it must not be filed twice. */
     var handedOn = false
 
+    private fun loadTags(options: ShotOptions) {
+        if (saveDirectory.isEmpty()) saveDirectory = options.shareDirectory
+        if (options.tagsFile.isEmpty()) return
+        viewModelScope.launch {
+            tagList = withContext(Dispatchers.IO) { runCatching { ShotTagList.parse(File(options.tagsFile).readText()) }.getOrDefault(emptyList()) }
+        }
+    }
+
     fun load(app: Context, path: String, options: ShotOptions) {
         if (this.path == path) return
         this.path = path
+        loadTags(options)
         viewModelScope.launch {
             val file = File(path)
             val picture = withContext(Dispatchers.IO) {
@@ -110,6 +163,7 @@ class ShotHighlightModel : ViewModel() {
         if (path == work.id) return
         path = work.id
         startY = work.viewTop
+        loadTags(work.options)
         viewModelScope.launch {
             val picture = withContext(Dispatchers.IO) {
                 val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -137,7 +191,13 @@ class ShotHighlightModel : ViewModel() {
     fun read(r: ShotRect): IntArray = IntArray(r.width * r.height).also { bitmap?.getPixels(it, 0, r.width, r.left, r.top, r.width, r.height) }
 
     /** For the rendered previews, which run no coroutine. */
-    internal fun show(picture: Bitmap, words: List<ShotUnit>, marked: List<IntRange>, drawn: List<ShotStroke> = emptyList(), with: Tool = Tool.TEXT, from: Int = 0) {
+    internal fun show(
+        picture: Bitmap, words: List<ShotUnit>, marked: List<IntRange>, drawn: List<ShotStroke> = emptyList(), with: Tool = Tool.TEXT, from: Int = 0,
+        cut: ShotRect? = null, list: List<ShotTag> = emptyList(), lookups: List<IntRange> = emptyList(),
+    ) {
+        crop = cut
+        tagList = list
+        lookups.forEach { kinds[it] = ShotMark.LOOKUP }
         startY = from
         bitmap = picture
         units = words
@@ -170,15 +230,33 @@ class ShotHighlightModel : ViewModel() {
     }
 
     private fun remember() {
-        history += Step(marks.toList(), strokes.toList())
+        history += Step(marks.toList(), strokes.toList(), kinds.toMap(), crop)
         canUndo = true
     }
 
     private fun become(next: List<IntRange>) {
         if (next == marks.toList()) return
         remember()
+        // A highlight that is new, or grew out of others, is of the marker in hand.
+        val before = marks.toSet()
         marks.clear()
         marks.addAll(next)
+        kinds.keys.retainAll(next.toSet())
+        next.filter { it !in before }.forEach { kinds[it] = kind }
+    }
+
+    fun kindOf(mark: IntRange) = kinds[mark] ?: ShotMark.QUOTE
+
+    /** A corner of the kept part is taken hold of: what it was can be had back. */
+    fun beginCrop() = remember()
+
+    /** The kept part while a corner is being moved; all of the picture is no cut at all. */
+    fun cropTo(rect: ShotRect?) {
+        crop = rect
+    }
+
+    fun toggleTag(name: String) {
+        if (!tags.remove(name)) tags += name
     }
 
     /** A finger drawn over the words [first] to [last]. */
@@ -194,6 +272,7 @@ class ShotHighlightModel : ViewModel() {
         else {
             remember()
             marks.remove(hit)
+            kinds.remove(hit)
         }
     }
 
@@ -201,8 +280,11 @@ class ShotHighlightModel : ViewModel() {
         val last = history.removeLastOrNull() ?: return
         marks.clear()
         marks.addAll(last.marks)
+        kinds.clear()
+        kinds.putAll(last.kinds)
         strokes.clear()
         strokes.addAll(last.strokes)
+        crop = last.crop
         canUndo = history.isNotEmpty()
     }
 
@@ -217,9 +299,13 @@ class ShotHighlightModel : ViewModel() {
         strokes += stroke
     }
 
-    val isBlank get() = marks.isEmpty() && strokes.isEmpty()
+    /** Nothing was marked, drawn, cut, noted or tagged. */
+    val isBlank get() = marks.isEmpty() && strokes.isEmpty() && crop == null && note.isBlank() && tags.isEmpty()
 
-    fun result() = ShotDrawing(marks.sortedBy { it.first }.map { ShotMark.of(units, it) }, strokes.toList(), units)
+    fun result() = ShotDrawing(
+        marks.sortedBy { it.first }.map { ShotMark.of(units, it, kindOf(it)) }, strokes.toList(), units,
+        crop = crop, note = note.trim(), tags = tags.toList(),
+    )
 }
 
 /**
@@ -258,8 +344,10 @@ class ShotHighlightActivity : ComponentActivity() {
                 ShotHighlightScreen(
                     model = model,
                     options = options,
+                    page = page != null,
                     onSave = { handOn(model.result()); finish() },
                     onSend = { handOn(model.result(), send = true); finish() },
+                    onShare = ::shareWith,
                     onCancel = { finish() },
                 )
             }
@@ -273,6 +361,40 @@ class ShotHighlightActivity : ComponentActivity() {
         if (send) send(applicationContext, model.path, drawing, options) else file(applicationContext, model.path, drawing, options)
     }
 
+    /**
+     * The picture goes to [target]. The window stays until the copy is made: an activity that has closed
+     * may not start another one.
+     */
+    private fun shareWith(target: ComponentName) {
+        if (model.handedOn || model.busy || model.path.isEmpty()) return
+        model.busy = true
+        val app = applicationContext
+        val drawing = model.result()
+        val path = model.path
+        lifecycleScope.launch {
+            val fault = try {
+                val shared = ShotEnricher.share(app, File(path), drawing, options, model.save, model.saveDirectory, model.plainName)
+                model.handedOn = true
+                ShotStore.release(path)
+                val uri = FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", shared.copy)
+                startActivity(
+                    Intent(Intent.ACTION_SEND).setComponent(target).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
+                        .apply { clipData = ClipData.newRawUri(null, uri) }
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                getSharedPreferences(SHARE_PREFS, MODE_PRIVATE).edit().putString(LAST_TARGET, target.flattenToString()).apply()
+                shared.filed?.let { if (options.flash) shotFlash(app, tr("Filed: %s", "${it.file.parentFile?.name} / ${it.file.name}")) }
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                tr("The screenshot was not shared: %s", e.message ?: e.javaClass.simpleName)
+            }
+            model.busy = false
+            if (fault != null) shotFlash(app, fault) else finish()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         // Cancel, Back, or swiped away: a reference screenshot all the same, only without a drawing.
@@ -283,6 +405,8 @@ class ShotHighlightActivity : ComponentActivity() {
         private const val EXTRA_PATH = "shiroikuma.jiyusagyoban.extra.SHOT_PATH"
         private const val EXTRA_PAGE = "shiroikuma.jiyusagyoban.extra.SHOT_PAGE"
         private const val EXTRA_OPTIONS = "shiroikuma.jiyusagyoban.extra.SHOT_OPTIONS"
+        internal const val SHARE_PREFS = "shot-share"
+        internal const val LAST_TARGET = "last"
 
         fun open(context: Context, path: String, options: ShotOptions) {
             context.startActivity(
@@ -306,8 +430,8 @@ class ShotHighlightActivity : ComponentActivity() {
             ShotStore.scope.launch {
                 val message = try {
                     val target = work.filed.await()
-                    if (!drawing.isEmpty) ShotEnricher.markPage(target, work.file, drawing, work.context, work.options)
-                    if (work.options.flash) tr("Filed: %s", "${target.parentFile?.name} / ${target.name}") else null
+                    val now = if (drawing.isUntouched) target else ShotEnricher.markPage(app, target, work.file, drawing, work.context, work.options)
+                    if (work.options.flash) tr("Filed: %s", "${now.parentFile?.name} / ${now.name}") else null
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Throwable) {
@@ -323,7 +447,7 @@ class ShotHighlightActivity : ComponentActivity() {
         private fun send(app: Context, path: String, drawing: ShotDrawing, options: ShotOptions) {
             ShotStore.scope.launch {
                 val message = try {
-                    if (!drawing.isEmpty) ShotEnricher.redraw(File(path), drawing, options)
+                    if (!drawing.isEmpty || drawing.crop != null) ShotEnricher.redraw(File(path), drawing, options)
                     val db = RuleDeckApp_NoHilt.db
                     val task = withContext(Dispatchers.IO) { resolveTaskByName(db, options.sendTask, null) }
                         ?: error("no task \"${options.sendTask}\"")

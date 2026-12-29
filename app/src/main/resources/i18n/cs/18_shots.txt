@@ -224,3 +224,79 @@
 : Zvýraznění se nepodařilo uložit: %s
 = Move the page
 : Posunout stránku
+= Tags
+: Štítky
+= Find a tag
+: Najít štítek
+= No tag of the list fits.
+: Žádný štítek ze seznamu neodpovídá.
+= Chosen
+: Vybrané
+= Choose directory
+: Vybrat adresář
+= Use this directory
+: Použít tento adresář
+= Up
+: Nahoru
+= Share with
+: Sdílet s
+= Find an app
+: Najít aplikaci
+= Looking for apps…
+: Hledají se aplikace…
+= No app takes a picture.
+: Žádná aplikace nepřijímá obrázky.
+= Quote
+: Citát
+= Look up
+: Dohledat
+= Save name as %s…
+: Uložit pod názvem %s…
+= Preparing…
+: Připravuje se…
+= The screenshot was not shared: %s
+: Snímek obrazovky se nepodařilo sdílet: %s
+= Keep
+: Ponechat
+= Rules for the tags
+: Pravidla pro štítky
+= one per line, every line that fits gives its tag: [76] = kind:page, kind:article — with the conditions of the category rules. Empty: the built-in rules
+: jedno na řádek, každý vyhovující řádek přidá svůj štítek: [76] = kind:page, kind:article — s podmínkami jako u pravidel kategorií. Prázdné: vestavěná pravidla
+= Show “Highlight”, “To PC”, “Share” and “Keep”, and in a browser “Whole page”, to the right of the system's screenshot thumbnail as soon as it is in sight. They never come without it, and go when a scrollshot starts
+: Zobrazí „Zvýraznit“, „Do PC“, „Sdílet“ a „Ponechat“ a v prohlížeči „Celá stránka“ vpravo od systémové miniatury snímku obrazovky, jakmile je vidět. Bez ní se nikdy neobjeví a zmizí, když začne posuvný snímek
+= Task of “Share”
+: Úloha pro „Sdílet“
+= Task of “Keep”
+: Úloha pro „Ponechat“
+= Colour of “Share”
+: Barva „Sdílet“
+= Colour of “Keep”
+: Barva „Ponechat“
+= default #FFFFFF
+: výchozí #FFFFFF
+= Open a screenshot in a window where text is marked with a marker, a pen draws freely, the picture is cut to a part, and a note and tags are added. On closing, the picture is filed that way
+: Otevře snímek obrazovky v okně, kde lze zvýrazňovačem označit text, volně kreslit perem, oříznout obrázek a přidat poznámku a štítky. Po zavření se obrázek takto zařadí
+= Colour of the second marker
+: Barva druhého zvýrazňovače
+= for what is to be looked up later. Default #40C4FF
+: pro to, co se má později dohledat. Výchozí #40C4FF
+= Tag list
+: Seznam štítků
+= an Org file with one tag per list item: - 哲学 :: philosophy. Empty: the window offers no tags
+: soubor Org s jedním štítkem na položku seznamu: - 哲学 :: philosophy. Prázdné: okno štítky nenabízí
+= Quotes file
+: Soubor s citáty
+= an Org file; each quote is written under the headline of its book or site. Empty: nowhere
+: soubor Org; každý citát se zapíše pod nadpis své knihy nebo webu. Prázdné: nikam
+= Opened to share
+: Otevřeno ke sdílení
+= the word share: the window ends in the list of apps that take a picture, and files the picture only if asked to there. Empty: it files on closing
+: slovo share: okno skončí seznamem aplikací, které přijímají obrázky, a obrázek zařadí, jen když je to tam požadováno. Prázdné: zařadí při zavření
+= Directory of “Save” when sharing
+: Adresář pro „Uložit“ při sdílení
+= where the shared picture is filed if “Save” is switched on there. Default /sdcard/tmp
+: kam se sdílený obrázek zařadí, je-li tam zapnuto „Uložit“. Výchozí /sdcard/tmp
+= Name of a kept screenshot begins with
+: Začátek názvu ponechaného snímku
+= default 000_
+: výchozí 000_

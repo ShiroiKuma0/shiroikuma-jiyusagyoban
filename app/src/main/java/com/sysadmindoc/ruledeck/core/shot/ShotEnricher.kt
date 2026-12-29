@@ -31,6 +31,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import com.sysadmindoc.ruledeck.core.engine.RunTrace
 
 /** How screenshots are filed: the settings of 「自動改名の設定」, handed on by the task. */
 @Serializable
@@ -53,7 +54,23 @@ data class ShotOptions(
     val penWidth: Float = ShotPen.DEFAULT_WIDTH,
     /** The task that sends a picture to the PC, by name; empty = the window does not offer it. */
     val sendTask: String = "",
+    /** The tags of a picture, `tag = condition, condition` — every line that fits gives its tag. Blank: [ShotRules.DEFAULT_TAGS]. */
+    val tagRules: String = "",
+    /** The tag list, an Org file ([ShotTagList]); empty = the window offers no tags. */
+    val tagsFile: String = "",
+    /** The Org file the quotes are written into ([ShotQuotes]); empty = nowhere. */
+    val quotesFile: String = "",
+    /** The marker for what is to be looked up later. */
+    val lookupColour: Int = ShotMarker.LOOKUP_COLOUR,
+    /** The window was opened to share the picture: it ends in the list of share targets. */
+    val share: Boolean = false,
+    /** Where “Save” of the share window files, unless another directory is chosen there. */
+    val shareDirectory: String = "/sdcard/tmp",
+    /** What begins the name of a screenshot that is kept as it is: `000_`. */
+    val keepPrefix: String = "000_",
 ) {
+    fun colourOf(kind: Int) = if (kind == ShotMark.LOOKUP) lookupColour else colour
+
     /** Why these settings cannot be used, or null. */
     fun fault(): String? = when {
         !directory.startsWith("/") -> "the directory must be a full path: \"$directory\""
@@ -68,6 +85,9 @@ data class ShotOptions(
 
 class ShotFiled(val file: File, val info: ShotInfo, val before: Long, val after: Long)
 
+/** A picture made ready for sharing: the copy a target gets, and what was kept of it on the phone. */
+class ShotShared(val copy: File, val filed: ShotFiled?)
+
 /**
  * Turns a screenshot of the system into one that knows where it came from: link, title and
  * highlights inside the picture, a fraction of the size, in the directory of its category.
@@ -79,6 +99,41 @@ object ShotEnricher {
 
     suspend fun file(app: Context, source: File, drawing: ShotDrawing, o: ShotOptions): ShotFiled = mutex.withLock {
         withContext(Dispatchers.Default) { enrich(app, source, drawing, o) }
+    }
+
+    /**
+     * The picture as it is shared: drawn and cut as in the window, a plain JPEG without link or text — what
+     * we know about a picture is not handed to others. With [save] it is also filed under its proper name,
+     * flat in [directory]; [plainName] changes nothing but that name, to the `000_…` one of a kept
+     * screenshot. The screenshot itself goes as after any filing.
+     */
+    suspend fun share(app: Context, source: File, drawing: ShotDrawing, o: ShotOptions, save: Boolean, directory: String, plainName: Boolean): ShotShared = mutex.withLock {
+        withContext(Dispatchers.Default) {
+            val bitmap = decode(withContext(Dispatchers.IO) { source.readBytes() }) ?: error("not a picture: ${source.name}")
+            val at = ShotFileName.parse(source.name)?.at ?: source.lastModified()
+            val bytes = compress(cut(draw(bitmap, drawing, o), drawing.crop), Bitmap.CompressFormat.JPEG, CHAT_QUALITY)
+            val copy = withContext(Dispatchers.IO) {
+                val room = File(app.cacheDir, SHARE_ROOM).apply { mkdirs() }
+                room.listFiles().orEmpty().filter { System.currentTimeMillis() - it.lastModified() > SHARE_KEPT_MS }.forEach { it.delete() }
+                val copy = free(room, ShotNaming.stamp(at), "jpg")
+                FileOutputStream(copy).use { it.write(bytes); it.fd.sync() }
+                copy
+            }
+            val filed = if (save) {
+                check(directory.startsWith("/")) { "the directory must be a full path: \"$directory\"" }
+                enrich(app, source, drawing, o, into = File(directory), nameAs = if (plainName) keptName(source.name, at, o.keepPrefix) else null)
+            } else {
+                withContext(Dispatchers.IO) { giveUp(source, o) }
+                null
+            }
+            ShotShared(copy, filed)
+        }
+    }
+
+    /** `Screenshot_20261229_143005_app.jpg` → `000_2026-12-29_14-30-05_app`, as the task 「送る」 names it. */
+    fun keptName(name: String, at: Long, prefix: String): String {
+        val rest = Regex("""^[^\d]*\d{8}_\d{6}(.*?)(\.[A-Za-z]+)?$""").matchEntire(name)?.groupValues?.get(1).orEmpty()
+        return prefix + ShotNaming.stamp(at) + rest
     }
 
     /**
@@ -99,32 +154,45 @@ object ShotEnricher {
      * Puts the drawing into the picture of a page that is filed already as [target]. [page] is the untouched
      * picture it was made from. Name, date and category stay.
      */
-    suspend fun markPage(target: File, page: File, drawing: ShotDrawing, context: ShotContext, o: ShotOptions) = mutex.withLock {
+    suspend fun markPage(app: Context, target: File, page: File, drawing: ShotDrawing, context: ShotContext, o: ShotOptions): File = mutex.withLock {
         withContext(Dispatchers.Default) {
             val before = withContext(Dispatchers.IO) { target.readBytes() }
             val info = ShotContainer.readXmp(before)?.let(ShotXmp::parse) ?: error("not one of our pictures: ${target.name}")
             val original = withContext(Dispatchers.IO) { page.readBytes() }
             val bitmap = decode(original) ?: error("not a picture: ${page.name}")
-            val marked = withMarks(info, drawing, drawing.units, context, silent = false)
-            val drawn = draw(bitmap, drawing, o)
-            val bytes = if (ShotContainer.isWebp(before)) {
-                ShotContainer.withXmpWebp(compress(drawn, webp(), o.quality.coerceIn(1, 99)), ShotXmp.build(marked), ShotContainer.jpegExif(original), bitmap.width, bitmap.height)
+            val facts = ShotFacts(
+                app = info.appPackage.orEmpty(), site = siteOf(context.url), kind = info.kind ?: ShotContext.NONE,
+                title = info.title.orEmpty(), author = info.author.orEmpty(), language = context.extra["language"].orEmpty(),
+            )
+            val tags = tagsOf(facts, drawing, o)
+            val marked = withMarks(app, info.copy(tags = subjects(info.category.orEmpty(), facts, tags), note = drawing.note.trim().ifEmpty { null }), drawing, drawing.units, context, silent = false, o)
+            val drawn = cut(draw(bitmap, drawing, o), drawing.crop)
+            val bytes = if (ShotContainer.isWebp(before) && maxOf(drawn.width, drawn.height) <= WEBP_LIMIT) {
+                ShotContainer.withXmpWebp(compress(drawn, webp(), o.quality.coerceIn(1, 99)), ShotXmp.build(marked), ShotContainer.jpegExif(original), drawn.width, drawn.height)
             } else {
                 jpeg(compress(drawn, Bitmap.CompressFormat.JPEG, JPEG_QUALITY), marked)
             }
             withContext(Dispatchers.IO) {
                 val at = target.lastModified()
-                val part = File(target.parentFile, ".${target.name}.part")
+                val directory = target.parentFile ?: error("no directory for ${target.path}")
+                val part = File(directory, ".${target.name}.part")
+                // The name now tells of the quote; a part of a long page keeps its number.
+                val suffix = Regex("""_\d$""").find(target.nameWithoutExtension)?.value.orEmpty()
+                val name = ShotNaming.name(at, facts, info.appLabel.orEmpty(), quoteOf(marked), tags) + suffix
+                val renamed = if (name == target.nameWithoutExtension) target else free(directory, name, target.extension)
                 try {
                     FileOutputStream(part).use { it.write(bytes); it.fd.sync() }
-                    verify(part, bytes, info.id, bitmap.width, bitmap.height)
+                    verify(part, bytes, info.id, drawn.width, drawn.height)
                     // Moved or deleted while it was being drawn on: then it does not come back.
                     check(target.isFile) { "the picture is no longer in its place" }
                     check(part.renameTo(target)) { "cannot replace ${target.path}" }
-                    target.setLastModified(at)
+                    if (renamed != target) check(target.renameTo(renamed)) { "cannot rename to ${renamed.path}" }
+                    renamed.setLastModified(at)
                 } finally {
                     part.delete()
                 }
+                quotes(renamed, marked, facts, at, o)
+                renamed
             }
         }
     }
@@ -137,14 +205,15 @@ object ShotEnricher {
         withContext(Dispatchers.Default) {
             val bitmap = decode(withContext(Dispatchers.IO) { source.readBytes() }) ?: error("not a picture: ${source.name}")
             val format = if (source.extension.equals("png", ignoreCase = true)) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
-            val bytes = compress(draw(bitmap, drawing, o), format, CHAT_QUALITY)
+            val drawn = cut(draw(bitmap, drawing, o), drawing.crop)
+            val bytes = compress(drawn, format, CHAT_QUALITY)
             withContext(Dispatchers.IO) {
                 val part = File(source.parentFile, ".${source.name}.part")
                 try {
                     FileOutputStream(part).use { it.write(bytes); it.fd.sync() }
                     val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                     BitmapFactory.decodeFile(part.path, size)
-                    check(size.outWidth == bitmap.width && size.outHeight == bitmap.height) { "the drawn picture cannot be read back" }
+                    check(size.outWidth == drawn.width && size.outHeight == drawn.height) { "the drawn picture cannot be read back" }
                     check(part.renameTo(source)) { "cannot replace ${source.path}" }
                 } finally {
                     part.delete()
@@ -155,6 +224,10 @@ object ShotEnricher {
 
     private suspend fun enrich(
         app: Context, source: File, drawing: ShotDrawing, o: ShotOptions, known: ShotContext? = null, suffix: String = "", ours: Boolean = false,
+        /** Filed flat into this directory instead of the category's own. */
+        into: File? = null,
+        /** Filed under this name instead of the one made from what is known. */
+        nameAs: String? = null,
     ): ShotFiled {
         o.fault()?.let { error(it) }
         val original = withContext(Dispatchers.IO) { source.readBytes() }
@@ -165,7 +238,7 @@ object ShotEnricher {
         if (width <= 0 || height <= 0) error("not a picture: ${source.name}")
         // Too long for WebP or for the memory, and nothing to draw: the picture stays as it is and only gets
         // its data. A scrollshot of 2048 × 30106 is 235 MB as numbers, more than the app may hold.
-        val strip = drawing.isEmpty && (maxOf(width, height) > WEBP_LIMIT || tooLarge(width, height)) && ShotContainer.isJpeg(original)
+        val strip = drawing.isEmpty && drawing.crop == null && (maxOf(width, height) > WEBP_LIMIT || tooLarge(width, height)) && ShotContainer.isJpeg(original)
         if (!strip && tooLarge(width, height)) error("the picture is too large to be drawn on: $width × $height")
         val bitmap = if (strip) null else decode(original) ?: error("not a picture: ${source.name}")
         val named = ShotFileName.parse(source.name)
@@ -179,8 +252,13 @@ object ShotEnricher {
 
         // What stands on the screen is not kept: only what was highlighted, and the paragraphs round it.
         val units = if (silent) emptyList() else drawing.units.ifEmpty { wordsOf(app, context, pixels, width, height, drawing, o) }
-        // Not looked for in a strip.
-        val codes = if (silent || pixels == null) emptyList() else codes(pixels, width, height)
+        // Not looked for in a strip. What was cut away is not read either.
+        val crop = drawing.crop?.takeIf { bitmap != null }?.let { within(it, width, height) }
+        val codes = when {
+            silent || pixels == null -> emptyList()
+            crop == null -> codes(pixels, width, height)
+            else -> IntArray(crop.width * crop.height).also { bitmap!!.getPixels(it, 0, crop.width, crop.left, crop.top, crop.width, crop.height) }.let { codes(it, crop.width, crop.height) }
+        }
         val label = context?.label?.ifEmpty { null } ?: ShotStore.labelOf(app, packageName)
         val facts = ShotFacts(
             app = packageName,
@@ -189,7 +267,12 @@ object ShotEnricher {
             title = if (silent) "" else context?.title.orEmpty(),
             text = ShotWords.fullText(units),
             codes = codes,
+            author = if (silent) "" else context?.author.orEmpty(),
+            language = if (silent) "" else context?.extra?.get("language").orEmpty(),
+            reading = if (silent) "" else context?.extra?.get("reading").orEmpty(),
+            detail = context?.extra?.get("entry_kind").orEmpty(),
         )
+        val tags = tagsOf(facts, drawing, o)
         val category = ShotRules.parse(o.rules.ifBlank { ShotRules.DEFAULT }).first.category(facts)
         val plain = ShotInfo(
             id = "uuid:${UUID.randomUUID()}",
@@ -201,32 +284,39 @@ object ShotEnricher {
             appLabel = label.ifEmpty { null },
             category = category.ifEmpty { null },
             kind = facts.kind,
-            tags = listOf(category, facts.site).filter { it.isNotEmpty() },
+            tags = subjects(category, facts, tags),
+            note = drawing.note.trim().ifEmpty { null },
+            language = facts.language.ifEmpty { null },
+            reading = facts.reading.ifEmpty { null },
+            // 辞書 knows the sentence and its source, and has no link to them: the sentence alone is kept too.
+            from = context?.extra?.takeIf { !silent && (it["from_link"].orEmpty().isNotEmpty() || it["from_text"].orEmpty().isNotEmpty()) }?.let { e ->
+                buildJsonObject { listOf("link", "title", "text", "app").forEach { k -> e["from_$k"]?.let { put(k, it) } } }.toString()
+            },
             codes = codes.map(ShotXmp::clean),
             playing = context?.playing?.takeIf { !silent }?.let { Json.encodeToString(ShotPlaying.serializer(), it) },
             place = context?.book?.takeIf { !silent && it.isNotEmpty() }?.let { book -> buildJsonObject { book.forEach { (k, v) -> put(k, v) } }.toString() },
         )
 
-        val info = withMarks(plain, drawing, units, context, silent)
+        val info = withMarks(app, plain, drawing, units, context, silent, o)
 
-        val bytes = if (bitmap == null) {
+        val drawn = bitmap?.let { cut(if (drawing.isEmpty) it else draw(it, drawing, o), crop) }
+        val bytes = if (drawn == null) {
             jpeg(original, info)
         } else {
-            val drawn = if (drawing.isEmpty) bitmap else draw(bitmap, drawing, o)
-            if (maxOf(width, height) > WEBP_LIMIT) jpeg(compress(drawn, Bitmap.CompressFormat.JPEG, JPEG_QUALITY), info)
-            else ShotContainer.withXmpWebp(compress(drawn, webp(), o.quality.coerceIn(1, 99)), ShotXmp.build(info), ShotContainer.jpegExif(original), width, height)
+            if (maxOf(drawn.width, drawn.height) > WEBP_LIMIT) jpeg(compress(drawn, Bitmap.CompressFormat.JPEG, JPEG_QUALITY), info)
+            else ShotContainer.withXmpWebp(compress(drawn, webp(), o.quality.coerceIn(1, 99)), ShotXmp.build(info), ShotContainer.jpegExif(original), drawn.width, drawn.height)
         }
 
         return withContext(Dispatchers.IO) {
-            val directory = File(o.directory, category).apply { mkdirs() }
+            val directory = (into ?: File(o.directory, category)).apply { mkdirs() }
             check(directory.isDirectory) { "cannot make the directory $directory" }
             val extension = if (ShotContainer.isWebp(bytes)) "webp" else "jpg"
-            val name = shotName(at, facts, label) + suffix
-            val part = File(directory, ".$name.part")
+            val name = (nameAs ?: ShotNaming.name(at, facts, label, quoteOf(info), tags)) + suffix
+            val part = File(directory, ".${ShotNaming.stamp(at)}$suffix.part")
             val target: File
             try {
                 FileOutputStream(part).use { it.write(bytes); it.fd.sync() }
-                verify(part, bytes, info.id, width, height)
+                verify(part, bytes, info.id, drawn?.width ?: width, drawn?.height ?: height)
                 target = free(directory, name, extension)
                 check(part.renameTo(target)) { "cannot rename to $target" }
             } finally {
@@ -235,6 +325,7 @@ object ShotEnricher {
             target.setLastModified(at)
             // Only now, with the new file whole and under its name, does the original go.
             if (!ours) giveUp(source, o)
+            if (!silent) quotes(target, info, facts, at, o)
             ShotFiled(target, info, original.size.toLong(), bytes.size.toLong())
         }
     }
@@ -270,20 +361,76 @@ object ShotEnricher {
     }
 
     /** What was marked and drawn, and the link that leads to it. */
-    private fun withMarks(info: ShotInfo, drawing: ShotDrawing, units: List<ShotUnit>, context: ShotContext?, silent: Boolean): ShotInfo {
-        // What stands inside a ring of the pen counts as highlighted too.
-        val marks = drawing.marks
+    private fun withMarks(app: Context, info: ShotInfo, drawing: ShotDrawing, units: List<ShotUnit>, context: ShotContext?, silent: Boolean, o: ShotOptions): ShotInfo {
+        // What stands inside a ring of the pen counts as highlighted too. What was cut away does not.
+        val marks = drawing.keptMarks()
         val rings = drawing.strokes.mapNotNull { ShotPen.ring(units, it) }.filter { it.mark.text.isNotBlank() }
         val passage = marks.firstOrNull() ?: rings.firstNotNullOfOrNull { it.passage }
         val link = if (silent) null else context?.let { ShotLink.of(it, passage) }
         val all = marks + rings.map { it.mark }
+        val note = drawing.note.trim()
+        // A highlight in the picture is one in the book too, where the reader can make it.
+        val inBook = if (silent || context?.kind != ShotContext.BOOK) emptyList() else all.mapIndexed { i, mark ->
+            ShotLink.of(context, mark)?.let { ShotBooks.highlight(app, it, o.colourOf(mark.kind), ShotMark.KIND_NAMES[mark.kind], if (i == 0) note else "") }.orEmpty()
+        }
         return info.copy(
             link = link,
             openWith = if (link == null) null else context?.let(ShotLink::openWith),
             highlights = all.map { ShotXmp.clean(it.text) },
-            highlightPlaces = marks.map { placeOf(it, it, context) } + rings.map { placeOf(it.mark, it.passage, context) },
+            highlightPlaces = marks.map { placeOf(it, it, context, drawing.crop) } + rings.map { placeOf(it.mark, it.passage, context, drawing.crop) },
             highlightParagraphs = if (silent) emptyList() else all.map { ShotXmp.clean(it.paragraph) },
+            highlightKinds = all.map { ShotMark.KIND_NAMES[it.kind] },
+            bookHighlights = if (inBook.any { it.isNotEmpty() }) inBook else emptyList(),
         )
+    }
+
+    /** The tags of the name: those of the rules and those chosen in the window, in their order. */
+    private fun tagsOf(facts: ShotFacts, drawing: ShotDrawing, o: ShotOptions): List<String> =
+        ShotTags.order(ShotRules.parse(o.tagRules.ifBlank { ShotRules.DEFAULT_TAGS }).first.all(facts) + drawing.tags)
+
+    /** What the picture is filed under, for a reader of its data: the category, the site and the words among its tags. */
+    private fun subjects(category: String, facts: ShotFacts, tags: List<String>): List<String> =
+        (listOf(category, facts.site) + tags.filter { !it.startsWith("[") && !it.startsWith("(") }).filter { it.isNotEmpty() }.distinct()
+
+    /** The first quote: what is to be looked up later is no quote. */
+    private fun quoteOf(info: ShotInfo): String? =
+        info.highlights.withIndex().firstOrNull { info.highlightKinds.getOrNull(it.index) != ShotMark.KIND_NAMES[ShotMark.LOOKUP] }?.value?.ifBlank { null }
+
+    /** The quotes of a filed picture go into the quotes file. A fault there costs neither picture nor filing. */
+    private fun quotes(target: File, info: ShotInfo, facts: ShotFacts, at: Long, o: ShotOptions) {
+        if (o.quotesFile.isBlank()) return
+        val lookup = ShotMark.KIND_NAMES[ShotMark.LOOKUP]
+        val heading = ShotQuotes.heading(info.title.orEmpty().takeIf { facts.kind == ShotContext.BOOK }.orEmpty(), info.author.orEmpty(), facts.site, info.appLabel.orEmpty())
+        val entries = info.highlights.withIndex().filter { info.highlightKinds.getOrNull(it.index) != lookup && it.value.isNotBlank() }.mapIndexed { n, (i, text) ->
+            ShotQuotes.Entry(
+                heading = heading,
+                at = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(at)),
+                where = if (facts.kind == ShotContext.BOOK) info.chapter.orEmpty() else info.title.orEmpty(),
+                quote = text,
+                note = if (n == 0) info.note.orEmpty() else "",
+                link = info.highlightPlaces.getOrNull(i)?.let { place ->
+                    runCatching { (Json.parseToJsonElement(place) as? kotlinx.serialization.json.JsonObject)?.get("link")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content } }.getOrNull()
+                } ?: info.link,
+                picture = target.path,
+            )
+        }
+        if (entries.isEmpty()) return
+        runCatching { ShotQuotes.append(File(o.quotesFile), entries) }
+            .onFailure { RunTrace.line("quotes: not written into ${o.quotesFile}: ${it.message ?: it.javaClass.simpleName}") }
+    }
+
+    private fun within(r: ShotRect, width: Int, height: Int): ShotRect? {
+        val left = r.left.coerceIn(0, width)
+        val top = r.top.coerceIn(0, height)
+        val right = r.right.coerceIn(left, width)
+        val bottom = r.bottom.coerceIn(top, height)
+        return ShotRect(left, top, right, bottom).takeIf { it.width >= 8 && it.height >= 8 && (it.width < width || it.height < height) }
+    }
+
+    /** The part of [bitmap] that is kept. */
+    private fun cut(bitmap: Bitmap, crop: ShotRect?): Bitmap {
+        val r = crop?.let { within(it, bitmap.width, bitmap.height) } ?: return bitmap
+        return Bitmap.createBitmap(bitmap, r.left, r.top, r.width, r.height)
     }
 
     /** Whether a picture of this size cannot be held as a whole. */
@@ -296,9 +443,11 @@ object ShotEnricher {
 
     private fun draw(bitmap: Bitmap, drawing: ShotDrawing, o: ShotOptions): Bitmap {
         val canvas = if (bitmap.isMutable) bitmap else bitmap.copy(Bitmap.Config.ARGB_8888, true)
-        ShotMarker.paint(bitmap.width, bitmap.height, drawing.marks.flatMap { it.shotRects() }, o.colour) { bitmap.read(it) }.forEach { p ->
-            if (p.rect.width > 0 && p.rect.height > 0) {
-                canvas.setPixels(p.pixels, 0, p.rect.width, p.rect.left, p.rect.top, p.rect.width, p.rect.height)
+        drawing.marks.groupBy { it.kind }.forEach { (kind, marks) ->
+            ShotMarker.paint(bitmap.width, bitmap.height, marks.flatMap { it.shotRects() }, o.colourOf(kind)) { bitmap.read(it) }.forEach { p ->
+                if (p.rect.width > 0 && p.rect.height > 0) {
+                    canvas.setPixels(p.pixels, 0, p.rect.width, p.rect.left, p.rect.top, p.rect.width, p.rect.height)
+                }
             }
         }
         ShotPen.paint(Canvas(canvas), drawing.strokes, o.penColour, o.penWidth)
@@ -363,10 +512,13 @@ object ShotEnricher {
         }
     }
 
-    private fun placeOf(mark: ShotMark, passage: ShotMark?, context: ShotContext?): String = buildJsonObject {
+    private fun placeOf(mark: ShotMark, passage: ShotMark?, context: ShotContext?, crop: ShotRect?): String = buildJsonObject {
         put("block", mark.block)
         context?.let { c -> ShotLink.of(c, passage)?.let { put("link", it) } }
-        putJsonArray("rects") { mark.rects.forEach { r -> addJsonArray { r.forEach { add(it) } } } }
+        // In the pixels of the picture as it was saved.
+        val dx = crop?.left ?: 0
+        val dy = crop?.top ?: 0
+        putJsonArray("rects") { mark.rects.forEach { r -> addJsonArray { add(r[0] - dx); add(r[1] - dy); add(r[2] - dx); add(r[3] - dy) } } }
     }.toString()
 
     private fun codes(pixels: IntArray, width: Int, height: Int): List<String> = runCatching {
@@ -386,4 +538,8 @@ object ShotEnricher {
 
     /** A drawn screenshot for a chat stays as sharp as the system's own. */
     private const val CHAT_QUALITY = 95
+
+    /** Where the copies handed to share targets lie, in the cache; a target reads its copy after the window has closed. */
+    const val SHARE_ROOM = "shot-share"
+    private const val SHARE_KEPT_MS = 24 * 60 * 60 * 1000L
 }

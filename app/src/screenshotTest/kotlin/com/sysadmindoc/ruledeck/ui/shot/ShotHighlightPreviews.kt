@@ -11,6 +11,7 @@ import com.android.tools.screenshot.PreviewTest
 import com.sysadmindoc.ruledeck.core.shot.ShotOptions
 import com.sysadmindoc.ruledeck.core.shot.ShotRect
 import com.sysadmindoc.ruledeck.core.shot.ShotStroke
+import com.sysadmindoc.ruledeck.core.shot.ShotTag
 import com.sysadmindoc.ruledeck.core.shot.ShotWord
 import com.sysadmindoc.ruledeck.core.shot.ShotWords
 import com.sysadmindoc.ruledeck.ui.theme.RuleDeckTheme
@@ -45,6 +46,11 @@ private fun page(width: Int, height: Int, ground: Int, ink: Int): Pair<Bitmap, L
 
 private val OPTIONS = ShotOptions(directory = "/a", originals = ShotOptions.DELETE, penWidth = 9.8f, sendTask = "送る")
 
+private val TAGS = listOf(
+    ShotTag("哲学", listOf("philosophy"), "Subjects"), ShotTag("相撲", listOf("Sumō", "sumo"), "Subjects"), ShotTag("cars", emptyList(), "Subjects"),
+    ShotTag("日本", listOf("Japan"), "Places"), ShotTag("Praha", listOf("Prague"), "Places"),
+)
+
 /** A ring as a finger draws it: not quite round, and its ends overlap. */
 private fun ring(width: Int, height: Int): ShotStroke {
     val angles = (0..64).map { it / 64f * 6.9f - 2.4f }
@@ -58,7 +64,10 @@ private fun underline(width: Int, height: Int) =
     ShotStroke(FloatArray(20) { width * (0.06f + it * 0.02f) }, FloatArray(20) { height * 0.6f + (it % 3) * 4f })
 
 @Composable
-private fun Window(width: Int, height: Int, ground: Int, ink: Int, marked: Boolean, drawn: Boolean = false, from: Int = 0) {
+private fun Window(
+    width: Int, height: Int, ground: Int, ink: Int, marked: Boolean, drawn: Boolean = false, from: Int = 0,
+    cut: Boolean = false, share: Boolean = false,
+) {
     val model = remember {
         ShotHighlightModel().apply {
             val (picture, words) = page(width, height, ground, ink)
@@ -67,10 +76,21 @@ private fun Window(width: Int, height: Int, ground: Int, ink: Int, marked: Boole
             val japanese = ShotWords.sentenceAt(units, units.indexOfFirst { it.text == "塗" })
             show(picture, units, if (marked) listOf(second, japanese) else emptyList(),
                 if (drawn) listOf(ring(width, height), underline(width, height)) else emptyList(),
-                if (drawn) ShotHighlightModel.Tool.PEN else ShotHighlightModel.Tool.TEXT, from)
+                if (drawn) ShotHighlightModel.Tool.PEN else ShotHighlightModel.Tool.TEXT, from,
+                // The part round the text; the Japanese sentence is something to look up.
+                cut = if (cut) ShotRect((width * 0.02f).toInt(), (height * 0.12f).toInt(), (width * 0.97f).toInt(), (height * 0.62f).toInt()) else null,
+                list = TAGS, lookups = if (cut && marked) listOf(japanese) else emptyList())
+            if (cut) {
+                note = "The marker turns the letters black."
+                tags += listOf("哲学", "cars")
+            }
+            if (share) {
+                saving(true)
+                saveDirectory = "/sdcard/tmp"
+            }
         }
     }
-    RuleDeckTheme { ShotHighlightScreen(model, OPTIONS, {}, {}, {}) }
+    RuleDeckTheme { ShotHighlightScreen(model, if (share) OPTIONS.copy(share = true) else OPTIONS, onSave = {}, onSend = {}, onCancel = {}) }
 }
 
 @PreviewTest
@@ -102,3 +122,23 @@ fun ShotHighlightPenLightPreview() = Window(2048, 2232, Color.WHITE, Color.rgb(3
 @Preview(name = "folded, a whole page, begun at the reading place", widthDp = 413, heightDp = 915)
 @Composable
 fun ShotHighlightPagePreview() = Window(1008, 9000, Color.WHITE, Color.rgb(30, 30, 30), true, from = 1500)
+
+@PreviewTest
+@Preview(name = "folded, cut to a part, a note, two tags, two markers", widthDp = 413, heightDp = 915)
+@Composable
+fun ShotHighlightCutPreview() = Window(1008, 2232, Color.WHITE, Color.rgb(30, 30, 30), true, cut = true)
+
+@PreviewTest
+@Preview(name = "folded, opened to share, Japanese", widthDp = 413, heightDp = 915, locale = "ja")
+@Composable
+fun ShotHighlightSharePreview() = Window(1008, 2232, Color.BLACK, Color.YELLOW, true, share = true)
+
+@PreviewTest
+@Preview(name = "two panels, opened to share, Czech", widthDp = 840, heightDp = 915, locale = "cs")
+@Composable
+fun ShotHighlightShareWidePreview() = Window(2048, 2232, Color.WHITE, Color.rgb(30, 30, 30), true, cut = true, share = true)
+
+@PreviewTest
+@Preview(name = "the tags of the list as chips", widthDp = 413, heightDp = 500)
+@Composable
+fun ShotTagsDialogPreview() = RuleDeckTheme { ShotTagsDialog(TAGS, listOf("相撲"), {}, {}) }

@@ -6,16 +6,43 @@ have sentences highlighted, and files itself by category. The tasks are in the p
 
 ## Two kinds of screenshot
 
-The pill “To PC” decides, nothing else does.
+The pills “To PC” and “Keep” decide, nothing else does.
 
-| | sent to the PC | for reference |
+| | sent to the PC, or kept | for reference |
 | --- | --- | --- |
-| name | `000_2026-12-27_14-30-05_<package>.jpg` | `2026-12-27_14-30-05_<site, book or app>.webp` |
+| name | `000_2026-12-27_14-30-05_<package>.jpg` | `2026-12-27_14-30-05 <site, book or app> -- [06][277].webp` |
 | place | `Pictures/Screenshots` | `<%Kaimei_RefDir>/<category>/` |
 | content | the untouched JPEG, or with what was drawn into it | WebP with link, title and highlights |
 
-The name is the lock: sending renames to `000_…` at the tap, filing takes only files still named
-`Screenshot_…`.
+The name is the lock: sending and keeping rename to `000_…` at the tap, filing takes only files still
+named `Screenshot_…`. “Keep” (「自動改名 残す」, since 1.8.0+000) is the sending task without the hand-over.
+
+## The name of a filed screenshot (since 1.8.0+000)
+
+`ShotNaming.name` builds it; 白い熊's decisions of 2026-12-29.
+
+- Without a quote: `<date-time> <subject> -- <tags>`. With one:
+  `<date-time>; <quote in marks>; <subject> -- <tags>` — “; ” stands only where it separates something.
+- The subject of a book is `<title>; <author>`: the title without its subtitle (`ShotNaming.mainTitle`),
+  of each author the last name (`lastNames`; a name in Kanji or Kana stays whole). Of a dictionary
+  entry it is `食べる【たべる】`, of a Kanji `熊【漢字】`; of a page its site; else the app's label.
+- The quote is the first highlight of the yellow marker, in the marks of the language the app named,
+  or, without one, of the script: “…” English, „…“ Czech and German, 「…」 Japanese, «…» French and
+  Russian — both without inner spaces.
+- A name holds at most 255 **bytes**; 9 are left for the extension and a counter. The tags are never
+  cut. A title is cut at 60 bytes, authors at 48, any other subject at 90, each at a word; the quote
+  gets whatever is left and is cut last.
+- What a name cannot hold (`/ \ : * ? " < > |`) becomes its full-width twin; “ -- ” inside a text
+  becomes “ – ”, so that it stands once, before the tags.
+- Tags (`ShotTags.order`): those in `[ ]`, then those in `( )`, then words by the alphabet, case
+  ignored; separated by spaces. Brackets without a space between them are one code. `tag_rules`
+  (`%Kaimei_RefTags`) gives the first ones — every line that fits, unlike the category rules, of
+  which the first wins: `[06][277]` always, `[76]` for pages and articles. The window adds those
+  chosen from the tag list.
+- The tag list (`tags_file`) is an Org file: `- 哲学 :: philosophy` — the first word is the written
+  form, the words after `::` find it too (`ShotTag.fits`, case and Latin diacritics ignored),
+  headlines group the chips. The window only reads it.
+- A picture filed before 1.8.0+000 keeps its name.
 
 ## The steps
 
@@ -28,7 +55,14 @@ The name is the lock: sending renames to `000_…` at the tap, filing takes only
 3. 「自動改名 印す」 opens `shot.highlight` (`ShotHighlightActivity`). The window files the picture itself
    when it closes, and holds a claim on the file meanwhile, so that step 4 leaves it alone. “To PC”
    there draws into the screenshot itself (`ShotEnricher.redraw`, JPEG 95) and runs the task named in
-   `send_task` with `%shot_path`; that task gives it its `000_` name.
+   `send_task` with `%shot_path`; that task gives it its `000_` name. With `mode=share`
+   (「自動改名 共有」, since 1.8.0+000) the same window ends in a list of the apps that take a picture
+   (`ShotShareDialog`): `ShotEnricher.share` writes the drawn and cut picture as a plain JPEG without
+   XMP into `cache/shot-share/` (handed over through the FileProvider, removed after a day), files the
+   screenshot under its proper name into the directory named in the window if “Save” is on, and
+   otherwise gives the screenshot up. “Save name as 000_…” (1.8.0+001; a second copy in 1.8.0+000)
+   changes only the name of that saved file, to the `000_…` one of a kept screenshot, and switches
+   “Save” on. Cancel and Back file as usual.
 4. 「自動改名 画面」 runs `image.enrich` over the directory, once the thumbnail, a scrollshot or the editor
    is gone and the file is older than `%Kaimei_SendSeconds` + 4 seconds.
 
@@ -72,6 +106,25 @@ least 300° seen from its middle is a ring (`ShotPen.goesRound`); the words whos
 go into `sk:highlights` after the marked ones, their places into `sk:highlightPlaces`. The link leads
 to the first marked passage, or without one to the longest run of at least three words in a ring.
 
+## The window since 1.8.0+000
+
+- **Two markers.** `ShotMark.kind` is `quote` (yellow) or `lookup` (`lookup_colour`, `#40C4FF`).
+  Only quotes go into the name, the quotes file and the link; both are painted and both are kept in
+  `sk:highlights`, their kinds in `sk:highlightKinds`.
+- **Corner marks**, always shown. `ShotDrawing.crop` is the kept part in pixels of the picture; null
+  is all of it. A highlight no part of which lies inside is dropped (`keptMarks`), places are shifted
+  into the cut picture. A cut is a step of “Undo”.
+- **A note** (`ShotDrawing.note` → `sk:note`) and **tags** (`ShotDrawing.tags` → the name and
+  `dc:subject`).
+- **The quotes file** (`quotes_file`, `ShotQuotes`): one headline per book (`Title — Author`, both in
+  full) or site; below it one entry per quote — `** <date> <chapter>`, a quote block, the note, and
+  `[[link][Open]] · [[file:<relative path>][Picture]]`. The file is rewritten whole through a `.part`
+  file. Nothing is written for an app in `skip`.
+- **A book highlight** (`ShotBooks`): for kind `book`, each quote and lookup is also sent to
+  `content://shiroikuma.shosekietsuran.automation`, method `add_highlight`, with `link` (the link of
+  that highlight), `colour` (`#RRGGBB`), `kind`, `note`. The answer is `result` = `OK…` and
+  `highlight_id`, kept in `sk:bookHighlights`. An app without the method is asked once per process.
+
 ## What an app has to answer
 
 Provider method `screen_state` at the authority `<package>.automation`; the caller is checked by the
@@ -80,6 +133,13 @@ app. 火狐, 記事 and 書籍閲覧 have it. A flat bundle:
 - `result` — `OK` or `ERROR:<why>`; an error means no link.
 - `kind` (`page`, `article`, `book`, `place`), `url`, `title`, `author`, `private`. For a `place` on a map
   the `url` is `geo:<lat>,<lon>?z=<zoom>`; any other form is refused, and the app asked opens it again.
+- Since 1.8.0+000 also `entry` (a dictionary entry), `video` and `conversation`. Their `url` is whatever
+  opens that entry, that position or that conversation again in the app asked — any scheme but
+  `file`, `content`, `javascript`, `intent`, `data` and `android-app`; `sk:openWith` is that app. A
+  conversation gives no message text.
+- Since 1.8.0+000 `language` (BCP 47, for the quotation marks), and for an entry `reading`,
+  `entry_kind` (`word` or `kanji`) and, where the word was opened from a sentence, `from_link`,
+  `from_title`, `from_text`, `from_app` — kept as JSON in `sk:from`.
 - For a book `book_id`, `type`, `file`, `chapter`, `chapter_title`, `cfi`, `block_index`,
   `char_offset`, `page` (from 0), `progress`.
 - `words` — JSON `[[text, left, top, right, bottom, block], …]` in pixels of the screen.
@@ -108,6 +168,11 @@ Namespace `sk` = `http://shiroikuma/ns/shot/1.0/`, everything written as element
 | `sk:text`, `sk:textSource` | the whole text, `app` or `ocr`: only in pictures filed before 1.7.3+000 |
 | `sk:codes` | what QR codes and barcodes say |
 | `sk:place` | the place in the book (JSON) |
+| `sk:note` | 白い熊's remark. Since 1.8.0+000, as are the five below |
+| `sk:highlightKinds` | `quote` or `lookup` for each highlight, in the same order |
+| `sk:bookHighlights` | the id the book gave each highlight; `-` where it gave none |
+| `sk:from` | where a dictionary entry was opened from (JSON: `link`, `title`, `text`, `app`) |
+| `sk:language`, `sk:reading` | the language of the text; the reading of an entry |
 | `sk:playing` | the video or music at that moment (JSON: `app`, `label`, `title`, `artist`, `album`, `position`, `duration` in ms) |
 
 A picture longer than 16,383 px cannot be a WebP. It stays a JPEG with the XMP in one APP1 segment,
@@ -118,6 +183,42 @@ without the paragraphs if they do not fit into its 64 KB.
 - Page and article: the address with `#:~:text=<highlight>`; 火狐 goes to the sentence and marks it.
 - Book: `shiroikuma-shosekietsuran://open?book=&type=&file=&title=&chapter=&cfi=&block=&offset=&page=&progress=&quote=&line=`.
   `line` is the first line of the highlight that holds at least three whole words.
+
+### What names a video and a conversation (since 1.8.0+002)
+
+A video and a conversation are named by their title; without one, by the site of a web address, else by
+the app. `siteOf` gives a site for `http` and `https` only: in 1.8.0+000 and +001 the word after `://`
+of an app's own link passed for the site, so a conversation was named “chat” or “conversation” and a
+video of 自由動画 “youtu.be”.
+
+A video is filed in the category 動画 (`動画 = kind:video`, before the line of the pages; 白い熊,
+2026-12-29, since 1.8.0+003). The bundle generator adds the line to rules that lack it.
+
+### The links of the sister apps (as built on 2026-12-29)
+
+Each is opened with `Intent(ACTION_VIEW, url).setPackage(<sk:openWith>)`; none needs a token to open.
+`screen_state` itself passes the provider's usual caller check, and needs the token only where 白い熊
+switched “require token” on — this app sends none, so there the answer is an error and the picture has
+no link.
+
+| app | kind | link |
+| --- | --- | --- |
+| 白い熊 辞書 1.10.1+000 | `entry` | `shiroikuma-jisho://entry?term=<headword>&reading=<reading>&kind=<word\|kanji>&language=<code>` |
+| 白い熊 GNU Jami …g444aae0e+001 | `conversation` | `jami-view://conversation/<account>/<conversation>` |
+| 白い熊 Simplex 7.1.10+001 | `conversation` | `shiroikuma-simplex://chat?user=<profile>&chat=<chat id>` |
+| 白い熊 ArcaneChat 2.69.0+003 | `conversation` | `shiroikuma-arcanechat://conversation/<profile>/<chat>` |
+| 白い熊 メッセージ 1.10.3+009 | `conversation` | `shiroikuma-messeji://conversation?thread=<thread id>` |
+| 白い熊 FairEmail 1.2345+002 | `conversation` | `mid:<Message-ID>`, else `message://shiroikuma.fairemail/<row id>` |
+| 白い熊 自由動画 …+002 | `video` | `https://youtu.be/<id>?t=<seconds>` |
+| 白い熊 mpv拡張 3.0.5+000 | `video` | `shiroikuma-mpvkakucho://open?file=<path>&t=<seconds>`, or `?url=<stream>&t=` |
+
+辞書 never sends `from_link` (it has no link to a sentence of a book or video inside it), so `sk:from`
+holds `text`, `title` and `app` alone; since 1.8.0+001 it is kept without a link (1.8.0+000 dropped it).
+
+A hidden profile or incognito chat (Simplex), a protected contact (ArcaneChat; Jami, there as `ERROR:private` with `private=true`) and a private or
+encrypted message (FairEmail) answer `private=true`. The ids of ArcaneChat and メッセージ are those of
+one installation and do not survive a restore onto a wiped phone. 白い熊 Matrix is the live wallpaper
+and has no conversations.
 
 ## Reading text must stay behind the screen
 
@@ -134,11 +235,15 @@ waits up to 5 seconds for a busy app. The service does it on the thread `app-in-
 ## Where the code is
 
 - `core/shot/` — without Android where possible: `ShotWords`, `ShotSnap`, `ShotMarker`, `ShotXmp`,
-  `ShotContainer`, `ShotContext`, `ShotFiling`, `ShotMarks`, `ShotPen` (all but its `paint`); with it `ShotOcr`, `ShotStore`, `ShotEnricher`.
+  `ShotContainer`, `ShotContext`, `ShotFiling`, `ShotMarks`, `ShotPen` (all but its `paint`), `ShotNaming`
+  (with `ShotTags`, `ShotTagList`), `ShotQuotes`; with it `ShotOcr`, `ShotStore`, `ShotEnricher`, `ShotBooks`.
 - `core/actions/ShotActions.kt`, `ui/shot/`, `scenes/ShotPills.kt`. The run trace says when the pills came and why they went.
 - `scene.show` has `yMiddle` (y is the middle of the card), and a scene picture may be
   `builtin:marker` or `builtin:to-pc`.
-- Tests: `core/shot/`, `RenameTaskConditionsTest`; previews: `ui/shot/ShotHighlightPreviews.kt`.
+- `ui/shot/ShotDialogs.kt` — the tag chips, the list of share targets, and the app's own directory
+  browser (a path, one step up, the directories below; no system picker).
+- Tests: `core/shot/` (`ShotCoreTest`, `ShotNamingTest`), `RenameTaskConditionsTest`; previews:
+  `ui/shot/ShotHighlightPreviews.kt`, `ShotPillPreviews.kt`.
 
 ## Long scrollshots (2026-12-27)
 

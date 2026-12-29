@@ -34,6 +34,16 @@ data class ShotInfo(
     val place: String? = null,
     /** JSON: the video or music at that moment ([ShotPlaying]). */
     val playing: String? = null,
+    /** 白い熊's own remark on what was highlighted. */
+    val note: String? = null,
+    /** `quote` or `lookup` for each highlight, in their order. */
+    val highlightKinds: List<String> = emptyList(),
+    /** The id of the highlight made in the book for each of ours, in their order; empty where there is none. */
+    val bookHighlights: List<String> = emptyList(),
+    /** JSON: where a dictionary entry was opened from (`link`, `title`, `text`, `app`). */
+    val from: String? = null,
+    val language: String? = null,
+    val reading: String? = null,
 )
 
 object ShotXmp {
@@ -79,6 +89,13 @@ object ShotXmp {
         many("sk:codes", "Seq", info.codes)
         one("sk:place", info.place)
         one("sk:playing", info.playing)
+        one("sk:note", info.note)
+        many("sk:highlightKinds", "Seq", info.highlightKinds)
+        // A list may not have empty items for every reader: one without a highlight in the book says “-”.
+        many("sk:bookHighlights", "Seq", info.bookHighlights.map { it.ifEmpty { "-" } })
+        one("sk:from", info.from)
+        one("sk:language", info.language)
+        one("sk:reading", info.reading)
         append("</rdf:Description></rdf:RDF></x:xmpmeta>\n<?xpacket end=\"w\"?>")
     }
 
@@ -116,6 +133,12 @@ object ShotXmp {
             codes = many(NS, "codes"),
             place = one(NS, "place"),
             playing = one(NS, "playing"),
+            note = one(NS, "note"),
+            highlightKinds = many(NS, "highlightKinds"),
+            bookHighlights = many(NS, "bookHighlights").map { if (it == "-") "" else it },
+            from = one(NS, "from"),
+            language = one(NS, "language"),
+            reading = one(NS, "reading"),
         )
     }.getOrNull()
 

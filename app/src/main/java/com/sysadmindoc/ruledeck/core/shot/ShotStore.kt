@@ -105,6 +105,7 @@ object ShotStore {
             chapterTitle = text("chapter_title"),
             words = text("words"),
             blocks = text("blocks"),
+            extra = ShotContext.EXTRA_KEYS.associateWith(::text).filterValues { it.isNotEmpty() },
         )
     }
 

@@ -75,6 +75,13 @@ internal fun shotOptions(args: Map<String, String>, density: Float = 1f) = ShotO
     penColour = colourOf(args["pen_colour"]) ?: ShotPen.DEFAULT_COLOUR,
     penWidth = penWidthOf(args["pen_width"]) * density,
     sendTask = args["send_task"].orEmpty().trim(),
+    tagRules = args["tag_rules"].orEmpty(),
+    tagsFile = args["tags_file"].orEmpty().trim(),
+    quotesFile = args["quotes_file"].orEmpty().trim(),
+    lookupColour = colourOf(args["lookup_colour"]) ?: ShotMarker.LOOKUP_COLOUR,
+    share = args["mode"]?.trim()?.lowercase() == "share",
+    shareDirectory = args["share_directory"].orEmpty().trim().trimEnd('/').ifEmpty { "/sdcard/tmp" },
+    keepPrefix = args["keep_prefix"].orEmpty().trim().ifEmpty { "000_" },
 )
 
 private fun colourOf(text: String?): Int? =
@@ -103,6 +110,9 @@ class ImageEnrichAction : Action {
         options.fault()?.let { return ActionResult.Failure(it) }
         ShotRules.parse(options.rules).second.takeIf { it.isNotEmpty() && options.rules.isNotBlank() }?.let {
             return ActionResult.Failure("these rules cannot be read: ${it.joinToString(" / ")}")
+        }
+        ShotRules.parse(options.tagRules).second.takeIf { it.isNotEmpty() && options.tagRules.isNotBlank() }?.let {
+            return ActionResult.Failure("these tag rules cannot be read: ${it.joinToString(" / ")}")
         }
         val source = File(path)
         val age = (args["min_age"]?.trim()?.toLongOrNull() ?: 0L).coerceIn(0, 3600) * 1000
@@ -210,11 +220,16 @@ class ShotPillsAction : Action {
         val paging = shotAppListed(args["page_apps"].orEmpty(), pictured.orEmpty()) &&
             (shown == null || shown.kind == ShotContext.PAGE && !shown.private)
         val page = if (paging) pill(args["page_task"], tr("Whole page"), R.drawable.ic_shot_page, args["page_colour"], PAGE_COLOUR, outlined = true) else null
-        val pills = listOfNotNull(
-            page,
+        // “Highlight” and “To PC” keep the places they have always had; what came later stands below them.
+        val middle = listOfNotNull(
             if (marking) pill(args["mark_task"], tr("Highlight"), R.drawable.ic_shot_marker, args["mark_colour"], MARK_GROUND) else null,
             pill(args["send_task"], tr("To PC"), R.drawable.ic_shot_to_pc, args["send_colour"], SEND_GROUND),
         )
+        val below = listOfNotNull(
+            pill(args["share_task"], tr("Share"), R.drawable.ic_shot_share, args["share_colour"], SHARE_GROUND),
+            pill(args["keep_task"], tr("Keep"), R.drawable.ic_shot_keep, args["keep_colour"], KEEP_GROUND),
+        )
+        val pills = listOfNotNull(page) + middle + below
         fun words(key: String, default: String) = args[key].orEmpty().ifBlank { default }.split(',').map { it.trim() }.filter { it.isNotEmpty() }
         val outcome = if (pills.isEmpty()) ShotPills.Outcome(false, "no task is named for either button", 0) else ShotPills.offer(
             ShotPills.Offer(
@@ -223,6 +238,7 @@ class ShotPillsAction : Action {
                 share = words("share", "Share,共有"),
                 pills = pills,
                 above = if (page != null && pills.size > 1) 1 else 0,
+                below = if (middle.isEmpty()) 0 else below.size,
                 gapPx = args["gap"]?.trim()?.toFloatOrNull()?.toInt() ?: 24,
                 shiftPx = args["shift"]?.trim()?.toFloatOrNull()?.toInt() ?: 0,
                 stayMs = ((args["timeout"]?.trim()?.toFloatOrNull() ?: 5f).coerceIn(1f, 60f) * 1000).toLong(),
@@ -239,6 +255,10 @@ class ShotPillsAction : Action {
         /** Filled, against the rule for buttons elsewhere, so that one is never taken for the other (白い熊, 2026-12-27). */
         const val MARK_GROUND = 0xFFFFFF00.toInt()
         const val SEND_GROUND = 0xFF0050FF.toInt()
+        const val SHARE_GROUND = 0xFF0050FF.toInt()
+
+        /** White: nothing is done to the picture (白い熊, 2026-12-29). */
+        const val KEEP_GROUND = 0xFFFFFFFF.toInt()
 
         /** An outlined pill like every other; so it is not taken for one of the two filled ones. */
         const val PAGE_COLOUR = 0xFFFFFF00.toInt()

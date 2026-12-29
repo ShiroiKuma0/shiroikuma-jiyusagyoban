@@ -1573,6 +1573,7 @@ fun registerActionMetadata() {
                 ActionField("quality", "Quality", FieldType.NUMBER, hint = "of the WebP picture, 1–99. Default 80"),
                 ActionField("skip", "Apps without a link", hint = "package names separated by spaces, * allowed — banks and the like"),
                 ActionField("originals", "Keep the originals in", required = true, hint = "a directory, or the word delete: then the original is removed once the new file has been read back and checked"),
+                ActionField("tag_rules", "Rules for the tags", FieldType.MULTILINE, hint = "one per line, every line that fits gives its tag: [76] = kind:page, kind:article — with the conditions of the category rules. Empty: the built-in rules"),
                 ActionField("prefix", "Store under (prefix)", hint = "default shot → %shot_count, %shot_waiting, %shot_failed, %shot_error, and of the last one %shot_path, %shot_category, %shot_link"),
             )
         )
@@ -1582,7 +1583,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "shot.pills",
             name = "Buttons beside the screenshot",
-            description = "Show “Highlight” and “To PC”, and in a browser “Whole page”, to the right of the system's screenshot thumbnail as soon as it is in sight. They never come without it, and go when a scrollshot starts",
+            description = "Show “Highlight”, “To PC”, “Share” and “Keep”, and in a browser “Whole page”, to the right of the system's screenshot thumbnail as soon as it is in sight. They never come without it, and go when a scrollshot starts",
             category = "System",
             fields = listOf(
                 ActionField("path", "Picture", required = true, hint = "the file of the screenshot"),
@@ -1590,6 +1591,8 @@ fun registerActionMetadata() {
                 ActionField("mark_task", "Task of “Highlight”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
                 ActionField("send_task", "Task of “To PC”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
                 ActionField("page_task", "Task of “Whole page”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
+                ActionField("share_task", "Task of “Share”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
+                ActionField("keep_task", "Task of “Keep”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
                 ActionField("mark_apps", "Apps with “Highlight”", hint = "package names separated by spaces, * for any characters. Default *"),
                 ActionField("page_apps", "Apps with “Whole page”", hint = "package names separated by spaces. Only 白い熊 火狐 can draw a whole page: shiroikuma.kako. Empty: nowhere"),
                 ActionField("timeout", "Seconds they stay", FieldType.NUMBER, hint = "default 5. A touch beside them removes them earlier"),
@@ -1598,6 +1601,8 @@ fun registerActionMetadata() {
                 ActionField("mark_colour", "Colour of “Highlight”", FieldType.COLOR, hint = "default #FFFF00"),
                 ActionField("send_colour", "Colour of “To PC”", FieldType.COLOR, hint = "default #0050FF"),
                 ActionField("page_colour", "Colour of “Whole page”", FieldType.COLOR, hint = "its frame and word. Default #FFFF00"),
+                ActionField("share_colour", "Colour of “Share”", FieldType.COLOR, hint = "default #0050FF"),
+                ActionField("keep_colour", "Colour of “Keep”", FieldType.COLOR, hint = "default #FFFFFF"),
                 ActionField("scrollshot", "Word under the thumbnail", hint = "alternatives separated by commas. Default Scrollshot,スクロールショット"),
                 ActionField("share", "Word at its lower end", hint = "alternatives separated by commas. Default Share,共有"),
                 ActionField("prefix", "Store under (prefix)", hint = "default pills → %pills_shown, %pills_ms, %pills_why"),
@@ -1609,7 +1614,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "shot.highlight",
             name = "Highlight in a screenshot",
-            description = "Open a screenshot in a window where text is marked with a marker and a pen draws freely. On closing, the picture is filed with what was marked and drawn",
+            description = "Open a screenshot in a window where text is marked with a marker, a pen draws freely, the picture is cut to a part, and a note and tags are added. On closing, the picture is filed that way",
             category = "File",
             fields = listOf(
                 ActionField("path", "Picture", required = true, hint = "the file of the screenshot"),
@@ -1623,6 +1628,13 @@ fun registerActionMetadata() {
                 ActionField("pen_colour", "Colour of the pen", FieldType.COLOR, hint = "default #FFFF00"),
                 ActionField("pen_width", "Thickness of the pen", FieldType.NUMBER, hint = "in dp, 1–40. Default 4"),
                 ActionField("send_task", "Task that sends it to the PC", hint = "the task's name; it gets the picture's path as %shot_path. Empty: the window has no “To PC”"),
+                ActionField("lookup_colour", "Colour of the second marker", FieldType.COLOR, hint = "for what is to be looked up later. Default #40C4FF"),
+                ActionField("tag_rules", "Rules for the tags", FieldType.MULTILINE, hint = "one per line, every line that fits gives its tag: [76] = kind:page, kind:article — with the conditions of the category rules. Empty: the built-in rules"),
+                ActionField("tags_file", "Tag list", hint = "an Org file with one tag per list item: - 哲学 :: philosophy. Empty: the window offers no tags"),
+                ActionField("quotes_file", "Quotes file", hint = "an Org file; each quote is written under the headline of its book or site. Empty: nowhere"),
+                ActionField("mode", "Opened to share", hint = "the word share: the window ends in the list of apps that take a picture, and files the picture only if asked to there. Empty: it files on closing"),
+                ActionField("share_directory", "Directory of “Save” when sharing", hint = "where the shared picture is filed if “Save” is switched on there. Default /sdcard/tmp"),
+                ActionField("keep_prefix", "Name of a kept screenshot begins with", hint = "default 000_"),
                 ActionField("show", "Say where it was filed", FieldType.CHECKBOX, hint = "a short flash after filing. Default off; a failure is always shown"),
             )
         )
@@ -1641,6 +1653,10 @@ fun registerActionMetadata() {
                 ActionField("quality", "Quality", FieldType.NUMBER, hint = "of the WebP picture, 1–99. Default 80"),
                 ActionField("skip", "Apps without a link", hint = "package names separated by spaces, * allowed — banks and the like"),
                 ActionField("originals", "Keep the originals in", required = true, hint = "a directory, or the word delete: then the original is removed once the new file has been read back and checked"),
+                ActionField("tag_rules", "Rules for the tags", FieldType.MULTILINE, hint = "one per line, every line that fits gives its tag: [76] = kind:page, kind:article — with the conditions of the category rules. Empty: the built-in rules"),
+                ActionField("tags_file", "Tag list", hint = "an Org file with one tag per list item: - 哲学 :: philosophy. Empty: the window offers no tags"),
+                ActionField("quotes_file", "Quotes file", hint = "an Org file; each quote is written under the headline of its book or site. Empty: nowhere"),
+                ActionField("lookup_colour", "Colour of the second marker", FieldType.COLOR, hint = "for what is to be looked up later. Default #40C4FF"),
                 ActionField("show", "Say where it was filed", FieldType.CHECKBOX, hint = "a short flash after filing. Default off; a failure is always shown"),
                 ActionField("timeout", "Seconds “Highlight” is offered", FieldType.NUMBER, hint = "after the page is drawn. Default 5, 0 = never"),
                 ActionField("mark_colour", "Colour of “Highlight”", FieldType.COLOR, hint = "default #FFFF00"),

@@ -64,6 +64,8 @@ object ShotPills {
         val gapPx: Int,
         val shiftPx: Int,
         val stayMs: Long,
+        /** So many of them, the last ones, stand below the place of the others in the same way. */
+        val below: Int = 0,
     )
 
     /** What became of an offer, and after how long. */
@@ -80,6 +82,9 @@ object ShotPills {
     private const val W = 160
     private const val H = 60
     private const val BETWEEN = 32
+
+    /** What stays free below the lowest button: the gesture bar of the system. */
+    private const val EDGE = 28
 
     @Volatile private var lastPackage: String? = null
 
@@ -288,7 +293,14 @@ object ShotPills {
             gravity = Gravity.TOP or Gravity.START
             x = place.right + o.gapPx
             val extra = (o.above * (H + BETWEEN) * px).toInt()
-            y = (place.middle + o.shiftPx - (height - extra) / 2 - extra).coerceAtLeast(0)
+            val under = (o.below * (H + BETWEEN) * px).toInt()
+            // The buttons in the middle stand level with the thumbnail; the whole column stays on the screen.
+            val screen = android.graphics.Point().also {
+                @Suppress("DEPRECATION")
+                service.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(android.view.Display.DEFAULT_DISPLAY).getRealSize(it)
+            }
+            val lowest = (screen.y - height - (EDGE * px).toInt()).coerceAtLeast(0)
+            y = (place.middle + o.shiftPx - (height - extra - under) / 2 - extra).coerceIn(0, lowest)
             title = "Screenshot buttons"
         }
         val wm = service.getSystemService(Context.WINDOW_SERVICE) as WindowManager

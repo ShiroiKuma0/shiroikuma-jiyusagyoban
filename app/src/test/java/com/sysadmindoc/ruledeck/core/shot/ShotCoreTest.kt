@@ -149,9 +149,11 @@ class ShotCoreTest {
         val (rules, bad) = ShotRules.parse(ShotRules.DEFAULT)
         assertEquals(emptyList<String>(), bad)
         assertEquals("本", rules.category(ShotFacts(kind = "book")))
+        assertEquals("辞書", rules.category(ShotFacts(kind = "entry", app = "shiroikuma.jisho")))
         assertEquals("地図", rules.category(ShotFacts(kind = "page", site = "mapy.cz")))
         assertEquals("網", rules.category(ShotFacts(kind = "article", site = "ct24.cz")))
         assertEquals("会話", rules.category(ShotFacts(app = "shiroikuma.jami", codes = listOf("x"))))
+        assertEquals("動画", rules.category(ShotFacts(kind = "video", app = "shiroikuma.jiyudoga", site = "youtu.be")))
         assertEquals("符号", rules.category(ShotFacts(app = "a.b", codes = listOf("x"))))
         assertEquals("他", rules.category(ShotFacts(app = "a.b")))
     }
@@ -166,9 +168,9 @@ class ShotCoreTest {
 
     @Test fun namesAreSafe() {
         val at = ShotFileName.parse("Screenshot_20261227_171940_a.b.jpg")!!.at
-        assertEquals("2026-12-27_17-19-40_mobilmania.cz", shotName(at, ShotFacts(site = siteOf("https://www.mobilmania.cz/a?b=c|d#e")), "火狐"))
-        assertEquals("2026-12-27_17-19-40_A B C", shotName(at, ShotFacts(kind = "book", title = "A/B: C"), "書籍閲覧"))
-        assertEquals("2026-12-27_17-19-40", shotName(at, ShotFacts(), ""))
+        assertEquals("2026-12-27_17-19-40 mobilmania.cz", ShotNaming.name(at, ShotFacts(site = siteOf("https://www.mobilmania.cz/a?b=c|d#e")), "火狐", null, emptyList()))
+        assertEquals("2026-12-27_17-19-40 A／B", ShotNaming.name(at, ShotFacts(kind = "book", title = "A/B: C"), "書籍閲覧", null, emptyList()))
+        assertEquals("2026-12-27_17-19-40", ShotNaming.name(at, ShotFacts(), "", null, emptyList()))
         assertTrue(shotAppListed("com.bank.*, a.b", "com.bank.app"))
         assertFalse(shotAppListed("com.bank", "com.bankrot"))
         assertFalse(shotAppListed("", "a.b"))

@@ -29,6 +29,8 @@ data class ShotContext(
     val screenWidth: Int = 0,
     val screenHeight: Int = 0,
     val playing: ShotPlaying? = null,
+    /** What else the app said: [EXTRA_KEYS]. */
+    val extra: Map<String, String> = emptyMap(),
 ) {
     /** Word places hold only on a picture of the whole screen, not on a scrollshot or a cut-out. */
     fun fits(width: Int, height: Int) = words.length > 2 && isWhole(width, height)
@@ -42,16 +44,37 @@ data class ShotContext(
         const val ARTICLE = "article"
         const val BOOK = "book"
         const val PLACE = "place"
+
+        /** An entry of a dictionary: `title` is the headword, `reading` and `entry_kind` (word, kanji) tell the rest. */
+        const val ENTRY = "entry"
+        const val VIDEO = "video"
+        const val CONVERSATION = "conversation"
+        const val KANJI = "kanji"
+
+        /**
+         * `language` of the book or page; `reading` and `entry_kind` of a dictionary entry; `from_link`,
+         * `from_title`, `from_text` and `from_app` — where the word was met, when it was looked up from there.
+         */
+        val EXTRA_KEYS = listOf("language", "reading", "entry_kind", "from_link", "from_title", "from_text", "from_app")
     }
 }
 
 /** One highlight, as selected in the window. */
 @Serializable
-data class ShotMark(val text: String, val line: String, val block: Int, val rects: List<List<Int>>, val paragraph: String = "") {
+data class ShotMark(
+    val text: String, val line: String, val block: Int, val rects: List<List<Int>>, val paragraph: String = "",
+    /** [QUOTE], or [LOOKUP] for what is to be looked up later; each has its marker colour. */
+    val kind: Int = QUOTE,
+) {
     fun shotRects() = rects.map { ShotRect(it[0], it[1], it[2], it[3]) }
 
     companion object {
-        fun of(units: List<ShotUnit>, range: IntRange) = ShotMark(
+        const val QUOTE = 0
+        const val LOOKUP = 1
+        val KIND_NAMES = listOf("quote", "lookup")
+
+        fun of(units: List<ShotUnit>, range: IntRange, kind: Int = QUOTE) = ShotMark(
+            kind = kind,
             text = ShotWords.text(units, range),
             line = ShotLink.searchLine(units, range),
             block = units[range.first].block,
@@ -81,6 +104,7 @@ object ShotLink {
     fun of(context: ShotContext, mark: ShotMark?): String? = when {
         context.private -> null
         context.kind == ShotContext.BOOK -> book(context, mark)
+        context.kind in OWN -> context.url.takeIf(::isAppLink)
         context.url.startsWith("http://") || context.url.startsWith("https://") -> page(context.url, mark?.text)
         isPlace(context) -> context.url
         else -> null
@@ -89,10 +113,18 @@ object ShotLink {
     fun openWith(context: ShotContext): String? = when {
         context.private -> null
         context.kind == ShotContext.BOOK -> BOOKS
+        context.kind in OWN -> context.app.takeIf { isAppLink(context.url) }
         isPlace(context) -> context.app
         context.url.startsWith("http://") || context.url.startsWith("https://") -> KAKO
         else -> null
     }
+
+    /** An entry, a video at its second, a conversation: the app that was asked gives the link, and opens it again itself. */
+    private val OWN = setOf(ShotContext.ENTRY, ShotContext.VIDEO, ShotContext.CONVERSATION)
+    private val APP_LINK = Regex("""[a-z][a-z0-9+.\-]{1,40}:[^\s<>"]{1,4000}""")
+    private val NEVER = setOf("file", "content", "javascript", "intent", "data", "android-app")
+
+    fun isAppLink(url: String): Boolean = APP_LINK.matches(url) && url.substringBefore(':') !in NEVER
 
     /** `geo:50.08804,14.42076?z=17` — the map that was asked opens it again itself. */
     private fun isPlace(context: ShotContext) = context.kind == ShotContext.PLACE && PLACE.matches(context.url)

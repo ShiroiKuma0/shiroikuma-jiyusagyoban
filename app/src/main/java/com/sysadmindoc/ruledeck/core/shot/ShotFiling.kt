@@ -2,7 +2,6 @@ package com.sysadmindoc.ruledeck.core.shot
 
 import java.net.URI
 import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
 /** What the system's name of a screenshot says: `Screenshot_20261227_171940_shiroikuma.kako.jpg`. */
@@ -29,6 +28,13 @@ data class ShotFacts(
     val title: String = "",
     val text: String = "",
     val codes: List<String> = emptyList(),
+    val author: String = "",
+    /** The language of the book or page, as its app named it (`en`, `ja` …), or empty. */
+    val language: String = "",
+    /** The reading of a dictionary entry. */
+    val reading: String = "",
+    /** What kind of entry: a word, or [ShotContext.KANJI]. */
+    val detail: String = "",
 )
 
 /**
@@ -45,14 +51,25 @@ class ShotRules private constructor(private val rules: List<Pair<String, List<(S
 
     fun category(facts: ShotFacts): String = rules.firstOrNull { rule -> rule.second.any { it(facts) } }?.first ?: ""
 
+    /** Every line that fits, in their order: the tags of a picture are read this way. */
+    fun all(facts: ShotFacts): List<String> = rules.filter { rule -> rule.second.any { it(facts) } }.map { it.first }.distinct()
+
     companion object {
         val DEFAULT = """
+            辞書 = kind:entry, app:shiroikuma.jisho
             本 = kind:book
             地図 = app:shiroikuma.chizu, app:*.maps, site:mapy.*, site:maps.*
-            会話 = app:shiroikuma.jami, app:shiroikuma.messeji, app:shiroikuma.simplex, app:shiroikuma.arcanechat, app:shiroikuma.matrix, app:shiroikuma.fairemail
+            会話 = app:shiroikuma.jami, app:shiroikuma.messeji, app:shiroikuma.simplex, app:shiroikuma.arcanechat, app:shiroikuma.fairemail
+            動画 = kind:video
             網 = kind:page, kind:article
             符号 = code:*
             他 = *
+        """.trimIndent()
+
+        /** The tags every filed picture gets, and those of pages and articles (白い熊, 2026-12-29). */
+        val DEFAULT_TAGS = """
+            [06][277] = *
+            [76] = kind:page, kind:article
         """.trimIndent()
 
         /** @return the rules, and the lines that could not be read */
@@ -96,22 +113,15 @@ fun shotAppListed(list: String, app: String?): Boolean = app != null &&
         Regex(entry.split('*').joinToString(".*") { Regex.escape(it) }).matches(app)
     }
 
+/**
+ * The site of a web address. A link in an app's own scheme has none: the word after `://` there is a
+ * command of that app (`shiroikuma-simplex://chat?…`, `jami-view://conversation/…`), not a place.
+ */
 fun siteOf(url: String): String =
-    runCatching { URI(url.substringBefore('#').substringBefore('?')).host }.getOrNull()?.lowercase()?.removePrefix("www.").orEmpty()
+    if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) ""
+    else runCatching { URI(url.substringBefore('#').substringBefore('?')).host }.getOrNull()?.lowercase()?.removePrefix("www.").orEmpty()
 
 /** Without what a file name cannot hold or a shell trips over. */
 fun safeName(text: String, length: Int): String =
     text.map { if (it.isISOControl() || it in "/\\:*?\"<>|\u0000") ' ' else it }.joinToString("")
         .replace(Regex("\\s+"), " ").trim().trimStart('.').take(length).trim().trimEnd('.')
-
-/** `2026-12-27_17-19-40_mobilmania.cz` — our stamp in front, then the site, the book or the app. */
-fun shotName(at: Long, facts: ShotFacts, appLabel: String): String {
-    val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date(at))
-    val what = when {
-        facts.site.isNotEmpty() -> facts.site
-        (facts.kind == ShotContext.BOOK || facts.kind == ShotContext.PLACE) && facts.title.isNotEmpty() -> facts.title
-        else -> appLabel.ifEmpty { facts.app }
-    }
-    val safe = safeName(what, 60)
-    return if (safe.isEmpty()) stamp else "${stamp}_$safe"
-}

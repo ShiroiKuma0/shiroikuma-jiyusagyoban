@@ -563,6 +563,7 @@
             android:taskAffinity=".shot"
             android:excludeFromRecents="true"
             android:label="印す"
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden"
             android:theme="@style/Theme.RuleDeck" />
 

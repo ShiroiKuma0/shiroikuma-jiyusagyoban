@@ -20,8 +20,20 @@ class ShotDrawing(
     val strokes: List<ShotStroke> = emptyList(),
     /** The words of the picture as the window had them, so that a ring can name what stands inside it. */
     val units: List<ShotUnit> = emptyList(),
+    /** The part of the picture that is kept, in its pixels; null is all of it. */
+    val crop: ShotRect? = null,
+    val note: String = "",
+    /** The tags chosen in the window; those of the rules are added to them. */
+    val tags: List<String> = emptyList(),
 ) {
+    /** Nothing to paint: a picture that is only cut, noted or tagged is still drawn from its own pixels. */
     val isEmpty get() = marks.isEmpty() && strokes.isEmpty()
+
+    /** Nothing at all was done in the window. */
+    val isUntouched get() = isEmpty && crop == null && note.isBlank() && tags.isEmpty()
+
+    /** The marks that lie, at least in part, inside what is kept. */
+    fun keptMarks(): List<ShotMark> = if (crop == null) marks else marks.filter { m -> m.shotRects().any { it.right > crop.left && it.left < crop.right && it.bottom > crop.top && it.top < crop.bottom } }
 }
 
 /**

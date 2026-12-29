@@ -10,6 +10,8 @@ import kotlin.random.Random
  */
 object ShotMarker {
     const val DEFAULT_COLOUR = 0xFFFFF000.toInt()
+    /** Light blue: beside the yellow it differs in brightness as well as in hue. */
+    const val LOOKUP_COLOUR = 0xFF40C4FF.toInt()
 
     /** Pixels to lay over the picture at [rect]. */
     class Patch(val rect: ShotRect, val pixels: IntArray)

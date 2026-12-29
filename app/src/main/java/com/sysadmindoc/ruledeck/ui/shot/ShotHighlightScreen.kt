@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
@@ -78,7 +79,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.foundation.layout.offset
+import android.content.ComponentName
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Sell
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextOverflow
+import com.sysadmindoc.ruledeck.core.shot.ShotMark
 import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
 import com.sysadmindoc.ruledeck.ui.components.Button
 import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
 import com.sysadmindoc.ruledeck.ui.shot.ShotHighlightModel.State
@@ -89,8 +101,15 @@ import kotlin.math.max
 import kotlin.math.min
 
 @Composable
-fun ShotHighlightScreen(model: ShotHighlightModel, options: ShotOptions, onSave: () -> Unit, onSend: () -> Unit, onCancel: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(role(UiRole.SHOT_GROUND))) {
+fun ShotHighlightScreen(
+    model: ShotHighlightModel, options: ShotOptions, page: Boolean = false,
+    onSave: () -> Unit, onSend: () -> Unit, onShare: (ComponentName) -> Unit = {}, onCancel: () -> Unit,
+) {
+    var choosingTags by remember { mutableStateOf(false) }
+    var choosingTarget by remember { mutableStateOf(false) }
+    var choosingDirectory by remember { mutableStateOf(false) }
+    val sharing = options.share && !page
+    Column(Modifier.fillMaxSize().background(role(UiRole.SHOT_GROUND)).imePadding()) {
         Hint(model)
         // Without the lines a dark picture would run into what stands above and below it.
         HorizontalDivider(thickness = LINE, color = role(UiRole.SHOT_FRAME))
@@ -99,7 +118,7 @@ fun ShotHighlightScreen(model: ShotHighlightModel, options: ShotOptions, onSave:
             model.bitmap?.let { Picture(model, it, options, view) }
         }
         PullUpPanel {
-            // The tool in hand has the thick frame.
+            // The tool in hand has the thick frame; so has the marker in hand.
             PillRow {
                 Tool.entries.forEach { tool ->
                     val text = tool == Tool.TEXT
@@ -108,18 +127,89 @@ fun ShotHighlightScreen(model: ShotHighlightModel, options: ShotOptions, onSave:
                         main = tool == model.tool, onClick = { if (tool != model.tool) model.choose(tool) },
                     )
                 }
+                if (model.tool == Tool.TEXT) {
+                    MarkerPill(tr("Quote"), Color(options.colour), model.kind == ShotMark.QUOTE) { model.kind = ShotMark.QUOTE }
+                    MarkerPill(tr("Look up"), Color(options.lookupColour), model.kind == ShotMark.LOOKUP) { model.kind = ShotMark.LOOKUP }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                NoteLine(model.note, { model.note = it }, Modifier.weight(1f))
+                if (model.tagList.isNotEmpty()) {
+                    ShotPill(
+                        if (model.tags.isEmpty()) tr("Tags") else tr("Tags") + " " + model.tags.size, rememberVectorPainter(Icons.Filled.Sell), UiRole.SHOT_TEXT,
+                        main = model.tags.isNotEmpty(), onClick = { choosingTags = true },
+                    )
+                }
+            }
+            if (sharing) {
+                SwitchLine(tr("Save"), model.save, model::saving) {
+                    Text(
+                        model.saveDirectory, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.StartEllipsis,
+                        style = MaterialTheme.typography.bodySmall, color = role(UiRole.SHOT_HINT).copy(alpha = if (model.save) 1f else 0.5f),
+                    )
+                    ShotPill(tr("Choose directory"), rememberVectorPainter(Icons.Filled.FolderOpen), UiRole.SHOT_SAVE, enabled = model.save, onClick = { choosingDirectory = true })
+                }
+                SwitchLine(tr("Save name as %s…", options.keepPrefix), model.plainName, model::naming) {}
             }
             HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 10.dp), thickness = 1.dp, color = role(UiRole.SHOT_HANDLE))
             PillRow {
-                ShotPill(tr("Cancel"), rememberVectorPainter(Icons.Filled.Close), UiRole.SHOT_CANCEL, onClick = onCancel)
-                ShotPill(tr("Undo"), rememberVectorPainter(Icons.AutoMirrored.Filled.Undo), UiRole.SHOT_UNDO, enabled = model.canUndo, onClick = model::undo)
-                if (options.sendTask.isNotEmpty()) {
-                    ShotPill(tr("To PC"), painterResource(R.drawable.ic_shot_to_pc), UiRole.SHOT_SEND, enabled = model.bitmap != null, onClick = onSend)
+                ShotPill(tr("Cancel"), rememberVectorPainter(Icons.Filled.Close), UiRole.SHOT_CANCEL, enabled = !model.busy, onClick = onCancel)
+                ShotPill(tr("Undo"), rememberVectorPainter(Icons.AutoMirrored.Filled.Undo), UiRole.SHOT_UNDO, enabled = model.canUndo && !model.busy, onClick = model::undo)
+                if (sharing) {
+                    ShotPill(
+                        if (model.busy) tr("Preparing…") else tr("Share"), painterResource(R.drawable.ic_shot_share), UiRole.SHOT_SEND,
+                        main = true, enabled = model.bitmap != null && !model.busy, onClick = { choosingTarget = true },
+                    )
+                } else {
+                    if (options.sendTask.isNotEmpty() && !page) {
+                        ShotPill(tr("To PC"), painterResource(R.drawable.ic_shot_to_pc), UiRole.SHOT_SEND, enabled = model.bitmap != null, onClick = onSend)
+                    }
+                    ShotPill(tr("Save"), rememberVectorPainter(Icons.Filled.Save), UiRole.SHOT_SAVE, main = true, enabled = !model.isBlank, onClick = onSave)
                 }
-                ShotPill(tr("Save"), rememberVectorPainter(Icons.Filled.Save), UiRole.SHOT_SAVE, main = true, enabled = !model.isBlank, onClick = onSave)
             }
         }
     }
+    if (choosingTags) ShotTagsDialog(model.tagList, model.tags, model::toggleTag) { choosingTags = false }
+    if (choosingDirectory) ShotDirectoryDialog(model.saveDirectory, { model.saveDirectory = it; choosingDirectory = false }) { choosingDirectory = false }
+    if (choosingTarget) ShotShareDialog({ choosingTarget = false; onShare(it) }) { choosingTarget = false }
+}
+
+/** A marker to take in hand: a dot of its colour and what it marks. */
+@Composable
+private fun MarkerPill(word: String, colour: Color, main: Boolean, onClick: () -> Unit) {
+    val inside: @Composable RowScope.() -> Unit = {
+        Box(Modifier.size(16.dp).background(Color.Black, CircleShape).padding(2.dp).background(colour, CircleShape))
+        Spacer(Modifier.width(6.dp))
+        Text(word, maxLines = 1)
+    }
+    val room = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+    if (main) Button(onClick, contentPadding = room, content = inside) else OutlinedButton(onClick, contentPadding = room, content = inside)
+}
+
+/** One line for 白い熊's own remark on what is highlighted. */
+@Composable
+private fun NoteLine(value: String, onChange: (String) -> Unit, modifier: Modifier) {
+    val frame = role(UiRole.SHOT_HANDLE)
+    val ink = role(UiRole.SHOT_HINT)
+    BasicTextField(
+        value = value, onValueChange = { onChange(it.replace('\n', ' ')) }, singleLine = true,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = ink), cursorBrush = SolidColor(role(UiRole.SHOT_FRAME)),
+        modifier = modifier.border(1.25.dp, frame, CircleShape).padding(horizontal = 14.dp, vertical = 9.dp),
+        decorationBox = { field ->
+            if (value.isEmpty()) Text(tr("Note"), style = MaterialTheme.typography.bodyMedium, color = ink.copy(alpha = 0.5f))
+            field()
+        },
+    )
+}
+
+/** A switch with its word, and room for what belongs to it. */
+@Composable
+private fun SwitchLine(word: String, checked: Boolean, onChange: (Boolean) -> Unit, more: @Composable RowScope.() -> Unit) = Row(
+    Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    ThemedSwitch(checked, onChange, compact = true)
+    Text(word, style = MaterialTheme.typography.bodyMedium, color = role(UiRole.SHOT_HINT), maxLines = 1)
+    more()
 }
 
 @Composable
@@ -210,6 +300,11 @@ private fun ShotPill(word: String, icon: Painter, colour: UiRole, main: Boolean 
 private val KNOB = 9.dp
 private val GRIP = 26.dp
 
+/** A corner of the kept part: how long and how thick its angle is drawn, and the least that can be kept. */
+private val ARM = 26.dp
+private val ANGLE = 4.dp
+private val LEAST = 56.dp
+
 private class Swipe(val rect: ShotRect, val image: ImageBitmap)
 
 /**
@@ -278,15 +373,62 @@ private fun Picture(model: ShotHighlightModel, bitmap: Bitmap, options: ShotOpti
         return inView(o.x + lines.first().left * s - reach / 2, o.y + lines.first().top * s - reach) to
             inView(o.x + lines.last().right * s + reach / 2, o.y + lines.last().bottom * s + reach)
     }
-    val swipes = remember(shown, bitmap) {
-        val lines = shown.flatMap { ShotWords.lines(model.units, it) }
-        if (lines.isEmpty()) emptyList() else ShotMarker.paint(bitmap.width, bitmap.height, lines, colour, model::read)
-            .filter { it.rect.width > 0 && it.rect.height > 0 }
-            .map { Swipe(it.rect, Bitmap.createBitmap(it.pixels, it.rect.width, it.rect.height, Bitmap.Config.ARGB_8888).asImageBitmap()) }
+    // What is being drawn or pulled is of the marker in hand, unless it changes one that is there already.
+    val kindsNow = shown.map { mark -> model.kinds[mark] ?: if (mark == drawing) replaced?.let(model::kindOf) ?: model.kind else ShotMark.QUOTE }
+    val swipes = remember(shown, kindsNow, bitmap) {
+        shown.indices.groupBy { kindsNow[it] }.flatMap { (kind, marks) ->
+            val lines = marks.flatMap { ShotWords.lines(model.units, shown[it]) }
+            if (lines.isEmpty()) emptyList() else ShotMarker.paint(bitmap.width, bitmap.height, lines, options.colourOf(kind), model::read)
+                .filter { it.rect.width > 0 && it.rect.height > 0 }
+                .map { Swipe(it.rect, Bitmap.createBitmap(it.pixels, it.rect.width, it.rect.height, Bitmap.Config.ARGB_8888).asImageBitmap()) }
+        }
     }
 
+    // The kept part: its four corners can be taken hold of at any time, with either tool.
+    val whole = ShotRect(0, 0, bitmap.width, bitmap.height)
+    fun cornersOf(r: ShotRect, s: Float, o: Offset) = listOf(
+        Offset(o.x + r.left * s, o.y + r.top * s), Offset(o.x + r.right * s, o.y + r.top * s),
+        Offset(o.x + r.left * s, o.y + r.bottom * s), Offset(o.x + r.right * s, o.y + r.bottom * s),
+    )
+    /** Follows the finger that took hold of [corner] until it lets go. */
+    suspend fun AwaitPointerEventScope.moveCorner(corner: Int, down: Offset, least: Float) {
+        val s = fitOf(view, bitmap) * zoom
+        val o = held(pan, s)
+        val from = model.crop ?: whole
+        // The finger keeps the distance to the corner that it took hold with.
+        val ahead = cornersOf(from, s, o)[corner] - down
+        model.beginCrop()
+        while (true) {
+            val change = awaitPointerEvent().changes.firstOrNull() ?: break
+            if (!change.pressed) break
+            val x = ((change.position.x + ahead.x - o.x) / s).toInt()
+            val y = ((change.position.y + ahead.y - o.y) / s).toInt()
+            val small = (least / s).toInt().coerceAtLeast(8)
+            val left = if (corner % 2 == 0) x.coerceIn(0, from.right - small) else from.left
+            val right = if (corner % 2 == 1) x.coerceIn(from.left + small, bitmap.width) else from.right
+            val top = if (corner < 2) y.coerceIn(0, from.bottom - small) else from.top
+            val bottom = if (corner >= 2) y.coerceIn(from.top + small, bitmap.height) else from.bottom
+            model.cropTo(ShotRect(left, top, right, bottom).takeIf { it != whole })
+            change.consume()
+        }
+    }
+    fun cornerAt(p: Offset, reach: Float): Int {
+        val s = fitOf(view, bitmap) * zoom
+        val all = cornersOf(model.crop ?: whole, s, held(pan, s))
+        val near = all.indices.minByOrNull { (all[it] - p).getDistance() } ?: return -1
+        return if ((all[near] - p).getDistance() < reach) near else -1
+    }
+    val grips = cornersOf(model.crop ?: whole, scale, origin)
+    val gripReach = with(androidx.compose.ui.platform.LocalDensity.current) { GRIP.toPx() }
+
     Canvas(
-        Modifier.fillMaxSize().clipToBounds().pointerInput(bitmap, model.state == State.READY, model.tool, view) {
+        Modifier.fillMaxSize().clipToBounds()
+            // A corner at the edge of the screen is ours, not the system's gesture for “back”.
+            .systemGestureExclusion { gripRoom(grips[0], gripReach) }
+            .systemGestureExclusion { gripRoom(grips[1], gripReach) }
+            .systemGestureExclusion { gripRoom(grips[2], gripReach) }
+            .systemGestureExclusion { gripRoom(grips[3], gripReach) }
+            .pointerInput(bitmap, model.state == State.READY, model.tool, view) {
             fun twoFingers(event: PointerEvent) {
                 val centre = event.calculateCentroid()
                 val base = fitOf(view, bitmap)
@@ -303,6 +445,11 @@ private fun Picture(model: ShotHighlightModel, bitmap: Bitmap, options: ShotOpti
             if (model.tool == Tool.PEN) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
+                    cornerAt(down.position, GRIP.toPx()).takeIf { it >= 0 }?.let {
+                        down.consume()
+                        moveCorner(it, down.position, LEAST.toPx())
+                        return@awaitEachGesture
+                    }
                     val xs = ArrayList<Float>()
                     val ys = ArrayList<Float>()
                     fun add(p: Offset) {
@@ -340,10 +487,17 @@ private fun Picture(model: ShotHighlightModel, bitmap: Bitmap, options: ShotOpti
                 }
                 return@pointerInput
             }
-            if (model.state != State.READY) return@pointerInput
+            val ready = model.state == State.READY
             awaitEachGesture {
                 val down = awaitFirstDown()
+                cornerAt(down.position, GRIP.toPx()).takeIf { it >= 0 }?.let {
+                    down.consume()
+                    moveCorner(it, down.position, LEAST.toPx())
+                    return@awaitEachGesture
+                }
                 fun unitAt(p: Offset): Int {
+                    // Without words there is nothing to mark, but two fingers still zoom.
+                    if (!ready) return -1
                     val s = fitOf(view, bitmap) * zoom
                     val o = held(pan, s)
                     return ShotWords.at(model.units, ((p.x - o.x) / s).toInt(), ((p.y - o.y) / s).toInt(), (24.dp.toPx() / s).toInt())
@@ -423,6 +577,35 @@ private fun Picture(model: ShotHighlightModel, bitmap: Bitmap, options: ShotOpti
             ShotPen.paint(canvas, model.strokes + listOfNotNull(line), options.penColour, options.penWidth)
             canvas.restore()
         }
+        val kept = model.crop ?: whole
+        val keptLeft = origin.x + kept.left * scale
+        val keptTop = origin.y + kept.top * scale
+        val keptRight = origin.x + kept.right * scale
+        val keptBottom = origin.y + kept.bottom * scale
+        if (model.crop != null) {
+            val dim = Color.Black.copy(alpha = 0.62f)
+            drawRect(dim, Offset(0f, 0f), Size(size.width, keptTop.coerceAtLeast(0f)))
+            drawRect(dim, Offset(0f, keptBottom), Size(size.width, (size.height - keptBottom).coerceAtLeast(0f)))
+            drawRect(dim, Offset(0f, keptTop), Size(keptLeft.coerceAtLeast(0f), keptBottom - keptTop))
+            drawRect(dim, Offset(keptRight, keptTop), Size((size.width - keptRight).coerceAtLeast(0f), keptBottom - keptTop))
+        }
+        // Each corner is an angle that lies inside the kept part, dark round it for a light page.
+        val arm = min(ARM.toPx(), min(keptRight - keptLeft, keptBottom - keptTop) / 2.2f)
+        listOf(
+            Triple(Offset(keptLeft, keptTop), 1f, 1f), Triple(Offset(keptRight, keptTop), -1f, 1f),
+            Triple(Offset(keptLeft, keptBottom), 1f, -1f), Triple(Offset(keptRight, keptBottom), -1f, -1f),
+        ).forEach { (corner, dx, dy) ->
+            listOf(Color.Black to ANGLE.toPx() + 4.dp.toPx(), Color(colour) to ANGLE.toPx()).forEach { (ink, wide) ->
+                val inset = (ANGLE.toPx() + 4.dp.toPx()) / 2
+                val at = Offset(corner.x + dx * inset, corner.y + dy * inset)
+                val angle = Path().apply {
+                    moveTo(at.x + dx * arm, at.y)
+                    lineTo(at.x, at.y)
+                    lineTo(at.x, at.y + dy * arm)
+                }
+                drawPath(angle, ink, style = Stroke(wide, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            }
+        }
         if (model.tool == Tool.TEXT) (drawing ?: active)?.let { endsOf(it, scale, origin, KNOB.toPx()) }?.toList()?.forEach {
             // Dark round it, so that it shows on a light page and on the marker itself.
             drawCircle(Color.Black, KNOB.toPx() + 2.dp.toPx(), it)
@@ -466,6 +649,8 @@ private fun Picture(model: ShotHighlightModel, bitmap: Bitmap, options: ShotOpti
         }
     }
 }
+
+private fun gripRoom(at: Offset, reach: Float) = Rect(at.x - reach, at.y - reach, at.x + reach, at.y + reach)
 
 private fun fitOf(view: IntSize, bitmap: Bitmap): Float {
     if (view.width == 0) return 1f

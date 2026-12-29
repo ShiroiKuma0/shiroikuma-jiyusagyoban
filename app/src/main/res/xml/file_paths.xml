@@ -5,4 +5,6 @@
          on shared storage (/sdcard/tmp by default). Nothing is granted implicitly: a reader only ever
          sees the one URI we attach to an explicit ACTION_VIEW. -->
     <external-path name="shared" path="." />
+    <!-- 「印す」 in its sharing form: the drawn and cut copy of a screenshot, handed to the one target chosen. -->
+    <cache-path name="shot_share" path="shot-share/" />
 </paths>
