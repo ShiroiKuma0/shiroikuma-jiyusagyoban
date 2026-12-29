@@ -4,7 +4,7 @@ package com.sysadmindoc.ruledeck.core.apps
  * The apps 白い熊 worked in, most recent first — what “previous app” steps through.
  *
  * It is not the list of apps that were in front. A tap on an APK in 白い熊 書類管理 puts the scan
- * screen of 白い熊 応用管理 in front, then the system's installer, then the new app; counted by
+ * screen of 白い熊 応用管理 in front, then its install dialog, then the new app; counted by
  * the front alone, the app before the new one was 応用管理, and the gesture went there instead of
  * back to 書類管理 (白い熊, 2026-12-29). Such a screen is passed through, not worked in.
  *
@@ -23,6 +23,11 @@ object WorkedApps {
         // The VirusTotal scan before an install — started by 書類管理, 火狐 and others with
         // `shiroikuma.oyokanri.action.VT_SCAN`, inside the task of the app that asked.
         "shiroikuma.oyokanri/io.github.muntashirakon.AppManager.scanner.vt.VtReportActivity",
+        // The install dialog the scan hands over to, with “Open” at its end — a screen of 応用管理
+        // again, in a task of its own. With the scan screen alone in this list the stay had shown two
+        // screens, one of them not in it, so it counted, and the gesture went from the app just
+        // opened back to 応用管理 (白い熊, 2026-12-29, the same evening).
+        "shiroikuma.oyokanri/io.github.muntashirakon.AppManager.apk.installer.PackageInstallerActivity",
     )
 
     private const val CAP = 30

@@ -9,6 +9,7 @@ class WorkedAppsTest {
     private val fileList = "me.zhanghai.android.files.filelist.FileListActivity"
     private val apps = "shiroikuma.oyokanri"
     private val scan = "io.github.muntashirakon.AppManager.scanner.vt.VtReportActivity"
+    private val installer = "io.github.muntashirakon.AppManager.apk.installer.PackageInstallerActivity"
     private val appList = "io.github.muntashirakon.AppManager.main.MainActivity"
     private val browser = "shiroikuma.kako"
     private val fresh = "org.example.fresh"
@@ -33,6 +34,31 @@ class WorkedAppsTest {
         open(apps, scan)
         open(fresh, "b.Main")
         assertEquals(listOf(fresh, files, browser), WorkedApps.history())
+    }
+
+    @Test fun `the install dialog after the scan is passed through as well`() {
+        // As recorded on the phone on 2026-12-29 at 23:06: the scan, the install dialog, “Open”.
+        open(browser, "a.Main")
+        open(files, fileList)
+        open(apps, scan)
+        WorkedApps.sawScreen(apps, installer)
+        open(fresh, "b.Main")
+        assertEquals(listOf(fresh, files, browser), WorkedApps.history())
+    }
+
+    @Test fun `the install dialog alone is passed through`() {
+        open(browser, "a.Main")
+        open(apps, installer)
+        open(fresh, "b.Main")
+        assertEquals(listOf(fresh, browser), WorkedApps.history())
+    }
+
+    @Test fun `an install started inside the app manager leaves it a previous app`() {
+        open(files, fileList)
+        open(apps, appList)
+        WorkedApps.sawScreen(apps, installer)
+        open(fresh, "b.Main")
+        assertEquals(listOf(fresh, apps, files), WorkedApps.history())
     }
 
     @Test fun `the app passed through is named once, for the trace`() {
