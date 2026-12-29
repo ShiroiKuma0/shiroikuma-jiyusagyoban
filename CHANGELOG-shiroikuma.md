@@ -5,6 +5,26 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.0+004 — 2026-12-29
+
+### 白い熊 自由作業盤
+
+One correction of the “previous app” gesture of `1.8.0+003`.
+
+##### Previous app
+
+- **The install dialog of 白い熊 応用管理 is passed through as well.** `1.8.0+003` took the scan screen for
+  the only screen between 白い熊 書類管理 and a newly installed app, and the installer for the system's.
+  It is 応用管理's own: after the scan its install dialog comes up, in a task of its own, with “Open” at
+  its end. The stay had thus shown two screens, one of them not in the list of in-between screens, so it
+  counted — and after “Open” the swipe went from the new app back to 応用管理 instead of to 書類管理. The
+  install dialog is in the list now, beside the scan screen.
+- The install dialog alone is passed through too: an install started from 白い熊 火狐 or from a share
+  leads back to the app it came from.
+- An install started inside 応用管理 itself still leaves 応用管理 a previous app: its own list was shown
+  in that stay.
+- Three tests hold the three cases; the first replays the sequence the phone recorded.
+
 ## 1.8.0+003 — 2026-12-29
 
 ### 白い熊 自由作業盤
