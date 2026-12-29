@@ -28,6 +28,12 @@ object WorkedApps {
         // screens, one of them not in it, so it counted, and the gesture went from the app just
         // opened back to 応用管理 (白い熊, 2026-12-29, the same evening).
         "shiroikuma.oyokanri/io.github.muntashirakon.AppManager.apk.installer.PackageInstallerActivity",
+        // The link dialog of 白い熊 連結浄化: every link opened in another app — a mail, a message —
+        // goes through it to be cleaned, and on to the browser. Counted, the app before the browser
+        // was 連結浄化, and the gesture went there instead of back to the mail (白い熊, 2026-12-29).
+        // Its settings and its other screens are Activities of their own, so 連結浄化 opened for
+        // itself still counts.
+        "shiroikuma.renketsujoka/com.trianguloy.urlchecker.dialogs.MainDialog",
     )
 
     private const val CAP = 30

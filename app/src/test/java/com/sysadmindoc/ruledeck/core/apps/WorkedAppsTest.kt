@@ -13,6 +13,10 @@ class WorkedAppsTest {
     private val appList = "io.github.muntashirakon.AppManager.main.MainActivity"
     private val browser = "shiroikuma.kako"
     private val fresh = "org.example.fresh"
+    private val mail = "shiroikuma.mail"
+    private val links = "shiroikuma.renketsujoka"
+    private val linkDialog = "com.trianguloy.urlchecker.dialogs.MainDialog"
+    private val linkSettings = "com.trianguloy.urlchecker.activities.MainActivity"
 
     @Before fun start() = WorkedApps.reset()
 
@@ -59,6 +63,22 @@ class WorkedAppsTest {
         WorkedApps.sawScreen(apps, installer)
         open(fresh, "b.Main")
         assertEquals(listOf(fresh, apps, files), WorkedApps.history())
+    }
+
+    @Test fun `after a link from a mail the app before the browser is the mail`() {
+        open(files, fileList)
+        open(mail, "c.Main")
+        open(links, linkDialog)
+        open(browser, "a.Main")
+        assertEquals(listOf(browser, mail, files), WorkedApps.history())
+    }
+
+    @Test fun `the link cleaner opened for itself counts, with a link checked in it too`() {
+        open(mail, "c.Main")
+        open(links, linkSettings)
+        WorkedApps.sawScreen(links, linkDialog)
+        open(browser, "a.Main")
+        assertEquals(listOf(browser, links, mail), WorkedApps.history())
     }
 
     @Test fun `the app passed through is named once, for the trace`() {
