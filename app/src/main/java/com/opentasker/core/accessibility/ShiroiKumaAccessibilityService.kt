@@ -80,6 +80,13 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
     private fun noteForeground() {
         val now = synchronized(changes) { changes.toList().also { changes.clear() } }
         if (now.isEmpty()) return
+        // The screens the apps have shown, for the history that “previous app” steps through: a stay in
+        // front that showed nothing but an in-between screen is not an app 白い熊 worked in (WorkedApps).
+        now.forEach {
+            if (it.kind == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && it.pkg != null && it.className != null && isActivityOf(it.pkg, it.className)) {
+                com.sysadmindoc.ruledeck.core.apps.WorkedApps.sawScreen(it.pkg, it.className)
+            }
+        }
         // Fork: the app in front is the one whose APPLICATION window holds the focus. Asked of the window
         // list itself, so a widget, popup, toast or overlay (which fire events under their own package)
         // cannot pass for it, and a return to the launcher counts even when it fires no Activity-named
@@ -123,6 +130,9 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
         if (!com.sysadmindoc.ruledeck.widget.TapScreens.passesForFront(pkg, packageName)) return
         val isApp = launchable.getOrPut(pkg) { packageManager.getLaunchIntentForPackage(pkg) != null }
         if (!isApp) return
+        com.sysadmindoc.ruledeck.core.apps.WorkedApps.inFront(pkg)?.let {
+            com.sysadmindoc.ruledeck.core.engine.RunTrace.line("passed through $it — not a previous app")
+        }
         val changed: Boolean
         synchronized(mru) {
             changed = mru.firstOrNull() != pkg
@@ -192,6 +202,12 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
 
         /** Foreground-app history, most-recent-first — captures every real app the user switches to. */
         val recentApps: List<String> get() = synchronized(mru) { mru.toList() }
+
+        /**
+         * The app in front, then the apps 白い熊 worked in before it — [recentApps] without the apps that
+         * were only passed through (the scan before an install). What “previous app” steps through.
+         */
+        val workedApps: List<String> get() = com.sysadmindoc.ruledeck.core.apps.WorkedApps.history()
 
         /** True when the user has enabled and the system has bound the service. */
         val isConnected: Boolean get() = instance != null

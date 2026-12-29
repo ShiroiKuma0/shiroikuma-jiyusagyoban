@@ -369,7 +369,9 @@ internal object RecentAppsSwitcher {
 
         // Primary: the accessibility service's foreground history — it sees every app the user switches
         // to, including ones UsageStats omits (e.g. emacs). Used once it has warmed up a couple entries.
-        val acc = ShiroiKumaAccessibilityService.recentApps.asSequence().filter { keep(it) }.distinct().toList()
+        // Its list of apps worked in, not of apps in front: an app that only showed an in-between screen
+        // (the scan before an install from 書類管理) is not the previous app (白い熊, 2026-12-29).
+        val acc = ShiroiKumaAccessibilityService.workedApps.asSequence().filter { keep(it) }.distinct().toList()
         if (acc.size >= 2) return acc
 
         // Fallback (service off, or its history not warmed yet): UsageStats.
