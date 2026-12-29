@@ -5,6 +5,135 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.0+003 — 2026-12-29
+
+### 白い熊 自由作業盤
+
+Builds `1.8.0+000` to `1.8.0+002` were not released; this section covers them all, build by build,
+newest first. In short: round two of the screenshots of 「自動改名」 — a name that says what the picture
+shows, tags after “ -- ”, a cut, a note, two more pills (“Keep” and “Share”), quotes collected in an
+Org file and written into the book, and links that open a dictionary entry, a video or a conversation
+again — and a “previous app” gesture that goes back to the app one worked in.
+
+#### 1.8.0+003 — 2026-12-29
+
+##### Previous app
+
+- **An app that was only passed through is not the previous app.** A tap on an APK in 白い熊 書類管理 puts
+  the scan screen of 白い熊 応用管理 in front, then the system's installer, then the new app. Counted by the
+  front alone, the app before the new one was 応用管理, and the swipe went there instead of back to 書類管理.
+  “Previous app” and “Next app” now step through the apps worked in: a stay in front counts once it has
+  ended, and only when the app showed a screen of its own that is not an in-between screen. The list of
+  those starts with the scan screen. 応用管理 opened for itself counts as before, also with a scan in it,
+  and a scan does not move it from where it stood in the order.
+- The app in front always stands first, whatever it shows: the gesture starts from it.
+- The run trace writes `passed through <package> — not a previous app` each time.
+- `%APP_PACKAGE`, the pills of a screenshot and the bubbles still follow the app that is in front; only
+  the order the gesture steps through has changed.
+
+##### 「自動改名」
+
+- **A playing video is filed in a category of its own, 動画.** The built-in rules have the line
+  `動画 = kind:video`, before the line of the pages; before, a video fitted no line and went to 他. The
+  bundle adds the line to rules that lack it.
+- The guide and the description of `%Kaimei_RefRules` name all the kinds a rule may ask for: page,
+  article, book, place, entry, video, conversation.
+
+#### 1.8.0+002 — 2026-12-29
+
+- **A video and a conversation are named by their title.** In `1.8.0+000` and `1.8.0+001` the word after
+  `://` of an app's own link passed for the site, and the site came before the title: a screenshot of
+  白い熊 Simplex was named “chat”, one of 白い熊 メッセージ, 白い熊 GNU Jami or 白い熊 ArcaneChat
+  “conversation”, one of 白い熊 mpv拡張 “open” and one of 白い熊 自由動画 “youtu.be”. A site is now read
+  from an `http` or `https` address only, and a video and a conversation take their title first — the
+  contact, the video's name — then the site, then the app.
+
+#### 1.8.0+001 — 2026-12-29
+
+- **“Save name as 000_…” in place of “Also keep as 000_…”.** When a screenshot is shared, the second
+  switch no longer makes a second copy. It changes the name under which “Save” files the picture: `000_…`,
+  as a kept screenshot is named, in the directory of “Save”. Switching it on switches “Save” on; switching
+  “Save” off switches it off.
+- **The sentence a dictionary entry was opened from is kept without a link.** 白い熊 辞書 has no link to
+  the sentence of a book or video; the sentence and its title were dropped with it. They are kept now
+  whenever either is there.
+- 白い熊 Matrix is the live wallpaper and no messaging app: it is out of the built-in rule of 会話, and the
+  bundle takes it out of rules that hold it.
+
+#### 1.8.0+000 — 2026-12-29
+
+##### The name of a filed screenshot
+
+- **A screenshot with a quote is named by it:**
+  `2026-12-29_14-30-05; “quote”; Walden; Thoreau -- [06][277].webp`. The parts are joined by “; ”. The
+  quote stands in the quotation marks of its language — “…” English, „…“ Czech and German, 「…」 Japanese,
+  «…» French and Russian, without inner spaces — which the app in front tells, where it knows it.
+- **A screenshot without a quote** has a space after the date-time and then what it shows:
+  `2026-12-29_14-30-05 地図 -- [06][277].webp`.
+- **A name never exceeds 255 bytes.** The part after “ -- ” is kept whole. A book's title loses its
+  subtitle, the author is the last name only, a long title is cut at a word after 60 bytes, and the quote
+  is cut last.
+- **An entry of 白い熊 辞書** is named `… 食べる【たべる】` or `… 熊【漢字】` and filed in a category 辞書.
+
+##### Tags
+
+- **Every filed screenshot carries `[06][277]`, and pages of 白い熊 火狐 and articles of 白い熊 記事 `[76]`
+  after it.** The rules are a setting of their own, `tag_rules`: `tag = condition, condition`, with the
+  conditions of the category rules; every line that fits gives its tag.
+- **Tags are chosen, never typed.** A pill “Tags” in the highlight window shows the tags of the tag list
+  as chips; the line above them narrows the list, and a word of the list's second column finds its tag
+  (`- 相撲 :: Sumō sumo` — “sumo” finds “相撲”). The list is an Org file with one tag per list item.
+- **Their order in the name is fixed:** tags in `[ ]`, then those in `( )`, then words by the alphabet;
+  brackets without a space between them are one code.
+
+##### The highlight window
+
+- **Four corner marks cut the picture.** They are always shown, with “Text” and with “Pen”. What lies
+  outside turns dark and is cut away on saving; left alone, the whole screenshot is kept. “Undo” takes a
+  cut back too.
+- **A note line.** The note is saved in the picture, goes into the quotes file below the quote and becomes
+  the note of the highlight in the book.
+- **A second marker, “Look up”,** in light blue (`#40C4FF`, settable): for what is to be looked up later.
+  It is saved in the picture as such and stays out of the name and out of the quotes file.
+- The window makes room for the keyboard instead of being covered by it.
+
+##### The pills beside the thumbnail
+
+- **“Keep”,** white: the screenshot is renamed to `000_…` at once and stays an untouched JPEG in the
+  screenshot directory. It is neither filed nor sent.
+- **“Share”,** blue, below “To PC”: the highlight window opens, and “Share” there ends in a share dialog
+  of our own — the apps that take a picture, the one used last first. By itself nothing of the screenshot
+  stays on the phone after the hand-over. A switch “Save” files it as well, under its proper name, in
+  `/sdcard/tmp` or in a directory chosen with our own directory picker for that picture only.
+- “Highlight” and “To PC” keep the places they have always had; the new pills stand below them.
+
+##### Quotes and books
+
+- **Quotes collect in one Org file.** Every yellow highlight is written under the headline of its book,
+  “Title — Author”, or of its site: date and chapter, the quote, the note, a link that opens the place and
+  a link to the picture.
+- **A highlight in a book is a highlight in the book too.** A screenshot of 白い熊 書籍閲覧 with highlights
+  adds them to the book itself through its `add_highlight`, in the same colour and with the note. A
+  reader that does not know the method is asked once and then left alone until the app is restarted.
+
+##### What the sister apps tell
+
+- **Three more kinds: an entry, a video, a conversation.** 白い熊 辞書 tells its entry, 白い熊 自由動画 and
+  白い熊 mpv拡張 the video and its position, 白い熊 GNU Jami, 白い熊 Simplex, 白い熊 ArcaneChat,
+  白い熊 メッセージ and 白い熊 FairEmail the conversation or message. Each gives a link in its own scheme,
+  which the picture keeps together with the app that opens it; a contact that is protected answers
+  “private”, and such a screenshot keeps no link and no title.
+- The picture's data gained the note, the kind of each highlight, the highlights written into the book,
+  what an entry was opened from, the language, a reading, and the app that opens the link.
+- The links of all sister apps, as built on 2026-12-29, are listed in `docs/enriched-screenshots.md`.
+
+##### For tasks
+
+- `shot.pills`: `share_task`, `keep_task`, `share_colour`, `keep_colour`.
+- `shot.highlight` and `image.enrich`: `tag_rules`, `tags_file`, `quotes_file`, `lookup_colour`;
+  `shot.highlight` also `mode` (the word `share`), `share_directory` and `keep_prefix`.
+- Every new text is in Japanese and Czech.
+
 ## 1.7.6+005 — 2026-12-28
 
 ### 白い熊 自由作業盤
