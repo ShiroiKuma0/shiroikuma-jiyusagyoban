@@ -5,6 +5,25 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.0+007 — 2026-12-30
+
+### 白い熊 自由作業盤
+
+The two buttons of the transfer dialog changed places, and Cancel is red.
+
+##### Transfer dialog
+
+- **Cancel comes first.** In the dialog a transfer shows while it runs (「PC へ送る」), the row now reads
+  Cancel on the left and “Continue in the background” on the right.
+- **The same order on the folded screen.** Where the two pills do not fit side by side they stack at
+  full width, Cancel on top and “Continue in the background” at the bottom — the pill under the thumb
+  is then the harmless one.
+- **Cancel is red.** It stops the transfer and takes the half-written file away from the PC, so its
+  frame and label take the theme's colour for what deletes; thin and unfilled, as every regular pill.
+  The colour follows the role “Delete” of the UI settings. “Cancelling…” stays at half strength.
+- `1.8.0+006`, built the same day and not released, had the red Cancel and the new order in the row
+  only.
+
 ## 1.8.0+005 — 2026-12-29
 
 ### 白い熊 自由作業盤
