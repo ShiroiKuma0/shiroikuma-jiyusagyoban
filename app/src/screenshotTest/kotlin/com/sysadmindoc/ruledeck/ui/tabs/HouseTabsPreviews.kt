@@ -78,6 +78,14 @@ fun TabsOpen() = RuleDeckTheme {
 }
 
 @PreviewTest
+@Preview(name = "tabs_areas", widthDp = 700, heightDp = 60)
+@Composable
+fun TabsAreas() = RuleDeckTheme {
+    // Wide enough for the shown area tab: its joints with the tabs beside it are the point.
+    Surface { Areas() }
+}
+
+@PreviewTest
 @Preview(name = "tabs_folded", widthDp = 400, heightDp = 120)
 @Composable
 fun TabsFolded() = RuleDeckTheme {

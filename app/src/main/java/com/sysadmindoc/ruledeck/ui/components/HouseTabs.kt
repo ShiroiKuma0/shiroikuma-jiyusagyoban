@@ -48,11 +48,15 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -72,6 +76,7 @@ import androidx.compose.ui.zIndex
 import com.sysadmindoc.ruledeck.ui.theme.UiRole
 import com.sysadmindoc.ruledeck.ui.theme.role
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /**
@@ -91,26 +96,78 @@ data class HouseTab(
 )
 
 /**
- * The outline of one tab in the look of 白い熊 書類管理: a round foot and a round shoulder at the
- * left, a round shoulder at the right and a slope that runs out softly into the border line.
- * [hanging] mirrors it, for tabs that hang from a line above them.
+ * The form of the tabs — 白い熊 書類管理's, with clean joints (白い熊, 2026-12-30). A tab is three
+ * sides: up its left side, along its far edge, and down a slant that ends on the border line
+ * exactly where the next tab begins. The corners are round; a tab behind has no feet. The border
+ * line of a line of tabs runs around the shown tab and on.
+ *
+ * No two lines cross: a tab behind ends at the line around the shown one ([inside]), and nothing
+ * is drawn beyond the border line.
+ *
+ * [half] is half the stroke, [reach] how far the border line runs on past both ends of the bar —
+ * far enough for the corner of a shown tab at the very edge to keep its full round.
  */
-private fun Path.tabOutline(box: Rect, lineY: Float, farY: Float, r: Float, foot: Float, startOnLine: Boolean) {
-    // [lineY] is the border line's height, [farY] the tab's far edge (top for a standing tab).
-    val dir = if (farY < lineY) -1f else 1f
-    val rr = minOf(r, abs(lineY - farY) / 2f, box.width / 3f)
-    val small = rr * 0.6f
-    if (startOnLine) lineTo(box.left - small, lineY) else moveTo(box.left - small, lineY)
-    quadraticTo(box.left, lineY, box.left, lineY + dir * small)
-    lineTo(box.left, farY - dir * rr)
-    quadraticTo(box.left, farY, box.left + rr, farY)
-    lineTo(box.right - rr * 0.5f, farY)
-    val span = foot + rr * 0.5f
-    cubicTo(
-        box.right - rr * 0.5f + span * 0.55f, farY,
-        box.right + foot - span * 0.55f, lineY,
-        box.right + foot, lineY,
-    )
+private class TabForm(val half: Float, val corner: Float, val slant: Float, val reach: Float) {
+    /** [lineY] is the border line, [farY] the tab's far edge: above it for a standing tab, below for a hanging one. */
+    private fun points(box: Rect, lineY: Float, farY: Float): FloatArray {
+        // The first tab's side stands inside the bar, not half cut by its edge. (A tab that is
+        // sliding out at the left keeps its own place.)
+        val left = if (box.left < 0f) box.left else maxOf(box.left, half)
+        return floatArrayOf(left, lineY, left, farY, box.right, farY, box.right + slant, lineY)
+    }
+
+    /** One tab by itself: a tab behind, or the one that is carried. */
+    fun outline(box: Rect, lineY: Float, farY: Float): Path =
+        Path().apply { roundThrough(points(box, lineY, farY)) }
+
+    /** The border line from one end to the other, around the [shown] tab when the line has it. */
+    fun line(shown: Rect?, lineY: Float, farY: Float, width: Float): Path = Path().apply {
+        val ends = floatArrayOf(-reach, lineY, width + reach, lineY)
+        roundThrough(if (shown == null) ends else ends.copyOfRange(0, 2) + points(shown, lineY, farY) + ends.copyOfRange(2, 4))
+    }
+
+    /** What lies inside the line around the [shown] tab: the tab, and everything beyond the border line. */
+    fun inside(shown: Rect, lineY: Float, farY: Float, width: Float): Path = line(shown, lineY, farY, width).apply {
+        val beyond = if (farY < lineY) lineY + reach else lineY - reach
+        lineTo(width + reach, beyond)
+        lineTo(-reach, beyond)
+        close()
+    }
+
+    /**
+     * The line through the points [p] (x, y, x, y, …), every inner corner rounded as Android's
+     * `CornerPathEffect` does it: the line leaves a segment [corner] before the point and goes on
+     * [corner] after it, bent towards the point. A segment of twice [corner] or less is left at
+     * its middle. The two ends stay as they are.
+     */
+    private fun Path.roundThrough(p: FloatArray) {
+        moveTo(p[0], p[1])
+        var i = 2
+        while (i < p.size) {
+            val dx = p[i] - p[i - 2]
+            val dy = p[i + 1] - p[i - 1]
+            val length = hypot(dx, dy)
+            val part = if (length <= 2 * corner) 0.5f else corner / length
+            if (i > 2) quadraticTo(p[i - 2], p[i - 1], p[i - 2] + dx * part, p[i - 1] + dy * part)
+            if (i + 2 < p.size) lineTo(p[i] - dx * part, p[i + 1] - dy * part) else lineTo(p[i], p[i + 1])
+            i += 2
+        }
+    }
+}
+
+/**
+ * Draws one tab behind. It never reaches beyond its border line, and in the line of the shown tab
+ * it ends at the line around that one ([shownInside], from [TabForm.inside]).
+ */
+private fun DrawScope.drawTabBehind(form: TabForm, box: Rect, lineY: Float, farY: Float, shownInside: Path?, color: Color) {
+    val standing = farY < lineY
+    val edge = if (standing) lineY + form.half else lineY - form.half
+    clipRect(top = if (standing) farY - form.reach else edge, bottom = if (standing) edge else farY + form.reach) {
+        val draw = {
+            drawPath(form.outline(box, lineY, farY), color, style = Stroke(form.half * 2, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        if (shownInside != null) clipPath(shownInside, clipOp = ClipOp.Difference) { draw() } else draw()
+    }
 }
 
 @Composable
@@ -175,8 +232,8 @@ fun HouseTabBar(
         val selectedBox = boxes[selectedId]
         LaunchedEffect(selectedId, selectedBox, viewport) {
             val box = selectedBox ?: return@LaunchedEffect
-            val footPx = with(density) { FOOT_DP.dp.toPx() }
-            val visible = box.left >= scroll.value && box.right + footPx <= scroll.value + viewport
+            val slantPx = with(density) { SLANT_DP.dp.toPx() }
+            val visible = box.left >= scroll.value && box.right + slantPx <= scroll.value + viewport
             if (!visible) scroll.animateScrollTo((box.left - viewport / 4).toInt().coerceAtLeast(0))
         }
         Row(
@@ -186,36 +243,31 @@ fun HouseTabBar(
                 .height(barHeight)
                 .drawBehind {
                     val stroke = STROKE_DP.dp.toPx()
-                    val thin = THIN_STROKE_DP.dp.toPx()
-                    val lineY = if (hanging) stroke / 2 else size.height - stroke / 2
-                    val r = CORNER_DP.dp.toPx()
-                    val foot = FOOT_DP.dp.toPx()
-                    fun far(box: Rect) = if (hanging) box.bottom - stroke / 2 else box.top + stroke / 2
+                    val half = stroke / 2
+                    val lineY = if (hanging) half else size.height - half
+                    val form = TabForm(half, CORNER_DP.dp.toPx(), SLANT_DP.dp.toPx(), size.height)
+                    fun far(box: Rect) = if (hanging) box.bottom - half else box.top + half
+                    val shown = boxes[selectedId]?.takeIf { tabs.any { t -> t.id == selectedId } }
+                    val inside = shown?.let { form.inside(it, lineY, far(it), size.width) }
                     tabs.forEach { tab ->
                         if (tab.id != selectedId) boxes[tab.id]?.let {
-                            drawPath(
-                                Path().apply { tabOutline(it, lineY, far(it), r, foot, false) },
-                                ink.copy(alpha = SHADED_ALPHA),
-                                style = Stroke(thin, cap = StrokeCap.Round, join = StrokeJoin.Round),
-                            )
+                            drawTabBehind(form, it, lineY, far(it), inside, ink.copy(alpha = SHADED_ALPHA))
                         }
                     }
-                    val line = Path().apply {
-                        moveTo(0f, lineY)
-                        boxes[selectedId]?.takeIf { tabs.any { t -> t.id == selectedId } }?.let { tabOutline(it, lineY, far(it), r, foot, true) }
-                        lineTo(size.width, lineY)
-                    }
-                    drawPath(line, ink, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    drawPath(
+                        form.line(shown, lineY, shown?.let { far(it) } ?: lineY, size.width),
+                        ink,
+                        style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                    )
                 },
             verticalAlignment = if (hanging) Alignment.Top else Alignment.Bottom,
         ) {
-            Spacer(Modifier.width(EDGE_DP.dp))
             tabs.forEach { tab ->
                 val active = tab.id == selectedId
                 Box(
                     Modifier
-                        .padding(end = FOOT_DP.dp)
-                        .height(if (active) barHeight - ACTIVE_GAP_DP.dp else INACTIVE_DP.dp)
+                        .padding(end = SLANT_DP.dp)
+                        .height(if (active) SHOWN_DP.dp else INACTIVE_DP.dp)
                         .onGloballyPositioned {
                             val at = it.positionInParent()
                             val box = Rect(at.x, at.y, at.x + it.size.width, at.y + it.size.height)
@@ -348,8 +400,9 @@ fun WrappedHouseTabs(
         while (hopping) withFrameNanos { frame = it }
     }
     val rowPx = with(density) { ROW_DP.dp.roundToPx() }
-    val footPx = with(density) { FOOT_DP.dp.roundToPx() }
-    val edgePx = with(density) { EDGE_DP.dp.roundToPx() }
+    // The slant of a tab ends where the next one begins; the first tab of a line stands at the edge.
+    val slantPx = with(density) { SLANT_DP.dp.roundToPx() }
+    val edgePx = 0
     val slopPx = with(density) { 10.dp.toPx() }
     val sliding = rememberScrollableState { delta ->
         val from = slide.coerceIn(ribbon.low, ribbon.high)
@@ -376,7 +429,7 @@ fun WrappedHouseTabs(
         val active = tab.id == selectedId
         val carried = tab.id == dragId
         var mod = Modifier
-            .height(if (active) (ROW_DP - ACTIVE_GAP_DP).dp else INACTIVE_DP.dp)
+            .height(if (active) SHOWN_DP.dp else INACTIVE_DP.dp)
             .zIndex(if (carried) 1f else 0f)
             .graphicsLayer {
                 // Carried: the tab leaves its place and floats under the finger, while the
@@ -450,38 +503,31 @@ fun WrappedHouseTabs(
             .scrollable(sliding, Orientation.Horizontal)
             .drawBehind {
                 val stroke = STROKE_DP.dp.toPx()
-                val thin = THIN_STROKE_DP.dp.toPx()
-                val r = CORNER_DP.dp.toPx()
-                val foot = FOOT_DP.dp.toPx()
+                val half = stroke / 2
+                val form = TabForm(half, CORNER_DP.dp.toPx(), SLANT_DP.dp.toPx(), ROW_DP.dp.toPx())
+                val dim = ink.copy(alpha = SHADED_ALPHA)
                 val carriedId = dragId.takeIf { dragMoved }
                 rows.forEach { row ->
-                    val lineY = row.bottom - stroke / 2
+                    val lineY = row.bottom - half
+                    val front = row.parts.firstOrNull { it.first == selectedId && it.first != carriedId }?.second
+                    val inside = front?.let { form.inside(it, lineY, it.top + half, size.width) }
                     row.parts.forEach { (id, box) ->
                         if (id != selectedId && id != carriedId) {
-                            drawPath(
-                                // By its own foot, not the line's: a tab on its way to another line keeps its shape.
-                                Path().apply { tabOutline(box, box.bottom - stroke / 2, box.top + stroke / 2, r, foot, false) },
-                                ink.copy(alpha = SHADED_ALPHA),
-                                style = Stroke(thin, cap = StrokeCap.Round, join = StrokeJoin.Round),
-                            )
+                            // By its own foot, not the line's: a tab on its way to another line keeps its shape.
+                            val atRest = abs(box.bottom - row.bottom) < 0.5f
+                            drawTabBehind(form, box, box.bottom - half, box.top + half, inside.takeIf { atRest }, dim)
                         }
                     }
-                    val front = row.parts.filter { it.first == selectedId && it.first != carriedId }.sortedBy { it.second.left }
-                    val line = Path().apply {
-                        moveTo(0f, lineY)
-                        front.forEach { (_, box) -> tabOutline(box, lineY, box.top + stroke / 2, r, foot, true) }
-                        lineTo(size.width, lineY)
-                    }
                     drawPath(
-                        line,
-                        if (front.isNotEmpty()) ink else ink.copy(alpha = SHADED_ALPHA),
-                        style = Stroke(if (front.isNotEmpty()) stroke else thin, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                        form.line(front, lineY, front?.let { it.top + half } ?: lineY, size.width),
+                        if (front != null) ink else dim,
+                        style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round),
                     )
                 }
                 // The carried tab: its outline floats with it, on its own piece of paper.
                 if (carriedId != null) boxes[carriedId]?.let { slot ->
                     val box = slot.translate(dragPoint - grab - slot.topLeft)
-                    val outline = Path().apply { tabOutline(box, box.bottom, box.top, r, foot, false) }
+                    val outline = form.outline(box, box.bottom, box.top)
                     drawPath(Path().apply { addPath(outline); close() }, paper)
                     drawPath(outline, ink, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
@@ -498,7 +544,7 @@ fun WrappedHouseTabs(
             var strip = 0
             var x = edgePx
             for (i in 0 until count) {
-                val w = placeables[i].width + footPx
+                val w = placeables[i].width + slantPx
                 if (i == 0 || (x > edgePx && x + w > lineWidth)) { restFirst += i; x = edgePx }
                 at[i] = strip
                 strip += w
@@ -535,7 +581,7 @@ fun WrappedHouseTabs(
             var x = edgePx
             var begun = false
             for (i in 0 until count) {
-                val w = placeables[i].width + footPx
+                val w = placeables[i].width + slantPx
                 if (!begun) {
                     if (at[i] + w <= start) { lineOf[i] = -1; continue }
                     begun = true
@@ -645,21 +691,27 @@ private fun MoreTabsMark(left: Boolean, ink: Color, paper: Color, modifier: Modi
     }
 }
 
-// The measures of 白い熊 書類管理's tab bar, with its round corners.
-// The tabs behind: clearly weaker than the one in front, but easy to read (白い熊, 2026-12-22: the first values were too dim).
-private const val SHADED_ALPHA = 0xA6 / 255f
-private const val DIM_ALPHA = 0xD0 / 255f
+// The form and its measures are 白い熊 書類管理's (stroke, corner, slant; the first tab at the edge).
+// The shown tab is 38 dp and a tab behind 34 dp high, as there and in both bars (白い熊, 2026-12-30:
+// “38 and 34.”; the shown tab of the one-line bar was 41 dp before).
+// What takes room is this app's own and does not grow without 白い熊's word: the line of project
+// tabs is 40 dp here (42 there), and the one-line bar 44 dp.
+// The tabs behind, as in 白い熊 書類管理: the frame — and the border line of a line without the shown
+// tab — 39 % of the ink, label and count 70 %, the icon 88 % (白い熊, 2026-12-30, chosen from three
+// strengths side by side; it replaces 65 % and 82 % of 2026-12-22).
+private const val SHADED_ALPHA = 100 / 255f
+private const val DIM_ALPHA = 0xB3 / 255f
 private const val ICON_DIM_ALPHA = 0.88f
 private const val TITLE_SP = 15f
 private const val ICON_DP = 17f
 private const val BAR_DP = 44f
 private const val ROW_DP = 40f
-private const val INACTIVE_DP = 33f
-private const val ACTIVE_GAP_DP = 3f
-private const val FOOT_DP = 16f
-private const val CORNER_DP = 11f
-private const val STROKE_DP = 1.8f
-private const val THIN_STROKE_DP = 1.2f
+private const val SHOWN_DP = 38f
+private const val INACTIVE_DP = 34f
+/** The slant at a tab's right: how far it runs, and so the whole space between two tabs. */
+private const val SLANT_DP = 10f
+private const val CORNER_DP = 8f
+/** One stroke for the shown tab and the tabs behind; the strength of the ink tells them apart. */
+private const val STROKE_DP = 1.5f
 private const val PAD_START_DP = 12f
 private const val PAD_END_DP = 6f
-private const val EDGE_DP = 6f
