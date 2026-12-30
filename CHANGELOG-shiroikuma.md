@@ -5,6 +5,39 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.0+009 — 2026-12-30
+
+### 白い熊 自由作業盤
+
+The tabs are drawn anew, in the form of 白い熊 書類管理: no two lines cross any more.
+
+##### House tabs
+
+- **No “x” where two tabs touch.** The slope of a tab ended 16 dp after it and the round foot of the
+  next began 6.6 dp before its own, so the two outlines crossed just above the border line. On the
+  small tabs of this app it was easy to miss; it was there at every joint.
+- **The new form.** A tab is three sides: up its left side, along its top, and down a slant that ends
+  on the border line exactly where the next tab begins. The corners are round, 8 dp; a tab behind has
+  no feet. The border line of a line of tabs runs around the shown tab and on.
+- **Clean joints by drawing, not by room.** A tab behind ends at the line around the shown tab, and
+  nothing is drawn beyond the border line. No space between tabs grew for it — it shrank: the slant is
+  10 dp and is the whole space between two tabs (16 dp before), and the first tab stands at the edge
+  of the screen (6 dp in before). A line of tabs holds more than it did.
+- **Heights.** The shown tab is 38 dp and a tab behind 34 dp high (37 and 33 before). The line of
+  project tabs stays 40 dp.
+- **The tabs behind are quieter.** Their frame, and the border line of a line without the shown tab,
+  have 39 % of the ink, label and count 70 % (65 % and 82 % before); the icon keeps its 88 %. One
+  stroke of 1.5 dp for the shown tab and the tabs behind (1.8 and 1.2 dp before) — the strength of
+  the ink tells them apart.
+- **Everywhere the house tabs are.** The project tabs of the main screen in their lines, the area
+  tabs that hang from the bottom edge — the same form mirrored — and the tab bar of the project icon
+  picker. In the bottom bar the shown tab is 38 dp too (41 before); the bar itself stays 44 dp.
+- Lines, folding, the marks for more tabs and carrying a tab to a new place are as they were.
+- The four reference pictures of the tabs are rendered anew, and a fifth shows the hanging bar with
+  its shown tab in view.
+- `1.8.0+008`, built the same day and not released, had the new form with the old heights and the
+  old strength of the tabs behind.
+
 ## 1.8.0+007 — 2026-12-30
 
 ### 白い熊 自由作業盤
