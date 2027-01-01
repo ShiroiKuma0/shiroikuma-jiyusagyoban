@@ -645,6 +645,11 @@ internal fun SceneElementView(
             val swipeUpLeft = cfgRef("swipeUpLeft")
             val doubleTapId = cfgRef("doubleTap")
             val moveDebug = cfgRef("moveDebug")   // DEBUG: fires once on the first pointer move
+            // "haptic" = milliseconds ("1" = 25): the strip answers every tap with a short vibration the
+            // moment the finger lifts — before the wait for a second tap where a double tap is bound, so
+            // that a double tap is felt twice.
+            val hapticMs = cfg["haptic"]?.trim()?.toLongOrNull()?.let { if (it == 1L) 25L else it }?.takeIf { it in 1L..200L }
+            val hapticContext = LocalContext.current.applicationContext
             val tapId = tapRef
             val longPressId = longPressRef
             val hasSwipe = swipeUp != null || swipeDown != null || swipeLeft != null || swipeRight != null ||
@@ -728,11 +733,12 @@ internal fun SceneElementView(
                             onDoubleTap = doubleTapId?.let { id -> { onRunTask(id) } },
                             onLongPress = longPressId?.let { id -> { onRunTask(id) } },
                             onFirstMove = moveDebug?.let { id -> { onRunTask(id) } },
+                            onTapFelt = hapticMs?.let { ms -> { tapHaptic(hapticContext, ms) } },
                         )
                     }
                     else if (tapId != null || longPressId != null) Modifier.pointerInput(element.id) {
                         detectTapGestures(
-                            onTap = { tapId?.let(onRunTask) },
+                            onTap = { hapticMs?.let { ms -> tapHaptic(hapticContext, ms) }; tapId?.let(onRunTask) },
                             onLongPress = { longPressId?.let(onRunTask) },
                         )
                     } else Modifier),
@@ -1335,6 +1341,7 @@ private suspend fun PointerInputScope.detectEdgeGestures(
     onDoubleTap: (() -> Unit)?,
     onLongPress: (() -> Unit)?,
     onFirstMove: (() -> Unit)? = null,
+    onTapFelt: (() -> Unit)? = null,
 ) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
@@ -1389,17 +1396,32 @@ private suspend fun PointerInputScope.detectEdgeGestures(
             }
             null -> { onLongPress?.invoke(); drainPressed(down.id) }
             else -> {
+                // Felt at once: with a double tap bound, the tap's task starts only after the wait below.
+                onTapFelt?.invoke()
                 if (onDoubleTap != null) {
                     val second = withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) {
                         awaitFirstDown(requireUnconsumed = false)
                     }
-                    if (second != null) { second.consume(); onDoubleTap(); drainPressed(second.id) }
+                    if (second != null) { second.consume(); onTapFelt?.invoke(); onDoubleTap(); drainPressed(second.id) }
                     else onTap?.invoke()
                 } else {
                     onTap?.invoke()
                 }
             }
         }
+    }
+}
+
+/** One short vibration of [millis], straight from the vibrator: it must not wait for a task to start. */
+private fun tapHaptic(context: android.content.Context, millis: Long) {
+    runCatching {
+        val vibrator = if (android.os.Build.VERSION.SDK_INT >= 31) {
+            (context.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+        }
+        vibrator?.vibrate(android.os.VibrationEffect.createOneShot(millis, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
     }
 }
 

@@ -79,6 +79,17 @@ fun InboxRowsPreview() = Window(InboxView.ROWS, open = 8)
 @Composable
 fun InboxOutlinePreview() = Window(InboxView.OUTLINE)
 
+// The unfolded screen: pills keep their words there.
+@PreviewTest
+@Preview(widthDp = 920, heightDp = 700)
+@Composable
+fun InboxRowsWidePreview() = Window(InboxView.ROWS, open = 8)
+
+@PreviewTest
+@Preview(widthDp = 920, heightDp = 700)
+@Composable
+fun InboxOutlineWidePreview() = Window(InboxView.OUTLINE)
+
 @PreviewTest
 @Preview(widthDp = 400, heightDp = 860)
 @Composable

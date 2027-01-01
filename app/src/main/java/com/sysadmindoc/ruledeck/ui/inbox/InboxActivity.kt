@@ -53,6 +53,7 @@ class InboxActivity : ComponentActivity() {
     private var busy by mutableStateOf(false)
     private var notice by mutableStateOf("")
     private var view by mutableStateOf(InboxView.ROWS)
+    private var textSp by mutableStateOf(InboxText.DEFAULT_SP)
     private var asking by mutableStateOf<InboxEntry?>(null)
     private val waves = mutableStateMapOf<String, MemoWave?>()
 
@@ -88,6 +89,7 @@ class InboxActivity : ComponentActivity() {
         // to it. All an answer can do is make this window read the file Emacs wrote for it again.
         ContextCompat.registerReceiver(this, receiver, IntentFilter(InboxEmacs.RESULT_ACTION).apply { addAction(InboxEmacs.MEMO_ACTION) }, ContextCompat.RECEIVER_EXPORTED)
         read(intent)
+        textSp = InboxText.read(this)
         setContent {
             val themePrefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs = themePrefs) {
@@ -106,6 +108,8 @@ class InboxActivity : ComponentActivity() {
                         onLink = { open(it) },
                         onSave = { entry, title, text -> if (title != null || text != null) call(InboxCalls.OP_EDIT, entry.key, title, text) },
                         onDelete = { asking = it },
+                        textSp = textSp,
+                        onTextSp = { textSp = it; InboxText.write(this, it) },
                     )
                     asking?.let { entry ->
                         InboxDeleteDialog(
