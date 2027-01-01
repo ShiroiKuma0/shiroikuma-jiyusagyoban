@@ -5,6 +5,28 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.7+000 — 2027-01-01
+
+### 白い熊 自由作業盤
+
+“Previous app” and “next app” treat apps that look like one app as one.
+
+##### Previous and next app (1.8.7)
+
+- **Apps that look like one app count as one.** 白い熊 連絡先, 白い熊 電話 and 白い熊 臨電話 carry the same
+  bottom toolbar; a tap on a tab there opens another of the three, and it looks like staying in one app.
+  Counted one by one, “previous app” went from 連絡先 back to 臨電話. Now the three hold one place in the
+  list, and the gesture leaves them all for the app before them.
+- **Coming back opens the member that was in front last**, not a fixed one.
+- **The actions “Previous App” and “Next App” take a field “Apps that count as one”** (`families`): the
+  package names of one family separated by commas, families by semicolons. Empty, every app counts by
+  itself, as before. The field is translated into Japanese and Czech.
+- **The folding holds for every source of the list:** the accessibility service's history of apps worked
+  in, and both fallbacks from Android's usage statistics.
+- **画面操作 sets the families in its settings task** 「画面操作の設定 -- [732][01]」 as `%App_Families`, and
+  「前app」 and 「次app」 pass it on; the guide 「画面操作 -- [732][000]」 describes it in English and
+  Japanese. Without the setting a build behaves as 1.8.6+000 did.
+
 ## 1.8.6+000 — 2027-01-01
 
 ### 白い熊 自由作業盤
