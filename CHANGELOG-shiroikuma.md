@@ -5,6 +5,28 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.7+004 — 2027-01-01
+
+### 白い熊 自由作業盤
+
+The GLONASS almanac no longer depends on one of the IAC's receiving stations.
+
+##### Satellite data: the GLONASS almanac (1.8.7+004)
+
+- **The almanac is taken from whichever station series has the newest day.** The IAC's directory holds
+  one series per receiving station, and only `MCCT` was read. In 2026 `NKRG` had ten days `MCCT` lacked
+  (2026-09-24, 10-01 to 10-05, 10-16 to 10-19). On one day the order is `MCCT`, `NKRG`, `MCCJ`, then any
+  other.
+- **The two live series carry the same almanac.** Compared for 2026-11-27 and 2027-01-01: the reception
+  stamp differs, and a few values by one step of their last digit. `MCCJ` stopped on 2026-11-27 and
+  stays in the list in case it returns.
+- **A listed file that does not come is followed by the next candidate**, three at most; then the cache
+  stands in, as before.
+- **The build's notes name the series** when the almanac came from another one than `MCCT`.
+- **The age of a cached almanac is read for every series**, not only for `MCCT`.
+- The same server holds all series, so this helps on a day one station published nothing, not when the
+  server is out of reach.
+
 ## 1.8.7+003 — 2027-01-01
 
 ### 白い熊 自由作業盤
