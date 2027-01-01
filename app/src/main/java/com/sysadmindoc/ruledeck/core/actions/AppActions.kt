@@ -17,6 +17,7 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.sysadmindoc.ruledeck.BuildConfig
 import com.opentasker.core.accessibility.ShiroiKumaAccessibilityService
+import com.sysadmindoc.ruledeck.core.apps.AppFamilies
 import com.sysadmindoc.ruledeck.core.engine.Action
 import com.sysadmindoc.ruledeck.core.engine.ActionCategory
 import com.sysadmindoc.ruledeck.core.engine.ActionContext
@@ -362,8 +363,8 @@ internal object RecentAppsSwitcher {
     enum class NavResult { SWITCHED, NO_RECENT, LAUNCH_FAILED }
 
     @Synchronized
-    fun navigate(context: Context, forward: Boolean): NavResult {
-        val mru = recentPackages(context) // most-recent-first, incl. the current app, excl. launcher/systemui
+    fun navigate(context: Context, forward: Boolean, families: List<Set<String>> = emptyList()): NavResult {
+        val mru = recentPackages(context, families) // most-recent-first, incl. the current app, excl. launcher/systemui
         val target = when (val step = cycle.step(mru, context.packageName, forward)) {
             is AppCycle.Step.To -> step.app
             AppCycle.Step.AtEnd -> return NavResult.SWITCHED
@@ -393,7 +394,11 @@ internal object RecentAppsSwitcher {
         }
     }
 
-    private fun recentPackages(context: Context): List<String> {
+    /**
+     * [families]: apps that look like one app ([AppFamilies]) — each is one entry, its member most
+     * recently in front, whichever of the lists below the answer comes from.
+     */
+    private fun recentPackages(context: Context, families: List<Set<String>>): List<String> {
         val launchers = launcherPackages(context)
         // Keep our own package here (the caller uses it to detect the current foreground app); only
         // drop the launcher(s) + system UI. The switchable list filters out self.
@@ -404,6 +409,7 @@ internal object RecentAppsSwitcher {
         // Its list of apps worked in, not of apps in front: an app that only showed an in-between screen
         // (the scan before an install from 書類管理) is not the previous app (白い熊, 2026-12-29).
         val acc = ShiroiKumaAccessibilityService.workedApps.asSequence().filter { keep(it) }.distinct().toList()
+            .let { AppFamilies.fold(it, families) }
         if (acc.size >= 2) return acc
 
         // Fallback (service off, or its history not warmed yet): UsageStats.
@@ -424,6 +430,7 @@ internal object RecentAppsSwitcher {
                 if (fg) ev.packageName?.let { ordered += it }
             }
             val mru = ordered.asReversed().asSequence().filter { keep(it) }.distinct().toList()
+                .let { AppFamilies.fold(it, families) }
             if (mru.size >= 2) return mru
         }
         // 2) Fallback: aggregated last-used over the last week (catches a sparse event stream).
@@ -436,6 +443,7 @@ internal object RecentAppsSwitcher {
             .map { it.packageName }
             .distinct()
             .toList()
+            .let { AppFamilies.fold(it, families) }
     }
 
     // ALL packages that can act as Home (Huawei ships more than one) — so none leak into the app cycle.
@@ -448,12 +456,12 @@ internal object RecentAppsSwitcher {
 }
 
 // Shared app-switch: report the precise reason as a toast (so a failed swipe isn't a silent no-op).
-private fun switchApp(ctx: ActionContext, forward: Boolean, label: String): ActionResult {
+private fun switchApp(ctx: ActionContext, args: Map<String, String>, forward: Boolean, label: String): ActionResult {
     if (!RecentAppsSwitcher.hasUsageAccess(ctx.app)) {
         RecentAppsSwitcher.toast(ctx.app, tr("Switching apps needs the “Usage access” permission"))
         return ActionResult.Failure("Switch apps needs Usage access")
     }
-    return when (RecentAppsSwitcher.navigate(ctx.app, forward)) {
+    return when (RecentAppsSwitcher.navigate(ctx.app, forward, AppFamilies.parse(args["families"]))) {
         RecentAppsSwitcher.NavResult.SWITCHED -> { ctx.logger(label); ActionResult.Success }
         RecentAppsSwitcher.NavResult.NO_RECENT -> {
             RecentAppsSwitcher.toast(ctx.app, tr("No recent app to switch to (open at least two other apps first)"))
@@ -466,20 +474,30 @@ private fun switchApp(ctx: ActionContext, forward: Boolean, label: String): Acti
     }
 }
 
-/** `Previous app` — switch to the most recent app before the current one (alt-tab to last app). */
+/**
+ * `Previous app` — switch to the most recent app before the current one (alt-tab to last app).
+ *
+ * Args:
+ *   - "families": optional — apps that count as one app, see [AppFamilies.parse]
+ */
 class PreviousAppAction : Action {
     override val id = "app.previous"
     override val category = ActionCategory.APP
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult =
-        switchApp(ctx, forward = false, label = "Previous app")
+        switchApp(ctx, args, forward = false, label = "Previous app")
 }
 
-/** `Next app` — step forward through the recent-apps cycle. */
+/**
+ * `Next app` — step forward through the recent-apps cycle.
+ *
+ * Args:
+ *   - "families": optional — as for [PreviousAppAction]
+ */
 class NextAppAction : Action {
     override val id = "app.next"
     override val category = ActionCategory.APP
     override suspend fun run(ctx: ActionContext, args: Map<String, String>): ActionResult =
-        switchApp(ctx, forward = true, label = "Next app")
+        switchApp(ctx, args, forward = true, label = "Next app")
 }
 
 /**

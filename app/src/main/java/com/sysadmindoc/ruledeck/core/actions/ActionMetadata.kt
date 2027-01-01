@@ -3912,7 +3912,9 @@ fun registerActionMetadata() {
             name = "Previous App",
             description = "Switch to the most recent app before this one (alt-tab). Needs Usage access.",
             category = "App",
-            fields = emptyList()
+            fields = listOf(
+                ActionField("families", "Apps that count as one", hint = "packages of apps that look like one app: the packages of a family separated by commas, families by semicolons. A family is one step, and coming back opens its app that was in front last. Blank = every app by itself"),
+            )
         )
     )
 
@@ -3922,7 +3924,9 @@ fun registerActionMetadata() {
             name = "Next App",
             description = "Step forward through the recent-apps cycle. Needs Usage access.",
             category = "App",
-            fields = emptyList()
+            fields = listOf(
+                ActionField("families", "Apps that count as one", hint = "packages of apps that look like one app: the packages of a family separated by commas, families by semicolons. A family is one step, and coming back opens its app that was in front last. Blank = every app by itself"),
+            )
         )
     )
 

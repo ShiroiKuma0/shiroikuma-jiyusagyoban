@@ -753,3 +753,7 @@
 : バッジの大きさ
 = Height of a chip
 : チップの高さ
+= Apps that count as one
+: 一つと数えるアプリ
+= packages of apps that look like one app: the packages of a family separated by commas, families by semicolons. A family is one step, and coming back opens its app that was in front last. Blank = every app by itself
+: 一つのアプリのように見えるアプリのパッケージ名です。同じ組のパッケージはコンマで、組と組はセミコロンで区切ります。一つの組は一歩として扱い、戻るときはその組で最後に前面にあったアプリを開きます。空欄ならアプリを一つずつ数えます

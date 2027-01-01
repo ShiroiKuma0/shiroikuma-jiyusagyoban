@@ -753,3 +753,7 @@
 : Velikost odznaku
 = Height of a chip
 : Výška čipu
+= Apps that count as one
+: Aplikace počítané jako jedna
+= packages of apps that look like one app: the packages of a family separated by commas, families by semicolons. A family is one step, and coming back opens its app that was in front last. Blank = every app by itself
+: balíčky aplikací, které vypadají jako jedna aplikace: balíčky jedné skupiny oddělené čárkami, skupiny středníky. Skupina je jeden krok a při návratu se otevře ta její aplikace, která byla v popředí naposledy. Prázdné = každá aplikace zvlášť
