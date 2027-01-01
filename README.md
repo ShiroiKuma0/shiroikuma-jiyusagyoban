@@ -7,9 +7,9 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.8.5+003`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.8.6+000`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
-[![version](https://img.shields.io/badge/version-1.8.5%2B003-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
+[![version](https://img.shields.io/badge/version-1.8.6%2B000-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 > The version is the fork's own since 2026-12-14: `<three numbers>+<build>`, from `1.1.0+000`.
@@ -73,7 +73,7 @@ Each project is a **house tab** with its own icon and count, in up to six lines 
 A **long press of volume-down** records a voice memo — with the screen off, in a pocket, or from a key on the car's steering wheel. Two beeps say that it listens, three — at the very instant of the short press that ends it — that it is done. It **ends by itself when you stop talking**: silence is told from a voice by pitch as well as loudness, so road noise does not hold it open, and a press with nothing said leaves no file behind. The memo is filed in the 受信箱 of 白い熊 GNU Emacs with a link that plays it and, below, its transcription by 白い熊 kxkb in whichever of your languages you spoke; correcting the text in 白い熊 MPV 拡張 replaces it and teaches the recogniser. In the car, the bar of 白い熊 車 shows a red microphone for as long as it records. FLAC by default, WAV or Ogg Opus by a setting; every setting is a line of the project's settings task.
 
 ### 📥 「受信箱」 — the Emacs inbox, without opening Emacs
-The inbox of an Org file as a **full-page window**: a line per entry, grouped by day, or the outline just as Org draws it. Voice memos show their **waveform** and play at a tap; every entry can be edited or deleted in place, and a memo's recording can go while its text stays. The app never touches the file: **白い熊 GNU Emacs makes every change itself**, started in the background when it is not running, so the Org file is always as Emacs would have written it.
+The inbox of an Org file as a **full-page window**: a line per entry under bold day headings, or every record whole in a frame of its own colour. The lines are **tight** — as high as their letters — and **two fingers resize the letters**; the size is kept. Voice memos show their **waveform**, play at a tap, and say whether their text is corrected; every entry can be edited or deleted in place, and a memo's recording can go while its text stays. The app never touches the file: **白い熊 GNU Emacs makes every change itself**, started in the background when it is not running, so the Org file is always as Emacs would have written it.
 
 ### 🏷️ 「自動改名」 — what the phone names, renamed by itself
 The camera calls a photo `IMG_20261225_124656.jpg`, a screenshot is `Screenshot_20261225_111318_….jpg`. Here the camera's files **lose their prefix** a few seconds after the camera is left, and screenshots and screen videos become **`000_2026-12-25_11-13-18_…`** — never overwriting, never touching a file that is still being written, and never while a scrollshot is running, which would otherwise leave its first picture behind. After a screenshot or a screen recording, **a send button stands beside the system's thumbnail**: one tap renames the file and sends it to the PC, with no share sheet in between. Underneath are three things any task can use: a trigger for **a file arriving in a directory**, an action that **finds a label or a window on screen** without touching it, and scenes that can be **placed at a pixel**.

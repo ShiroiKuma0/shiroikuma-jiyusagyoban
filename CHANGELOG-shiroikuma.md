@@ -5,6 +5,40 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.6+000 — 2027-01-01
+
+### 白い熊 自由作業盤
+
+The window 受信箱 in a tight look, with letters that two fingers resize, and a tap on the top edge strip
+that answers at once. It holds the builds 1.8.5+004 and 1.8.6+000.
+
+##### 受信箱 (1.8.6)
+
+- **Every line is as high as its letters.** All measures of the window follow one letter size; the pills
+  are exactly as high as a line, and icons and the waveform grow and shrink with it.
+- **Two fingers on the list resize the letters**, from 12 sp to 40 sp. The window opens at 20 sp, the size
+  holds for both views and across restarts, and it travels in an export with the app's settings.
+- **Outline: every record stands in a thin frame in the colour of its kind**, 3 dp from the next. An icon
+  by kind replaces the Org stars; tag and date stand on the heading line, and so do “Edit” and “Delete” of
+  an open record. “Play” stands under the heading beside the waveform. The note's own text is bold.
+- **Rows: a day is a bold underlined heading** with a calendar icon and the weekday in the app's language,
+  in place of the filled pill, with 12 dp above every day but the first. Every row has “Delete”, and a
+  memo also “Play”. The open entry is framed, not filled.
+- **A memo's transcription state is a sign on the heading line:** a green tick “corrected”, an orange
+  pencil “uncorrected”, a dim hourglass “awaiting text”. The subheading that carried it is no longer
+  shown, and the text stands right under the waveform.
+- **Pills carry coloured icons**, by what they do. On a screen narrower than 600 dp the pills and the
+  state keep their icons and lose their words.
+- **The delete pill behind a heading is drawn only while the heading is pushed aside.** At rest its frame
+  showed along the edge of the line.
+
+##### Edge strips (1.8.5+004)
+
+- **A tap on a strip can vibrate at once.** A scene element takes the setting `haptic`, in milliseconds
+  (1 to 200; “1” stands for 25); the vibration comes when the finger lifts, before the task runs.
+- **The top edge of 画面操作 has no double tap any more.** With one bound, every single tap waited a third
+  of a second before the screen went off. The tap that turns the screen off now vibrates.
+
 ## 1.8.5+003 — 2027-01-01
 
 ### 白い熊 自由作業盤
