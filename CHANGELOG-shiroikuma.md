@@ -5,6 +5,92 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.5+003 — 2027-01-01
+
+### 白い熊 自由作業盤
+
+Icons that say what a task is, signs in place of the “i”, a share dialog and a file dialog of the app's
+own, a record of the sounds that call for attention, and strips on the top edge. It holds every build
+from 1.8.1+000 to 1.8.5+003.
+
+##### Icons of projects and tasks (1.8.5)
+
+- **A project's icon may be a picture.** “Change icon” offers “App icon…” and “Picture…”. The picture is
+  drawn in its own colours wherever the project's icon shows, and travels in an export.
+- **An icon is taken over in two taps.** “Copy icon” and “Paste icon” in a task's menu; with several tasks
+  marked, all of them get it, also from a paint-roller button in the bar of the marked tasks. The icon
+  chooser of a task has “Paste icon” and a row “Icons in use”, the project's own first.
+- **“Icon for all tasks…”** in the menu of a project tab: the project's icon, the copied one, the icon of
+  an app, or a picture, for every task of the project.
+- **The menu of a project tab** also has “Copy icon” and “Paste icon” for the project's own icon.
+- **The menu of a held tab opens again.** The tap handler took the lifting of the finger for itself, so a
+  tab that was held and let go without a move showed nothing.
+- **Project icons are 40 dp on the Projects screen** (24 dp before); the rows are no higher for it.
+
+##### What a task is for (1.8.5)
+
+- **The app tells the kind of a task by itself:** `[71]` starts its project, `[37]` halts it, `[01]` holds
+  its settings, `[000]` is the guide, and a task that a profile or another task runs is a service. The
+  switch “Run by hand” in the task editor overrides it. Room schema 44 (`tasks.kind`).
+- **A round badge at the lower right of the icon** says the kind: a triangle, a square, sliders, a gear,
+  the boxed 解. The icon under it keeps its full colour, and the badge lies inside the icon's own square.
+- **The shortcut picker lists the tasks run by hand first.**
+- **A launcher shortcut shows the task's icon** with the badge of this app at its lower right.
+
+##### Signs (1.8.5)
+
+- **The boxed 解 in the Sumō hand stands where an “i” stood** — info icons, info pills, the `{icon:info}`
+  of a guide. It is drawn, never the typed character.
+- **States have signs of their own:** 任 optional, 断 interrupted, 略 skipped, 留 held, 否 not matching,
+  待 waiting, 報 notice. The run record shows one sign per state, on the filter pill and on the row.
+- **A long press on a sign or on a task badge explains it:** the dialog “Signs” shows the pressed one on
+  top, with its word and furigana (省略 under しょうりゃく) and what it means in that place, then all the
+  others and the task badges. The same dialog is the first button on the Help screen.
+
+##### Edge strips (1.8.1, 1.8.5)
+
+- **A third-wide strip can sit at the top edge**, as it could at the bottom. 画面操作 uses it for a tap
+  that turns the screen off.
+- **A gap for the scroll bar grip of another app.** An app says where its grip lies at the screen's edge,
+  and the side strip leaves that piece to it, while that app is in front
+  (`docs/sister-app-contract-edge-gap.md`).
+- **A side strip with no gesture bound takes no touches.**
+
+##### Previous and next app (1.8.5+003)
+
+- **The switch no longer sticks to the app in front.** After a start of the app the history held one app;
+  the first swipe made a list of that app alone and went on switching to the app itself until a swipe was
+  made elsewhere. The list is renewed while it holds fewer than two apps, and a switch to the app already
+  in front is never made.
+
+##### The sounds that call for attention (1.8.2)
+
+- **The event `sound`:** the app hears notification sounds, ringtones and alarms, whoever plays them, and
+  names the app the sound was played for where Shizuku or root can read the audio service's report. The
+  project 通知履歴 writes them down.
+
+##### One file dialog (1.8.3, 1.8.4)
+
+- **Choosing a directory, opening a file and saving one show the same panel**, in the form of 白い熊
+  書類管理's dialog: path, storages and the directories used last, five looks, four orders, hidden files,
+  a grip at the list's right edge.
+- **Search** by name, by tags or by a regular expression.
+- **Without the access to all files** Android's own picker is asked instead, so that the action never
+  fails.
+
+##### The share dialog (1.8.4)
+
+- **Sharing opens the app's own dialog** in place of the system's sheet: apps and direct targets as pills,
+  each with an editor behind a long press (name, icon, colour, order).
+
+##### Bridge
+
+- **`SET_ICONS`**: sets the icon of a project, of its tasks or of both, from an app's icon or a picture.
+
+##### Translations
+
+- Every new string is in Japanese and Czech.
+
 ## 1.8.0+009 — 2026-12-30
 
 ### 白い熊 自由作業盤

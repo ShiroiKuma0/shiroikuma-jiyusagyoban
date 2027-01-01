@@ -7,9 +7,9 @@
 
 **A FOSS, Tasker-style Android automation app** — a fork of [RuleDeck](https://github.com/SysAdminDoc/RuleDeck) (called OpenTasker until its 1.0.0) with major additions.
 
-**📥 Latest release: [`1.8.0+009`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
+**📥 Latest release: [`1.8.5+003`](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases)
 
-[![version](https://img.shields.io/badge/version-1.8.0%2B009-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
+[![version](https://img.shields.io/badge/version-1.8.5%2B003-blue.svg)](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban/releases/latest)
 [![license](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 > The version is the fork's own since 2026-12-14: `<three numbers>+<build>`, from `1.1.0+000`.
@@ -51,6 +51,9 @@ Since 2026-12-10 the app is translated into Czech in full, by the same means: up
 ### 📦 A project for another phone, in another language
 A whole project can be handed to someone else's phone in their language. A project that carries a recipe is written under other names, with that language's texts, and **without anything private of the phone it comes from** — no watch address, no account, no token, no place, no path. The export refuses to write a file in which one of those would remain. The other phone imports it, and later imports a newer one over it: what was entered there is kept. First use: 「健康」, the Huawei watch project, exported in Czech as „Zdraví“. Nothing in it is preset — the directories it saves into are chosen on the receiving phone with the directory picker, and are created only when the first file is saved.
 
+
+### 🈖 Icons and signs that say what a thing is
+A task's icon carries a small round badge for what the task is for — it starts its project, halts it, holds its settings, is run by a profile, or is the guide — and the app tells that by itself. A project's icon may be a picture, and an icon is copied from one task or project to another in two taps. Where an “i” stood there is the boxed **解** in the Sumō hand, and the states have characters of their own (任, 断, 略, 留, 否, 待, 報); a long press on any of them opens a dialog that explains it, with the word and its furigana.
 
 ### 🧭 The Run Log, filtered at a glance
 At the top of the Run Log: a search with the count “found / total”, a **share bar** of the six run outcomes — succeeded, failed, skipped, held, cancelled, interrupted, each as wide as its share and in its own colour, a tap shows only those — and a row with what is on. Unfolded, every state and every task is a chip; hold a chip and it buzzes once and can be **dragged** within its line, or carried up into the row to **pin** it there. Every colour and measure of the head is set on the UI page.
