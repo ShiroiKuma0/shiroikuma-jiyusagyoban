@@ -5,6 +5,39 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.7+003 — 2027-01-01
+
+### 白い熊 自由作業盤
+
+The GLONASS almanac arrives again through the phone's VPN, and the scheduled satellite build keeps to
+three cores. `1.8.7+001` and `1.8.7+002` were built the same day and have no release of their own; their
+changes are in this one.
+
+##### Satellite data: FTP (1.8.7+002, 1.8.7+003)
+
+- **The data connection goes to the address the server names in its reply** (+003). The GLONASS almanac
+  had come from the cache for five days although the IAC's three servers all answered. The phone's VPN
+  answers the name `ftp.glonass-iac.ru` with a stand-in address and picks one of the real servers anew
+  for every connection, so the login reached one server and the data connection another, two times in
+  three, and hung there. Only as a second try does the data connection go to the session's own address.
+- **Every address of a host is asked** (+002), one after another, with 15 seconds for each where a name
+  has several; the greeting counts as part of the test. The address that answered is asked first the
+  next time and a silent one last. A host with one address keeps its 60 seconds.
+- **A directory listing that failed says so** (+003), with its reason. Before, it read as “no IAC GLONASS
+  almanac available for 2027 or 2026”.
+- **A failure names host and address**: “ftp.glonass-iac.ru at 100.82.200.63: Read timed out”.
+- This holds for every FTP source of the satellite build: the IAC, IGN, BKG, Wuhan, ROB and GOP.
+
+##### Satellite data: the load of the scheduled build (1.8.7+003)
+
+- **The action “Huawei watch predicted ephemeris” takes a field “Cores to use”** (`workers`). Empty, it
+  uses all cores but two, as before; a number limits the arithmetic to that many. Translated into
+  Japanese and Czech.
+- **「衛星 予定生成 -- [727]」 sets `workers=3`.** At six busy cores the scheduled build ran the CPU to
+  79–85 °C and raised 応用管理's heavy-load warning. Measured with three: three busy threads, and a whole
+  run of 4 min 56 s against 4 min 34 s on all cores. A build started from the panel keeps all cores.
+- **The guide 「健康 -- [727][000]」** says so in English, Japanese and Czech.
+
 ## 1.8.7+001 — 2027-01-01
 
 ### 白い熊 自由作業盤
