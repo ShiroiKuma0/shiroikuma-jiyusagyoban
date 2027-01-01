@@ -5,6 +5,31 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.7+001 — 2027-01-01
+
+### 白い熊 自由作業盤
+
+The satellite forecast no longer depends on one server for a file that never changes.
+
+##### Satellite data (1.8.7+001)
+
+- **The gravity model can no longer stop a build.** On 2026-12-31 ICGEM (`icgem.gfz-potsdam.de`) went
+  down, and 48 scheduled builds in a row ended in “Read timed out”, each after 8 minutes 10 seconds.
+  EGM96 was downloaded anew on every run, from that one host, with nothing behind it — while every
+  orbit, almanac and navigation file was served.
+- **A kept copy is used without asking any host**, but only when its SHA-256 is the pinned one. A copy
+  that is not the file is deleted and fetched again.
+- **A second source:** a byte-identical copy in a public data repository, pinned to one commit and
+  accepted only with the same SHA-256.
+- **EGM96 to degree 36 is inside the app** (61 KB). The build reads degree 12, so the excerpt gives it
+  the same numbers as the whole file; this line cannot fail.
+- **The order of a run:** the kept copy, ICGEM, the second source, the excerpt in the app. The build's
+  notes say which one was used and why.
+- **ICGEM is asked once, not three times**, and its model table only when ICGEM answered with something
+  else than the file. A dead ICGEM costs one timeout instead of four.
+- **A failed download names its file and its host** — “EGM96.gfc from icgem.gfz-potsdam.de: Read timed
+  out” — for every download of the satellite build, where the notification said only “Read timed out”.
+
 ## 1.8.7+000 — 2027-01-01
 
 ### 白い熊 自由作業盤
