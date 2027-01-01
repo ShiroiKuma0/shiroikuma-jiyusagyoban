@@ -2038,6 +2038,7 @@ fun registerActionMetadata() {
                 ActionField("notify_failure", "Notify of a failure", hint = "default true: a build that fails posts the app's own loud notification. false = the task tells of it itself"),
                 ActionField("copy_to", "Also copy the set to", hint = "empty = do not copy. Give it a directory such as /sdcard/tmp and the six files land there under a datetime stamp, with a built.txt naming the window they carry — which is what scripts/pgnss-grade.py needs to grade the orbits"),
                 ActionField("force", "Run it anyway", FieldType.CHECKBOX, hint = "off by default. Without it the build is refused below 20 % battery: it is several minutes of every core. Charging is never required"),
+                ActionField("workers", "Cores to use", hint = "empty = all but two, the fastest. A number limits the arithmetic to that many cores: the build takes longer and the phone stays cooler — for a run nobody waits for"),
                 ActionField("prefix", "Variable prefix", hint = "default HUAWEI_ — writes <prefix>PgnssSteps, PgnssPhase, PgnssDetail, PgnssCount, PgnssPct, PgnssElapsed, PgnssEta, PgnssLog, PgnssResult and PgnssFailed"),
                 ActionField("store", "Store the summary in"),
             )

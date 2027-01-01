@@ -6,6 +6,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.io.OutputStream
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.charset.StandardCharsets
@@ -16,6 +17,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import okhttp3.OkHttpClient
@@ -604,13 +606,22 @@ class PgnssFetcher(
      */
     fun fetchGlonassAlmanac(today: LocalDate): File {
         val stamp = today.format(DateTimeFormatter.ofPattern("yyMMdd", Locale.ROOT))
+        // A LISTING THAT FAILED IS NOT AN EMPTY DIRECTORY. It used to be taken for one, and the
+        // run then said "no IAC GLONASS almanac available for 2027 or 2026" on a day the server
+        // held both years' files and the listing itself had timed out.
+        var unlisted: Throwable? = null
         for (year in intArrayOf(today.year, today.year - 1)) {
             val dir = "$IAC_PATH/$year/"
-            val names = runCatching { Ftp.list(IAC_HOST, dir) }.getOrDefault(emptyList())
+            val listed = runCatching { Ftp.list(IAC_HOST, dir) }
+            listed.exceptionOrNull()?.let { unlisted = it }
+            val names = listed.getOrDefault(emptyList())
                 .filter { AGL_NAME.matches(it) && it.substring(5, 11) <= stamp }
                 .sorted()
             val newest = names.lastOrNull() ?: continue
             return ftpDownload(newest, IAC_HOST, "$dir$newest", ::looksLikeAgl)
+        }
+        unlisted?.let {
+            throw IOException("the almanac directory at $IAC_HOST could not be listed: ${it.message}", it)
         }
         throw IOException("no IAC GLONASS almanac available for ${today.year} or ${today.year - 1}")
     }
@@ -1239,15 +1250,37 @@ data class PgnssSources(
  */
 object Ftp {
 
-    private const val PORT = 21
     private const val TIMEOUT_MS = 60_000
+
+    /**
+     * How long ONE address of a host with several is given to connect and greet.
+     *
+     * Short, because the next address is the answer to a slow one; a host with a single address
+     * keeps the full [TIMEOUT_MS], since there is nothing to move on to (Wuhan is simply slow).
+     */
+    private const val ADDRESS_TIMEOUT_MS = 15_000
+
+    /** The control port. A test points it at a server of its own. */
+    internal var port = 21
+
+    /** See [ADDRESS_TIMEOUT_MS]. A test shortens it. */
+    internal var addressTimeoutMs = ADDRESS_TIMEOUT_MS
+
+    /** Every address a name stands for. A test supplies its own. */
+    internal var resolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() }
+
+    /** The address of each host that answered last, asked first the next time. */
+    private val answered = ConcurrentHashMap<String, InetAddress>()
+
+    /** Addresses that did not answer, asked last until one of them does again. */
+    private val silent: MutableSet<InetAddress> = ConcurrentHashMap.newKeySet()
 
     /** Bare entry names in [path], from a `LIST` (the servers here both return `ls -l` lines). */
     fun list(host: String, path: String): List<String> {
         val out = ArrayList<String>()
         session(host) { control, reader ->
             command(control, reader, "TYPE A", 200)
-            transfer(host, control, reader, "LIST $path") { data, _ ->
+            transfer(control, reader, "LIST $path") { data, _ ->
                 BufferedReader(InputStreamReader(data, StandardCharsets.US_ASCII)).forEachLine { line ->
                     // "-rw-r--r--  1 ftp ftp  4848 Aug 11 08:32 MCCT_260810.agl" — the name is
                     // everything after the 8th field, so a name with spaces survives.
@@ -1266,17 +1299,21 @@ object Ftp {
             val size = runCatching {
                 command(control, reader, "SIZE $path", 213).substringAfter(' ').trim().toLong()
             }.getOrDefault(-1L)
-            transfer(host, control, reader, "RETR $path") { data, _ -> sink(data, size) }
+            transfer(control, reader, "RETR $path") { data, _ -> sink(data, size) }
         }
     }
 
+    /** Where the control connection of a session went; its data connections go there too. */
+    private class Control(val out: OutputStream, val address: InetAddress) : OutputStream() {
+        override fun write(b: Int) = out.write(b)
+        override fun write(b: ByteArray, off: Int, len: Int) = out.write(b, off, len)
+        override fun flush() = out.flush()
+    }
+
     private fun session(host: String, body: (OutputStream, BufferedReader) -> Unit) {
-        Socket().use { socket ->
-            socket.connect(InetSocketAddress(host, PORT), TIMEOUT_MS)
-            socket.soTimeout = TIMEOUT_MS
-            val reader = BufferedReader(InputStreamReader(socket.getInputStream(), StandardCharsets.ISO_8859_1))
-            val control = socket.getOutputStream()
-            expect(reader, 220)
+        val (socket, reader) = open(host)
+        socket.use {
+            val control = Control(socket.getOutputStream(), socket.inetAddress)
             command(control, reader, "USER anonymous", 230, 331)
             command(control, reader, "PASS anonymous@", 230, 202)
             body(control, reader)
@@ -1284,8 +1321,59 @@ object Ftp {
         }
     }
 
+    /**
+     * Connect to [host] and read its greeting — at EVERY address the name has, one after another.
+     *
+     * A name is not one server. `ftp.glonass-iac.ru` stands for three addresses, and on
+     * 2027-01-01 one of them, `62.117.86.228`, answered nothing at all while the other two
+     * delivered the day's almanac in 0.6 s. This client asked the first address the name gave and
+     * no other, so whenever that was the silent one the download "timed out" — on the phone for
+     * five days running, with every file of those days lying on the server. It read as a source
+     * that had gone away, and 白い熊 asked for a second source. The second source was the same
+     * host's next address.
+     *
+     * The greeting belongs to the test, not only the connect: through the phone's VPN a connect
+     * to a dead address SUCCEEDS locally and only the first read fails.
+     *
+     * The address that answered is asked first the next time and a silent one last, so a dead
+     * address costs its wait once in a build and not once in every file.
+     */
+    private fun open(host: String): Pair<Socket, BufferedReader> {
+        val preferred = answered[host]
+        val addresses = resolver(host).sortedBy {
+            when {
+                it == preferred -> 0
+                it in silent -> 2
+                else -> 1
+            }
+        }
+        val wait = if (addresses.size > 1) addressTimeoutMs else TIMEOUT_MS
+        var last: IOException? = null
+        for (address in addresses) {
+            val socket = Socket()
+            try {
+                socket.connect(InetSocketAddress(address, port), wait)
+                socket.soTimeout = wait
+                val reader = BufferedReader(InputStreamReader(socket.getInputStream(), StandardCharsets.ISO_8859_1))
+                expect(reader, 220)
+                socket.soTimeout = TIMEOUT_MS
+                answered[host] = address
+                silent.remove(address)
+                return socket to reader
+            } catch (failed: IOException) {
+                runCatching { socket.close() }
+                silent.add(address)
+                last = if (failed is SourceRefused) {
+                    failed
+                } else {
+                    IOException("$host at ${address.hostAddress}: ${failed.message ?: "no answer"}", failed)
+                }
+            }
+        }
+        throw last ?: IOException("$host has no address")
+    }
+
     private fun transfer(
-        host: String,
         control: OutputStream,
         reader: BufferedReader,
         verb: String,
@@ -1293,12 +1381,62 @@ object Ftp {
     ) {
         val pasv = command(control, reader, "PASV", 227)
         val port = parsePasv(pasv) ?: throw IOException("unparsable PASV reply: $pasv")
-        Socket().use { data ->
-            data.connect(InetSocketAddress(host, port), TIMEOUT_MS)
+        // TO THE ADDRESS THE SERVER NAMES IN ITS REPLY, and only then to the one the session is at.
+        //
+        // Never to the name again: resolved a second time it may give another of the host's
+        // servers, on which that port means nothing. And the session's own address is not always
+        // the server's either. 白い熊's phone runs a VPN that answers every name with a stand-in
+        // address (`100.82.200.63` for the IAC) and picks one of the host's real servers anew for
+        // EVERY connection made to it — so the login reached one of the IAC's three and the data
+        // connection another, two times in three, and hung there until the timeout. That, seen
+        // from the phone on 2027-01-01, was the whole of "the GLONASS almanac cannot be had": five
+        // days from the cache with all three servers answering. The reply carries the real address
+        // of the server that opened the port, and a connection to that goes nowhere else.
+        //
+        // The session's address stays as the second try, for a server behind a translator that
+        // names an address of its own network.
+        val here = (control as Control).address
+        val named = parsePasvAddress(pasv)
+        val first = named ?: here
+        val data = Socket()
+        try {
+            data.connect(InetSocketAddress(first, port), if (first == here) TIMEOUT_MS else addressTimeoutMs)
+        } catch (unreachable: IOException) {
+            runCatching { data.close() }
+            if (first == here) throw unreachable
+            return transferAt(here, port, control, reader, verb, body)
+        }
+        finish(data, control, reader, verb, body)
+    }
+
+    private fun transferAt(
+        address: InetAddress,
+        port: Int,
+        control: OutputStream,
+        reader: BufferedReader,
+        verb: String,
+        body: (InputStream, Long) -> Unit,
+    ) {
+        val data = Socket()
+        try {
+            data.connect(InetSocketAddress(address, port), TIMEOUT_MS)
+        } catch (unreachable: IOException) {
+            runCatching { data.close() }
+            throw unreachable
+        }
+        finish(data, control, reader, verb, body)
+    }
+
+    private fun finish(
+        socket: Socket,
+        control: OutputStream,
+        reader: BufferedReader,
+        verb: String,
+        body: (InputStream, Long) -> Unit,
+    ) {
+        socket.use { data ->
             data.soTimeout = TIMEOUT_MS
             send(control, verb)
-            // 125 and 150 both mean "the data connection is open"; anything else is a refusal, and a
-            // refusal read as success gives an empty file that looks like an empty directory.
             expect(reader, 125, 150)
             body(data.getInputStream(), -1L)
         }
@@ -1350,5 +1488,13 @@ object Ftp {
             ?: return null
         val parts = digits.split(",").map { it.trim().toInt() }
         return parts[4] * 256 + parts[5]
+    }
+
+    /** The address in the same reply, or null where it is unreadable or names no address (0.0.0.0). */
+    fun parsePasvAddress(reply: String): InetAddress? {
+        val digits = Regex("(\\d+(?:,\\d+){5})").find(reply)?.groupValues?.get(1) ?: return null
+        val parts = digits.split(",").take(4).map { it.trim().toInt() }
+        if (parts.any { it !in 0..255 } || parts.all { it == 0 }) return null
+        return InetAddress.getByAddress(ByteArray(4) { parts[it].toByte() })
     }
 }

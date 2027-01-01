@@ -243,3 +243,7 @@
 : 失敗を通知する
 = default true: a build that fails posts the app's own loud notification. false = the task tells of it itself
 : 既定は true: 生成に失敗すると、アプリ自身が音の鳴る通知を出します。false = タスクが自分で知らせます
+= Cores to use
+: 使うコア数
+= empty = all but two, the fastest. A number limits the arithmetic to that many cores: the build takes longer and the phone stays cooler — for a run nobody waits for
+: 空 = 二つを残して全部（最も速い）。数を入れると計算に使うコアをその数までに抑えます。生成は長くかかりますが、電話は熱くなりにくくなります — 誰も待っていない実行向け

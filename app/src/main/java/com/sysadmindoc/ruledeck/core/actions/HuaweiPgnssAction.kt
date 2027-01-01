@@ -16,6 +16,7 @@ import com.sysadmindoc.ruledeck.core.huawei.NO_LOC
 import com.sysadmindoc.ruledeck.core.huawei.joinLoc
 import com.sysadmindoc.ruledeck.core.huawei.of
 import com.sysadmindoc.ruledeck.core.huawei.plain
+import com.sysadmindoc.ruledeck.core.huawei.pgnss.pgnssDefaultParallelism
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.AlmanacCheck
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.GalileoAlmanacSchedule
 import com.sysadmindoc.ruledeck.core.huawei.pgnss.PgnssSources
@@ -104,6 +105,13 @@ class HuaweiPgnssAction : Action {
         val copyTo = args["copy_to"]?.trim()?.ifEmpty { null }
             ?.takeIf { it.lowercase() !in setOf("off", "none", "no", "0", "false") }
         cancelVar?.let { ctx.variables.set(it, "0") }
+        // HOW MANY CORES THE ARITHMETIC MAY TAKE. Empty is "all but two", as it always was, and that
+        // is right for a run 白い熊 starts and waits for. The scheduled rebuild runs while the phone
+        // is in a pocket or in use for something else, and there six busy cores for two minutes
+        // were measured at 79–85 °C and raised 応用管理's heavy-load warning (2027-01-01). A task
+        // that nobody is waiting for gives `workers` and takes longer, cooler.
+        val workers = args["workers"]?.trim()?.toIntOrNull()
+            ?.coerceIn(1, pgnssDefaultParallelism())
 
         val power = ctx.app.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
@@ -127,7 +135,7 @@ class HuaweiPgnssAction : Action {
                         PredictedSet.build(
                             workDir = workDir,
                             outDir = outDir,
-                            config = PgnssBuildConfig(),
+                            config = workers?.let { PgnssBuildConfig(parallelism = it) } ?: PgnssBuildConfig(),
                             dispatcher = Dispatchers.Default,
                             cancelled = {
                                 cancelVar != null && ctx.variables.get(cancelVar)?.trim() == "1"

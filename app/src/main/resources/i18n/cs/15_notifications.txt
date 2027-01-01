@@ -245,3 +245,7 @@
 : Oznámit selhání
 = default true: a build that fails posts the app's own loud notification. false = the task tells of it itself
 : výchozí true: při selhání sestavení zobrazí aplikace vlastní hlasité oznámení. false = oznámí to sama úloha
+= Cores to use
+: Počet jader
+= empty = all but two, the fastest. A number limits the arithmetic to that many cores: the build takes longer and the phone stays cooler — for a run nobody waits for
+: prázdné = všechna kromě dvou, nejrychlejší. Číslo omezí výpočet na tolik jader: sestavení trvá déle a telefon se méně zahřívá — pro běh, na který nikdo nečeká
