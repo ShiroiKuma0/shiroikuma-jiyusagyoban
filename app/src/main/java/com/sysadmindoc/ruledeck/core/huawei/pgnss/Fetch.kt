@@ -9,6 +9,7 @@ import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -28,6 +29,9 @@ import okhttp3.Request
  * failure it causes — a build that succeeds and produces a plausible file whose window has already
  * closed — is exactly what this whole pipeline exists to stop shipping. So the only correct answer
  * to "is the copy on disk still good?" is not to keep one.
+ *
+ * THE ONE EXCEPTION IS THE FILE THAT CANNOT GO STALE: EGM96 has a single right content for ever,
+ * so a kept copy with the pinned SHA-256 is used without asking any host — see [fetchEgm96].
  *
  * EVERY DOWNLOAD IS SNIFFED. `download.aiub.unibe.ch` answers a bad path with HTTP 200 and a
  * 162-byte HTML page, and it answers a good one with a 301 to a different host; twice in one day
@@ -420,21 +424,126 @@ class PgnssFetcher(
     }
 
     /**
-     * EGM96, ~5.6 MB. It never changes, and it is still downloaded every run for the same reason as
-     * everything else: the one file kept on disk is the one nobody notices has been truncated.
+     * EGM96 — the one input that NEVER changes, and therefore the one that is not downloaded when
+     * a good copy is already here.
      *
-     * The direct link carries a content hash that ICGEM has changed before, so a failed sniff falls
-     * back to reading the model table and resolving the link there.
+     * It used to be fetched on every run, from ICGEM alone, for the same reason as everything
+     * else: the one file kept on disk is the one nobody notices has been truncated. On
+     * 2026-12-31 ICGEM went down (`icgem.gfz-potsdam.de`, and GFZ's main site with it), and
+     * **forty-eight scheduled builds in a row died on it** — each after four two-minute read
+     * timeouts, eight minutes ten seconds in all — while every orbit, every almanac and every
+     * navigation file it needed was served without complaint. 白い熊: *"a terrible regression"*.
+     * A file that is identical for ever must not be able to stop a forecast.
+     *
+     * The worry about a truncated copy is answered by what the file is: it has exactly one right
+     * content, so its SHA-256 is pinned ([EGM96_SHA256]) and a kept copy is used only when it
+     * matches. Four lines, in this order:
+     *
+     * 1. **The kept copy**, when its hash matches. No network at all.
+     * 2. **ICGEM**, once. Its model table is consulted only when ICGEM ANSWERED and the answer was
+     *    not the file — the link carries a content hash that ICGEM has changed before. A host that
+     *    does not answer is not asked a second question.
+     * 3. **A second source** ([EGM96_SECOND_SOURCE]): a byte-identical copy, pinned to one commit
+     *    and accepted only on the same hash.
+     * 4. **The excerpt in the app itself** ([EGM96_BUNDLED]): EGM96 to degree 36. The build reads
+     *    degree [PgnssConstants.NMAX_DEFAULT], so for it the excerpt and the whole file are the
+     *    same numbers. This line cannot fail, which is the point of it.
+     *
+     * Whatever came over the wire with the right hash is kept, so the second run needs no host.
      */
     fun fetchEgm96(): File {
-        val direct = runCatching {
-            fetch("EGM96.gfc", "$ICGEM/getmodel/gfc/$EGM96_HASH/EGM96.gfc", ::looksLikeGfc)
+        val failures = ArrayList<String>()
+        val kept = cacheDir?.let { File(it, EGM96_KEPT) }
+        if (kept != null && kept.isFile) {
+            if (sha256(kept) == EGM96_SHA256) {
+                val target = File(workDir, EGM96_NAME)
+                kept.copyTo(target, overwrite = true)
+                progress(FetchProgress(EGM96_NAME, "kept copy", target.length(), target.length(), true, 0))
+                return target
+            }
+            // Not the file any more. Said, removed, and fetched again below.
+            kept.delete()
+            notes.add("the kept $EGM96_NAME no longer had the right SHA-256 — deleted and fetched again")
         }
-        direct.getOrNull()?.let { return it }
-        val table = httpText("$ICGEM/tom_longtime")
-        val href = EGM96_LINK.find(table)?.value
-            ?: throw IOException("ICGEM model table no longer links an EGM96.gfc", direct.exceptionOrNull())
-        return fetch("EGM96.gfc", "$ICGEM$href", ::looksLikeGfc)
+
+        fun keep(file: File) {
+            if (kept == null) return
+            runCatching {
+                kept.parentFile?.mkdirs()
+                file.copyTo(kept, overwrite = true)
+            }
+        }
+
+        // ICGEM is the publisher, so its file is taken even if it should ever differ from the
+        // pinned one — the J2 check in the build still stands behind it — but only the pinned
+        // content is kept.
+        val direct = runCatching {
+            fetch(EGM96_NAME, "$ICGEM/getmodel/gfc/$EGM96_HASH/$EGM96_NAME", ::looksLikeGfc, attempts = 1)
+        }
+        val fromIcgem = direct.getOrNull() ?: run {
+            val why = direct.exceptionOrNull()
+            failures += why?.message ?: "ICGEM did not answer"
+            if (why is SourceRefused || why is NotTheFormat) {
+                runCatching {
+                    val table = httpText("$ICGEM/tom_longtime")
+                    val href = EGM96_LINK.find(table)?.value
+                        ?: throw IOException("ICGEM's model table no longer links an $EGM96_NAME")
+                    fetch(EGM96_NAME, "$ICGEM$href", ::looksLikeGfc, attempts = 1)
+                }.onFailure { failures += it.message ?: "ICGEM's model table did not answer" }.getOrNull()
+            } else {
+                null
+            }
+        }
+        if (fromIcgem != null) {
+            if (sha256(fromIcgem) == EGM96_SHA256) {
+                keep(fromIcgem)
+            } else {
+                notes.add("ICGEM served an $EGM96_NAME that differs from the pinned one — used, not kept")
+            }
+            return fromIcgem
+        }
+
+        val second = runCatching {
+            fetch(EGM96_NAME, EGM96_SECOND_SOURCE, ::looksLikeGfc, attempts = 2).also {
+                if (sha256(it) != EGM96_SHA256) {
+                    it.delete()
+                    throw IOException("$EGM96_NAME from the second source does not have the pinned SHA-256")
+                }
+            }
+        }
+        second.getOrNull()?.let {
+            keep(it)
+            notes.add("$EGM96_NAME from the second source — ${failures.joinToString("; ")}")
+            return it
+        }
+        failures += second.exceptionOrNull()?.message ?: "the second source did not answer"
+
+        val bundled = PgnssFetcher::class.java.getResourceAsStream(EGM96_BUNDLED)
+            ?: throw IOException(
+                "$EGM96_NAME could not be had anywhere, and the excerpt is missing from the app — " +
+                    failures.joinToString("; "),
+            )
+        val target = File(workDir, EGM96_BUNDLED.substringAfterLast('/'))
+        bundled.use { source -> target.outputStream().use { source.copyTo(it) } }
+        progress(FetchProgress(target.name, "in the app", target.length(), target.length(), true, 0))
+        notes.add(
+            "gravity field from the excerpt in the app (EGM96 to degree 36) — " +
+                failures.joinToString("; "),
+        )
+        return target
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { source ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = source.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     /** The Navcen YUMA GPS almanac. */
@@ -612,7 +721,7 @@ class PgnssFetcher(
         url: String,
         sniff: (ByteArray) -> Boolean,
         attempts: Int = TRANSPORT_ATTEMPTS,
-    ): File = retrying("$name from $url", attempts) { fetchOnce(name, url, sniff) }
+    ): File = retrying("$name from ${hostOf(url)}", attempts) { fetchOnce(name, url, sniff) }
 
     /**
      * Try [body] again when the CONNECTION broke, and never when the server answered.
@@ -650,8 +759,17 @@ class PgnssFetcher(
                 }
             }
         }
-        throw last ?: IOException("$what failed")
+        // THE FAILURE NAMES ITS FILE AND ITS HOST. For a day the notification read "Download:
+        // Read timed out" — forty-eight times — and said nothing about which of eleven downloads
+        // from nine hosts it was. The socket's own message knows neither.
+        val failed = last ?: throw IOException("$what failed")
+        val said = failed.message.orEmpty()
+        if (said.contains(what.substringAfter(" from "))) throw failed
+        throw IOException("$what: ${said.ifEmpty { failed.javaClass.simpleName }}", failed)
     }
+
+    private fun hostOf(url: String): String =
+        runCatching { java.net.URI(url).host }.getOrNull() ?: url
 
     private fun fetchOnce(name: String, url: String, sniff: (ByteArray) -> Boolean): File {
         val target = File(workDir, name)
@@ -685,7 +803,9 @@ class PgnssFetcher(
         return target
     }
 
-    private fun httpText(url: String): String {
+    private fun httpText(url: String): String = retrying("the page at ${hostOf(url)}", 1) { httpTextOnce(url) }
+
+    private fun httpTextOnce(url: String): String {
         val request = Request.Builder()
             .url(url)
             .header("Cache-Control", "no-store, no-cache, max-age=0")
@@ -761,7 +881,7 @@ class PgnssFetcher(
             }
             if (total == 0L) throw IOException("$url returned an empty body")
             if (!sniff(head.copyOf(headLength))) {
-                throw IOException("$url answered $total bytes that are not a $name (content sniff failed)")
+                throw NotTheFormat("$url answered $total bytes that are not a $name (content sniff failed)")
             }
         } catch (error: IOException) {
             target.delete()
@@ -889,6 +1009,29 @@ class PgnssFetcher(
         )
         private const val IAC_HOST = "ftp.glonass-iac.ru"
         private const val IAC_PATH = "/MCC/ALMANAC"
+
+        const val EGM96_NAME = "EGM96.gfc"
+
+        /** The kept copy's name in the store. No date in it: the file has no vintage. */
+        const val EGM96_KEPT = "egm96.$EGM96_NAME"
+
+        /**
+         * SHA-256 of `EGM96.gfc`, 5 620 000 bytes, as ICGEM served it on 2026-08-30 and as the
+         * second source holds it — compared on 2027-01-01, byte for byte.
+         */
+        const val EGM96_SHA256 = "5247a9e9c316dd2c8f8fd491d53be0e163cb5cb3676b021754240cc9e44cb43b"
+
+        /**
+         * A byte-identical copy in a public data repository, pinned to ONE COMMIT so that the
+         * address cannot start serving something else. One person's repository, so it may vanish;
+         * it stands behind the kept copy and in front of the excerpt, and nothing rests on it.
+         */
+        const val EGM96_SECOND_SOURCE =
+            "https://raw.githubusercontent.com/ssmichael1/satkit-data/" +
+                "f48e2f052bd7b829a3d2682a9cdf565d42f2c408/satkit_data/data/EGM96.gfc"
+
+        /** EGM96 to degree 36, cut from the pinned file: its header and the 701 records up to there. */
+        const val EGM96_BUNDLED = "/pgnss/EGM96-deg36.gfc"
 
         /** The ICGEM content hash for EGM96 as of 2026-08-30; [fetchEgm96] recovers if it moves. */
         private const val EGM96_HASH =
@@ -1034,6 +1177,9 @@ data class FetchProgress(
  * retry it across two products, two mirrors and three days.
  */
 class SourceRefused(val code: Int, what: String) : IOException("$code for $what")
+
+/** The server answered, and what it sent is not the file that was asked for. */
+class NotTheFormat(message: String) : IOException(message)
 
 internal class BrdcSource(
     val name: String,
