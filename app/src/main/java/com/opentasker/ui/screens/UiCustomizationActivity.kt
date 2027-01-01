@@ -33,6 +33,7 @@ class UiCustomizationActivity : ComponentActivity() {
             val prefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs) {
                 UiCustomizationScreen(onBack = { finish() }, focusSection = focus)
+                com.sysadmindoc.ruledeck.ui.share.ShareDialogHost()
             }
         }
     }

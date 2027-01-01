@@ -1,5 +1,6 @@
 package com.opentasker.widget
 
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import com.sysadmindoc.ruledeck.widget.*
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -174,7 +175,7 @@ private fun ConfigScreen(
                     ) {
                         Box(Modifier.padding(14.dp), contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Filled.Info,
+                                InfoSignIcon,
                                 contentDescription = stringResource(R.string.widget_setup_required),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(30.dp),

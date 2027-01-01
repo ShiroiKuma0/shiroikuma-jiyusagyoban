@@ -225,27 +225,19 @@
 = Move the page
 : ページを動かす
 = Tags
-: 札
+: タグ
 = Find a tag
-: 札を探す
+: タグを探す
 = No tag of the list fits.
-: 一覧に合う札がありません。
+: 一覧に合うタグがありません。
 = Chosen
-: 選んだ札
+: 選んだタグ
 = Choose directory
-: ディレクトリを選ぶ
+: ディレクトリを選択
 = Use this directory
 : このディレクトリを使う
 = Up
 : 上へ
-= Share with
-: 共有先
-= Find an app
-: アプリを探す
-= Looking for apps…
-: アプリを探しています…
-= No app takes a picture.
-: 画像を受け取るアプリがありません。
 = Quote
 : 抜書
 = Look up
@@ -259,9 +251,9 @@
 = Keep
 : 残す
 = Rules for the tags
-: 札の規則
+: タグの規則
 = one per line, every line that fits gives its tag: [76] = kind:page, kind:article — with the conditions of the category rules. Empty: the built-in rules
-: 一行に一つ、合った行はどれも札を付けます：[76] = kind:page, kind:article — 条件は分類の規則と同じ。空欄なら組み込みの規則
+: 一行に一つ、合った行はどれもタグを付けます：[76] = kind:page, kind:article — 条件は分類の規則と同じ。空欄なら組み込みの規則
 = Show “Highlight”, “To PC”, “Share” and “Keep”, and in a browser “Whole page”, to the right of the system's screenshot thumbnail as soon as it is in sight. They never come without it, and go when a scrollshot starts
 : システムのスクリーンショットのサムネイルが見えたらすぐ、その右に「印す」「PCへ」「共有」「残す」を、ブラウザーでは「全体」も出します。サムネイルが無ければ出ず、スクロールショットが始まると消えます
 = Task of “Share”
@@ -275,15 +267,15 @@
 = default #FFFFFF
 : 既定は #FFFFFF
 = Open a screenshot in a window where text is marked with a marker, a pen draws freely, the picture is cut to a part, and a note and tags are added. On closing, the picture is filed that way
-: スクリーンショットをウィンドウで開きます。マーカーで文字に印を付け、ペンで自由に描き、画像を一部に切り取り、メモと札を付けられます。閉じると、そのとおりに整理します
+: スクリーンショットをウィンドウで開きます。マーカーで文字に印を付け、ペンで自由に描き、画像を一部に切り取り、メモとタグを付けられます。閉じると、そのとおりに整理します
 = Colour of the second marker
 : 二本目のマーカーの色
 = for what is to be looked up later. Default #40C4FF
 : あとで調べるもの用。既定は #40C4FF
 = Tag list
-: 札の一覧
+: タグ一覧
 = an Org file with one tag per list item: - 哲学 :: philosophy. Empty: the window offers no tags
-: Org ファイル。箇条書きの一項目に札を一つ：- 哲学 :: philosophy。空欄ならウィンドウに札は出ません
+: Org ファイル。箇条書きの一項目にタグを一つ：- 哲学 :: philosophy。空欄ならウィンドウにタグは出ません
 = Quotes file
 : 抜書のファイル
 = an Org file; each quote is written under the headline of its book or site. Empty: nowhere

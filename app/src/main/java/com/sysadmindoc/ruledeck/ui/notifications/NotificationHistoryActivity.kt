@@ -63,11 +63,17 @@ class NotificationHistoryActivity : ComponentActivity() {
         opened++
     }
 
-    /** Do what a tap on the notification did; when that is no longer known, open its app. */
+    /**
+     * Do what a tap on the notification did; when that is no longer known, open its app. A sound
+     * that came without a notification has no tap of its own: its row opens the app that played
+     * it (白い熊, 2026-12-31), and stays the row of a sound.
+     */
     private fun open(row: NotificationHistoryEntity) {
-        if (NotificationHistoryRecorder.open(this, row)) return
+        val sound = row.state == NotificationHistoryEntity.STATE_SOUND
+        if (!sound && NotificationHistoryRecorder.open(this, row)) return
         val launch = packageManager.getLaunchIntentForPackage(row.pkg) ?: return
         runCatching { startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        if (sound) return
         NotificationHistory.scope.launch {
             NotificationHistory.dao()?.closeRow(row.id, NotificationHistoryEntity.STATE_OPENED, System.currentTimeMillis())
         }

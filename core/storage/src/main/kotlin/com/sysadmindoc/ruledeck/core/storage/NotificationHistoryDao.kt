@@ -37,7 +37,7 @@ data class NotificationHistoryEntity(
     val sounded: Boolean,
     /** A sister app's protected notification: kept without its content. */
     val protectedContent: Boolean,
-    /** [STATE_PANEL], [STATE_DISMISSED] or [STATE_OPENED]. */
+    /** [STATE_PANEL], [STATE_DISMISSED] or [STATE_OPENED] — or [STATE_SOUND] for a sound that came without a notification. */
     val state: String,
     /** When it left the panel, UTC milliseconds; 0 while it is there. */
     val closedAt: Long,
@@ -46,6 +46,13 @@ data class NotificationHistoryEntity(
         const val STATE_PANEL = "PANEL"
         const val STATE_DISMISSED = "DISMISSED"
         const val STATE_OPENED = "OPENED"
+
+        /**
+         * Not a notification at all: a sound an app played by itself, or the system's sound for
+         * a notification the history did not record. [text] then holds the facts of the sound as
+         * `SoundFacts` writes them, and the window puts them into words.
+         */
+        const val STATE_SOUND = "SOUND"
     }
 }
 
@@ -64,6 +71,16 @@ interface NotificationHistoryDao {
     /** The newest row of [key] that is still in the panel — the one a re-post updates. */
     @Query("SELECT * FROM notification_history WHERE notifKey = :key AND state = 'PANEL' ORDER BY postedAt DESC LIMIT 1")
     suspend fun inPanel(key: String): NotificationHistoryEntity?
+
+    /**
+     * The newest notification that sounded between [fromMs] and [toMs] — of [pkg], or of any app
+     * when [pkg] is empty. A sound heard at that moment belongs to it and needs no row of its own.
+     */
+    @Query(
+        "SELECT * FROM notification_history WHERE (:pkg = '' OR pkg = :pkg) AND sounded = 1 AND state != 'SOUND' " +
+            "AND postedAt BETWEEN :fromMs AND :toMs ORDER BY postedAt DESC LIMIT 1",
+    )
+    suspend fun soundedBetween(pkg: String, fromMs: Long, toMs: Long): NotificationHistoryEntity?
 
     @Query("UPDATE notification_history SET title = :title, text = :text WHERE id = :id")
     suspend fun updateContent(id: Long, title: String, text: String)

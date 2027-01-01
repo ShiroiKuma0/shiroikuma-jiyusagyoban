@@ -1,5 +1,6 @@
 package com.opentasker.core.dialog
 
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
 import com.sysadmindoc.ruledeck.core.dialog.*
@@ -164,23 +165,13 @@ class DialogActivity : ComponentActivity() {
             return
         }
         if (type == TYPE_DIRECTORY) {
-            // No dialog of our own: the system directory picker is the whole interaction, and its
-            // answer (a real path, or nothing) settles the request. Registered here, before the
-            // Activity starts, as the result API demands; launched once — a recreated Activity
-            // (rotation, fold) gets the pending result delivered to the re-registered launcher.
-            val launcher = registerForActivityResult(
-                androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
-            ) { uri ->
-                val path = com.sysadmindoc.ruledeck.ui.screens.documentUriToFsPath(uri, isTree = true)
-                if (path == null) {
-                    if (uri != null) toast(tr("That place has no path on the phone's storage"))
-                    settle(DialogOutcome.Cancelled)
-                } else {
-                    settle(DialogOutcome.Confirmed(path))
-                }
-            }
-            if (savedInstanceState == null) {
-                runCatching { launcher.launch(null) }.onFailure { settle(DialogOutcome.Cancelled) }
+            // The one file dialog is the whole interaction, and its answer (a real path, or nothing)
+            // settles the request. It begins where it was used last.
+            setContent {
+                com.sysadmindoc.ruledeck.ui.components.DirectoryDialog(
+                    start = "", purpose = intent.getStringExtra(EXTRA_TITLE).orEmpty(),
+                    onChoose = { settle(DialogOutcome.Confirmed(it)) }, onDismiss = { settle(DialogOutcome.Cancelled) },
+                )
             }
             return
         }
@@ -500,7 +491,7 @@ class DialogActivity : ComponentActivity() {
         const val TYPE_APP_SINGLESELECT = "app_singleselect"
         const val TYPE_LIST_MULTISELECT = "list_multiselect"
         const val TYPE_FORM = "form"
-        const val TYPE_DIRECTORY = "directory" // no dialog: the system directory picker, answered as a path
+        const val TYPE_DIRECTORY = "directory" // the file dialog in its form for a directory, answered as a path
         const val EXTRA_FORM = "form"   // FORM: the resolved fields, a JSON array (see FormField)
         const val EXTRA_SKIP = "skip"   // FORM: label of the optional middle "leave as it is" button
         /** FORM: the key under which the answers carry the tapped action pill's value. */
@@ -870,7 +861,7 @@ internal fun dialogIconOf(name: String): ImageVector? = when (name.trim().lowerc
     "delete" -> Icons.Filled.Delete
     "lock" -> Icons.Filled.Lock
     "question" -> Icons.AutoMirrored.Filled.HelpOutline
-    "info" -> Icons.Filled.Info
+    "info" -> InfoSignIcon
     // What a message is about, for the icon beside a title (白い熊, 2026-11-29: not the bare “i”).
     "tunnel", "cable" -> Icons.Filled.Cable
     "key" -> Icons.Filled.VpnKey

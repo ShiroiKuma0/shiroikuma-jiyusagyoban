@@ -30,6 +30,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.rememberOpenFilesAsk
+import com.sysadmindoc.ruledeck.ui.components.rememberDirectoryAsk
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -136,14 +138,10 @@ fun ArticleEditScreen(
 
     val targets = remember(nodes.toList()) { targetsOf(nodes) }
 
-    val imagePicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenMultipleDocuments()
-    ) { uris -> if (!uris.isNullOrEmpty()) onAddPages(uris.mapNotNull { copyIn(context, it) }) }
+    val imagePicker = rememberOpenFilesAsk(tr("Pictures of pages")) { uris -> if (uris.isNotEmpty()) onAddPages(uris.mapNotNull { copyIn(context, it) }) }
 
-    val folderPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocumentTree()
-    ) { tree ->
-        tree ?: return@rememberLauncherForActivityResult
+    val folderPicker = rememberDirectoryAsk(tr("Where the article is written")) { tree ->
+        tree ?: return@rememberDirectoryAsk
         val path = treePath(tree)
         if (path == null) status = tr("Cannot write there: %1\$s", tree) else { directory = path; status = null }
     }
@@ -308,7 +306,7 @@ fun ArticleEditScreen(
                 textStyle = MaterialTheme.typography.bodySmall,
                 label = { Text(tr("File name"), style = MaterialTheme.typography.labelSmall) },
             )
-            IconButton(onClick = { folderPicker.launch(null) }) {
+            IconButton(onClick = { folderPicker.launch(directory.takeIf { it.isNotBlank() }?.let { Uri.fromFile(File(it)) }) }) {
                 Icon(Icons.Filled.Folder, contentDescription = tr("Choose where to save"))
             }
             Button(
@@ -348,6 +346,8 @@ fun ArticleEditScreen(
  * it names a volume that has no path (a cloud provider, say) rather than half-working.
  */
 private fun treePath(tree: Uri): String? {
+    // The app's own file dialog answers with the path itself.
+    if (tree.scheme == "file") return tree.path?.takeIf { File(it).isDirectory }
     val id = runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull() ?: return null
     val parts = id.split(':', limit = 2)
     if (parts.size != 2) return null

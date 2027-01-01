@@ -281,7 +281,7 @@ class PickListToVariableAction : Action {
 }
 
 /**
- * Pick a DIRECTORY with the system picker and store its real path (白い熊, 2026-11-17 — 携帯's clean
+ * Pick a DIRECTORY with the file dialog and store its real path (白い熊, 2026-11-17 — 携帯's clean
  * export goes “to a directory picked on the phone”). Cancel stores "" — the task decides what an
  * unanswered question means — and `%<store>_ok` says true/false, so a task need not compare against
  * an empty string. Only places on the phone's own storage have a path; anything else counts as cancel.

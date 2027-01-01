@@ -31,6 +31,8 @@ class NotificationTriggerService : NotificationListenerService() {
         // 通知履歴: rows that still say "in the panel" although their notification went while we
         // were not listening, and the monitor brought up to date.
         com.sysadmindoc.ruledeck.core.notifications.NotificationHistoryRecorder.reconcile(this)
+        // And the watch for sounds, when the project 通知履歴 had switched it on.
+        runCatching { com.sysadmindoc.ruledeck.core.notifications.SoundWatch.resume(applicationContext) }
     }
 
     override fun onListenerDisconnected() {

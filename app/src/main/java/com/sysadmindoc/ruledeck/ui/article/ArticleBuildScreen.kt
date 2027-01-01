@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.rememberOpenFilesAsk
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -122,10 +123,8 @@ fun ArticleBuildScreen(
         }
     }
 
-    val picker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenMultipleDocuments()
-    ) { uris ->
-        uris.orEmpty().forEach { uri ->
+    val picker = rememberOpenFilesAsk(tr("Pictures of pages")) { uris ->
+        uris.forEach { uri ->
             // A picker grant dies with this window, so the bytes have to be taken now.
             val copied = runCatching { OcrShareIntake.copyToCache(context, uri) }.getOrNull() ?: return@forEach
             onOwnCopy(copied)

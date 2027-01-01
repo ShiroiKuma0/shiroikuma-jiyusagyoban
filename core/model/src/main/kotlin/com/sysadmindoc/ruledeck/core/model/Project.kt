@@ -15,8 +15,13 @@ data class Project(
     val color: Int? = null,     // optional ARGB swatch for the project tab
     val sortOrder: Int = 0,     // manual ordering of the project switcher
     val description: String = "",
-    /** The tab's icon: a key of the icon catalogue, or `t:` and one character. Empty = chosen from the name. */
+    /**
+     * The tab's icon: a key of the icon catalogue, `t:` and one character, or `p:` and the path of a picture
+     * (an app's icon, a picture from a file) kept with the task icons. Empty = chosen from the name.
+     */
     val icon: String = "",
+    /** Bundle-only: the picture of a `p:` icon as a base64 PNG, so that it survives onto another phone; never persisted. */
+    val iconData: String? = null,
 )
 
 /** Which items the lists show: everything, only Unfiled, or one project. */

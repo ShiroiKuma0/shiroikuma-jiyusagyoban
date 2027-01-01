@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -160,7 +161,7 @@ private fun FlowEmptyState(contentPadding: PaddingValues) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(
-                    Icons.Filled.Info,
+                    InfoSignIcon,
                     contentDescription = stringResource(R.string.flow_empty_content_description),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp),

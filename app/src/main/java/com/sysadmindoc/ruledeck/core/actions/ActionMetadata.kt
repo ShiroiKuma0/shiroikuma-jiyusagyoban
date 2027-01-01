@@ -91,6 +91,7 @@ fun registerActionMetadata() {
                 ActionField("persistent", "Persistent", FieldType.CHECKBOX, hint = "Keep until cancelled"),
                 ActionField("tag", "Tag", hint = "Replacement tag (same tag replaces)"),
                 ActionField("id", "ID", FieldType.NUMBER, hint = "Notification ID (same ID replaces)"),
+                ActionField("group", "Group", hint = "notifications of one group stay together in the panel. Empty: the urgent channel stands by itself, the others are bundled by the system"),
                 ActionField("tap_task", "Tap task", hint = "Task to run when the notification body is tapped (works collapsed)"),
                 ActionField("button1_label", "Button 1 label", hint = "Action button label"),
                 ActionField("button1_task", "Button 1 task", hint = "Task name to run on tap"),
@@ -476,7 +477,7 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "dialog.pickdir",
             name = "Pick Directory",
-            description = "Open the system directory picker and store the chosen directory's path. Cancel stores an empty value",
+            description = "Open the directory dialog and store the chosen directory's path. Cancel stores an empty value",
             category = "Alert",
             fields = listOf(
                 ActionField("store", "Result variable", hint = "gets the path; %<name>_ok gets true/false. Default 'dir'"),
@@ -1788,10 +1789,13 @@ fun registerActionMetadata() {
         ActionMetadata(
             id = "notify.history.find",
             name = "Notification History: Find Row",
-            description = "The history's row of a notification that is still in the panel: its number into a variable, empty when there is none. Ask this before deciding whether a re-post updates the row or is a new one.",
+            description = "The history's row of a notification that is still in the panel: its number into a variable, empty when there is none. Ask this before deciding whether a re-post updates the row or is a new one. With a time instead of a key: the notification that sounded at that moment.",
             category = "Notification",
             fields = listOf(
-                ActionField("key", "Notification key", required = true, hint = "%NOTIF_KEY of a notification trigger"),
+                ActionField("key", "Notification key", hint = "%NOTIF_KEY of a notification trigger"),
+                ActionField("time", "Sounded at (ms)", hint = "instead of a key: %SOUND_TIME — the notification that sounded then"),
+                ActionField("package", "Package", hint = "with a time: %SOUND_PACKAGE; empty = any app"),
+                ActionField("within", "Within (ms)", FieldType.NUMBER, hint = "with a time: how long before it the notification may have arrived (default 5000)"),
                 ActionField("store", "Store variable", hint = "receives the row's number (default: nh_row); empty when none"),
             ),
         )
@@ -1813,6 +1817,7 @@ fun registerActionMetadata() {
                 ActionField("time", "Arrival time (ms)", hint = "%NOTIF_TIME; empty = now"),
                 ActionField("sounded", "Sounded", hint = "%NOTIF_ALERTED — true marks the row 鳴"),
                 ActionField("protected", "Protected", hint = "%NOTIF_PROTECTED — true keeps the row without title and text"),
+                ActionField("state", "Kind of row", hint = "sound = a sound that came without a notification; the text is then %SOUND_FACTS"),
                 ActionField("store", "Store variable", hint = "optional: receives the new row's number"),
             ),
         )
@@ -1858,6 +1863,7 @@ fun registerActionMetadata() {
                 ActionField("font", "Font of the icon's number", hint = "file name of an imported font; - = chosen by itself"),
                 ActionField("settings_task", "Settings task", hint = "the task the window's gear runs"),
                 ActionField("hide_task", "Hide task", hint = "the task “hide this app / channel” runs; it reads %hide_package and %hide_channel"),
+                ActionField("sounds", "Watch for sounds", hint = "true / false — raise the event “sound” for every notification sound, ringtone and alarm, whoever plays it"),
                 ActionField("legacy_prefix", "Old settings into (prefix)", hint = "what the app held before 1.4.0: %<prefix>monitor, days, font, apps, channels"),
             ),
         )
@@ -2029,6 +2035,7 @@ fun registerActionMetadata() {
                 ActionField("dir", "Directory to write the set into", hint = "default gnss — the SAME directory the Huawei watch GNSS action reads. Six files land here: HW_PGNSS_GPS, _BDS, _GLONASS, _GALILEO, _QZS and _EXTRA"),
                 ActionField("work", "Scratch directory", hint = "where the downloads land. Default: the app's cache. Emptied at the end of every run, successful or not — a kept orbit product is a WRONG orbit product a day later"),
                 ActionField("cancel_var", "Cancel variable", hint = "set it to 1 to stop the build — it is minutes of work and needs a way out that is not force-stopping the app"),
+                ActionField("notify_failure", "Notify of a failure", hint = "default true: a build that fails posts the app's own loud notification. false = the task tells of it itself"),
                 ActionField("copy_to", "Also copy the set to", hint = "empty = do not copy. Give it a directory such as /sdcard/tmp and the six files land there under a datetime stamp, with a built.txt naming the window they carry — which is what scripts/pgnss-grade.py needs to grade the orbits"),
                 ActionField("force", "Run it anyway", FieldType.CHECKBOX, hint = "off by default. Without it the build is refused below 20 % battery: it is several minutes of every core. Charging is never required"),
                 ActionField("prefix", "Variable prefix", hint = "default HUAWEI_ — writes <prefix>PgnssSteps, PgnssPhase, PgnssDetail, PgnssCount, PgnssPct, PgnssElapsed, PgnssEta, PgnssLog, PgnssResult and PgnssFailed"),

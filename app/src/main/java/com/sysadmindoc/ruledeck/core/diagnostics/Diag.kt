@@ -171,7 +171,8 @@ object Diag {
     /** Copies every file into a new dated subdirectory of [tree]. Returns its name and the count. */
     fun exportTo(context: Context, tree: Uri): Pair<String, Int>? {
         val app = context.applicationContext
-        val root = DocumentFile.fromTreeUri(app, tree) ?: return null
+        // A directory chosen in the app's own file dialog is a path; one from Android's picker is a tree.
+        val root = (if (tree.scheme == "file") tree.path?.let { DocumentFile.fromFile(File(it)) } else DocumentFile.fromTreeUri(app, tree)) ?: return null
         val name = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(Date()) + "_$APP-diag"
         val target = root.createDirectory(name) ?: return null
         var copied = 0

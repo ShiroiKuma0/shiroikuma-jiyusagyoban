@@ -9,6 +9,8 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
+import com.sysadmindoc.ruledeck.scenes.Box
+import com.sysadmindoc.ruledeck.scenes.SceneOverlayManager
 import com.sysadmindoc.ruledeck.core.transfer.AutomationAuth
 import com.sysadmindoc.ruledeck.core.transfer.SettingsBackup
 
@@ -73,6 +75,13 @@ class AutomationProvider : ContentProvider() {
             callingPackage, method,
             extras?.getString(KEY_TASK), extras?.getString(KEY_PROJECT), extras?.getString(KEY_TARGET_PACKAGE),
         )?.let { return fail(it) }
+        // The two calls about a scroll bar grip read no data and change none, and an app's grip must
+        // not go dead because the data door is switched off: they are answered before that switch
+        // and without a token (docs/sister-app-contract-edge-gap.md).
+        when (method) {
+            METHOD_EDGE_GAP -> return edgeGap(callingPackage.orEmpty(), extras)
+            METHOD_EDGE_SWIPE -> return edgeSwipe(callingPackage.orEmpty(), extras)
+        }
         // Then the app's own switches — a token is ignored unless this app asks for one.
         AutomationAuth.refuse(ctx, extras?.getString(KEY_TOKEN))?.let { return fail(it) }
 
@@ -218,6 +227,27 @@ class AutomationProvider : ContentProvider() {
         return ok("OK:$jobId")
     }
 
+    /**
+     * `edge_gap`: where the caller's grip is — `edge` and `left`, `top`, `right`, `bottom` in screen
+     * pixels — or, without the four numbers, that it has none any more. The answer always carries
+     * `strip_px`, the width of our strip on that edge and 0 without one, also when the gap is only
+     * kept for now: an answer without it reads to the caller as an app that does not know the call.
+     */
+    private fun edgeGap(caller: String, extras: Bundle?): Bundle {
+        val box = extras?.takeIf { e -> RECT_KEYS.all(e::containsKey) }
+            ?.let { Box(it.getInt(KEY_LEFT), it.getInt(KEY_TOP), it.getInt(KEY_RIGHT), it.getInt(KEY_BOTTOM)) }
+        val strip = SceneOverlayManager.edgeGap(caller, extras?.getString(KEY_EDGE).orEmpty(), box)
+        return ok("OK").apply { putInt(KEY_STRIP_PX, strip) }
+    }
+
+    /** `edge_swipe`: a short swipe in `direction` that began on the caller's grip, `y` pixels down the `edge`. */
+    private fun edgeSwipe(caller: String, extras: Bundle?): Bundle {
+        SceneOverlayManager.edgeSwipe(
+            caller, extras?.getString(KEY_EDGE).orEmpty(), extras?.getString(KEY_DIRECTION).orEmpty(), extras?.getInt(KEY_Y) ?: -1,
+        )
+        return ok("OK")
+    }
+
     private fun ok(result: String) = Bundle().apply { putString(KEY_RESULT, result) }
     private fun fail(why: String) = Bundle().apply { putString(KEY_RESULT, why) }
 
@@ -246,6 +276,17 @@ class AutomationProvider : ContentProvider() {
         const val KEY_TARGET_LABEL = "target_label"
         const val METHOD_LIST_TASKS = "list_tasks"
         const val KEY_TASKS = "tasks"
+        const val METHOD_EDGE_GAP = "edge_gap"
+        const val METHOD_EDGE_SWIPE = "edge_swipe"
+        const val KEY_EDGE = "edge"
+        const val KEY_LEFT = "left"
+        const val KEY_TOP = "top"
+        const val KEY_RIGHT = "right"
+        const val KEY_BOTTOM = "bottom"
+        const val KEY_DIRECTION = "direction"
+        const val KEY_Y = "y"
+        const val KEY_STRIP_PX = "strip_px"
+        private val RECT_KEYS = listOf(KEY_LEFT, KEY_TOP, KEY_RIGHT, KEY_BOTTOM)
         const val KEY_SOURCE = "source"
         const val KEY_AUDIO = "audio"
         const val KEY_TEXT = "text"

@@ -312,8 +312,8 @@
 : アラート
 = Pick Directory
 : ディレクトリを選択
-= Open the system directory picker and store the chosen directory's path. Cancel stores an empty value
-: システムのディレクトリ選択画面を開き、選んだディレクトリのパスを保存します。キャンセルした場合は空の値を保存します。
+= Open the directory dialog and store the chosen directory's path. Cancel stores an empty value
+: ディレクトリを選ぶダイアログを開き、選んだディレクトリのパスを保存します。キャンセルした場合は空の値を保存します。
 = gets the path; %<name>_ok gets true/false. Default 'dir'
 : パスが入ります。%<name>_ok には true/false が入ります。既定は「dir」です。
 = blank = wait until answered

@@ -1191,9 +1191,9 @@ class ActiveAutomationViewModel(
                     type = "text/plain"
                     putExtra(Intent.EXTRA_SUBJECT, "白い熊 自由作業盤 Diagnostic Report")
                     putExtra(Intent.EXTRA_TEXT, report)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                appContext.startActivity(Intent.createChooser(intent, tr("Share diagnostic report")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                // our own share dialog, never the system's sheet
+                com.sysadmindoc.ruledeck.ui.share.Share.open(appContext, intent)
             } catch (ex: Exception) {
                 events.send(UiMessage(tr("Error: %1\$s", ex.message ?: tr("Failed to share diagnostic report"))))
             }

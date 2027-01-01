@@ -193,6 +193,23 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- The share dialog (ui/share): who takes a share, which sister apps offer direct targets
+             (PICK_SHARE_DESTINATION), and their small sending window (SEND_TO_DESTINATION). -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND_MULTIPLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.PICK_SHARE_DESTINATION" />
+        </intent>
+        <intent>
+            <action android:name="shiroikuma.action.SEND_TO_DESTINATION" />
+            <data android:mimeType="*/*" />
+        </intent>
         <package android:name="com.termux" />
         <!-- Both Shizuku managers: 白い熊's fork is the one actually installed; upstream's id is kept
              so a stock install still resolves. Without these pins getLaunchIntentForPackage answers
@@ -1109,6 +1126,7 @@
                 <action android:name="shiroikuma.jiyusagyoban.action.BRIDGE_INFO" />
                 <action android:name="shiroikuma.jiyusagyoban.action.BRIDGE_OFFER_KEY" />
                 <action android:name="shiroikuma.jiyusagyoban.action.PROTECT_VARIABLES" />
+                <action android:name="shiroikuma.jiyusagyoban.action.SET_ICONS" />
             </intent-filter>
         </receiver>
 

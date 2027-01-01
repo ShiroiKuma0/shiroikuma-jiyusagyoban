@@ -102,8 +102,8 @@
 : Nejprve spusťte spouštěcí úlohu projektu 通知履歴: ta tomuto oknu určí, které úlohy má spouštět.
 = Notification History: Find Row
 : Historie oznámení: najít řádek
-= The history's row of a notification that is still in the panel: its number into a variable, empty when there is none. Ask this before deciding whether a re-post updates the row or is a new one.
-: Řádek historie pro oznámení, které je stále v panelu: jeho číslo se uloží do proměnné, prázdné, když žádný není. Použijte před rozhodnutím, zda opakované oznámení řádek aktualizuje, nebo je nové.
+= The history's row of a notification that is still in the panel: its number into a variable, empty when there is none. Ask this before deciding whether a re-post updates the row or is a new one. With a time instead of a key: the notification that sounded at that moment.
+: Řádek historie pro oznámení, které je stále v panelu: jeho číslo se uloží do proměnné, prázdné, když žádný není. Použijte před rozhodnutím, zda opakované oznámení řádek aktualizuje, nebo je nové. S časem místo klíče: oznámení, které v tu chvíli zaznělo.
 = Notification key
 : Klíč oznámení
 = %NOTIF_KEY of a notification trigger
@@ -200,3 +200,48 @@
 : Stará nastavení do (předpona)
 = what the app held before 1.4.0: %<prefix>monitor, days, font, apps, channels
 : co aplikace uchovávala před verzí 1.4.0: %<prefix>monitor, days, font, apps, channels
+
+# Sounds without a notification, the event “sound”, and what stands alone in the panel
+
+= sound only
+: jen zvuk
+= Sound without a notification
+: Zvuk bez oznámení
+= Notification sound
+: Zvuk oznámení
+= Alarm sound
+: Zvuk budíku
+= Ringtone
+: Vyzvánění
+= played by the app itself
+: přehrála ho sama aplikace
+= played by the system for this app, but no notification of it was recorded
+: přehrál ho systém za tuto aplikaci, ale žádné její oznámení nebylo zaznamenáno
+= who played it is not known — Shizuku is not running
+: není známo, kdo ho přehrál — Shizuku neběží
+= for event=notification: true = only what was allowed to sound or vibrate, false = only what stayed silent
+: pro event=notification: true = jen to, co smělo zaznít nebo zavibrovat, false = jen to, co zůstalo tiché
+= Sounded at (ms)
+: Zaznělo v (ms)
+= instead of a key: %SOUND_TIME — the notification that sounded then
+: místo klíče: %SOUND_TIME — oznámení, které tehdy zaznělo
+= with a time: %SOUND_PACKAGE; empty = any app
+: s časem: %SOUND_PACKAGE; prázdné = kterákoli aplikace
+= Within (ms)
+: V rozmezí (ms)
+= with a time: how long before it the notification may have arrived (default 5000)
+: s časem: jak dlouho předtím mohlo oznámení dorazit (výchozí 5000)
+= Kind of row
+: Druh řádku
+= sound = a sound that came without a notification; the text is then %SOUND_FACTS
+: sound = zvuk bez oznámení; textem je pak %SOUND_FACTS
+= Watch for sounds
+: Sledovat zvuky
+= true / false — raise the event “sound” for every notification sound, ringtone and alarm, whoever plays it
+: true / false — při každém zvuku oznámení, vyzvánění a budíku vyvolat událost „sound“, ať ho přehraje kdokoli
+= notifications of one group stay together in the panel. Empty: the urgent channel stands by itself, the others are bundled by the system
+: oznámení jedné skupiny zůstávají v panelu pohromadě. Prázdné: kanál urgent stojí samostatně, ostatní sdružuje systém
+= Notify of a failure
+: Oznámit selhání
+= default true: a build that fails posts the app's own loud notification. false = the task tells of it itself
+: výchozí true: při selhání sestavení zobrazí aplikace vlastní hlasité oznámení. false = oznámí to sama úloha

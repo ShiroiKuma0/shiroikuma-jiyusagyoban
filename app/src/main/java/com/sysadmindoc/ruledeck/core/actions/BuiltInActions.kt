@@ -85,6 +85,14 @@ class NotifyAction : DeclaredAction(ActionCatalog.require("notify.show")) {
             .setOngoing(persistent)
             .setOnlyAlertOnce(channelDef.silent)
 
+        // What calls for attention stands by itself in the panel. The system folds an app's
+        // notifications into one bundle once there are several, and this app always has several
+        // — the failure of 2026-12-31 sounded and could not be found among them. A notification
+        // that names a group of its own is never folded in.
+        (args["group"]?.trim()?.takeIf { it.isNotEmpty() }
+            ?: "alone:${tag.orEmpty()}:$notifId".takeIf { channelDef.id == NotificationChannels.resolve("urgent").id })
+            ?.let { builder.setGroup(it) }
+
         val taskReferences = (1..NotificationTaskBindings.BUTTON_COUNT).mapNotNull { buttonIndex ->
             NotificationTaskBindings.parse(args, buttonIndex)?.let { buttonIndex to it }
         }.toMap()

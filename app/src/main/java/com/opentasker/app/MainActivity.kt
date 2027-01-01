@@ -103,6 +103,7 @@ class MainActivity : ComponentActivity() {
                     }
                     val stage by RuleDeckApp_NoHilt.startupStage.collectAsState()
                     database?.let { ActiveAutomationUi(db = it) } ?: StartupPreparingScreen(stage)
+                    com.sysadmindoc.ruledeck.ui.share.ShareDialogHost()
                 }
             }
         }

@@ -31,6 +31,12 @@ data class Task(
      * disabled task fires and finds nothing to do, which is reported rather than silent.
      */
     val enabled: Boolean = true,
+    /**
+     * What the task is for, where 白い熊 has said so: `hand` = run by hand, `service` = it services its
+     * project. Empty = the app tells by itself (the number at the end of the name, a profile or a task
+     * that runs it). It decides the badge on the task's icon and nothing else.
+     */
+    val kind: String = "",
     val iconData: String? = null,           // bundle-only: base64 PNG so the icon survives a cross-device import; never persisted
 )
 

@@ -98,9 +98,21 @@ object NotificationHistoryRecorder {
     }
 
     /**
+     * The newest notification that sounded within [withinMs] before [atMs] (and up to a second
+     * after it: the system starts the sound a moment after the arrival) — of [pkg], or of any app
+     * when [pkg] is empty. The action `notify.history.find` with `time`: a sound heard then
+     * belongs to that row.
+     */
+    suspend fun soundedNear(pkg: String, atMs: Long, withinMs: Long): NotificationHistoryEntity? = withContext(NotificationHistory.writer) {
+        NotificationHistory.dao()?.soundedBetween(pkg, atMs - withinMs.coerceAtLeast(0), atMs + 1_000)
+    }
+
+    /**
      * Write a new row — the action `notify.history.record`. A row of the same key that still says
      * "in the panel" is closed first: its notification was replaced by this one. A protected
-     * notification is kept without its title and text. Returns the row's id, or null when the
+     * notification is kept without its title and text. A row that comes as
+     * [NotificationHistoryEntity.STATE_SOUND] is a sound without a notification: nothing of it is
+     * in the panel, so it is closed from the start. Returns the row's id, or null when the
      * database is not open.
      */
     suspend fun record(context: Context, row: NotificationHistoryEntity): Long? = withContext(NotificationHistory.writer) {
@@ -112,7 +124,14 @@ object NotificationHistoryRecorder {
             postedAt = row.postedAt.takeIf { it > 0 } ?: System.currentTimeMillis(),
             state = NotificationHistoryEntity.STATE_PANEL,
             closedAt = 0L,
-        )
+        ).let { made ->
+            if (row.state == NotificationHistoryEntity.STATE_SOUND) {
+                // The facts of a sound are kept as they came: they are not a text to tidy up.
+                made.copy(state = NotificationHistoryEntity.STATE_SOUND, closedAt = made.postedAt, title = "", text = row.text.take(MAX_TEXT))
+            } else {
+                made
+            }
+        }
         dao.inPanel(kept.notifKey)?.let { dao.closeRow(it.id, NotificationHistoryEntity.STATE_DISMISSED, kept.postedAt) }
         val id = dao.insert(kept)
         // Its removal was marked before this row existed — the two tasks run side by side.

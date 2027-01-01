@@ -1,6 +1,30 @@
 package com.sysadmindoc.ruledeck.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.LayoutDirection
+import com.sysadmindoc.ruledeck.core.icons.TaskIcons
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import com.sysadmindoc.ruledeck.core.icons.TaskIconStore
+import com.sysadmindoc.ruledeck.ui.share.ShareAppIconDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -159,6 +183,22 @@ object ProjectIcons {
         rules.firstOrNull { name.contains(it.first, ignoreCase = true) }?.let { it.second to it.third } ?: (FOLDER to UiRole.ICON_VIEW)
 
     fun keyOf(project: Project): String = project.icon.ifBlank { chosenFor(project.name).first }
+
+    /** Before the path of a picture: an app's icon or a picture from a file, kept with the task icons. */
+    const val PICTURE_PREFIX = "p:"
+
+    /** The file of a picture icon, or null for the other kinds. */
+    fun pictureOf(key: String): String? = key.takeIf { it.startsWith(PICTURE_PREFIX) }?.removePrefix(PICTURE_PREFIX)
+
+    /**
+     * The icon [key] in the colour [tint] as a picture file of its own, for a task that takes it over: a copy of
+     * a picture, the character drawn, or the drawing [drawn] (of a catalogue icon). Null where nothing came of it.
+     */
+    fun asTaskIcon(context: android.content.Context, key: String, tint: Int, drawn: android.graphics.Bitmap?): String? = when {
+        key.startsWith(PICTURE_PREFIX) -> TaskIconStore.duplicate(pictureOf(key))
+        key.startsWith(TEXT_PREFIX) -> TaskIconStore.saveFromText(context, key.removePrefix(TEXT_PREFIX), tint)
+        else -> drawn?.let { TaskIconStore.saveFromBitmap(it) }
+    }
 }
 
 /** The colour of [project]'s icon: its own, or the one that goes with the icon chosen from its name. */
@@ -169,7 +209,13 @@ fun projectTint(project: Project): Color =
 /** Draws the icon [key] — a catalogue key, or `t:` and one character. */
 @Composable
 fun ProjectIcon(key: String, tint: Color, size: Dp, modifier: Modifier = Modifier) {
-    if (key.startsWith(ProjectIcons.TEXT_PREFIX)) {
+    val file = ProjectIcons.pictureOf(key)
+    if (file != null) {
+        // a picture is drawn in its own colours; the project's colour stays on the tab's frame and label
+        val picture = remember(file) { TaskIconStore.loadBitmap(file)?.asImageBitmap() }
+        if (picture != null) Image(picture, null, modifier.size(size).clip(RoundedCornerShape(size * 0.2f)))
+        else Icon(Icons.Filled.Folder, null, modifier.size(size), tint = tint)
+    } else if (key.startsWith(ProjectIcons.TEXT_PREFIX)) {
         Box(modifier.size(size), contentAlignment = Alignment.Center) {
             Text(
                 key.removePrefix(ProjectIcons.TEXT_PREFIX).take(2),
@@ -199,6 +245,24 @@ fun ProjectIconDialog(
     var color by remember { mutableStateOf(project.color) }
     var letter by remember { mutableStateOf(project.icon.removePrefix(ProjectIcons.TEXT_PREFIX).takeIf { project.icon.startsWith(ProjectIcons.TEXT_PREFIX) }.orEmpty()) }
     var freeColour by remember { mutableStateOf(false) }
+    var listing by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // A picture chosen here is a file at once; it is removed again where it is not the one that is saved.
+    fun take(make: () -> String?) {
+        scope.launch {
+            val made = withContext(Dispatchers.IO) { make() } ?: return@launch
+            ProjectIcons.pictureOf(icon)?.takeIf { icon != project.icon }?.let { TaskIconStore.delete(it) }
+            icon = ProjectIcons.PICTURE_PREFIX + made; letter = ""
+        }
+    }
+    fun leave(kept: String) {
+        listOf(icon, project.icon).distinct().forEach { k -> if (k != kept) TaskIconStore.delete(ProjectIcons.pictureOf(k)) }
+    }
+    val choosePicture = rememberOpenFileAsk(tr("A picture for the icon")) { uri -> if (uri != null) take { TaskIconStore.saveFromUri(context, uri) } }
+    if (listing) {
+        ShareAppIconDialog(onDismiss = { listing = false }) { id -> listing = false; take { TaskIconStore.saveFromApp(context, id) } }
+    }
     val shownKey = icon.ifBlank { ProjectIcons.chosenFor(project.name).first }
     val shownTint = color?.let { Color(it) } ?: role(ProjectIcons.chosenFor(project.name).second)
     val accent = role(UiRole.TAB_INK)
@@ -213,8 +277,9 @@ fun ProjectIconDialog(
         )
         return
     }
+    val cancel = { leave(project.icon); onDismiss() }
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = cancel,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ProjectIcon(shownKey, shownTint, 26.dp)
@@ -242,7 +307,7 @@ fun ProjectIconDialog(
                                 .size(44.dp)
                                 .clip(CircleShape)
                                 .border(BorderStroke(if (chosen) 3.dp else 1.dp, if (chosen) accent else accent.copy(alpha = 0.4f)), CircleShape)
-                                .clickable { icon = key; letter = "" },
+                                .clickable { if (icon != project.icon) TaskIconStore.delete(ProjectIcons.pictureOf(icon)); icon = key; letter = "" },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(vector, null, Modifier.size(24.dp), tint = if (chosen) shownTint else accent.copy(alpha = 0.8f))
@@ -253,12 +318,20 @@ fun ProjectIconDialog(
                     value = letter,
                     onValueChange = { typed ->
                         letter = typed.trim().let { if (it.isEmpty()) "" else it.substring(0, it.offsetByCodePoints(0, 1)) }
+                        if (icon != project.icon) TaskIconStore.delete(ProjectIcons.pictureOf(icon))
                         icon = if (letter.isEmpty()) "" else ProjectIcons.TEXT_PREFIX + letter
                     },
                     label = { Text(tr("One character as the icon")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                // The icon of an app, or a picture from a file: drawn in its own colours.
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val isPicture = ProjectIcons.pictureOf(icon) != null
+                    OutlinedButton(onClick = { listing = true }) { Text(tr("App icon…")) }
+                    OutlinedButton(onClick = { choosePicture.launch(arrayOf("image/*")) }) { Text(tr("Picture…")) }
+                    if (isPicture) ProjectIcon(icon, shownTint, 28.dp, Modifier.align(Alignment.CenterVertically))
+                }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     house.forEach { c ->
                         val chosen = shownTint.toArgb() == c.toArgb()
@@ -283,11 +356,11 @@ fun ProjectIconDialog(
                 }
             }
         },
-        confirmButton = { Button(onClick = { onSave(icon, color) }) { Text(tr("Save")) } },
+        confirmButton = { Button(onClick = { leave(icon); onSave(icon, color) }) { Text(tr("Save")) } },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                OutlinedButton(onClick = { onSave("", null) }) { Text(tr("Default")) }
-                OutlinedButton(onClick = onDismiss) { Text(tr("Cancel")) }
+                OutlinedButton(onClick = { leave(""); onSave("", null) }) { Text(tr("Default")) }
+                OutlinedButton(onClick = cancel) { Text(tr("Cancel")) }
             }
         },
     )
@@ -303,3 +376,76 @@ class ProjectTabHost(
 )
 
 val LocalProjectTabHost = androidx.compose.runtime.compositionLocalOf<ProjectTabHost?> { null }
+
+/** A catalogue icon is a drawing: drawn once, in the colour [tint], into a picture. */
+internal fun drawProjectIcon(
+    painter: androidx.compose.ui.graphics.vector.VectorPainter,
+    tint: Color,
+    density: androidx.compose.ui.unit.Density,
+): android.graphics.Bitmap {
+    val px = 192
+    val image = ImageBitmap(px, px)
+    CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(image), Size(px.toFloat(), px.toFloat())) {
+        inset(px * 0.1f) { with(painter) { draw(size, colorFilter = ColorFilter.tint(tint)) } }
+    }
+    return image.asAndroidBitmap()
+}
+
+/**
+ * “Icon for all tasks…” of a project's menu: every task of [project] gets one icon — the project's own, the one
+ * that was copied, the icon of an app, or a picture. A task keeps the right to an icon of its own afterwards.
+ */
+@Composable
+fun ProjectTaskIconsMenu(project: Project?, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var listing by remember { mutableStateOf(false) }
+    var held by remember { mutableStateOf<Project?>(null) }
+    if (project != null) held = project
+    val of = held ?: return
+    val key = ProjectIcons.keyOf(of)
+    val tint = projectTint(of)
+    val painter = rememberVectorPainter(ProjectIcons.vector(key) ?: Icons.Filled.Folder)
+    val density = LocalDensity.current
+    fun said(n: Int) = android.widget.Toast.makeText(context, tr("Icon set on %1\$d tasks", n), android.widget.Toast.LENGTH_SHORT).show()
+    fun give(make: () -> String?) {
+        scope.launch {
+            val made = withContext(Dispatchers.IO) { make() }
+            if (made != null) TaskIcons.setForProject(of.id, made, spent = true, then = ::said)
+            held = null
+        }
+    }
+    // a catalogue icon is a drawing: it is drawn once, in the project's colour, into a picture
+    fun drawn(): android.graphics.Bitmap = drawProjectIcon(painter, tint, density)
+    val choosePicture = rememberOpenFileAsk(tr("A picture for the icon")) { uri ->
+        if (uri != null) give { TaskIconStore.saveFromUri(context, uri) } else held = null
+    }
+    if (listing) {
+        ShareAppIconDialog(onDismiss = { listing = false; held = null }) { id -> listing = false; give { TaskIconStore.saveFromApp(context, id) } }
+    }
+    ThemedDropdownMenu(expanded = project != null, onDismissRequest = { held = null; onDismiss() }) {
+        DropdownMenuItem(
+            text = { Text(tr("The project's icon")) },
+            leadingIcon = { ProjectIcon(key, tint, 22.dp) },
+            onClick = {
+                val drawing = if (ProjectIcons.pictureOf(key) == null && !key.startsWith(ProjectIcons.TEXT_PREFIX)) drawn() else null
+                val colour = tint.toArgb()
+                onDismiss(); give { ProjectIcons.asTaskIcon(context, key, colour, drawing) }
+            },
+        )
+        val copied = TaskIcons.remembered
+        if (copied != null) {
+            DropdownMenuItem(
+                text = { Text(tr("The copied icon")) },
+                icon = Icons.Rounded.ContentPaste,
+                role = IconRole.WRITE,
+                onClick = { onDismiss(); give { TaskIconStore.duplicate(copied) } },
+            )
+        }
+        DropdownMenuItem(text = { Text(tr("App icon…")) }, icon = Icons.Rounded.Apps, role = IconRole.VIEW, opens = true, onClick = { onDismiss(); listing = true })
+        DropdownMenuItem(
+            text = { Text(tr("Picture…")) }, icon = Icons.Rounded.Image, role = IconRole.VIEW, opens = true,
+            onClick = { onDismiss(); choosePicture.launch(arrayOf("image/*")) },
+        )
+    }
+}

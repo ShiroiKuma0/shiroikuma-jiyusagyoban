@@ -1,5 +1,8 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.explainsSign
+import com.sysadmindoc.ruledeck.ui.components.Sign
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -81,6 +84,8 @@ import androidx.compose.material.icons.filled.Upload
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.rememberSaveFileAsk
+import com.sysadmindoc.ruledeck.ui.components.rememberOpenFileAsk
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -295,7 +300,7 @@ private fun RuleDeckScreen.icon(): ImageVector = when (this) {
     RuleDeckScreen.RunLog -> Icons.Filled.History
     RuleDeckScreen.Monitor -> Icons.Filled.MonitorHeart
     RuleDeckScreen.Projects -> Icons.Filled.Folder
-    RuleDeckScreen.Help -> Icons.Filled.Info
+    RuleDeckScreen.Help -> InfoSignIcon
 }
 
 /** The colour of an area's icon, by what the area is. */
@@ -546,20 +551,16 @@ fun ActiveAutomationUi(
     val ruleDeckBundleReview by viewModel.ruleDeckBundleReview.collectAsState()
     val ruleDeckBundleBusy by viewModel.ruleDeckBundleBusy.collectAsState()
     val runActionBusy by viewModel.runActionBusy.collectAsState()
-    val taskerXmlLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val taskerXmlLauncher = rememberOpenFileAsk(tr("A Tasker XML file")) { uri ->
         uri?.let { viewModel.previewTaskerXml(it, BuildConfig.VERSION_NAME) }
     }
-    val ruleDeckBundleExportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
+    val ruleDeckBundleExportLauncher = rememberSaveFileAsk("application/json", tr("The workspace as a bundle")) { uri ->
         uri?.let { viewModel.exportRuleDeckBundle(it, BuildConfig.VERSION_NAME) }
     }
-    val ruleDeckBundleImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val ruleDeckBundleImportLauncher = rememberOpenFileAsk(tr("A bundle to import")) { uri ->
         uri?.let { viewModel.previewRuleDeckBundle(it) }
     }
-    val selectionExportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
+    val selectionExportLauncher = rememberSaveFileAsk("application/json", tr("The chosen items as a bundle")) { uri ->
         val req = pendingExport
         if (uri != null && req != null) {
             viewModel.exportSelectionBundle(
@@ -1563,7 +1564,7 @@ fun ActiveAutomationUi(
             siblingNames = tasks.filter { (it.projectId ?: 0L) == (currentProjectId ?: 0L) }
                 .map { it.name.trim().lowercase() }.toSet(),
             onDismiss = { showCreateTaskDialog = false },
-            onSave = { name, priority, iconPath, freezeBubble ->
+            onSave = { name, priority, iconPath, freezeBubble, _ ->
                 viewModel.createTask(name, priority, currentProjectId, iconPath, freezeBubble)
                 showCreateTaskDialog = false
             },
@@ -1576,8 +1577,8 @@ fun ActiveAutomationUi(
             siblingNames = tasks.filter { (it.projectId ?: 0L) == (task.projectId ?: 0L) && it.id != task.id }
                 .map { it.name.trim().lowercase() }.toSet(),
             onDismiss = { clearTaskDialog() },
-            onSave = { name, priority, iconPath, freezeBubble ->
-                viewModel.updateTask(task.copy(name = name.trim(), priority = priority.coerceIn(0, 10), iconPath = iconPath, freezeBubble = freezeBubble))
+            onSave = { name, priority, iconPath, freezeBubble, kind ->
+                viewModel.updateTask(task.copy(name = name.trim(), priority = priority.coerceIn(0, 10), iconPath = iconPath, freezeBubble = freezeBubble, kind = kind))
                 clearTaskDialog()
             },
         )
@@ -1586,6 +1587,7 @@ fun ActiveAutomationUi(
     iconPickerTask?.let { t ->
         TaskIconPickerDialog(
             initialIconPath = t.iconPath,
+            projectId = t.projectId,
             onDismiss = { iconPickerTask = null },
             onConfirm = { path ->
                 viewModel.updateTask(t.copy(iconPath = path))
@@ -1825,10 +1827,10 @@ internal fun InlineNotice(title: String, body: String, color: Color) {
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
-                if (isError) Icons.Filled.Error else Icons.Filled.Info,
+                if (isError) Icons.Filled.Error else Sign.NOTICE.icon,
                 contentDescription = stringResource(if (isError) R.string.ui_error_content_description else R.string.ui_info_content_description),
                 tint = color,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(20.dp).then(if (isError) Modifier else Modifier.explainsSign(Sign.NOTICE)),
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)

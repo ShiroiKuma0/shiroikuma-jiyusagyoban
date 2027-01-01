@@ -1,6 +1,13 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import com.sysadmindoc.ruledeck.i18n.tr
+import com.sysadmindoc.ruledeck.core.icons.TaskIcons
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyRow
+import com.sysadmindoc.ruledeck.core.icons.TaskKind
+import com.sysadmindoc.ruledeck.core.icons.TaskKinds
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +40,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.rememberOpenFileAsk
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CardDefaults
@@ -86,7 +94,6 @@ import com.sysadmindoc.ruledeck.ui.theme.DesignSystem
 import com.sysadmindoc.ruledeck.ui.theme.UiRole
 import com.sysadmindoc.ruledeck.ui.theme.role
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.material.icons.filled.Apps
@@ -243,9 +250,15 @@ internal fun TaskEditorDialog(
     task: Task?,
     siblingNames: Set<String> = emptySet(),
     onDismiss: () -> Unit,
-    onSave: (String, Int, String?, Boolean) -> Unit,
+    /** Name, priority, icon, freeze bubble, and 白い熊's word on what the task is for ([Task.kind]). */
+    onSave: (String, Int, String?, Boolean, String) -> Unit,
 ) {
     var name by rememberSaveable(task?.id) { mutableStateOf(task?.name.orEmpty()) }
+    // "Run by hand": the app tells by itself what a task is for, and this switch says otherwise. Set back to
+    // what the app tells, it stores nothing — so the task follows again when a profile starts to run it.
+    var kind by rememberSaveable(task?.id) { mutableStateOf(task?.kind.orEmpty()) }
+    val byItself = TaskIcons.byItself.collectAsState().value[task?.id] ?: TaskKind.HAND
+    val byHand = when (kind) { TaskKinds.SAID_HAND -> true; TaskKinds.SAID_SERVICE -> false; else -> byItself == TaskKind.HAND }
     var priority by rememberSaveable(task?.id) { mutableStateOf((task?.priority ?: 5).toString()) }
     var freezeBubble by rememberSaveable(task?.id) { mutableStateOf(task?.freezeBubble ?: false) }
     val parsedPriority = priority.toIntOrNull()
@@ -312,11 +325,31 @@ internal fun TaskEditorDialog(
                 // The "Freeze bubble" row was removed on 2026-09-13: which apps pop a bubble is
                 // %Toketsu_Bubbles now, ticked in 泡を選ぶ and published by 凍結融解's 01. The field
                 // below is kept only so a task edited here round-trips its stored value unchanged.
-                TaskIconEditorRow(iconPath = iconPath, onStage = { stageIcon(it) })
+                TaskIconEditorRow(iconPath = iconPath, onStage = { stageIcon(it) }, projectId = task?.projectId)
+                if (task != null) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            val hand = !byHand
+                            kind = if (hand == (byItself == TaskKind.HAND)) "" else if (hand) TaskKinds.SAID_HAND else TaskKinds.SAID_SERVICE
+                        },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(tr("Run by hand"), style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                if (byHand) tr("A task for a shortcut: its icon has no badge.")
+                                else tr("A task that services its project: its icon carries a badge."),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        ThemedSwitch(checked = byHand, onCheckedChange = null)
+                    }
+                }
             }
         },
         confirmButton = {
-            Button(enabled = canSave, onClick = { onSave(name, parsedPriority ?: 5, iconPath, freezeBubble) }) {
+            Button(enabled = canSave, onClick = { onSave(name, parsedPriority ?: 5, iconPath, freezeBubble, kind) }) {
                 Text(stringResource(R.string.action_save))
             }
         },
@@ -330,7 +363,10 @@ internal fun TaskEditorDialog(
  * staging/cleanup. Reuses [AppPickerDialog] and [EmojiPickerDialog] (same package).
  */
 @Composable
-internal fun TaskIconEditorRow(iconPath: String?, onStage: (String?) -> Unit, targetPackage: String? = null) {
+internal fun TaskIconEditorRow(iconPath: String?, onStage: (String?) -> Unit, targetPackage: String? = null, projectId: Long? = null) {
+    // The icons other tasks have, those of the same project first: one tap takes an icon over, as a copy.
+    val inUse = TaskIcons.inUse.collectAsState().value.let { all -> all.filter { it.projectId == projectId } + all.filter { it.projectId != projectId } }
+    val copied = TaskIcons.remembered
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val preview = remember(iconPath) { TaskIconStore.loadBitmap(iconPath) }
@@ -339,14 +375,14 @@ internal fun TaskIconEditorRow(iconPath: String?, onStage: (String?) -> Unit, ta
     var showActivityIcons by remember { mutableStateOf(false) }
     var showIconPack by remember { mutableStateOf(false) }
     var showFramework by remember { mutableStateOf(false) }
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    val photoPicker = rememberOpenFileAsk(tr("A picture for the icon")) { uri ->
         if (uri != null) scope.launch {
             val saved = withContext(Dispatchers.IO) { TaskIconStore.saveFromUri(context, uri) }
             if (saved != null) onStage(saved)
         }
     }
     // Pick an audio file (mp3/ogg/…) and use its embedded album art as the icon.
-    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val audioPicker = rememberOpenFileAsk(tr("An audio file with a cover picture")) { uri ->
         if (uri != null) scope.launch {
             val saved = withContext(Dispatchers.IO) { TaskIconStore.saveFromAudio(context, uri) }
             if (saved != null) onStage(saved)
@@ -371,18 +407,35 @@ internal fun TaskIconEditorRow(iconPath: String?, onStage: (String?) -> Unit, ta
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { showAppPicker = true }) { Text(tr("App")) }
                     OutlinedButton(onClick = {
-                        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        photoPicker.launch(arrayOf("image/*"))
                     }) { Text(tr("Picture")) }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { showEmojiPicker = true }) { Text(tr("Emoji")) }
-                    OutlinedButton(onClick = { audioPicker.launch("audio/*") }) { Text(tr("Audio")) }
+                    OutlinedButton(onClick = { audioPicker.launch(arrayOf("audio/*")) }) { Text(tr("Audio")) }
                     if (iconPath != null) TextButton(onClick = { onStage(null) }) { Text(tr("Clear")) }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (targetPackage != null) OutlinedButton(onClick = { showActivityIcons = true }) { Text(tr("App icons")) }
                     OutlinedButton(onClick = { showIconPack = true }) { Text(tr("Icon pack")) }
                     OutlinedButton(onClick = { showFramework = true }) { Text(tr("System")) }
+                }
+                if (copied != null) {
+                    OutlinedButton(onClick = { TaskIconStore.duplicate(copied)?.let(onStage) }) { Text(tr("Paste icon")) }
+                }
+            }
+        }
+        if (inUse.isNotEmpty()) {
+            Text(tr("Icons in use"), style = MaterialTheme.typography.labelLarge)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(inUse, key = { it.path }) { used ->
+                    val picture = remember(used.path) { TaskIconStore.loadBitmap(used.path)?.asImageBitmap() }
+                    if (picture != null) {
+                        Image(
+                            picture, tr("Use this icon"),
+                            Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).clickable { TaskIconStore.duplicate(used.path)?.let(onStage) },
+                        )
+                    }
                 }
             }
         }
@@ -943,7 +996,7 @@ internal fun EmptyState(
         ) {
             Box(modifier = Modifier.padding(14.dp), contentAlignment = Alignment.Center) {
                 Icon(
-                    Icons.Filled.Info,
+                    InfoSignIcon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(30.dp),
@@ -1131,6 +1184,7 @@ internal fun TaskIconPickerDialog(
     onConfirm: (String?) -> Unit,
     targetPackage: String? = null,
     title: String = tr("Task icon"),
+    projectId: Long? = null,
 ) {
     val original = remember { initialIconPath }
     var staged by remember { mutableStateOf(initialIconPath) }
@@ -1147,7 +1201,7 @@ internal fun TaskIconPickerDialog(
     AlertDialog(
         onDismissRequest = cancel,
         title = { Text(title) },
-        text = { TaskIconEditorRow(iconPath = staged, onStage = { stage(it) }, targetPackage = targetPackage) },
+        text = { TaskIconEditorRow(iconPath = staged, onStage = { stage(it) }, targetPackage = targetPackage, projectId = projectId) },
         confirmButton = { OutlinedButton(onClick = { onConfirm(staged) }) { Text(tr("Done")) } },
         dismissButton = { OutlinedButton(onClick = cancel) { Text(stringResource(R.string.action_cancel)) } },
     )

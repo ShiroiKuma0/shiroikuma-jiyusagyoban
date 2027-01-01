@@ -387,6 +387,7 @@ private fun contextFields(type: ContextType): List<ActionField> = when (type) {
         ActionField("packageNot", tr("Package blocklist"), hint = tr("apps whose events are never taken: com.example.app, com.chat.app")),
         ActionField("ongoing", tr("Ongoing notification"), hint = tr("for event=notification: true = only ongoing ones, false = never ongoing ones")),
         ActionField("summary", tr("Group summary"), hint = tr("for event=notification: true = only the summary of a group, false = never a summary")),
+        ActionField("alerted", tr("Sounded"), hint = tr("for event=notification: true = only what was allowed to sound or vibrate, false = only what stayed silent")),
         ActionField("when", tr("Only when"), hint = tr("a comparison of stored variables, e.g. %Count > 0 — while it is false the event is not listened for")),
         // The broadcast trigger has always read config["action"] in AutomationService; upstream added
         // the editor field for it in 0.2.93. Sender and extra filters stay out — this fork's

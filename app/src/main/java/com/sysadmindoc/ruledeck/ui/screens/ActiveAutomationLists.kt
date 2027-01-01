@@ -1,5 +1,8 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.drawProjectIcon
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import com.sysadmindoc.ruledeck.core.storage.EditHistoryDao
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
@@ -49,6 +52,9 @@ import androidx.compose.material.icons.filled.Palette
 import com.sysadmindoc.ruledeck.ui.components.HouseTab
 import com.sysadmindoc.ruledeck.ui.components.LocalProjectTabHost
 import com.sysadmindoc.ruledeck.ui.components.ProjectIconDialog
+import com.sysadmindoc.ruledeck.ui.components.ProjectTaskIconsMenu
+import com.sysadmindoc.ruledeck.ui.components.TaskBadged
+import com.sysadmindoc.ruledeck.core.icons.TaskIcons
 import com.sysadmindoc.ruledeck.ui.components.ProjectIcons
 import com.sysadmindoc.ruledeck.ui.components.WrappedHouseTabs
 import com.sysadmindoc.ruledeck.ui.components.projectTint
@@ -224,6 +230,7 @@ internal fun ProjectFilterChips(
     val host = LocalProjectTabHost.current
     var menuFor by remember { mutableStateOf<Project?>(null) }
     var iconFor by remember { mutableStateOf<Project?>(null) }
+    var iconsFor by remember { mutableStateOf<Project?>(null) }
     val tabs = buildList {
         add(
             HouseTab(
@@ -278,6 +285,45 @@ internal fun ProjectFilterChips(
                     enabled = host != null,
                     onClick = { iconFor = project; menuFor = null },
                 )
+                // the project's icon, taken over by a task or by another project — and the other way round
+                val key = ProjectIcons.keyOf(project)
+                val tint = projectTint(project)
+                val painter = rememberVectorPainter(ProjectIcons.vector(key) ?: Icons.Filled.Folder)
+                val density = LocalDensity.current
+                val context = LocalContext.current
+                DropdownMenuItem(
+                    text = { Text(tr("Copy icon")) },
+                    icon = Icons.Filled.ContentCopy,
+                    role = IconRole.SHARE,
+                    onClick = {
+                        val drawing = if (ProjectIcons.pictureOf(key) == null && !key.startsWith(ProjectIcons.TEXT_PREFIX)) drawProjectIcon(painter, tint, density) else null
+                        val colour = tint.toArgb()
+                        TaskIcons.take { ProjectIcons.asTaskIcon(context, key, colour, drawing) }
+                        menuFor = null
+                    },
+                )
+                val copied = TaskIcons.remembered
+                if (copied != null && host != null) {
+                    DropdownMenuItem(
+                        text = { Text(tr("Paste icon")) },
+                        icon = Icons.Filled.ContentPaste,
+                        role = IconRole.WRITE,
+                        onClick = {
+                            TaskIconStore.duplicate(copied)?.let { made ->
+                                host.onUpdate(project.copy(icon = ProjectIcons.PICTURE_PREFIX + made))
+                                TaskIconStore.delete(ProjectIcons.pictureOf(project.icon))
+                            }
+                            menuFor = null
+                        },
+                    )
+                }
+                DropdownMenuItem(
+                    text = { Text(tr("Icon for all tasks…")) },
+                    icon = Icons.Filled.Apps,
+                    role = IconRole.WRITE,
+                    opens = true,
+                    onClick = { iconsFor = project; menuFor = null },
+                )
                 DropdownMenuItem(
                     text = { Text(tr("Manage projects")) },
                     icon = Icons.Filled.Folder,
@@ -289,6 +335,7 @@ internal fun ProjectFilterChips(
             }
         }
     }
+    ProjectTaskIconsMenu(iconsFor) { iconsFor = null }
     iconFor?.let { project ->
         ProjectIconDialog(
             project = project,
@@ -914,6 +961,7 @@ internal fun TasksScreen(
         }
         if (selectionActive) {
             val clipboardTasks by TaskClipboard.tasks.collectAsState()
+            val copiedIcon = TaskIcons.remembered
             SelectionBar(
                 count = selectedIds.size,
                 total = tasks.size,
@@ -927,6 +975,11 @@ internal fun TasksScreen(
                 onPaste = if (clipboardTasks.isNotEmpty()) ({
                     onPasteTasks(clipboardTasks, currentProjectId, TaskClipboard.cutIds)
                     if (TaskClipboard.cutIds.isNotEmpty()) TaskClipboard.clear()
+                    selectedIds = emptySet()
+                }) else null,
+                // the copied icon for all marked tasks, offered once an icon has been copied
+                onPasteIcon = if (copiedIcon != null) ({
+                    TaskIcons.setAll(tasks.filter { it.id in selectedIds }, copiedIcon)
                     selectedIds = emptySet()
                 }) else null,
             )
@@ -984,6 +1037,12 @@ internal fun TasksScreen(
                     onRunAction = { index -> onRunAction(task, index) },
                     onApplyActions = { newActions -> onApplyActions(task, newActions) },
                     onPickIcon = { onPickTaskIcon(task) },
+                    // with several tasks marked, and this one among them, all of them get the icon
+                    onPasteIcon = {
+                        val marked = if (task.id in selectedIds) tasks.filter { it.id in selectedIds } else listOf(task)
+                        TaskIcons.setAll(marked, TaskIcons.remembered)
+                        selectedIds = emptySet()
+                    },
                 )
             }
             ListToolsRegister(taskSearchQuery) { LibrarySortButton(sort, compact = true) }
@@ -1127,6 +1186,7 @@ private fun TaskCard(
     onRunAction: (Int) -> Unit,
     onApplyActions: (List<ActionSpec>) -> Unit,
     onPickIcon: () -> Unit,
+    onPasteIcon: () -> Unit = {},
 ) {
     // Action multi-select + clipboard: long-press a row to select it (and open its menu); the menu's
     // Clone/Copy/Cut/Delete act on the whole selection, Paste drops the clipboard before/after that row.
@@ -1144,6 +1204,7 @@ private fun TaskCard(
         (if (selectedActions.isEmpty()) listOf(i) else selectedActions.toList()).sorted().filter { it in task.actions.indices }
     }
     val listIcon = remember(task.iconPath) { TaskIconStore.loadBitmap(task.iconPath) }
+    val kind = TaskIcons.kinds.collectAsState().value[task.id]
     var taskMenu by remember { mutableStateOf(false) }
     var showRename by remember { mutableStateOf(false) }
     Card(
@@ -1208,16 +1269,19 @@ private fun TaskCard(
                     // left the slider wired to nothing; 白い熊 regression audit).
                     val taskIconDp = themePrefs.taskIconSizeDp.dp
                     if (listIcon != null) {
-                        Image(
-                            bitmap = listIcon.asImageBitmap(),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(taskIconDp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable { onPickIcon() },
-                        )
+                        // the badge says what the task is for; the icon keeps its full colour
+                        TaskBadged(kind, taskIconDp, onTap = onPickIcon) {
+                            Image(
+                                bitmap = listIcon.asImageBitmap(),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(taskIconDp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable { onPickIcon() },
+                            )
+                        }
                         Spacer(Modifier.width(8.dp))
-                    } else {
+                    } else TaskBadged(kind, 28.dp, onTap = onPickIcon) {
                         // No icon yet → a tappable "add icon" affordance (thin outline + small +).
                         Box(
                             modifier = Modifier
@@ -1239,8 +1303,8 @@ private fun TaskCard(
                                 modifier = Modifier.size(16.dp),
                             )
                         }
-                        Spacer(Modifier.width(8.dp))
                     }
+                    if (listIcon == null) Spacer(Modifier.width(8.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1291,6 +1355,20 @@ private fun TaskCard(
                                 icon = Icons.Filled.Edit,
                                 role = IconRole.WRITE,
                                 opens = true,
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Copy icon")) },
+                                onClick = { taskMenu = false; TaskIcons.copy(task) },
+                                icon = Icons.Filled.ContentCopy,
+                                role = IconRole.VIEW,
+                                enabled = listIcon != null,
+                            )
+                            DropdownMenuItem(
+                                text = { Text(tr("Paste icon")) },
+                                onClick = { taskMenu = false; onPasteIcon() },
+                                icon = Icons.Filled.ContentPaste,
+                                role = IconRole.WRITE,
+                                enabled = TaskIcons.remembered != null,
                             )
                             MenuDivider()
                             // Kept whole, simply not run — by a profile, a widget, `task.run`, a

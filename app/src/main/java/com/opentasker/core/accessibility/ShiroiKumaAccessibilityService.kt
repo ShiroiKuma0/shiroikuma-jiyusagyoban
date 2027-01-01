@@ -93,6 +93,9 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
         // event — the miss that left %APP_PACKAGE on Messēji over the home screen, so 通知明滅 treated
         // Messēji as "in front" and swallowed its edge flash (2026-11-01).
         focusedAppPackage()?.let { front ->
+            // Before the filters of the history: a gap in the side strips stands only while the app
+            // that asked for it holds the focus, whatever kind of app has it now.
+            SceneOverlayManager.appInFront(front)
             recordForeground(front)
             return
         }
@@ -116,6 +119,7 @@ class ShiroiKumaAccessibilityService : AccessibilityService() {
         val type = runCatching { windows.firstOrNull { it.id == windowId }?.type }.getOrNull()
         if (type != null && type != AccessibilityWindowInfo.TYPE_APPLICATION) return
         if (type == null && isIme(pkg)) return
+        SceneOverlayManager.appInFront(pkg)
         recordForeground(pkg)
     }
 

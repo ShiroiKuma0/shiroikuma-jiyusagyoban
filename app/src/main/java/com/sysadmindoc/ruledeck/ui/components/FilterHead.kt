@@ -204,7 +204,8 @@ private const val ZONE_HEADING = "\u0000heading"
 
 class FilterHeadState internal constructor(private val context: Context, val screen: String) {
     var open by mutableStateOf(FilterHeadStore.isOpen(context, screen))
-        private set
+        // Set from outside by a preview only, which cannot write settings; the app goes through [toggle].
+        internal set
     var wide by mutableStateOf(FilterHeadStore.isWide(context, screen))
         private set
 
@@ -316,6 +317,14 @@ class FilterHeadState internal constructor(private val context: Context, val scr
         ghost = null
         ghostHeading = null
         if (moved) save()
+    }
+
+    /**
+     * A tap on [item]. The chip sees the lifting finger before the drag does: one that was held with a still
+     * finger and never moved says what it does, and its filter is not switched.
+     */
+    internal fun tapped(item: FilterItem) {
+        if (dragKey == null) item.onToggle() else { val held = ghost; cancel(); help = held }
     }
 
     internal fun cancel() {
@@ -624,7 +633,7 @@ fun FilterRow(
                 pinned.isNotEmpty() -> pinned.forEach { item ->
                     key(item.key) {
                         FilterChip(
-                            item.label, item.color, on = false, onClick = item.onToggle, icon = item.icon, count = item.count,
+                            item.label, item.color, on = false, onClick = { head.tapped(item) }, icon = item.icon, count = item.count,
                             modifier = Modifier.draggableFilter(head, ZONE_ROW, item.key, item, null, density) {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             },
@@ -730,7 +739,7 @@ fun FilterFoldUnder(
                     val chip: @Composable (FilterItem) -> Unit = { item ->
                         key(item.key) {
                             FilterChip(
-                                item.label, item.color, item.on, item.onToggle, icon = item.icon, count = item.count,
+                                item.label, item.color, item.on, { head.tapped(item) }, icon = item.icon, count = item.count,
                                 modifier = if (item.fixed) Modifier.onGloballyPositioned { c ->
                                     head.bounds[head.boundsKey(group.key, item.key)] = c.boundsInWindow()
                                 } else Modifier.draggableFilter(head, group.key, item.key, item, null, density) {

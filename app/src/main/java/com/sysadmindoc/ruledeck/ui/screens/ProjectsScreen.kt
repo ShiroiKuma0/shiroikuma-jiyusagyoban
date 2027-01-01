@@ -365,8 +365,9 @@ private fun ProjectManagementRow(
     ) {
         // The project's icon, as on its tab; a tap changes it.
         var changeIcon by remember { mutableStateOf(false) }
-        Box(Modifier.size(36.dp).clip(CircleShape).clickable { changeIcon = true }, contentAlignment = Alignment.Center) {
-            ProjectIcon(ProjectIcons.keyOf(project), projectTint(project), 24.dp)
+        // 40 dp: as high as the name and the count together; the row is no higher for it (白い熊, 2027-01-01).
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).clickable { changeIcon = true }, contentAlignment = Alignment.Center) {
+            ProjectIcon(ProjectIcons.keyOf(project), projectTint(project), 40.dp)
         }
         if (changeIcon) {
             ProjectIconDialog(

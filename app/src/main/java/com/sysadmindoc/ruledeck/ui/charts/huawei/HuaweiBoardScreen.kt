@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.charts.huawei
 
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -828,7 +829,7 @@ private fun SyncDialog(
                             ) { Text(label[lang]) }
                         }
                         Icon(
-                            Icons.Outlined.Info,
+                            InfoSignIcon,
                             contentDescription = HuaweiText.info[lang],
                             tint = ink,
                             modifier = Modifier

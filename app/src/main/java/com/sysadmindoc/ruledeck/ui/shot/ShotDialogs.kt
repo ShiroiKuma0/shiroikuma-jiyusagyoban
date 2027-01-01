@@ -26,10 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +53,6 @@ import com.sysadmindoc.ruledeck.ui.theme.UiRole
 import com.sysadmindoc.ruledeck.ui.theme.role
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 private val PANEL = RoundedCornerShape(22.dp)
 
@@ -114,92 +109,6 @@ internal fun ShotTagsDialog(tags: List<ShotTag>, chosen: List<String>, onToggle:
                         val word: @Composable RowScope.() -> Unit = { Text(tag.name, maxLines = 1) }
                         if (tag.name in chosen) Button({ onToggle(tag.name) }, contentPadding = CHIP, content = word)
                         else OutlinedButton({ onToggle(tag.name) }, contentPadding = CHIP, content = word)
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * Our own way to choose a directory: the path, one step up, and the directories below as rows. Nothing is
- * asked of the system's picker, which shows the phone as it wants it seen and answers with an address
- * instead of a path.
- */
-@Composable
-internal fun ShotDirectoryDialog(start: String, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
-    var here by remember { mutableStateOf(File(start).let { if (it.isDirectory) it else File("/sdcard") }) }
-    var below by remember { mutableStateOf<List<File>>(emptyList()) }
-    LaunchedEffect(here) {
-        below = withContext(Dispatchers.IO) {
-            here.listFiles().orEmpty().filter { it.isDirectory && !it.name.startsWith(".") }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
-        }
-    }
-    Panel(
-        tr("Choose directory"), onDismiss,
-        buttons = {
-            OutlinedButton(onDismiss) { Text(tr("Cancel")) }
-            Button({ onChoose(here.path) }) { Text(tr("Use this directory")) }
-        },
-    ) {
-        Text(here.path, style = MaterialTheme.typography.bodyMedium, color = role(UiRole.DIALOG_BODY))
-        Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            here.parentFile?.takeIf { it.path != "/" && it.canRead() }?.let { up ->
-                RowPill({ here = up }) {
-                    Icon(Icons.Filled.ArrowUpward, null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text(tr("Up"), Modifier.weight(1f), maxLines = 1)
-                }
-            }
-            below.forEach { directory ->
-                RowPill({ here = directory }) {
-                    Text(directory.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp))
-                }
-            }
-        }
-    }
-}
-
-/** A row that does something: an outlined pill as wide as the dialog. */
-@Composable
-private fun RowPill(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) =
-    OutlinedButton(onClick, Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp), content = content)
-
-private class ShareTarget(val component: ComponentName, val label: String, val icon: Drawable?)
-
-private fun shareTargets(context: Context): List<ShareTarget> {
-    val pm = context.packageManager
-    val last = context.getSharedPreferences(ShotHighlightActivity.SHARE_PREFS, Context.MODE_PRIVATE).getString(ShotHighlightActivity.LAST_TARGET, null)
-    return pm.queryIntentActivities(Intent(Intent.ACTION_SEND).setType("image/jpeg"), PackageManager.MATCH_DEFAULT_ONLY)
-        .filter { it.activityInfo.packageName != context.packageName }
-        .map { ShareTarget(ComponentName(it.activityInfo.packageName, it.activityInfo.name), it.loadLabel(pm).toString(), runCatching { it.loadIcon(pm) }.getOrNull()) }
-        // The one used last stands first; the rest by name.
-        .sortedWith(compareBy<ShareTarget> { it.component.flattenToString() != last }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.label })
-}
-
-/** Where the picture goes: every app that takes a picture, each a row with its icon. */
-@Composable
-internal fun ShotShareDialog(onChoose: (ComponentName) -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    var targets by remember { mutableStateOf<List<ShareTarget>?>(null) }
-    var filter by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { targets = withContext(Dispatchers.IO) { shareTargets(context) } }
-    Panel(tr("Share with"), onDismiss, buttons = { OutlinedButton(onDismiss) { Text(tr("Cancel")) } }) {
-        val all = targets
-        if (all != null && all.size > 8) FilterLine(filter, tr("Find an app")) { filter = it }
-        Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            when {
-                all == null -> Text(tr("Looking for apps…"), style = MaterialTheme.typography.bodyMedium, color = role(UiRole.DIALOG_BODY))
-                all.isEmpty() -> Text(tr("No app takes a picture."), style = MaterialTheme.typography.bodyMedium, color = role(UiRole.DIALOG_BODY))
-                else -> all.filter { filter.isBlank() || it.label.contains(filter.trim(), ignoreCase = true) }.forEach { target ->
-                    RowPill({ onChoose(target.component) }) {
-                        target.icon?.let { icon ->
-                            val picture = remember(target.component) { runCatching { icon.toBitmap(96, 96).asImageBitmap() }.getOrNull() }
-                            if (picture != null) Image(picture, null, Modifier.size(28.dp))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Text(target.label, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

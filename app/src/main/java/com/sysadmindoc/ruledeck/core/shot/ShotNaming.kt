@@ -188,8 +188,34 @@ object ShotTags {
     fun clean(tag: String): String = ShotNaming.clean(tag).replace(' ', '-').replace(",", "")
 
     /** Lower case and without the marks above Latin letters, so that “sumo” finds “Sumō”. Kana keep theirs. */
-    fun fold(text: String): String = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
-        .filter { it !in '\u0300'..'\u036F' }.let { java.text.Normalizer.normalize(it, java.text.Normalizer.Form.NFC) }.lowercase()
+    fun fold(text: String): String =
+        // Most names are plain ASCII: nothing to take apart there.
+        if (text.all { it < '\u0080' }) text.lowercase()
+        else java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+            .filter { it !in '\u0300'..'\u036F' }.let { java.text.Normalizer.normalize(it, java.text.Normalizer.Form.NFC) }.lowercase()
+
+    /** What stands between the name and its tags. */
+    const val SEPARATOR = " -- "
+
+    fun isCode(tag: String): Boolean = tag.startsWith("[")
+
+    fun isYear(tag: String): Boolean = com.sysadmindoc.ruledeck.core.files.NameYears.ofTag(tag) != null
+
+    /** The tag itself and what stands before each “_” of it: `a_b_c` gives `a_b_c`, `a_b`, `a`. */
+    fun heads(tag: String): List<String> {
+        val heads = ArrayList<String>()
+        heads += tag
+        var end = tag.lastIndexOf('_')
+        while (end > 0) {
+            heads += tag.substring(0, end)
+            end = tag.lastIndexOf('_', end - 1)
+        }
+        return heads
+    }
+
+    /** Whether the tag [folded] is [form], or a sub-tag of it. */
+    fun fits(folded: String, form: String): Boolean =
+        folded == form || (folded.length > form.length && folded.startsWith(form) && folded[form.length] == '_')
 }
 
 /** One tag of the list: the form written into names, and the other words that find it. */
@@ -228,5 +254,21 @@ object ShotTagList {
             }
         }
         return out
+    }
+
+    /** Every folded form that means the same as [term]: itself, and its tag's other words. */
+    fun forms(list: List<ShotTag>, term: String): Set<String> {
+        val folded = ShotTags.fold(term)
+        val forms = LinkedHashSet<String>()
+        forms += folded
+        for (tag in list) {
+            val name = ShotTags.fold(tag.name)
+            val also = tag.also.map(ShotTags::fold)
+            if (name == folded || folded in also) {
+                forms += name
+                forms += also
+            }
+        }
+        return forms
     }
 }

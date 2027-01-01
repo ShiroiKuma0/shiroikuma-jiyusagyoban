@@ -1,0 +1,62 @@
+# The signs for states, the task badges, and the dialog that explains them
+
+= Signs
+: 記号
+= The other signs
+: ほかの記号
+= Task badges
+: タスクのバッジ
+= Information
+: 情報
+= Notice
+: お知らせ
+= Halt
+: 停止
+= Guide
+: 案内
+= Run by a profile or a task
+: プロファイルまたはタスクが実行
+= An explanation, or the guide of a project.
+: 説明、またはプロジェクトの案内です。
+= A permission that may be left out.
+: なくてもよい権限です。
+= A run that was broken off from outside.
+: 外から中断された実行です。
+= A run that was left out.
+: 省略された実行です。
+= A run that was kept back.
+: 保留された実行です。
+= A profile whose conditions do not hold now.
+: いま条件が成り立っていないプロファイルです。
+= A source that has sent no value yet.
+: まだ値を送っていない情報源です。
+= A message that is no error.
+: エラーではないお知らせです。
+= An explanation belongs to this place. Where the sign is a button, a tap opens the explanation; on the icon of a task it marks the guide of its project.
+: ここには説明があります。記号がボタンのときは、タップすると説明が開きます。タスクのアイコンに付いているときは、そのプロジェクトの案内であることを示します。
+= This permission is optional and has not been given. The app works without it; only what this row names stays off.
+: この権限は任意で、まだ許可されていません。なくてもアプリは動きます。この行に書かれた機能だけが使えません。
+= This run was broken off before its end: the app was stopped or started again while the task ran. The task itself reported no error.
+: この実行は終わる前に中断されました。タスクの実行中にアプリが停止したか、起動し直されました。タスク自体はエラーを出していません。
+= This run was left out: the task was asked to run and the app decided not to run it. The row gives the reason. Nothing went wrong.
+: この実行は省略されました。タスクの実行が求められましたが、アプリが実行しないと判断しました。理由はこの行にあります。異常ではありません。
+= This run was kept back: the task was asked to run and the app held it. The row gives the reason.
+: この実行は保留されました。タスクの実行が求められましたが、アプリが止めておきました。理由はこの行にあります。
+= The conditions of this profile do not hold now, so it is not active. It becomes active by itself when they hold.
+: このプロファイルの条件はいま成り立っていないため、有効になっていません。条件が成り立てば自動で有効になります。
+= This source is set up and has sent no value yet. Nothing needs to be done.
+: この情報源は設定済みで、まだ値を送っていません。何もする必要はありません。
+= A message about what the app has just done. It is no error.
+: アプリがいま行ったことのお知らせです。エラーではありません。
+= The task that starts its project.
+: プロジェクトを開始するタスクです。
+= The task that halts its project.
+: プロジェクトを停止するタスクです。
+= The task that holds the settings of its project.
+: プロジェクトの設定を持つタスクです。
+= A task that a profile or another task runs; it is not meant to be run by hand.
+: プロファイルまたは別のタスクが実行するタスクです。手動で実行するものではありません。
+= The guide of its project: what to run when, the settings, what to do when it goes wrong.
+: プロジェクトの案内です。いつ何を実行するか、設定、うまくいかないときの対処が書いてあります。
+= A task without a badge is run by hand.
+: バッジのないタスクは手動で実行します。

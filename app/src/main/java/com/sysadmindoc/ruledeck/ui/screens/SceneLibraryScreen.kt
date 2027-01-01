@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.core.storage.EditHistoryDao
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
@@ -465,7 +466,7 @@ private fun SceneEmptyState(
                 verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md),
             ) {
                 Icon(
-                    Icons.Filled.Info,
+                    InfoSignIcon,
                     contentDescription = stringResource(R.string.scenes_empty_content_description),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp),

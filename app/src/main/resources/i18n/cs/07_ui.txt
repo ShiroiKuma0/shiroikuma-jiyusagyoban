@@ -126,8 +126,8 @@
 : Přepínání jazyka (system.set_locale)
 = All files access
 : Přístup ke všem souborům
-= Needed to read files outside the app — e.g. custom notification tones stored in shared storage (the 通知明滅 Jami tone).
-: Nutné ke čtení souborů mimo aplikaci — např. vlastních tónů oznámení ve sdíleném úložišti (tón Jami pro 通知明滅).
+= Needed for the file dialog, which shows every directory, and to read files outside the app — e.g. custom notification tones stored in shared storage (the 通知明滅 Jami tone).
+: Nutné pro dialog souborů, který ukazuje všechny adresáře, a ke čtení souborů mimo aplikaci — např. vlastních tónů oznámení ve sdíleném úložišti (tón Jami pro 通知明滅).
 = Custom tones, file actions on shared storage
 : Vlastní tóny, akce se soubory ve sdíleném úložišti
 = Accessibility service

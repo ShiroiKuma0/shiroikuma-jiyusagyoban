@@ -126,8 +126,8 @@
 : ロケールの切り替え (system.set_locale)
 = All files access
 : すべてのファイルへのアクセス
-= Needed to read files outside the app — e.g. custom notification tones stored in shared storage (the 通知明滅 Jami tone).
-: アプリの外にあるファイルを読み取るために必要です。例：共有ストレージに置いた独自の通知音（通知明滅のJamiの通知音）。
+= Needed for the file dialog, which shows every directory, and to read files outside the app — e.g. custom notification tones stored in shared storage (the 通知明滅 Jami tone).
+: すべてのディレクトリを表示するファイルダイアログと、アプリの外にあるファイルの読み取りに必要です。例：共有ストレージに置いた独自の通知音（通知明滅のJamiの通知音）。
 = Custom tones, file actions on shared storage
 : 独自の通知音、共有ストレージでのファイルのアクション
 = Accessibility service

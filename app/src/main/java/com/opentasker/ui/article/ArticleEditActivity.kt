@@ -56,11 +56,9 @@ class ArticleEditActivity : ComponentActivity() {
             var document by remember(handover) { mutableStateOf(handover?.let(::load)) }
             var extraPages by remember(handover) { mutableStateOf<List<File>>(emptyList()) }
 
-            val htmlPicker = androidx.activity.compose.rememberLauncherForActivityResult(
-                ActivityResultContracts.OpenDocument()
-            ) { uri ->
-                uri ?: return@rememberLauncherForActivityResult
-                val copied = copyIn(this, uri) ?: return@rememberLauncherForActivityResult
+            val htmlPicker = com.sysadmindoc.ruledeck.ui.components.rememberOpenFileAsk(com.sysadmindoc.ruledeck.i18n.tr("An article as HTML")) { uri ->
+                uri ?: return@rememberOpenFileAsk
+                val copied = copyIn(this, uri) ?: return@rememberOpenFileAsk
                 owned += copied
                 document = load(copied)
             }

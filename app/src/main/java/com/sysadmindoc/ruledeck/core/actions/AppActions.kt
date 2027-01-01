@@ -308,39 +308,71 @@ class AppFrozenAction : Action {
 }
 
 /**
- * Switch to the previous / next app — like the system quick-switch. Builds an MRU list of recently
- * foregrounded apps from UsageStats and steps a cursor through a stable snapshot: "previous" goes to an
- * older app, "next" comes back toward the current one. The snapshot is retaken whenever the foreground
- * is an app we didn't launch (i.e. the user switched apps themselves), so cycling stays coherent. Needs
- * Usage access; "previous" is the common alt-tab-to-last-app.
+ * The cursor of “previous app” / “next app” through the apps worked in.
+ *
+ * It steps through a snapshot that stays put while the cycling goes on, and takes a new one whenever the app
+ * in front is one it did not launch. It also takes a new one while the snapshot holds fewer than two apps or
+ * lacks the app in front: after a start of this app the history is nearly empty, the first swipe made a
+ * snapshot of the one app in front, “launched” that app, and from then on every swipe in that app found
+ * nothing new and switched to the app itself — the gesture flashed its name and did nothing until it was made
+ * once in another app (白い熊, 2027-01-01).
  */
-internal object RecentAppsSwitcher {
+internal class AppCycle {
     private var snapshot: List<String> = emptyList()
     private var pos: Int = 0
     private var lastLaunched: String? = null
+
+    sealed interface Step {
+        /** Switch to [app]; say [launched] when it has come to the front. */
+        data class To(val app: String) : Step
+        /** The end of the list in this direction: nothing to do, and nothing wrong. */
+        data object AtEnd : Step
+        /** No other app is known. */
+        data object Nothing : Step
+    }
+
+    /** [mru]: the app in front, then the apps before it; [self] is never switched to. */
+    fun step(mru: List<String>, self: String, forward: Boolean): Step {
+        val current = mru.firstOrNull() ?: return Step.Nothing
+        val switchable = mru.filter { it != self }
+        if (switchable.isEmpty()) return Step.Nothing
+        // The current app's index is -1 when it is our own app, so that "previous" lands on the first one.
+        if (snapshot.size < 2 || current != lastLaunched || (current != self && current !in snapshot)) {
+            snapshot = switchable
+            pos = snapshot.indexOf(current)
+        }
+        val to = (if (forward) pos - 1 else pos + 1).coerceIn(0, snapshot.size - 1)
+        val target = snapshot[to]
+        if (target == current) return if (snapshot.size < 2) Step.Nothing else Step.AtEnd
+        pos = to
+        return Step.To(target)
+    }
+
+    fun launched(app: String) { lastLaunched = app }
+}
+
+/**
+ * Switch to the previous / next app — like the system quick-switch. Builds an MRU list of recently
+ * foregrounded apps and steps an [AppCycle] through it: "previous" goes to an older app, "next" comes back
+ * toward the current one. Needs Usage access; "previous" is the common alt-tab-to-last-app.
+ */
+internal object RecentAppsSwitcher {
+    private val cycle = AppCycle()
 
     enum class NavResult { SWITCHED, NO_RECENT, LAUNCH_FAILED }
 
     @Synchronized
     fun navigate(context: Context, forward: Boolean): NavResult {
         val mru = recentPackages(context) // most-recent-first, incl. the current app, excl. launcher/systemui
-        if (mru.isEmpty()) return NavResult.NO_RECENT
-        val self = context.packageName
-        val current = mru.first()                  // the foreground app right now
-        val switchable = mru.filter { it != self }  // apps we can alt-tab to (never our own)
-        if (switchable.isEmpty()) return NavResult.NO_RECENT
-        // Anchor the cursor to the current app whenever the user is somewhere we didn't send them; the
-        // current app's index is -1 when it's our own app (so "previous" lands on switchable[0]).
-        if (snapshot.isEmpty() || current != lastLaunched) {
-            snapshot = switchable
-            pos = snapshot.indexOf(current)
+        val target = when (val step = cycle.step(mru, context.packageName, forward)) {
+            is AppCycle.Step.To -> step.app
+            AppCycle.Step.AtEnd -> return NavResult.SWITCHED
+            AppCycle.Step.Nothing -> return NavResult.NO_RECENT
         }
-        pos = (if (forward) pos - 1 else pos + 1).coerceIn(0, snapshot.size - 1)
-        val target = snapshot.getOrNull(pos) ?: return NavResult.NO_RECENT
         val intent = context.packageManager.getLaunchIntentForPackage(target)?.apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         } ?: return NavResult.LAUNCH_FAILED
-        return runCatching { context.startActivity(intent); lastLaunched = target; NavResult.SWITCHED }
+        return runCatching { context.startActivity(intent); cycle.launched(target); NavResult.SWITCHED }
             .getOrDefault(NavResult.LAUNCH_FAILED)
     }
 

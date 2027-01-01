@@ -1,5 +1,7 @@
 package com.opentasker.core.transfer
 
+import com.sysadmindoc.ruledeck.core.icons.TaskIconStore
+import com.sysadmindoc.ruledeck.core.icons.TaskIcons
 import com.sysadmindoc.ruledeck.core.transfer.*
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -413,6 +415,36 @@ class WorkspaceTransferReceiver : BroadcastReceiver() {
                                 if (reason.isNullOrBlank()) "" else " — $reason"
                         )
                     }
+                    ACTION_SET_ICONS -> {
+                        // Icons only: no task is imported again, so no profile loses its task and no
+                        // value of a settings task is touched.
+                        val projectName = intent.getStringExtra(EXTRA_PROJECT)?.trim().orEmpty()
+                        require(projectName.isNotEmpty()) { "missing $EXTRA_PROJECT" }
+                        val pkg = intent.getStringExtra(EXTRA_APP)?.trim().orEmpty()
+                        val scope = intent.getStringExtra(EXTRA_SCOPE)?.trim().orEmpty().ifEmpty { "both" }
+                        require(scope in setOf("both", "project", "tasks")) { "$EXTRA_SCOPE is both, project or tasks" }
+                        val db = RuleDeckApp_NoHilt.db
+                        val project = db.projectDao().getAll().firstOrNull { it.name.equals(projectName, ignoreCase = true) }
+                            ?: throw IllegalArgumentException("no such project: $projectName")
+                        val made = when {
+                            pkg.isNotEmpty() -> TaskIconStore.saveFromApp(app, pkg) ?: throw IllegalArgumentException("no icon of the app: $pkg")
+                            path.isNotEmpty() -> TaskIconStore.saveFromUri(app, android.net.Uri.fromFile(resolveInTmp(path)))
+                                ?: throw IllegalArgumentException("no picture at: $path")
+                            else -> throw IllegalArgumentException("missing $EXTRA_APP or $EXTRA_PATH")
+                        }
+                        var set = 0
+                        if (scope != "project") {
+                            set = TaskIcons.set(db.taskDao().getAll().filter { it.projectId == project.id }.map { it.toDomain() }, made)
+                        }
+                        if (scope != "tasks") {
+                            if (project.icon.startsWith("p:")) TaskIconStore.delete(project.icon.removePrefix("p:"))
+                            db.projectDao().update(project.copy(icon = "p:$made"))
+                        } else {
+                            TaskIconStore.delete(made)
+                        }
+                        pending.setResultCode(Activity.RESULT_OK)
+                        pending.setResultData("icons of '${project.name}': " + (if (scope != "tasks") "project set, " else "") + "$set tasks set")
+                    }
                     ACTION_SET_STARTUP_TASKS -> {
                         // Configuration, not automation, so it is NOT gated by the shutdown flag —
                         // setting what should run on exit has to work on a stopped app too.
@@ -596,6 +628,14 @@ class WorkspaceTransferReceiver : BroadcastReceiver() {
         private const val BROADCAST_BUDGET_MS = 45_000L
 
         const val ACTION_RUN_TASK = "shiroikuma.jiyusagyoban.action.RUN_TASK"
+        /**
+         * Sets icons and nothing else: the icon of the project [EXTRA_PROJECT] and of every one of its tasks
+         * becomes the icon of the app [EXTRA_APP], or the picture at [EXTRA_PATH]. [EXTRA_SCOPE] `project` or
+         * `tasks` confines it to one of the two; omitted, both are set.
+         */
+        const val ACTION_SET_ICONS = "shiroikuma.jiyusagyoban.action.SET_ICONS"
+        const val EXTRA_APP = "shiroikuma.jiyusagyoban.extra.APP"
+        const val EXTRA_SCOPE = "shiroikuma.jiyusagyoban.extra.SCOPE"
         const val ACTION_GENGOSHIMA_TOKENS = "shiroikuma.jiyusagyoban.action.GENGOSHIMA_TOKENS"
         const val ACTION_SET_STARTUP_TASKS = "shiroikuma.jiyusagyoban.action.SET_STARTUP_TASKS"
         const val ACTION_GENGOSHIMA_IMPORT = "shiroikuma.jiyusagyoban.action.GENGOSHIMA_IMPORT"

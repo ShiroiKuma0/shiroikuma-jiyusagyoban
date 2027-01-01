@@ -33,13 +33,16 @@ app based”). The workspace project 通知履歴, base number `[06][447]`, hold
 | 「通知履歴の設定管理 -- [06][447][01][724]」 | the settings form (`dialog.form`); writes into 01 with `task.editaction` and calls `notify.history.config` |
 | 「通知履歴 ⇨ 起動 -- [06][447][71]」 / 「… ⇨ 無効 -- [06][447][37]」 | run 01, hand the settings to the app, switch the two profiles; called by 起動完了 |
 | 「通知履歴 ⇨ 閲覧 -- [06][447][042]」 | opens the window |
+| profiles 「通知履歴・自分」 (this app's own, `alerted` = true) and 「通知履歴・常駐鳴」 (ongoing, `alerted` = true, while permanent ones are left out) → 「通知履歴 ⇨ 記録」 | what sounded is recorded although its kind is otherwise left out |
+| profile 「通知履歴・自分消去」 (event `notification_removed`, this app's own) → 「通知履歴 ⇨ 消去記録」 | marks those rows |
+| profile 「通知履歴・音」 (event `sound`, while `%Rireki_Sounds` is on) → 「通知履歴 ⇨ 音記録」 | writes a row for a sound that no recorded notification explains |
 | 「通知履歴 ⇨ 非表示」 | run by the window's “hide”, with `hide_package`, `hide_channel`, `hide_app` |
 
 The app keeps what a task cannot do: the listener, which states the facts of an arrival
 (`NOTIF_ALERTED`, `NOTIF_UPDATE`, `NOTIF_SUMMARY`, `NOTIF_SERVICE`, `NOTIF_TIME`, `NOTIF_APP`) and
 publishes the removal as an event of its own (`NOTIF_REASON` = `opened` / `dismissed`); the table;
 the window, the monitor and the count. The actions the tasks use: `notify.history.find`, `.record`,
-`.update`, `.mark`, `.clear`, `.config`. All writes run on one single-threaded dispatcher
+`.update`, `.mark`, `.clear`, `.config`; and, for sounds, the event `sound`. All writes run on one single-threaded dispatcher
 (`NotificationHistory.writer`), and both profiles queue, so rows keep the order of arrival. A removal
 that overtakes its own arrival is remembered by key and applied when the row is written.
 
@@ -52,6 +55,12 @@ days, the icon font and the names of the settings task and the hide task; the ge
 - **Recorded:** every new notification except this app's own and what the settings leave out:
   ongoing and foreground-service ones (`%Rireki_SkipPermanent`), group summaries
   (`%Rireki_SkipSummaries`), hidden apps and channels (`%Rireki_HiddenApps`, `%Rireki_HiddenChannels`).
+- **What sounded is always recorded** (白い熊, 2026-12-31) — this app's own notifications, permanent
+  ones and summaries are left out only while they are silent. On 2026-12-31 the failure of the
+  scheduled satellite build sounded and the history had no row: it was this app's own, and ongoing.
+  Hidden apps and channels stay out. The profile filter `alerted` lets a profile take only those.
+- **A sound without a notification gets a row of its own** (state `SOUND`, shown as “sound only”):
+  see “Sounds” below.
 - **A re-post of a key that is still in the panel** brings its row up to date when it is quiet (a
   progress step, an edit) and is a new row when it alerts again — the rule task; `%Rireki_Repost`
   (`rule` / `new` / `update`) and the two app lists override it.
@@ -69,6 +78,39 @@ days, the icon font and the names of the settings task and the hide task; the ge
 - **Colours:** 通知明滅's `%Tsuchi_C_<package with _ for .>` where it exists, else the main hue of
   the app's icon.
 
+## Sounds
+
+“I hear an audio notification sound — I want to look later what happened” (白い熊, 2026-12-31). A
+sound that calls for attention — a notification sound, a ringtone, an alarm — is heard whoever
+plays it, and raises the event `sound`:
+
+1. `AudioManager.registerAudioPlaybackCallback` says THAT a player of such a use started. For an
+   app without system rights it names nobody (the owner is blanked out); the use is kept.
+2. About 1.5 s later `SoundWatch` reads the audio service's own report, `dumpsys audio`, through
+   Shizuku or root, and `SoundReport` takes the starts out of its playback log: the process that
+   held the player, its use, when it started and stopped.
+3. **The system plays an app's notification sound itself**, with its own player. On EMUI that
+   player's tag names the app it plays for: `uid_pid=<uid shl 32 or pid>` (seen 2026-12-31:
+   `43855911073264` = uid 10211, pid 13808, this app). So the sound of a notification is known by
+   the app that posted it.
+
+The event's variables: `%SOUND_PACKAGE` and `%SOUND_APP` (the app the sound belongs to),
+`%SOUND_KIND` (`notification`, `ringtone`, `alarm`), `%SOUND_PLAYER`, `%SOUND_TIME`, `%SOUND_MS`,
+`%SOUND_BY` (the package whose process played it), `%SOUND_SYSTEM`, `%SOUND_KNOWN`, `%SOUND_KEY`
+and `%SOUND_FACTS`. 「通知履歴 ⇨ 音記録」 asks `notify.history.find` (`time`, `package`, `within`)
+whether a notification that sounded at that moment is in the history; if not, it writes a row
+with `state=sound` and the facts as its text. The window and the monitor put the facts into
+words where they are shown (`SoundFacts.describe`), so the row holds no translation.
+
+- Music, speech, navigation and key clicks are not looked at: only the uses `NOTIFICATION*`,
+  `NOTIFICATION_RINGTONE` and `ALARM`. An app that plays its alert as plain media is not heard.
+- Without a privileged shell the row is still written, with nobody named.
+- The watch runs only while `notify.history.config sounds=on` was the last word (kept in the
+  preferences, picked up again when the listener connects). It writes `sound watch: …` lines
+  into the run trace.
+- The report's log holds about an hour and its lines carry no year; `SoundReport` takes the year
+  from the moment of reading.
+
 ## Code
 
 | What | Where |
@@ -78,6 +120,7 @@ days, the icon font and the names of the settings task and the hide task; the ge
 | The two events and their variables | `core/contexts/NotificationContextEvents.kt` |
 | What the tasks handed over (preferences `notification_history`), the count, running a project task | `core/notifications/NotificationHistory.kt` |
 | “Sounded” | `core/notifications/NotificationAlert.kt` |
+| Sounds: the watch, the report reader, the facts of a row | `core/notifications/SoundWatch.kt`, `SoundReport.kt`, `SoundFacts.kt`; tests `SoundReportTest` |
 | Monitor notification (channel `notification_history_monitor_v1`, id `0x7E50`) | `core/notifications/NotificationMonitor.kt` |
 | Launcher icon, kanji number | `core/notifications/NotificationIconRenderer.kt`, `KanjiNumber.kt` |
 | Provider for 雷起動盤 | `core/notifications/NotificationCountProvider.kt` |

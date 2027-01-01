@@ -18,7 +18,7 @@ internal enum class EventRoute {
     companion object {
         fun of(requestedEvent: String?): EventRoute? = when (requestedEvent?.trim()?.lowercase()) {
             "minute", "clock", "clock_tick", "tick", "sun_tick", "sec_tick", "sunrise", "sunset", "calendar" -> TICK
-            "notification", NotificationContextEvents.EVENT_REMOVED -> NOTIFICATION
+            "notification", NotificationContextEvents.EVENT_REMOVED, NotificationContextEvents.EVENT_SOUND -> NOTIFICATION
             "broadcast" -> BROADCAST
             HardwareKeyContextEvents.EVENT -> HARDWARE_KEY
             "app_foreground" -> APP_FOREGROUND

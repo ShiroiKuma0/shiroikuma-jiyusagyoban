@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.components
 
+import androidx.compose.material.icons.filled.FormatPaint
 import com.sysadmindoc.ruledeck.i18n.trc
 import com.sysadmindoc.ruledeck.i18n.tr
 import androidx.compose.foundation.border
@@ -57,6 +58,8 @@ fun SelectionBar(
     onCopy: (() -> Unit)? = null,
     onCut: (() -> Unit)? = null,
     onPaste: (() -> Unit)? = null,
+    // Tasks tab only: sets the copied icon on every marked task; shown once an icon has been copied.
+    onPasteIcon: (() -> Unit)? = null,
     // Shown as "$count $noun" — defaults to the item wording; the group bar passes "groups".
     noun: String = "selected",
 ) {
@@ -81,6 +84,9 @@ fun SelectionBar(
                         onPaste?.let { act -> DropdownMenuItem(text = { Text(tr("Paste")) }, icon = Icons.Filled.ContentPaste, role = IconRole.SHARE, onClick = { menu = false; act() }) }
                     }
                 }
+            }
+            if (onPasteIcon != null) {
+                IconButton(onClick = onPasteIcon) { Icon(Icons.Filled.FormatPaint, contentDescription = tr("Paste icon")) }
             }
             if (onMoveToProject != null) {
                 IconButton(onClick = onMoveToProject) { Icon(Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = tr("Move selected to project")) }

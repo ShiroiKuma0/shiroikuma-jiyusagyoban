@@ -125,8 +125,6 @@
 : Diagnostická zpráva zkopírována do schránky.
 = Failed to copy the diagnostic report
 : Diagnostickou zprávu nelze zkopírovat
-= Share diagnostic report
-: Sdílet diagnostickou zprávu
 = Failed to share diagnostic report
 : Diagnostickou zprávu nelze sdílet
 = A run is already in flight.

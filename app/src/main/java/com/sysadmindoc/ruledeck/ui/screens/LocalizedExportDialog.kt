@@ -32,6 +32,7 @@ import com.sysadmindoc.ruledeck.core.transfer.ProjectExportDirectory
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.rememberDirectoryAsk
 import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
 import com.sysadmindoc.ruledeck.ui.components.SelectionChip
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
@@ -65,7 +66,7 @@ internal fun LocalizedExportDialog(
     var withoutStepNotes by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     var outcome by remember { mutableStateOf<LocalizedProjectExportRun.Outcome?>(null) }
-    val directoryPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    val directoryPicker = rememberDirectoryAsk(tr("Where the export goes")) { uri ->
         documentUriToFsPath(uri, isTree = true)?.let {
             directory = it
             ProjectExportDirectory.set(context, it)
@@ -108,7 +109,7 @@ internal fun LocalizedExportDialog(
                     directory.ifBlank { tr("No directory chosen yet") },
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                OutlinedButton(onClick = { directoryPicker.launch(null) }, enabled = !busy) {
+                OutlinedButton(onClick = { directoryPicker.launch(directory.takeIf { it.isNotBlank() }?.let { android.net.Uri.fromFile(java.io.File(it)) }) }, enabled = !busy) {
                     Text(if (directory.isBlank()) tr("Choose a directory…") else tr("Choose another directory…"))
                 }
                 Row(

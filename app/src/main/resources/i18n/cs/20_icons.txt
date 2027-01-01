@@ -1,0 +1,24 @@
+# Icons of tasks and projects: taking an icon over, one icon for a whole project, what a task is for
+
+= Icon for all tasks…
+: Ikona pro všechny úlohy…
+= Icon set on %1$d tasks
+: Ikona nastavena u %1$d úloh
+= The project's icon
+: Ikona projektu
+= The copied icon
+: Zkopírovaná ikona
+= Copy icon
+: Kopírovat ikonu
+= Paste icon
+: Vložit ikonu
+= Icons in use
+: Používané ikony
+= Use this icon
+: Použít tuto ikonu
+= Run by hand
+: Spouštět ručně
+= A task for a shortcut: its icon has no badge.
+: Úloha pro zástupce: její ikona nemá odznak.
+= A task that services its project: its icon carries a badge.
+: Úloha, která obsluhuje svůj projekt: její ikona nese odznak.

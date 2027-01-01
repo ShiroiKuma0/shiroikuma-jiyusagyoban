@@ -387,7 +387,7 @@ fun WrappedHouseTabs(
     var dragMoved by remember { mutableStateOf(false) }
     // Where inside the tab the finger took it: the tab floats under the finger by this much.
     var grab by remember { mutableStateOf(Offset.Zero) }
-    val held = remember { BooleanArray(1) }
+    val held = remember { BooleanArray(2) }
     // How far the tabs have been slid from where the lines in view begin, in pixels of the strip.
     var slide by remember { mutableFloatStateOf(initialSlide) }
     val ribbon = remember { Ribbon() }
@@ -476,7 +476,8 @@ fun WrappedHouseTabs(
                     onDragEnd = {
                         val id = dragId
                         dragId = null
-                        if (dragMoved) onReorder(order.filter { it.movable }.map { it.id }) else if (id != null) onHeld(id)
+                        if (dragMoved) onReorder(order.filter { it.movable }.map { it.id })
+                        else if (id != null && !held[1]) { held[1] = true; onHeld(id) }
                     },
                     onDragCancel = { dragId = null },
                 )
@@ -487,7 +488,19 @@ fun WrappedHouseTabs(
                 .pointerInput(tab.id) {
                     // A hold that ends without a move is the menu, never a tap as well.
                     detectTapGestures(
-                        onPress = { held[0] = false },
+                        onPress = {
+                            held[0] = false
+                            held[1] = false
+                            // This detector takes the lifting of the finger for itself, and the one for
+                            // hold and carry then sees its hold as cancelled — so the menu of a held tab
+                            // never opened (白い熊, 2027-01-01). The lift after a hold without a move is
+                            // reported from here; held[1] keeps it to once.
+                            if (tryAwaitRelease() && held[0] && !dragMoved && !held[1]) {
+                                held[1] = true
+                                dragId = null
+                                onHeld(tab.id)
+                            }
+                        },
                         onTap = { if (!held[0]) onSelect(tab.id) },
                     )
                 }

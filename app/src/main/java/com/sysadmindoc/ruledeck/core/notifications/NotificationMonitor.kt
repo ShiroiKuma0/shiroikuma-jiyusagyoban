@@ -124,6 +124,7 @@ object NotificationMonitor {
             R.id.nh_text,
             when {
                 row.protectedContent -> tr("Protected notification")
+                row.state == NotificationHistoryEntity.STATE_SOUND -> "${row.shownTitle()}: ${row.shownText()}"
                 row.title.isNotEmpty() && row.text.isNotEmpty() -> "${row.title}: ${row.text}"
                 else -> row.title.ifEmpty { row.text }
             },
@@ -142,6 +143,7 @@ object NotificationMonitor {
         val time = clock.format(Instant.ofEpochMilli(row.postedAt).atZone(ZoneId.systemDefault()))
         val what = when {
             row.protectedContent -> tr("Protected notification")
+            row.state == NotificationHistoryEntity.STATE_SOUND -> "${row.shownTitle()}: ${row.shownText()}"
             row.title.isNotEmpty() && row.text.isNotEmpty() -> "${row.title}: ${row.text}"
             else -> row.title.ifEmpty { row.text }
         }

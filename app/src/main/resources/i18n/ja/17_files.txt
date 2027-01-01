@@ -32,3 +32,401 @@
 : event=fileの場合：見張るディレクトリ。例：/sdcard/Pictures/Screenshots
 = for event=file: Screenshot_*, SVID_* — * and ? match the whole name; a regex with “Use regex matching”
 : event=fileの場合：Screenshot_*, SVID_* — * と ? で名前の全体に照合します。「正規表現で照合」をオンにすると正規表現になります
+
+# The one file dialog (ui/components/FileDialog): choosing a directory, opening a file; its roles on the UI page
+
+= file|Location
+: 場所
+= file|Open
+: 開く
+= Open %s
+: %s 件を開く
+= Where the picture is saved
+: 画像の保存先
+= End the search
+: 検索を終える
+= Search by name
+: 名前で検索
+= Hidden ones are shown; tap to hide them
+: 隠しファイルを表示中。タップで隠す
+= Hidden ones are not shown; tap to show them
+: 隠しファイルは非表示。タップで表示
+= Internal storage
+: 内部ストレージ
+= %1$s of %2$s used
+: %2$s 中 %1$s 使用
+= %s free
+: 空き容量 %s
+= Reading…
+: 読み込み中…
+= Directories: %1$s, files: %2$s
+: ディレクトリ %1$s 件、ファイル %2$s 件
+= New directory
+: 新しいディレクトリ
+= This directory cannot be read.
+: このディレクトリは読み取れません。
+= Nothing is in this directory.
+: このディレクトリは空です。
+= Nothing here fits.
+: 該当するものはありません。
+= A name cannot contain “/”.
+: 名前に「/」は使えません。
+= “%s” is already there.
+: 「%s」はすでにあります。
+= The directory could not be made.
+: ディレクトリを作成できませんでした。
+= File dialog
+: ファイルダイアログ
+= Surround
+: 周り
+= What shows of the app behind the dialog; drawn at 70 %
+: ダイアログの後ろに見えるアプリの部分。70 % の濃さで描きます
+= What the dialog stands on
+: ダイアログの地
+= The thick line round the dialog
+: ダイアログを囲む太い線
+= What the dialog is for, at its top
+: ダイアログの用途。いちばん上に表示します
+= Lines of explanation
+: 説明の行
+= The line under the title, the count above the list and the storage figures
+: タイトルの下の行、一覧の上の件数、ストレージの数値
+= Dividers
+: 区切り線
+= The line under the head and under the list's count
+: 見出し部分の下と、一覧の件数の下の線
+= Boxes · frame
+: 枠 · 線
+= The line round the path and round the list
+: パスと一覧を囲む線
+= A directory of the list, a file that can be opened, and the place in the path where you are
+: 一覧のディレクトリ、開けるファイル、パスの中の現在の場所
+= Names · standing back
+: 名前 · 控えめ
+= Files while a directory is chosen, and files that cannot be opened
+: ディレクトリを選ぶときのファイルと、開けないファイル
+= Icon · directory
+: アイコン · ディレクトリ
+= Directories: in the ring, in the path, in the list and on the main button
+: ディレクトリ：輪の中、パス、一覧、主ボタン
+= Icon · file
+: アイコン · ファイル
+= Opening a file: in the ring and on the main button
+: ファイルを開くとき：輪の中と主ボタン
+= The thick frame round a file that is marked for opening
+: 開くために選んだファイルを囲む太い枠
+= Storage bar
+: ストレージの棒
+= The used part of the storage
+: ストレージの使用中の部分
+= Storage bar · nearly full
+: ストレージの棒 · 残りわずか
+= The bar and the free space when less than a tenth is free
+: 空きが十分の一を下回ったときの棒と空き容量
+= Save file
+: ファイルを保存
+= Replace the file?
+: ファイルを置き換えますか？
+= “%s” is already in this directory. Saving replaces it.
+: 「%s」はすでにこのディレクトリにあります。保存すると置き換わります。
+= Replace
+: 置き換える
+= A text file with the sentences
+: 文の入ったテキストファイル
+= An article as HTML
+: HTML の記事
+= A picture to read text from
+: 文字を読み取る画像
+= Where the export goes
+: 書き出し先
+= For the field of the action
+: アクションの欄に入れるもの
+= A picture for the icon
+: アイコンにする画像
+= An audio file with a cover picture
+: カバー画像の入った音声ファイル
+= Pictures of pages
+: ページの画像
+= Where the article is written
+: 記事の書き出し先
+= A Tasker XML file
+: Tasker の XML ファイル
+= The workspace as a bundle
+: ワークスペースのバンドル
+= A bundle to import
+: 取り込むバンドル
+= The chosen items as a bundle
+: 選んだ項目のバンドル
+= A model file for text recognition
+: 文字認識のモデルファイル
+= Where the diagnostic files are copied
+: 診断ファイルのコピー先
+= Where backups are kept
+: バックアップの保存先
+= A font file, .ttf or .otf
+: フォントファイル（.ttf または .otf）
+= A backup of the settings
+: 設定のバックアップ
+= A backup to import
+: 取り込むバックアップ
+= Saving a file: in the ring and on the main button
+: ファイルを保存するとき：輪の中と主ボタン
+= Icon · name
+: アイコン · 名前
+= The icons at the name of the file that is saved
+: 保存するファイルの名前のところのアイコン
+= Name · label
+: 名前 · 見出し
+= The words “File name” above the field
+: 欄の上の「ファイル名」の文字
+= Name · text
+: 名前 · 文字
+= The name as it is typed
+: 入力中の名前
+= Name · frame
+: 名前 · 枠
+= The line round the name, heavier while it is written in
+: 名前を囲む線。入力中は太くなります
+
+# The looks of the list, the orders, the places, a typed path, “Mark all”, the grip
+
+= Order of the list
+: 一覧の並び順
+= How the list looks
+: 一覧の表示形式
+= look|Columns
+: 複数列
+= look|One column
+: 一列
+= look|Compact
+: 詰めた一行
+= look|Tiles
+: タイル
+= look|Large tiles
+: 大きいタイル
+= order|By name
+: 名前順
+= order|Newest first
+: 新しい順
+= order|Largest first
+: 大きい順
+= order|By kind
+: 種類順
+= file|Storages
+: ストレージ
+= file|Used last
+: 最近使ったディレクトリ
+= Storages and directories used last
+: ストレージと最近使ったディレクトリ
+= Type a path
+: パスを入力
+= Go to a path
+: パスへ移動
+= file|Path
+: パス
+= file|Go
+: 移動
+= Nothing is at this path.
+: このパスには何もありません。
+= Mark all
+: すべて選択
+= Mark none
+: 選択を解除
+= Rows · line
+: 行 · 線
+= The thin line between two entries of the list
+: 一覧の項目と項目の間の細い線
+= Scroll grip
+: スクロールのつまみ
+= The grip at the right edge of a long list
+: 長い一覧の右端のつまみ
+= Search, order, look and hidden ones, above the path
+: 検索、並び順、表示形式、隠しファイル。パスの上にあります
+
+# The search: the field, the pills, the info, the tag help, the results, the filters, the tag list, the roles
+= file|Save in
+: 保存先
+= Search here and in all directories below
+: このディレクトリとその下を検索
+= search|Search results
+: 検索結果
+= Cannot read this expression: %1$s
+: この正規表現は読み取れません: %1$s
+= Name -- tags
+: 名前 -- タグ
+= Clear the search field
+: 検索欄を消去
+= search|Name
+: 名前
+= search|Tags
+: タグ
+= Regular expression
+: 正規表現
+= How to search
+: 使い方
+= All tags
+: すべてのタグ
+= Choose tags
+: タグを選ぶ
+= Tap to add, tap again to remove.
+: タップで追加、もう一度タップで外す
+= No name in this directory or below carries a tag.
+: このディレクトリとその下に、タグの付いた名前はありません。
+= search|Chosen
+: 選択中
+= search|Codes
+: コード
+= search|Years
+: 年
+= Not in the tag list
+: 一覧にないタグ
+= search|Signs
+: 記号
+= Examples (a tap puts them into the search field)
+: 例（タップすると検索欄に入ります）
+= Search by tags
+: タグで検索
+= Before “ -- ” a part of the name, after it tags, codes and years.
+: 「 -- 」の前は名前の一部、後ろはタグ・コード・年を探します。
+= The form of a name: Title (Author) -- [code] (year) tags.pdf
+: ファイル名の形: 題名 (著者) -- [コード] (年) タグ.pdf
+= sumo in the name, and tagged 相撲
+: 名前に sumo があり、タグ 相撲 が付いたもの
+= Has the code [227]
+: コード [227] が付いたもの
+= Of the year 2019; (2018~2020) is found too
+: 2019 年のもの。(2018~2020) も見つかります
+= Has both tags
+: 両方のタグが付いたもの
+= Has either tag
+: どちらかのタグが付いたもの
+= Tagged 相撲, but not 歴史
+: 相撲 が付き、歴史 が付いていないもの
+= Everything that is tagged
+: タグ付きのものすべて
+= With a tag list set, sumo finds 相撲 too.
+: タグ一覧を設定すると、sumo で 相撲 も見つかります。
+= Without “ -- ” the whole name is searched. Upper and lower case are not told apart.
+: 「 -- 」を入れなければ、名前全体から探します。大文字と小文字は区別しません。
+= Search by regular expression
+: 正規表現で検索
+= Finds a pattern of characters in the whole name. Upper and lower case are not told apart.
+: 名前全体を、文字の並びのパターンで探します。大文字と小文字は区別しません。
+= Any one character / any number of them, also none
+: 任意の 1 文字 ／ 何文字でも（0 文字も可）
+= The beginning of the name / its end
+: 名前の始まり ／ 名前の終わり
+= One of those in the brackets / \d one digit
+: かっこ内のどれか 1 文字 ／ \d 数字 1 文字
+= What stands before it: any number of times, once or more, once or not at all, four times
+: 直前を 0 回以上・1 回以上・0 か 1 回・4 回
+= a or b / taken together as one
+: a か b ／ ひとまとめにする
+= The sign itself, with \ before it
+: 記号そのものは、前に \ を付ける
+= Ends with .pdf
+: .pdf で終わるもの
+= Begins with IMG_2026
+: IMG_2026 で始まるもの
+= Ends with .jpg or .png
+: .jpg か .png で終わるもの
+= Has [227] in it
+: [227] を含むもの
+= Finds every name that contains the text, in the open directory and in all directories below it.
+: 開いているディレクトリとその下のすべてのディレクトリから、入力した文字を含む名前を探します。
+= Type “ -- ” to search for tags, codes and years behind it.
+: 「 -- 」を入力すると、その後ろでタグ・コード・年を探せます。
+= Capital and small letters are the same.
+: 大文字と小文字は区別しません。
+= search|Kind
+: 種類
+= search|Pictures
+: 画像
+= search|Videos
+: 動画
+= search|Audio
+: 音声
+= search|Documents
+: 文書
+= search|Archives
+: アーカイブ
+= search|Apps
+: アプリ
+= search|Directories
+: ディレクトリ
+= search|Other
+: その他
+= search|Untagged
+: タグなし
+= Shows only names without tags.
+: タグのない名前だけを表示します。
+= Shows only names that carry the tag “%1$s”. These chips are what the search found, the most used first.
+: タグ「%1$s」の付いた名前だけを表示します。これらのチップは検索で見つかったもので、多い順に並びます。
+= the first %s are listed
+: 最初の %s 件を表示
+= Go to this directory
+: このディレクトリへ移動
+= file|Tag list
+: タグ一覧
+= Not set — choose the Org file with your tags
+: 未設定 — タグを記した Org ファイルを選びます
+= The tag list, an Org file
+: タグ一覧（Org ファイル）
+= Forget the tag list
+: タグ一覧の設定を解除
+= The search of the file dialog then finds a tag by its own word only.
+: ファイルダイアログの検索は、タグそのものの語でだけ見つけるようになります。
+= Search · name
+: 検索 · 名前
+= The sign “Aa” on the pill “Name”
+: 「名前」ピルの記号「Aa」
+= Search · tags
+: 検索 · タグ
+= The sign “--” on the pill “Tags”, the tag part of what is typed, the tags that are offered, and the filters “Tags” and “Untagged”
+: 「タグ」ピルの記号「--」、入力したタグの部分、候補のタグ、絞り込みの「タグ」と「タグなし」
+= Search · regular expression
+: 検索 · 正規表現
+= The sign “^…$” on the pill “Regular expression”
+: 「正規表現」ピルの記号「^…$」
+= Search · how to search
+: 検索 · 使い方
+= The open book on the pill “How to search”
+: 「使い方」ピルの開いた本
+= Search · unreadable expression
+: 検索 · 読み取れない正規表現
+= Why a regular expression cannot be read, above the list
+: 正規表現が読み取れない理由。一覧の上に出ます
+= Filter · kinds
+: 絞り込み · 種類
+= The heading “Kind” and the chip “All”
+: 見出し「種類」と「すべて」
+= Filter · codes
+: 絞り込み · コード
+= The codes a search found, like [227]
+: 検索で見つかったコード。[227] など
+= Filter · years
+: 絞り込み · 年
+= The years a search found, like (2019)
+: 検索で見つかった年。(2019) など
+= Kind · pictures
+: 種類 · 画像
+= Kind · videos
+: 種類 · 動画
+= Kind · audio
+: 種類 · 音声
+= Kind · documents
+: 種類 · 文書
+= Kind · archives
+: 種類 · アーカイブ
+= Kind · apps
+: 種類 · アプリ
+= Kind · directories
+: 種類 · ディレクトリ
+= Kind · other files
+: 種類 · その他のファイル
+= Its segment of the search's share bar, its chip and its icon
+: 検索の割合バーの区間、チップ、アイコン
+= Granted. The file dialog shows every directory.
+: 許可済み。ファイルダイアログですべてのディレクトリを表示できます。
+= Not granted. Files and directories are chosen with Android's picker.
+: 未許可。ファイルとディレクトリは Android の選択画面で選びます。

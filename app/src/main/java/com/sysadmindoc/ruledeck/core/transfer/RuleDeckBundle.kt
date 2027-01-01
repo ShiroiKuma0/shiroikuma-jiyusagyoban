@@ -529,7 +529,7 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
         }
         val taskNameById = db.taskDao().getAll().associate { it.id to it.name }
         val scenes = backfillSceneTaskNames(db.sceneDao().getAll().map { it.toDomain() }, taskNameById)
-        val projects = db.projectDao().getAll().map { it.toDomain() }
+        val projects = db.projectDao().getAll().map { it.toDomain() }.map(::withPicture)
         val itemMeta = db.itemMetaDao().getAll()
             .filter { it.note.isNotBlank() || it.groupId != null }
             .map { ItemMetaSpec(it.tab, it.itemKey, it.note, it.noteExpanded, it.groupId) }
@@ -587,7 +587,7 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
         val templates = TemplateStore.state.value.filter { it.name in templateNames }
         val referencedProjectIds =
             (profiles.mapNotNull { it.projectId } + tasks.mapNotNull { it.projectId } + scenes.mapNotNull { it.projectId }).toSet()
-        val projects = db.projectDao().getAll().map { it.toDomain() }.filter { it.id in referencedProjectIds }
+        val projects = db.projectDao().getAll().map { it.toDomain() }.filter { it.id in referencedProjectIds }.map(::withPicture)
         val selectedKeys = (
             tasks.map { "tasks" to it.id.toString() } +
                 profiles.map { "profiles" to it.id.toString() } +
@@ -674,7 +674,7 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
             // Helper: create the project under a free (uniquified) name and map the bundle id to it.
             suspend fun createProject(project: Project) {
                 val newName = uniqueName(project.name, takenNames)
-                val newId = db.projectDao().insert(project.copy(id = 0, name = newName).toEntity())
+                val newId = db.projectDao().insert(project.copy(id = 0, name = newName, icon = landedIcon(project) ?: "").toEntity())
                 projectIdMap[project.id] = newId
                 takenNames += newName.lowercase()
                 existingByName[newName.lowercase()] = newId
@@ -700,9 +700,17 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
                             // bundle that merely names the project keeps the text this phone has.
                             val shipped = project.description
                             val had = existingProjects.firstOrNull { it.id == existingId }
+                            var now = had
                             if (shipped.isNotBlank() && had != null && had.description != shipped) {
-                                db.projectDao().update(had.copy(description = shipped))
+                                now = had.copy(description = shipped)
+                                db.projectDao().update(now)
                                 updatedDescriptions++
+                            }
+                            // A picture icon that the bundle brings replaces the icon the project has, as
+                            // a task's icon does; a bundle without one leaves the icon alone.
+                            if (now != null && project.iconData != null) landedIcon(project)?.let { fresh ->
+                                if (now.icon.startsWith("p:")) TaskIconStore.delete(now.icon.removePrefix("p:"))
+                                db.projectDao().update(now.copy(icon = fresh))
                             }
                         } else {
                             createProject(project)
@@ -1138,4 +1146,18 @@ class RuleDeckBundleRepository(private val db: AppDatabase) {
         while ("$base ($suffix)".lowercase() in takenLowercase) suffix++
         return "$base ($suffix)"
     }
+}
+
+/** [project] with the picture of its `p:` icon packed in, for a bundle. */
+private fun withPicture(project: Project): Project =
+    if (project.icon.startsWith("p:")) project.copy(iconData = TaskIconStore.encodeIcon(project.icon.removePrefix("p:"))) else project
+
+/**
+ * The icon of an imported [project] as this phone keeps it: a picture is written to a file of its own. Null where
+ * a picture icon came without its picture — the icon is then chosen from the name.
+ */
+private fun landedIcon(project: Project): String? = when {
+    project.iconData != null -> TaskIconStore.materializeIcon(project.iconData)?.let { "p:$it" }
+    project.icon.startsWith("p:") -> project.icon.takeIf { File(it.removePrefix("p:")).exists() }
+    else -> project.icon
 }

@@ -115,13 +115,59 @@ object TaskIconStore {
         return runCatching { BitmapFactory.decodeFile(path) }.getOrNull()
     }
 
+    /** A copy of the icon at [path] in a file of its own, or null. A task never shares its file with another. */
+    fun duplicate(path: String?): String? {
+        if (path.isNullOrBlank()) return null
+        val context = appContext ?: return null
+        return runCatching {
+            val from = File(path)
+            if (!from.exists()) return null
+            val dir = File(context.filesDir, DIR).apply { mkdirs() }
+            val to = File(dir, "icon_${System.currentTimeMillis()}_${System.nanoTime()}.png")
+            from.copyTo(to)
+            to.absolutePath
+        }.getOrNull()
+    }
+
+    /** Snapshot a picture that is drawn already (the picture of a project's icon) to a PNG. */
+    fun saveFromBitmap(bitmap: Bitmap): String? = appContext?.let { context ->
+        runCatching { writePng(context, Bitmap.createScaledBitmap(bitmap, targetSize(context), targetSize(context), true)) }.getOrNull()
+    }
+
+    /**
+     * The picture of a task's shortcut in a launcher (白い熊, 2027-01-01): the task's icon, and at its lower right
+     * the badge of this app, so that one sees whose script it is.
+     */
+    fun shortcutBitmap(context: Context, icon: Bitmap): Bitmap {
+        val size = targetSize(context)
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(icon, null, android.graphics.Rect(0, 0, size, size), paint)
+        val d = size * 0.44f; val r = d / 2; val cx = size - r; val cy = size - r
+        canvas.drawCircle(cx, cy, r, paint.apply { style = Paint.Style.FILL; color = 0xFF000000.toInt() })
+        val ring = d * 0.055f
+        canvas.drawCircle(cx, cy, r - ring / 2, paint.apply { style = Paint.Style.STROKE; strokeWidth = ring; color = 0xFFFFFF00.toInt() })
+        runCatching {
+            val own = androidx.core.content.ContextCompat.getDrawable(context, R.mipmap.ic_launcher_foreground) ?: return@runCatching
+            // the drawing fills the middle two thirds of an adaptive icon's layer
+            val half = r * 0.8f / 0.66f
+            own.setBounds((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
+            val saved = canvas.save()
+            canvas.clipPath(android.graphics.Path().apply { addCircle(cx, cy, r - ring, android.graphics.Path.Direction.CW) })
+            own.draw(canvas)
+            canvas.restoreToCount(saved)
+        }
+        return out
+    }
+
     /**
      * The icon to bake into a shortcut for [task]: the task's saved bitmap when present and readable,
      * otherwise 自由作業盤's launcher icon. Bitmaps (not resource/Uri refs) are baked so the launcher keeps
      * the icon after our app is frozen.
      */
     fun iconCompatFor(context: Context, task: Task): IconCompat {
-        loadBitmap(task.iconPath)?.let { return IconCompat.createWithBitmap(it) }
+        loadBitmap(task.iconPath)?.let { return IconCompat.createWithBitmap(shortcutBitmap(context, it)) }
         return IconCompat.createWithResource(context, R.mipmap.ic_launcher)
     }
 

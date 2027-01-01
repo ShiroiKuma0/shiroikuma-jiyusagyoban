@@ -423,6 +423,8 @@ object GnssForecastReminder {
             .setAutoCancel(!ongoing)
             .setOngoing(ongoing)
             .setOnlyAlertOnce(quiet)
+            // By itself in the panel, never folded into the app's bundle of standing notifications.
+            .setGroup("alone:gnss-forecast")
         // AND TAPPING IT OPENS THE WHOLE THING, big and in colour. A notification that does nothing
         // when pressed is a dead end at the exact moment someone wants to know more.
         // A notification that can ACT. The almanac watch's whole point is that the rebuild is one

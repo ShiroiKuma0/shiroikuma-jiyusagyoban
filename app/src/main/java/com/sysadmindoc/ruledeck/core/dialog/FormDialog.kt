@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.core.dialog
 
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,6 +53,7 @@ import com.sysadmindoc.ruledeck.ui.theme.ThemeStore
 import androidx.compose.material.icons.outlined.Info
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.rememberOpenFileAsk
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -1020,7 +1022,7 @@ private fun PreviewField(f: FormField, values: Map<String, String>, icon: ImageV
 private fun FontField(f: FormField, value: String, icon: ImageVector?, tint: Color?, onPick: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     var refresh by remember { mutableStateOf(0) }
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val importer = rememberOpenFileAsk(tr("A font file, .ttf or .otf")) { uri ->
         if (uri != null) {
             ThemeStore.importFont(uri)?.let { name -> onPick(name); refresh++ }
         }
@@ -1102,7 +1104,7 @@ private fun FormBlock(f: FormField, icon: ImageVector?, tint: Color?, onInfo: ()
 @Composable
 private fun InfoMark(onClick: () -> Unit) {
     Icon(
-        Icons.Outlined.Info,
+        InfoSignIcon,
         contentDescription = tr("Info"),
         tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier.clip(CircleShape).clickable(onClick = onClick).padding(6.dp).size(22.dp),

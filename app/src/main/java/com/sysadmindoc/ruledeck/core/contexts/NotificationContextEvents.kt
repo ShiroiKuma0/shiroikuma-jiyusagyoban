@@ -12,6 +12,9 @@ object NotificationContextEvents {
     const val EVENT_REMOVED = "notification_removed"
     const val REASON_OPENED = "opened"
     const val REASON_DISMISSED = "dismissed"
+
+    /** A sound that calls for attention was played — see [publishSound]. */
+    const val EVENT_SOUND = "sound"
     private val notifications = MutableSharedFlow<ContextEvent>(
         extraBufferCapacity = 64,
     )
@@ -55,6 +58,8 @@ object NotificationContextEvents {
             "ongoing" to ongoing.toString(),
             // For the profile's own filter `summary`; the task still gets %NOTIF_SUMMARY.
             "summary" to facts.summary.toString(),
+            // For the profile's filter `alerted`: a profile that takes only what was allowed to sound.
+            "alerted" to facts.alerted.toString(),
             "protected" to isProtected.toString(),
             "channel" to channel.trim(),
         ),
@@ -114,6 +119,21 @@ object NotificationContextEvents {
                 "NOTIF_KEY" to key,
                 "NOTIF_REASON" to reason,
                 "NOTIF_REASON_CODE" to reasonCode.toString(),
+            ),
+        )
+
+    /**
+     * A sound that calls for attention was played — a notification sound, a ringtone or an alarm:
+     * the event `sound`. Raised by `SoundWatch` a moment after the sound, when the phone's audio
+     * service has said who played it. [vars] are the task's locals, `%SOUND_…`.
+     */
+    fun publishSound(packageName: String, kind: String, vars: Map<String, String>): Boolean =
+        notifications.tryEmit(
+            ContextEvent(
+                type = "event",
+                matched = true,
+                metadata = mapOf("event" to EVENT_SOUND, "package" to packageName.trim(), "kind" to kind),
+                vars = vars,
             ),
         )
 

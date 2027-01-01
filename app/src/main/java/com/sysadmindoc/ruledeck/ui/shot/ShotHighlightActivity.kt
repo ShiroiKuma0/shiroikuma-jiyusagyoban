@@ -11,7 +11,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import android.content.ClipData
-import android.content.ComponentName
+import com.sysadmindoc.ruledeck.ui.share.ShareTarget
+import com.sysadmindoc.ruledeck.ui.share.ShareTargets
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.runtime.mutableIntStateOf
@@ -365,7 +366,7 @@ class ShotHighlightActivity : ComponentActivity() {
      * The picture goes to [target]. The window stays until the copy is made: an activity that has closed
      * may not start another one.
      */
-    private fun shareWith(target: ComponentName) {
+    private fun shareWith(target: ShareTarget) {
         if (model.handedOn || model.busy || model.path.isEmpty()) return
         model.busy = true
         val app = applicationContext
@@ -377,12 +378,13 @@ class ShotHighlightActivity : ComponentActivity() {
                 model.handedOn = true
                 ShotStore.release(path)
                 val uri = FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", shared.copy)
-                startActivity(
-                    Intent(Intent.ACTION_SEND).setComponent(target).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
-                        .apply { clipData = ClipData.newRawUri(null, uri) }
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+                // an app, or a place inside of one: the share dialog knows how each takes it
+                ShareTargets.send(
+                    this@ShotHighlightActivity,
+                    Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
+                        .apply { clipData = ClipData.newRawUri(null, uri) }.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                    target,
                 )
-                getSharedPreferences(SHARE_PREFS, MODE_PRIVATE).edit().putString(LAST_TARGET, target.flattenToString()).apply()
                 shared.filed?.let { if (options.flash) shotFlash(app, tr("Filed: %s", "${it.file.parentFile?.name} / ${it.file.name}")) }
                 null
             } catch (e: CancellationException) {
@@ -405,8 +407,6 @@ class ShotHighlightActivity : ComponentActivity() {
         private const val EXTRA_PATH = "shiroikuma.jiyusagyoban.extra.SHOT_PATH"
         private const val EXTRA_PAGE = "shiroikuma.jiyusagyoban.extra.SHOT_PAGE"
         private const val EXTRA_OPTIONS = "shiroikuma.jiyusagyoban.extra.SHOT_OPTIONS"
-        internal const val SHARE_PREFS = "shot-share"
-        internal const val LAST_TARGET = "last"
 
         fun open(context: Context, path: String, options: ShotOptions) {
             context.startActivity(

@@ -53,7 +53,7 @@ data class BundleFile(
         val domainProjects = projects.map { d ->
             val id = ++pid
             projectIdByName[d.name.lowercase()] = id
-            Project(id = id, name = d.name, color = d.color, sortOrder = d.sortOrder, description = d.description, icon = d.icon)
+            Project(id = id, name = d.name, color = d.color, sortOrder = d.sortOrder, description = d.description, icon = d.icon, iconData = d.iconData)
         }
         fun projId(name: String?): Long? = name?.let { projectIdByName[it.lowercase()] }
 
@@ -66,7 +66,7 @@ data class BundleFile(
                 id = id, name = d.name, priority = d.priority, collisionMode = d.collisionMode,
                 actions = d.actions.map { a -> ActionSpec(id = 0, type = a.type, label = a.label, args = a.args, continueOnError = a.continueOnError, condition = a.condition, enabled = a.enabled) },
                 projectId = projId(d.projectName), position = d.position, iconPath = null,
-                freezeBubble = d.freezeBubble, iconData = d.iconData, enabled = d.enabled,
+                freezeBubble = d.freezeBubble, iconData = d.iconData, enabled = d.enabled, kind = d.kind,
             )
         }
         fun taskId(name: String): Long? = name.takeIf { it.isNotBlank() }?.let { taskIdByName[it.lowercase()] }
@@ -183,7 +183,8 @@ data class BundleFile(
                 }
             }
 
-            val projects = b.projects.map { ProjectDto(it.name, it.color, it.sortOrder, it.description, it.icon) }
+            // the path of a picture means nothing on another phone: the picture itself travels
+            val projects = b.projects.map { ProjectDto(it.name, it.color, it.sortOrder, it.description, if (it.icon.startsWith("p:")) "p:" else it.icon, it.iconData) }
             val tasks = b.tasks.map { t ->
                 TaskDto(
                     name = t.name, projectName = projName(t.projectId), priority = t.priority, collisionMode = t.collisionMode,
@@ -191,7 +192,7 @@ data class BundleFile(
                         type = a.type, label = a.label, args = cleanArgs(a.type, a.args),
                         continueOnError = a.continueOnError, condition = a.condition, enabled = a.enabled,
                     ) },
-                    position = t.position, freezeBubble = t.freezeBubble, iconData = t.iconData, enabled = t.enabled,
+                    position = t.position, freezeBubble = t.freezeBubble, iconData = t.iconData, enabled = t.enabled, kind = t.kind,
                 )
             }
             val profiles = b.profiles.map { p ->
@@ -258,7 +259,8 @@ data class ProjectDto(
     val color: Int? = null,
     val sortOrder: Int = 0,
     val description: String = "",
-    val icon: String = "",             // the tab's icon key; empty = chosen from the name
+    val icon: String = "",             // the tab's icon key; empty = chosen from the name; "p:" = the picture in iconData
+    val iconData: String? = null,      // base64 PNG of a picture icon
 )
 
 @Serializable
@@ -273,6 +275,8 @@ data class TaskDto(
     /** Off = kept but never run. Defaults true, so every archive written before this imports unchanged. */
     val enabled: Boolean = true,
     val iconData: String? = null,      // base64 PNG (the device-local iconPath is intentionally not exported)
+    /** `hand` or `service` where it was said; empty = the app tells by itself. Archives without it import unchanged. */
+    val kind: String = "",
 )
 
 @Serializable

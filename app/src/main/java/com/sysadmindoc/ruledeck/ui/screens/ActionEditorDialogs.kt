@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
 import androidx.compose.foundation.BorderStroke
@@ -23,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import com.sysadmindoc.ruledeck.ui.components.AlertDialog
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.rememberOpenFileAsk
+import com.sysadmindoc.ruledeck.ui.components.rememberDirectoryAsk
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -638,7 +641,7 @@ internal fun ActionFieldInput(
                     // Its own tap target: the row around it toggles the switch.
                     IconButton(onClick = { infoOpen = !infoOpen }) {
                         Icon(
-                            Icons.Outlined.Info,
+                            InfoSignIcon,
                             contentDescription = tr("More about this switch"),
                             tint = MaterialTheme.colorScheme.primary,
                         )
@@ -817,17 +820,17 @@ internal fun ActionFieldInput(
 }
 
 /**
- * A directory icon whose menu opens the system directory or file picker (SAF) and reports the chosen
+ * A directory icon whose menu opens the file dialog, for a directory or for a file, and reports the chosen
  * item as a plain filesystem path (e.g. /storage/emulated/0/Download/…) — no persistent URI grant is
  * taken because callers only need the path string. Sits in a field's trailing-icon slot.
  */
 @Composable
 private fun PathPickerTrailingIcon(onPath: (String) -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    val treeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    val treeLauncher = rememberDirectoryAsk(tr("For the field of the action")) { uri ->
         documentUriToFsPath(uri, isTree = true)?.let { onPath(if (it.endsWith("/")) it else "$it/") }
     }
-    val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val fileLauncher = rememberOpenFileAsk(tr("For the field of the action")) { uri ->
         documentUriToFsPath(uri, isTree = false)?.let(onPath)
     }
     IconButton(onClick = { menu = true }) {
@@ -857,6 +860,8 @@ private fun PathPickerTrailingIcon(onPath: (String) -> Unit) {
  * (/storage/<id>). Returns null for other providers (a content Uri that has no filesystem path).
  */
 internal fun documentUriToFsPath(uri: Uri?, isTree: Boolean): String? {
+    // The app's own file dialog answers with the path itself.
+    if (uri?.scheme == "file") return uri.path
     if (uri == null || uri.authority != "com.android.externalstorage.documents") return null
     val docId = runCatching {
         if (isTree) DocumentsContract.getTreeDocumentId(uri) else DocumentsContract.getDocumentId(uri)

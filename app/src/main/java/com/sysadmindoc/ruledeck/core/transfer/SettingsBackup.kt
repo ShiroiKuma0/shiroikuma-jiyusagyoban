@@ -238,7 +238,8 @@ object SettingsBackup {
      * history) and security grants (Locale tokens, Termux allowlist) are deliberately NOT exported.
      */
     private val PREF_FILES: Map<Cat, List<String>> = mapOf(
-        Cat.APPEARANCE to listOf("shiroikuma_ui_theme"),
+        // `share_dialog`: the order, the hidden apps, the direct targets and the edits of the share dialog's pills.
+        Cat.APPEARANCE to listOf("shiroikuma_ui_theme", "share_dialog"),
         Cat.WIDGETS to listOf("shiroikuma_widget_templates", "shiroikuma_styled_widgets", "opentasker_widget_prefs"),
         Cat.BUBBLES to listOf("shiroikuma_freeze_bubbles", "shiroikuma_flash_bubbles"),
         Cat.APP_SETTINGS to listOf(
@@ -421,7 +422,10 @@ object SettingsBackup {
     }
 
     fun exportDir(context: Context): DocumentFile? =
-        dirUri(context)?.let { runCatching { DocumentFile.fromTreeUri(context, it) }.getOrNull() }
+        dirUri(context)?.let {
+            // A directory chosen in the app's own file dialog is a path; one from Android's picker is a tree.
+            runCatching { if (it.scheme == "file") DocumentFile.fromFile(File(it.path!!)) else DocumentFile.fromTreeUri(context, it) }.getOrNull()
+        }
             ?.takeIf { it.isDirectory }
 
     /** Display name of the chosen directory, or null when unset/unreachable. */

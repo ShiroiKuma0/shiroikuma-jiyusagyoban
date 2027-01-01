@@ -89,6 +89,7 @@ data class ThemePrefs(
     val filterBadgeDp: Int = 18,                 // diameter of the fold button's badge [12, 32]
     val filterChipHeightDp: Int = 34,            // least height of a chip [24, 56]
     val filterLayout: String = "",               // order and pins per screen (FilterLayout); travels in the UI export
+    val tagListPath: String = "",                // the tag list, an Org file — what the file dialog's search finds tags through
     // ---- Freeze bubbles (Desktop re-freeze overlays) ---------------------------------------------
     val bubbleIconSizeDp: Int = 48,              // [BUBBLE_ICON_MIN, BUBBLE_ICON_MAX]
     val bubbleIconCornerDp: Int = 12,            // icon corner radius; 0 = square, up to BUBBLE_ICON_CORNER_MAX
@@ -393,6 +394,7 @@ object ThemeStore {
     private const val K_FILTER_BADGE = "filter_badge"
     private const val K_FILTER_CHIP_HEIGHT = "filter_chip_height"
     private const val K_FILTER_LAYOUT = "filter_layout"
+    private const val K_TAG_LIST_PATH = "tag_list_path"
     private const val K_BUBBLE_ICON_SIZE = "bubble_icon_size"
     private const val K_BUBBLE_ICON_CORNER = "bubble_icon_corner"
     private const val K_BUBBLE_LABEL_SIZE = "bubble_label_size"
@@ -638,6 +640,7 @@ object ThemeStore {
             filterBadgeDp = prefs.getInt(K_FILTER_BADGE, d.filterBadgeDp),
             filterChipHeightDp = prefs.getInt(K_FILTER_CHIP_HEIGHT, d.filterChipHeightDp),
             filterLayout = prefs.getString(K_FILTER_LAYOUT, "").orEmpty(),
+            tagListPath = prefs.getString(K_TAG_LIST_PATH, "").orEmpty(),
             ovalBarBorderWidthDp = prefs.getInt(K_OVAL_BAR_BORDER_WIDTH, d.ovalBarBorderWidthDp),
             ovalBarBorderColor = prefs.getInt(K_OVAL_BAR_BORDER_COLOR, d.ovalBarBorderColor),
             bubbleIconSizeDp = prefs.getInt(K_BUBBLE_ICON_SIZE, d.bubbleIconSizeDp),
@@ -767,6 +770,7 @@ object ThemeStore {
             putInt(K_FILTER_BADGE, p.filterBadgeDp)
             putInt(K_FILTER_CHIP_HEIGHT, p.filterChipHeightDp)
             putString(K_FILTER_LAYOUT, p.filterLayout)
+            putString(K_TAG_LIST_PATH, p.tagListPath)
             putInt(K_OVAL_BAR_BORDER_WIDTH, p.ovalBarBorderWidthDp)
             putInt(K_OVAL_BAR_BORDER_COLOR, p.ovalBarBorderColor)
             putInt(K_BUBBLE_ICON_SIZE, p.bubbleIconSizeDp)
@@ -937,7 +941,8 @@ object ThemeStore {
     }.getOrNull()
 
     private fun queryDisplayName(uri: Uri): String? =
-        appContext.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+        // A file chosen in the app's own file dialog carries its name in its path.
+        if (uri.scheme == "file") uri.lastPathSegment else appContext.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
 
     // Keep UTF-8 (kanji, accents, spaces) in font file names; only neutralise path separators and

@@ -10,7 +10,9 @@
 
 <target>  an adb serial (RFCX61K7H3X, skhw:15555, 192.168.1.65:5555) or ssh:<host> (ssh:skhw).
 <ACTION>  the last word of the action: IMPORT_BUNDLE, RUN_TASK, EXPORT_WORKSPACE, EXPORT_DATA,
-          DELETE_ITEMS, SET_STARTUP_TASKS, GENGOSHIMA_IMPORT, GENGOSHIMA_TOKENS.
+          DELETE_ITEMS, SET_STARTUP_TASKS, GENGOSHIMA_IMPORT, GENGOSHIMA_TOKENS, SET_ICONS
+          (--project P --extra APP <package>, or --path <picture>; --extra SCOPE project|tasks
+          confines it; icons only, no task is imported again).
 --path    the file ON THE PHONE (a bare name means /sdcard/tmp/<name>).
 --local   the same file on the PC. Its SHA-256 goes into the signed part, so the phone refuses a
           file that was swapped after the push. Compulsory for a command that reads a file once

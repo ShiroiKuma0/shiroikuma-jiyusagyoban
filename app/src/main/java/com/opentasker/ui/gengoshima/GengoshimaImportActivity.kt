@@ -187,9 +187,7 @@ private fun ImportScreen(
     // The block whose island is being chosen; [ALL_BLOCKS] = every block at once.
     var picking by remember { mutableStateOf<Int?>(null) }
     // A text file instead of the clipboard.
-    val openFile = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
-    ) { uri ->
+    val openFile = com.sysadmindoc.ruledeck.ui.components.rememberOpenFileAsk(tr("A text file with the sentences")) { uri ->
         if (uri != null) {
             runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } }
                 .onSuccess { read -> if (!read.isNullOrBlank()) { onText(read.removePrefix("\uFEFF")); editing = false } }

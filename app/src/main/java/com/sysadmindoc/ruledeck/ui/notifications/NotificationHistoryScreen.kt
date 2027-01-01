@@ -72,6 +72,8 @@ import com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt
 import com.sysadmindoc.ruledeck.core.notifications.KanjiNumber
 import com.sysadmindoc.ruledeck.core.notifications.NotificationHistory
 import com.sysadmindoc.ruledeck.core.storage.NotificationAppCount
+import com.sysadmindoc.ruledeck.core.notifications.shownText
+import com.sysadmindoc.ruledeck.core.notifications.shownTitle
 import com.sysadmindoc.ruledeck.core.storage.NotificationHistoryEntity
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.DropdownMenuItem
@@ -337,7 +339,7 @@ private fun EntryCard(
             // Two rows beside the icon, so that as many entries as possible fit (白い熊, 2026-12-22):
             // app, 鳴, title and the time above; the text and the state below.
             Column(Modifier.weight(1f).padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 4.dp)) {
-                val title = if (row.protectedContent) tr("Protected notification") else row.title
+                val title = row.shownTitle()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                   Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -369,7 +371,7 @@ private fun EntryCard(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        row.text, color = ink.copy(alpha = 0.85f * quiet), fontSize = 13.sp, lineHeight = 17.sp,
+                        row.shownText(), color = ink.copy(alpha = 0.85f * quiet), fontSize = 13.sp, lineHeight = 17.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(8.dp))
@@ -405,6 +407,7 @@ private fun notStarted(context: android.content.Context) {
 private fun stateLabel(state: String): String = when (state) {
     NotificationHistoryEntity.STATE_PANEL -> tr("in the panel")
     NotificationHistoryEntity.STATE_OPENED -> tr("opened")
+    NotificationHistoryEntity.STATE_SOUND -> tr("sound only")
     else -> tr("dismissed")
 }
 

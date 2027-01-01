@@ -238,14 +238,6 @@
 : Použít tento adresář
 = Up
 : Nahoru
-= Share with
-: Sdílet s
-= Find an app
-: Najít aplikaci
-= Looking for apps…
-: Hledají se aplikace…
-= No app takes a picture.
-: Žádná aplikace nepřijímá obrázky.
 = Quote
 : Citát
 = Look up

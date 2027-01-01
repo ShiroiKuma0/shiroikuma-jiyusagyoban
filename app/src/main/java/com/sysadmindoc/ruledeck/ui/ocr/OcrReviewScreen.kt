@@ -39,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.rememberOpenFileAsk
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -108,8 +109,8 @@ fun OcrReviewScreen(
     var page by remember { mutableStateOf<OcrEngine.Page?>(null) }
     val bitmap = remember(source) { source?.let(decode) }
 
-    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
+    val imagePicker = rememberOpenFileAsk(tr("A picture to read text from")) { uri ->
+        uri ?: return@rememberOpenFileAsk
         val copied = runCatching { OcrShareIntake.copyToCache(context, uri) }.getOrNull()
         if (copied != null) {
             onImagePicked(copied)

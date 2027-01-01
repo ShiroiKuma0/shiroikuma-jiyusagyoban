@@ -15,6 +15,9 @@
 16_inbox.txt
 17_files.txt
 18_shots.txt
+19_share.txt
+20_icons.txt
+21_signs.txt
 catalog_0.txt
 catalog_1.txt
 catalog_2.txt

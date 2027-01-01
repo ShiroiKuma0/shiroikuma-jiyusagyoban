@@ -125,8 +125,6 @@
 : 診断レポートをクリップボードにコピーしました。
 = Failed to copy the diagnostic report
 : 診断レポートをコピーできませんでした
-= Share diagnostic report
-: 診断レポートを共有
 = Failed to share diagnostic report
 : 診断レポートを共有できませんでした
 = A run is already in flight.

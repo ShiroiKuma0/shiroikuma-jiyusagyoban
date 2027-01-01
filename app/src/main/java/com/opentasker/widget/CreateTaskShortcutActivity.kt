@@ -38,6 +38,9 @@ import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import com.sysadmindoc.ruledeck.ui.components.IconRole
+import com.sysadmindoc.ruledeck.ui.components.ProjectIcon
+import com.sysadmindoc.ruledeck.ui.components.ProjectIcons
+import com.sysadmindoc.ruledeck.ui.components.projectTint
 import com.sysadmindoc.ruledeck.ui.components.RoleIcon
 import com.sysadmindoc.ruledeck.ui.theme.UiRole
 import com.sysadmindoc.ruledeck.ui.theme.role
@@ -71,6 +74,10 @@ import androidx.lifecycle.lifecycleScope
 import com.sysadmindoc.ruledeck.RuleDeckApp_NoHilt
 import com.sysadmindoc.ruledeck.core.engine.variables.PersistentGlobalScope
 import com.sysadmindoc.ruledeck.core.icons.TaskIconStore
+import com.sysadmindoc.ruledeck.core.icons.TaskIcons
+import com.sysadmindoc.ruledeck.core.icons.TaskKind
+import com.sysadmindoc.ruledeck.core.icons.TaskKinds
+import com.sysadmindoc.ruledeck.ui.components.TaskBadged
 import com.sysadmindoc.ruledeck.core.model.Project
 import com.sysadmindoc.ruledeck.core.model.Task
 import com.sysadmindoc.ruledeck.core.storage.ItemGroupEntity
@@ -162,7 +169,8 @@ class CreateTaskShortcutActivity : ComponentActivity() {
 private sealed interface PickerEntry
 private data class GroupEntry(val group: ItemGroupEntity, val children: List<PickerEntry>, val taskCount: Int) : PickerEntry
 private data class TaskEntry(val task: Task) : PickerEntry
-private data class ProjectNode(val title: String, val key: Long, val entries: List<PickerEntry>, val taskCount: Int)
+/** [project] is null for the tasks outside every project, which have no icon of their own. */
+private data class ProjectNode(val title: String, val key: Long, val entries: List<PickerEntry>, val taskCount: Int, val project: Project? = null)
 
 @Composable
 internal fun TaskPickerScreen(onPick: (Task) -> Unit, onCancel: () -> Unit) {
@@ -177,6 +185,9 @@ internal fun TaskPickerScreen(onPick: (Task) -> Unit, onCancel: () -> Unit) {
             val groups = db.itemGroupDao().getForTab("tasks")                      // ordered by position, name
             val groupIdByKey = db.itemMetaDao().getForTab("tasks").associate { it.itemKey to it.groupId }
             val knownProjectIds = projects.mapTo(HashSet()) { it.id }
+            // A shortcut is made for a task that is run by hand: those come first, the servicing ones after
+            // them, each in its own order (白い熊, 2027-01-01).
+            val kinds = TaskKinds.of(tasks, db.profileDao().getAll().mapNotNull { runCatching { it.toDomain() }.getOrNull() })
 
             // A project's tree: groups (by position) first — each with sub-groups then member tasks —
             // then the project's ungrouped tasks. Mirrors the app's grouped list; empty groups are
@@ -192,7 +203,7 @@ internal fun TaskPickerScreen(onPick: (Task) -> Unit, onCancel: () -> Unit) {
                             val n = kids.sumOf { if (it is GroupEntry) it.taskCount else 1 }
                             if (n > 0) GroupEntry(g, kids, n) else null
                         }
-                    val ts = projTasks.filter { groupOf(it) == parent }.map { TaskEntry(it) }
+                    val ts = projTasks.filter { groupOf(it) == parent }.sortedBy { kinds[it.id] != TaskKind.HAND }.map { TaskEntry(it) }
                     return subs + ts
                 }
                 return childrenOf(null)
@@ -203,7 +214,7 @@ internal fun TaskPickerScreen(onPick: (Task) -> Unit, onCancel: () -> Unit) {
                     val projTasks = tasks.filter { it.projectId == project.id }
                     if (projTasks.isNotEmpty()) {
                         val projGroups = groups.filter { it.projectId == project.id }
-                        add(ProjectNode(project.name, project.id, entriesFor(projTasks, projGroups), projTasks.size))
+                        add(ProjectNode(project.name, project.id, entriesFor(projTasks, projGroups), projTasks.size, project))
                     }
                 }
                 val unfiled = tasks.filter { it.projectId == null || it.projectId !in knownProjectIds }
@@ -230,9 +241,11 @@ internal fun TaskPickerSample() {
         GroupEntry(group(1, "起動無効"), listOf(task(1, "携帯 ⇨ 起動 -- [71][71]"), task(2, "携帯の設定 -- [71][01]"), task(3, "携帯 ⇨ 無効 -- [71][37]")), 3),
         task(4, "携帯 接続 [71][000]"), task(5, "携帯の設定確認 -- [71]"), task(6, "携帯 巡回"),
     )
+    fun project(id: Long, name: String, entries: List<PickerEntry>, count: Int) =
+        ProjectNode(name, id, entries, count, Project(id = id, name = name))
     val nodes = listOf(
-        ProjectNode("健康", 1, emptyList(), 47), ProjectNode("接続", 2, emptyList(), 31),
-        ProjectNode("携帯", 3, open, 40), ProjectNode("通知明滅", 4, emptyList(), 25), ProjectNode("電池線", 5, emptyList(), 7),
+        project(1, "健康", emptyList(), 47), project(2, "接続", emptyList(), 31),
+        project(3, "携帯", open, 40), project(4, "通知明滅", emptyList(), 25), project(5, "電池線", emptyList(), 7),
     )
     TaskPickerBody(nodes, setOf("p:3", "g:1"), prefs, null, onPick = {}, onCancel = {})
 }
@@ -305,7 +318,7 @@ private fun ProjectBlock(
 ) {
     val open = "p:${node.key}" in expanded
     Column(Modifier.fillMaxWidth()) {
-        PickerHeader(if (node.key == UNFILED_KEY) tr(node.title) else node.title, node.taskCount, open, isProject = true, prefs, font) { onToggle("p:${node.key}") }
+        PickerHeader(if (node.key == UNFILED_KEY) tr(node.title) else node.title, node.taskCount, open, isProject = true, prefs, font, node.project) { onToggle("p:${node.key}") }
         if (open) Children(node.entries, expanded, prefs, font, onToggle, onPick)
     }
 }
@@ -345,13 +358,15 @@ private fun Children(
 }
 
 /**
- * The row of a project or of a group: its icon (layers for a project, a folder for a group, so the
- * two are told apart), the name, the number of tasks in a right-aligned monospace column, and ›
- * when folded or ⌄ when open.
+ * The row of a project or of a group: its icon, the name, the number of tasks in a right-aligned
+ * monospace column, and › when folded or ⌄ when open. A project shows its own icon in its own
+ * colour, as on its tab (白い熊, 2026-12-31: every project had the same layers); the tasks outside
+ * every project keep the layers, and a group has a directory icon, so the two are told apart.
  */
 @Composable
 private fun PickerHeader(
     title: String, count: Int, open: Boolean, isProject: Boolean, prefs: ThemePrefs, font: FontFamily?,
+    project: Project? = null,
     onToggle: () -> Unit,
 ) {
     val sizes = remember(prefs) { PickerSizes.from(prefs) }
@@ -362,7 +377,9 @@ private fun PickerHeader(
             .padding(top = (sizes.padDp + 6).dp, bottom = (sizes.padDp + 6).dp, end = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (isProject) {
+        if (project != null) {
+            ProjectIcon(ProjectIcons.keyOf(project), projectTint(project), sizes.iconDp.dp)
+        } else if (isProject) {
             RoleIcon(Icons.Outlined.Layers, IconRole.PERSON, Modifier.size(sizes.iconDp.dp))
         } else {
             Icon(Icons.Outlined.Folder, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(sizes.iconDp.dp))
@@ -442,6 +459,7 @@ private data class PickerSizes(val itemSp: Int, val iconDp: Int, val padDp: Int)
 @Composable
 private fun TaskRow(task: Task, prefs: ThemePrefs, font: FontFamily?, onClick: () -> Unit) {
     val bitmap = remember(task.iconPath) { TaskIconStore.loadBitmap(task.iconPath) }
+    val kind = TaskIcons.kinds.collectAsState().value[task.id]
     val sizes = remember(prefs) { PickerSizes.from(prefs) }
     val iconDp = sizes.iconDp.dp
     Row(
@@ -454,14 +472,16 @@ private fun TaskRow(task: Task, prefs: ThemePrefs, font: FontFamily?, onClick: (
         // The task's own icon where it has one — it is what the shortcut will show — and the "run"
         // icon otherwise, so every row has its mark in the same column (白い熊 chose this on the
         // draft of 2026-11-27; before, a task without an icon had none).
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap.asImageBitmap(),
-                contentDescription = null,
-                modifier = Modifier.size(iconDp).clip(RoundedCornerShape(6.dp)),
-            )
-        } else {
-            RoleIcon(Icons.Filled.PlayCircleOutline, IconRole.CONNECT, Modifier.size(iconDp))
+        TaskBadged(kind, iconDp, onTap = onClick) {
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier.size(iconDp).clip(RoundedCornerShape(6.dp)),
+                )
+            } else {
+                RoleIcon(Icons.Filled.PlayCircleOutline, IconRole.CONNECT, Modifier.size(iconDp))
+            }
         }
         Spacer(Modifier.width(10.dp))
         Text(task.name, fontFamily = font, fontSize = sizes.itemSp.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

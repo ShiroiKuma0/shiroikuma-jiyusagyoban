@@ -1,5 +1,14 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.SignsDialog
+import com.sysadmindoc.ruledeck.ui.components.Sign
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -65,6 +74,16 @@ fun HelpDocumentationScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // "Tools" section at the top: the beginner/utility cards relocated out of the main tabs.
+        // What the signs and the task badges mean: the same dialog a long press on a sign opens.
+        item(key = "signs") {
+            var signs by remember { mutableStateOf(false) }
+            if (signs) SignsDialog { signs = false }
+            OutlinedButton(onClick = { signs = true }) {
+                Icon(Sign.INFO.icon, null, Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(tr("Signs"))
+            }
+        }
         item(key = "tools-header") {
             Text(
                 tr("Tools"),

@@ -60,12 +60,19 @@ object AutomationCallers {
         // 白い熊 MPV 拡張 hands a corrected transcription to ONE task, and nothing else
         // ([scopeRefusal]). Pin read from its signed 2.0.0+005 APK (2026-12-22).
         MPV to "f878d2fdec9a152c88cc138f35962f877f49cfc9422a117ed98efcb3f547c8ba",
+        // 白い熊 記事 says where the grip of its scroll bar is, and hands a sideways swipe on it back —
+        // nothing else ([scopeRefusal]; docs/sister-app-contract-edge-gap.md). Pin read from its
+        // signed +015 and +016 APKs (2026-12-31).
+        KIJI to "a131b6a83f50979e46439bbc9ad8df7f8c9c9f2b53c008235aa16d91c85d967c",
     )
 
     const val KXKB = "shiroikuma.kxkb"
     const val JIKAN = "shiroikuma.jikan"
     const val KURUMA = "shiroikuma.kuruma"
     const val MPV = "shiroikuma.mpvkakucho"
+    const val KIJI = "shiroikuma.kiji"
+    const val METHOD_EDGE_GAP = "edge_gap"
+    const val METHOD_EDGE_SWIPE = "edge_swipe"
     const val METHOD_LIST_TASKS = "list_tasks"
 
     /** The one task MPV 拡張 may run: the corrected transcription of a voice memo. */
@@ -104,6 +111,9 @@ object AutomationCallers {
                 !project.isNullOrBlank() && project.trim() != MPV_PROJECT -> "ERROR:not_allowed"
                 else -> null
             }
+            // An app with a scroll bar grip: the two calls about it, never the data or a task.
+            KIJI -> if (method == METHOD_EDGE_GAP || method == METHOD_EDGE_SWIPE) null
+                else "ERROR:caller not allowed for $method"
             else -> null
         }
 

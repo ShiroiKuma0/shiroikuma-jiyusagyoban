@@ -1,0 +1,104 @@
+# The share dialog (ui/share): the list of apps, its menus, direct targets, the editor of a pill, its roles on the UI page
+
+= Edit, move or hide
+: 編集・移動・非表示
+= Edit…
+: 編集…
+= Move to the top
+: 先頭へ移動
+= Move to the bottom
+: 末尾へ移動
+= Reset the order
+: 並び順をリセット
+= Remove this target
+: この送信先を削除
+= Hide this app here
+: このアプリを非表示にする
+= Add…
+: 追加…
+= Add to this dialog
+: 共有先を追加
+= A direct target in %1$s
+: %1$s の送信先
+= Hidden apps: %1$d
+: 非表示のアプリ：%1$d 件
+= Tap an app to show it again
+: タップしたアプリを再び表示します
+= No installed app offers direct targets.
+: 送信先を選べるアプリがありません。
+= Direct target
+: 送信先
+= The app of this target is no longer there.
+: この送信先のアプリが見つかりません。
+= It could not be handed over.
+: アプリに渡せませんでした。
+= This destination has a pill already.
+: この送り先はすでに追加されています。
+
+# The editor of a pill
+
+= Edit share target
+: 共有先の編集
+= Send to
+: 送り先
+= App icon…
+: アプリのアイコン…
+= Picture…
+: 画像…
+= A picture for the icon
+: アイコンにする画像
+= This picture cannot be read.
+: この画像を読み込めません。
+= Icon of an app
+: アプリのアイコンを選択
+= Name or app ID
+: 名前またはアプリID
+= No app matches.
+: 該当するアプリがありません。
+= Sister apps only
+: 姉妹アプリのみ
+= Icon %1$d
+: アイコン %1$d
+= Own colors
+: 元の色
+= Another color
+: ほかの色
+= Color the frame too
+: 枠にも色を付ける
+= Color the text too
+: 文字にも色を付ける
+= This contact is protected. Its name and picture will show in the share dialog. Change them?
+: 保護された連絡先です。名前と画像は共有画面に表示されます。変更しますか？
+= Red
+: 赤
+= Green
+: 緑
+= Blue
+: 青
+
+# The roles on the UI page
+
+= Share dialog
+: 共有ダイアログ
+= The grip at the right edge of the list of apps
+: アプリ一覧の右端にあるつまみ
+= Line of the scroll grip
+: つまみの後ろの線
+= The thin line the grip runs on
+: つまみが動く細い線
+= Frame of icons and colors to choose
+: 選択用アイコンと色見本の枠
+= The thin frame of an icon or a color in the editor of a pill
+: 共有先の編集で、アイコンや色を囲む細い枠
+= Note on a protected contact
+: 保護された連絡先の注意書き
+= The note and its frame when a protected contact is added
+: 保護された連絡先を追加するときの注意書きとその枠
+= Floating count · digits
+: 一覧に重なる件数 · 数字
+= How far one is in the list, left of Cancel
+: 一覧のどこまで来たか。「キャンセル」の左に表示
+= Floating count · ground
+: 一覧に重なる件数 · 背景
+= What comes up softly behind the digits
+: 数字の後ろにやわらかく広がる地の色

@@ -1,0 +1,62 @@
+# The signs for states, the task badges, and the dialog that explains them
+
+= Signs
+: Značky
+= The other signs
+: Ostatní značky
+= Task badges
+: Odznaky úloh
+= Information
+: Informace
+= Notice
+: Oznámení
+= Halt
+: Zastavení
+= Guide
+: Průvodce
+= Run by a profile or a task
+: Spouští profil nebo úloha
+= An explanation, or the guide of a project.
+: Vysvětlení nebo průvodce projektem.
+= A permission that may be left out.
+: Oprávnění, které lze vynechat.
+= A run that was broken off from outside.
+: Běh, který byl přerušen zvenčí.
+= A run that was left out.
+: Běh, který byl vynechán.
+= A run that was kept back.
+: Běh, který byl pozdržen.
+= A profile whose conditions do not hold now.
+: Profil, jehož podmínky teď neplatí.
+= A source that has sent no value yet.
+: Zdroj, který zatím neposlal žádnou hodnotu.
+= A message that is no error.
+: Zpráva, která není chybou.
+= An explanation belongs to this place. Where the sign is a button, a tap opens the explanation; on the icon of a task it marks the guide of its project.
+: K tomuto místu patří vysvětlení. Je-li značka tlačítkem, klepnutím vysvětlení otevřete; na ikoně úlohy označuje průvodce jejím projektem.
+= This permission is optional and has not been given. The app works without it; only what this row names stays off.
+: Toto oprávnění je volitelné a nebylo uděleno. Aplikace funguje i bez něj; vypnuté zůstává jen to, co uvádí tento řádek.
+= This run was broken off before its end: the app was stopped or started again while the task ran. The task itself reported no error.
+: Tento běh byl přerušen před koncem: aplikace byla během úlohy zastavena nebo znovu spuštěna. Úloha sama žádnou chybu neohlásila.
+= This run was left out: the task was asked to run and the app decided not to run it. The row gives the reason. Nothing went wrong.
+: Tento běh byl vynechán: úloha měla být spuštěna a aplikace rozhodla, že ji nespustí. Důvod uvádí tento řádek. Nejde o chybu.
+= This run was kept back: the task was asked to run and the app held it. The row gives the reason.
+: Tento běh byl pozdržen: úloha měla být spuštěna a aplikace ji zadržela. Důvod uvádí tento řádek.
+= The conditions of this profile do not hold now, so it is not active. It becomes active by itself when they hold.
+: Podmínky tohoto profilu teď neplatí, proto není aktivní. Jakmile začnou platit, aktivuje se sám.
+= This source is set up and has sent no value yet. Nothing needs to be done.
+: Tento zdroj je nastaven a zatím neposlal žádnou hodnotu. Není třeba nic dělat.
+= A message about what the app has just done. It is no error.
+: Zpráva o tom, co aplikace právě udělala. Není to chyba.
+= The task that starts its project.
+: Úloha, která spouští svůj projekt.
+= The task that halts its project.
+: Úloha, která zastavuje svůj projekt.
+= The task that holds the settings of its project.
+: Úloha, která obsahuje nastavení svého projektu.
+= A task that a profile or another task runs; it is not meant to be run by hand.
+: Úloha, kterou spouští profil nebo jiná úloha; není určena ke spouštění ručně.
+= The guide of its project: what to run when, the settings, what to do when it goes wrong.
+: Průvodce projektem: co kdy spustit, nastavení a co dělat, když se něco nepovede.
+= A task without a badge is run by hand.
+: Úloha bez odznaku se spouští ručně.

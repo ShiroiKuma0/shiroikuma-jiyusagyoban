@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,7 +80,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.foundation.layout.offset
-import android.content.ComponentName
+import android.content.Intent
+import com.sysadmindoc.ruledeck.ui.share.Share
+import com.sysadmindoc.ruledeck.ui.share.ShareDialog
+import com.sysadmindoc.ruledeck.ui.share.ShareTarget
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.systemGestureExclusion
@@ -92,6 +96,7 @@ import com.sysadmindoc.ruledeck.core.shot.ShotMark
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.DirectoryDialog
 import com.sysadmindoc.ruledeck.ui.components.OutlinedButton
 import com.sysadmindoc.ruledeck.ui.shot.ShotHighlightModel.State
 import com.sysadmindoc.ruledeck.ui.shot.ShotHighlightModel.Tool
@@ -103,7 +108,7 @@ import kotlin.math.min
 @Composable
 fun ShotHighlightScreen(
     model: ShotHighlightModel, options: ShotOptions, page: Boolean = false,
-    onSave: () -> Unit, onSend: () -> Unit, onShare: (ComponentName) -> Unit = {}, onCancel: () -> Unit,
+    onSave: () -> Unit, onSend: () -> Unit, onShare: (ShareTarget) -> Unit = {}, onCancel: () -> Unit,
 ) {
     var choosingTags by remember { mutableStateOf(false) }
     var choosingTarget by remember { mutableStateOf(false) }
@@ -170,8 +175,11 @@ fun ShotHighlightScreen(
         }
     }
     if (choosingTags) ShotTagsDialog(model.tagList, model.tags, model::toggleTag) { choosingTags = false }
-    if (choosingDirectory) ShotDirectoryDialog(model.saveDirectory, { model.saveDirectory = it; choosingDirectory = false }) { choosingDirectory = false }
-    if (choosingTarget) ShotShareDialog({ choosingTarget = false; onShare(it) }) { choosingTarget = false }
+    if (choosingDirectory) DirectoryDialog(model.saveDirectory, tr("Where the picture is saved"), { model.saveDirectory = it; choosingDirectory = false }) { choosingDirectory = false }
+    // The share dialog of the whole app. The picture is only made once the receiver is known, so the pill comes back here.
+    if (choosingTarget) Share.activityOf(LocalContext.current)?.let { activity ->
+        ShareDialog(activity, remember { Intent(Intent.ACTION_SEND).setType("image/jpeg") }, onDismiss = { choosingTarget = false }, onChoose = onShare)
+    }
 }
 
 /** A marker to take in hand: a dot of its colour and what it marks. */

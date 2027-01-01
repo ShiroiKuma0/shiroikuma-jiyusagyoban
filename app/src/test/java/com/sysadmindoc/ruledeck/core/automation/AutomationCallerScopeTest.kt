@@ -59,4 +59,15 @@ class AutomationCallerScopeTest {
             assertNotNull(m, AutomationCallers.scopeRefusal(mpv, m, null, null, null))
         }
     }
+
+    @Test fun `kiji says where its grip is, hands a swipe back, and nothing else`() {
+        val kiji = AutomationCallers.KIJI
+        assertEquals(AutomationProvider.METHOD_EDGE_GAP, AutomationCallers.METHOD_EDGE_GAP)
+        assertEquals(AutomationProvider.METHOD_EDGE_SWIPE, AutomationCallers.METHOD_EDGE_SWIPE)
+        assertNull(AutomationCallers.scopeRefusal(kiji, "edge_gap", null, null, null))
+        assertNull(AutomationCallers.scopeRefusal(kiji, "edge_swipe", null, null, null))
+        for (m in listOf("export", "import", "describe", "cancel", "list_tasks", "run_task", "gengoshima_intake")) {
+            assertNotNull(m, AutomationCallers.scopeRefusal(kiji, m, "何でも", null, null))
+        }
+    }
 }

@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.explainsSign
+import com.sysadmindoc.ruledeck.ui.components.Sign
 import com.sysadmindoc.ruledeck.i18n.tr
 import android.Manifest
 import android.app.NotificationManager
@@ -437,7 +439,7 @@ internal fun PermissionSetupCard(
                         Icon(
                             when {
                                 item.granted -> Icons.Filled.CheckCircle
-                                item.optional -> Icons.Filled.Info
+                                item.optional -> Sign.OPTIONAL.icon
                                 else -> Icons.Filled.Error
                             },
                             contentDescription = when {
@@ -446,7 +448,9 @@ internal fun PermissionSetupCard(
                                 else -> stringResource(R.string.status_required)
                             },
                             tint = stateColor,
-                            modifier = Modifier.size(22.dp),
+                            // a long press on the sign for "optional" explains it
+                            modifier = Modifier.size(22.dp)
+                                .then(if (!item.granted && item.optional) Modifier.explainsSign(Sign.OPTIONAL) else Modifier),
                         )
                     }
                 }
@@ -720,7 +724,7 @@ internal fun buildPermissionItems(
         ),
         PermissionSetupItem(
             title = tr("All files access"),
-            body = tr("Needed to read files outside the app — e.g. custom notification tones stored in shared storage (the 通知明滅 Jami tone)."),
+            body = tr("Needed for the file dialog, which shows every directory, and to read files outside the app — e.g. custom notification tones stored in shared storage (the 通知明滅 Jami tone)."),
             granted = Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager(),
             actionLabel = tr("Open settings"),
             action = PermissionAction.SettingsIntent(
@@ -964,6 +968,10 @@ private fun openSettingsIntent(context: Context, intent: Intent, onMessage: (Str
     try {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (ex: ActivityNotFoundException) {
+        // All files access: a phone without the page for this very app still has the list of all apps.
+        if (intent.action == Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION &&
+            com.sysadmindoc.ruledeck.ui.components.FileDialogPaths.openAllFilesPage(context)
+        ) return
         onMessage(tr("Settings screen is unavailable on this device: %1\$s", ex.message ?: tr("no handler")))
     } catch (ex: SecurityException) {
         onMessage(tr("Settings screen could not be opened: %1\$s", ex.message ?: tr("permission denied")))

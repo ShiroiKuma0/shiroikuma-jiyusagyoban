@@ -102,8 +102,8 @@
 : まずプロジェクト「通知履歴」の起動タスクを実行してください。このウィンドウが実行するタスクは、そこで決まります。
 = Notification History: Find Row
 : 通知履歴：行を探す
-= The history's row of a notification that is still in the panel: its number into a variable, empty when there is none. Ask this before deciding whether a re-post updates the row or is a new one.
-: まだ通知パネルにある通知の、履歴の行を探します。行の番号を変数に入れ、なければ空にします。再通知で行を更新するか、新しい行にするかを決める前に使います。
+= The history's row of a notification that is still in the panel: its number into a variable, empty when there is none. Ask this before deciding whether a re-post updates the row or is a new one. With a time instead of a key: the notification that sounded at that moment.
+: まだ通知パネルにある通知の、履歴の行を探します。行の番号を変数に入れ、なければ空にします。再通知で行を更新するか、新しい行にするかを決める前に使います。キーの代わりに時刻を指定すると、その時刻に鳴った通知を探します。
 = Notification key
 : 通知のキー
 = %NOTIF_KEY of a notification trigger
@@ -198,3 +198,48 @@
 : 以前の設定の入れ先（接頭辞）
 = what the app held before 1.4.0: %<prefix>monitor, days, font, apps, channels
 : 1.4.0 より前にアプリが持っていた設定：%<prefix>monitor、days、font、apps、channels
+
+# Sounds without a notification, the event “sound”, and what stands alone in the panel
+
+= sound only
+: 音のみ
+= Sound without a notification
+: 通知のない音
+= Notification sound
+: 通知音
+= Alarm sound
+: アラーム音
+= Ringtone
+: 着信音
+= played by the app itself
+: アプリ自身が鳴らしました
+= played by the system for this app, but no notification of it was recorded
+: このアプリの通知音としてシステムが鳴らしましたが、その通知は記録されていません
+= who played it is not known — Shizuku is not running
+: 鳴らしたアプリは不明です — Shizuku が動いていません
+= for event=notification: true = only what was allowed to sound or vibrate, false = only what stayed silent
+: event=notification の場合: true = 音か振動が許された通知のみ、false = 無音だった通知のみ
+= Sounded at (ms)
+: 鳴った時刻（ミリ秒）
+= instead of a key: %SOUND_TIME — the notification that sounded then
+: キーの代わりに: %SOUND_TIME — その時刻に鳴った通知を探します
+= with a time: %SOUND_PACKAGE; empty = any app
+: 時刻を指定した場合: %SOUND_PACKAGE。空 = すべてのアプリ
+= Within (ms)
+: さかのぼる時間（ミリ秒）
+= with a time: how long before it the notification may have arrived (default 5000)
+: 時刻を指定した場合: その何ミリ秒前までに届いた通知を対象にするか（既定 5000）
+= Kind of row
+: 行の種類
+= sound = a sound that came without a notification; the text is then %SOUND_FACTS
+: sound = 通知のない音。本文には %SOUND_FACTS を渡します
+= Watch for sounds
+: 音を見張る
+= true / false — raise the event “sound” for every notification sound, ringtone and alarm, whoever plays it
+: true / false — 通知音・着信音・アラーム音が鳴るたびに、鳴らしたアプリを問わずイベント「sound」を起こします
+= notifications of one group stay together in the panel. Empty: the urgent channel stands by itself, the others are bundled by the system
+: 同じグループの通知は通知パネルでまとめて表示されます。空の場合: urgent チャンネルの通知は単独で表示され、ほかはシステムがまとめます
+= Notify of a failure
+: 失敗を通知する
+= default true: a build that fails posts the app's own loud notification. false = the task tells of it itself
+: 既定は true: 生成に失敗すると、アプリ自身が音の鳴る通知を出します。false = タスクが自分で知らせます

@@ -1,0 +1,104 @@
+# The share dialog (ui/share): the list of apps, its menus, direct targets, the editor of a pill, its roles on the UI page
+
+= Edit, move or hide
+: Upravit, přesunout nebo skrýt
+= Edit…
+: Upravit…
+= Move to the top
+: Přesunout na začátek
+= Move to the bottom
+: Přesunout na konec
+= Reset the order
+: Obnovit pořadí
+= Remove this target
+: Odebrat tento cíl
+= Hide this app here
+: Skrýt tuto aplikaci
+= Add…
+: Přidat…
+= Add to this dialog
+: Přidat do dialogu
+= A direct target in %1$s
+: Přímý cíl v aplikaci %1$s
+= Hidden apps: %1$d
+: Skryté aplikace: %1$d
+= Tap an app to show it again
+: Klepnutím aplikaci znovu zobrazíte
+= No installed app offers direct targets.
+: Žádná nainstalovaná aplikace nenabízí přímé cíle.
+= Direct target
+: Přímý cíl
+= The app of this target is no longer there.
+: Aplikace tohoto cíle už není k dispozici.
+= It could not be handed over.
+: Předání se nezdařilo.
+= This destination has a pill already.
+: Tento cíl už v dialogu je.
+
+# The editor of a pill
+
+= Edit share target
+: Úprava cíle sdílení
+= Send to
+: Odeslat do
+= App icon…
+: Ikona aplikace…
+= Picture…
+: Obrázek…
+= A picture for the icon
+: Obrázek pro ikonu
+= This picture cannot be read.
+: Tento obrázek nelze načíst.
+= Icon of an app
+: Ikona aplikace
+= Name or app ID
+: Název nebo ID aplikace
+= No app matches.
+: Žádná aplikace neodpovídá.
+= Sister apps only
+: Jen sesterské aplikace
+= Icon %1$d
+: Ikona %1$d
+= Own colors
+: Vlastní barvy
+= Another color
+: Jiná barva
+= Color the frame too
+: Obarvit i rámeček
+= Color the text too
+: Obarvit i text
+= This contact is protected. Its name and picture will show in the share dialog. Change them?
+: Tento kontakt je chráněný. Jeho jméno a obrázek budou vidět v dialogu sdílení. Chcete je změnit?
+= Red
+: Červená
+= Green
+: Zelená
+= Blue
+: Modrá
+
+# The roles on the UI page
+
+= Share dialog
+: Dialog sdílení
+= The grip at the right edge of the list of apps
+: Úchyt na pravém okraji seznamu aplikací
+= Line of the scroll grip
+: Linka za úchytem posuvníku
+= The thin line the grip runs on
+: Tenká linka, po které se úchyt pohybuje
+= Frame of icons and colors to choose
+: Rámeček ikon a barev k výběru
+= The thin frame of an icon or a color in the editor of a pill
+: Tenký rámeček ikony nebo barvy v úpravě cíle sdílení
+= Note on a protected contact
+: Poznámka u chráněného kontaktu
+= The note and its frame when a protected contact is added
+: Poznámka a její rámeček při přidání chráněného kontaktu
+= Floating count · digits
+: Plovoucí počet · číslice
+= How far one is in the list, left of Cancel
+: Jak daleko v seznamu jste, vlevo od tlačítka Zrušit
+= Floating count · ground
+: Plovoucí počet · podklad
+= What comes up softly behind the digits
+: Co se měkce rozprostírá za číslicemi

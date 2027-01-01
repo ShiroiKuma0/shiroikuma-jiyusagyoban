@@ -177,7 +177,7 @@ object ContextMatchEvaluator {
             return false
         }
 
-        // A notification by what it is: `ongoing` and `summary`, each "true" or "false". What a
+        // A notification by what it is: `ongoing`, `summary` and `alerted`, each "true" or "false". What a
         // task used to find out in its first steps, only to stop, the profile now decides — and
         // the task does not run. An event that does not say which it is never passes such a filter.
         if (actualEvent.equals("notification", ignoreCase = true) ||
@@ -535,7 +535,7 @@ object ContextMatchEvaluator {
 
     /** The plugin editors and the importers keep at most this much of a blurb. */
     private const val MAX_PLUGIN_BLURB_CHARS = 120
-    private val NOTIFICATION_FLAGS = listOf("ongoing", "summary")
+    private val NOTIFICATION_FLAGS = listOf("ongoing", "summary", "alerted")
     private const val MAX_REGEX_PATTERN_CHARS = 160
     private const val MAX_REGEX_INPUT_CHARS = 1_000
 

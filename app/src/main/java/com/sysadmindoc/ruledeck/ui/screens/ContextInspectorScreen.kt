@@ -1,5 +1,8 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.explainsSign
+import com.sysadmindoc.ruledeck.ui.components.Sign
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -302,7 +305,8 @@ private fun ContextSourceCard(source: ContextSourceSnapshot, nowMs: Long) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md)) {
-                Icon(sourceStatusIcon(source.status), contentDescription = tr(source.status.label), tint = color, modifier = Modifier.size(22.dp))
+                Icon(sourceStatusIcon(source.status), contentDescription = tr(source.status.label), tint = color,
+                    modifier = Modifier.size(22.dp).then(if (source.status == ContextSourceStatus.Waiting) Modifier.explainsSign(Sign.WAITING) else Modifier))
                 Column(Modifier.weight(1f)) {
                     Text(tr(source.label), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val lastUpdateLabel = stringResource(R.string.inspector_last_update)
@@ -350,10 +354,10 @@ private fun ProfileInspectorCard(profile: ProfileInspection, nowMs: Long) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md)) {
                 Icon(
-                    if (profile.matching) Icons.Filled.CheckCircle else Icons.Filled.Info,
+                    if (profile.matching) Icons.Filled.CheckCircle else Sign.NOT_MATCHING.icon,
                     contentDescription = if (profile.matching) stringResource(R.string.status_matching) else tr("Not matching"),
                     tint = color,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier.size(22.dp).then(if (profile.matching) Modifier else Modifier.explainsSign(Sign.NOT_MATCHING)),
                 )
                 Column(Modifier.weight(1f)) {
                     Text(profile.profileName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -555,7 +559,7 @@ private fun InspectorEmptyState(contentPadding: PaddingValues) {
                 verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md),
             ) {
                 Icon(
-                    Icons.Filled.Info,
+                    InfoSignIcon,
                     contentDescription = tr("Context inspector unavailable"),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp),
@@ -587,7 +591,7 @@ private fun sourceStatusColor(status: ContextSourceStatus): Color = when (status
 
 private fun sourceStatusIcon(status: ContextSourceStatus) = when (status) {
     ContextSourceStatus.Active -> Icons.Filled.CheckCircle
-    ContextSourceStatus.Waiting -> Icons.Filled.Info
+    ContextSourceStatus.Waiting -> Sign.WAITING.icon
     ContextSourceStatus.NeedsSetup,
     ContextSourceStatus.Missing,
     ContextSourceStatus.Error -> Icons.Filled.Error

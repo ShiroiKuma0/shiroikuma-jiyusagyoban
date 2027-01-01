@@ -95,4 +95,53 @@ class NotificationHistoryTaskConditionsTest {
         assertEquals("履歴 -- [06][447][000]", NameFollowers.guideRenamed("通知履歴 -- [06][447][000]", "履歴"))
         assertEquals("Zdraví -- [000]", NameFollowers.guideRenamed("健康 -- [000]", "Zdraví"))
     }
+
+    // --- what sounded is always recorded (2026-12-31) ---
+
+    private val quietPermanent = "$permanent && %NOTIF_ALERTED != true"
+    private val quietOwn = "%NOTIF_PACKAGE == shiroikuma.jiyusagyoban && %NOTIF_ALERTED != true"
+
+    @Test
+    fun aPermanentNotificationThatSoundedIsNotLeftOut() {
+        val base = arrayOf("Rireki_SkipPermanent" to "on", "NOTIF_ONGOING" to "true", "NOTIF_SERVICE" to "false")
+        assertTrue(holds(quietPermanent, *base, "NOTIF_ALERTED" to "false"))
+        assertFalse(holds(quietPermanent, *base, "NOTIF_ALERTED" to "true"))
+        // Not permanent at all: the bracketed "or" must not let the last term decide alone.
+        assertFalse(holds(quietPermanent, "Rireki_SkipPermanent" to "on", "NOTIF_ONGOING" to "false", "NOTIF_SERVICE" to "false", "NOTIF_ALERTED" to "false"))
+    }
+
+    @Test
+    fun thisAppsOwnNotificationIsLeftOutOnlyWhileSilent() {
+        assertTrue(holds(quietOwn, "NOTIF_PACKAGE" to "shiroikuma.jiyusagyoban", "NOTIF_ALERTED" to "false"))
+        assertFalse(holds(quietOwn, "NOTIF_PACKAGE" to "shiroikuma.jiyusagyoban", "NOTIF_ALERTED" to "true"))
+        assertFalse(holds(quietOwn, "NOTIF_PACKAGE" to "shiroikuma.jami", "NOTIF_ALERTED" to "false"))
+    }
+
+    @Test
+    fun aSoundGetsARowOnlyWhenNoNotificationExplainsIt() {
+        val write = "%skip == 0 && x%row == x"
+        assertTrue(holds(write, "skip" to "0", "row" to ""))
+        assertTrue(holds(write, "skip" to "0"))
+        assertFalse(holds(write, "skip" to "0", "row" to "17"))
+        assertFalse(holds(write, "skip" to "1", "row" to ""))
+        val unknown = "%skip == 0 && %SOUND_KNOWN != true"
+        assertTrue(holds(unknown, "skip" to "0", "SOUND_KNOWN" to "false"))
+        assertFalse(holds(unknown, "skip" to "0", "SOUND_KNOWN" to "true"))
+        val hidden = ",%Rireki_HiddenApps, ~ *,%SOUND_PACKAGE,*"
+        assertTrue(holds(hidden, "Rireki_HiddenApps" to "com.a,com.b", "SOUND_PACKAGE" to "com.b"))
+        assertFalse(holds(hidden, "Rireki_HiddenApps" to "", "SOUND_PACKAGE" to "com.b"))
+    }
+
+    @Test
+    fun theSatelliteBuildSoundsAtTheThirdFailureInARowOnly() {
+        fun which(fails: String, steps: String = "download:fail"): List<String> = listOf("< 3", "== 3", "> 3").filter {
+            holds("%HUAWEI_PgnssSteps ~ *fail* && %Huawei_PgnssFails $it", "HUAWEI_PgnssSteps" to steps, "Huawei_PgnssFails" to fails)
+        }
+        assertEquals(listOf("< 3"), which("1"))
+        assertEquals(listOf("< 3"), which("2"))
+        assertEquals(listOf("== 3"), which("3"))
+        assertEquals(listOf("> 3"), which("4"))
+        assertEquals(listOf("> 3"), which("12"))
+        assertEquals(emptyList<String>(), which("3", steps = "download:ok"))
+    }
 }

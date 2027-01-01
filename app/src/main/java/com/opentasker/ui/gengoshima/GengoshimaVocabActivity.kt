@@ -137,6 +137,7 @@ class GengoshimaVocabActivity : ComponentActivity() {
             val themePrefs by ThemeStore.state.collectAsState()
             RuleDeckTheme(prefs = themePrefs) {
                 com.sysadmindoc.ruledeck.ui.gengoshima.SegmentCatchUp()
+                com.sysadmindoc.ruledeck.ui.share.ShareDialogHost()
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     VocabScreen(openTerm = openTerm, openAsk = openAsk, onReturn = { finish() }, onClose = { closeToBoard() })
                 }
@@ -320,10 +321,8 @@ private fun VocabScreen(openTerm: Long, openAsk: Int, onReturn: () -> Unit, onCl
         dao.updateVocab(entry.vocab.copy(starred = !entry.vocab.starred, updatedAt = System.currentTimeMillis()))
     }
     fun share(text: String) {
-        context.startActivity(
-            Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
+        // our own share dialog, never the system's sheet
+        com.sysadmindoc.ruledeck.ui.share.Share.open(context, Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
     }
     fun play(islandId: Long?, mode: ListenMode) {
         player.stop()

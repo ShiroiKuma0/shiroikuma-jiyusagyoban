@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.explainsSign
+import com.sysadmindoc.ruledeck.ui.components.Sign
 import com.sysadmindoc.ruledeck.i18n.tr
 import com.sysadmindoc.ruledeck.ui.components.Button
 import androidx.compose.animation.animateContentSize
@@ -274,10 +276,10 @@ private fun runLogStates(logs: List<RunLogEntry>): List<FilterState> {
     return listOf(
         Triple(RunLogStatusFilter.Succeeded, RunLogOutcome.Succeeded, UiRole.STATE_SUCCEEDED to Icons.Filled.CheckCircle),
         Triple(RunLogStatusFilter.Failed, RunLogOutcome.Failed, UiRole.STATE_FAILED to Icons.Filled.Error),
-        Triple(RunLogStatusFilter.Skipped, RunLogOutcome.Skipped, UiRole.STATE_SKIPPED to Icons.Filled.SkipNext),
-        Triple(RunLogStatusFilter.Held, RunLogOutcome.Held, UiRole.STATE_HELD to Icons.Filled.PauseCircle),
+        Triple(RunLogStatusFilter.Skipped, RunLogOutcome.Skipped, UiRole.STATE_SKIPPED to Sign.SKIPPED.icon),
+        Triple(RunLogStatusFilter.Held, RunLogOutcome.Held, UiRole.STATE_HELD to Sign.HELD.icon),
         Triple(RunLogStatusFilter.Cancelled, RunLogOutcome.Cancelled, UiRole.STATE_CANCELLED to Icons.Filled.Cancel),
-        Triple(RunLogStatusFilter.Interrupted, RunLogOutcome.Interrupted, UiRole.STATE_INTERRUPTED to Icons.Filled.Info),
+        Triple(RunLogStatusFilter.Interrupted, RunLogOutcome.Interrupted, UiRole.STATE_INTERRUPTED to Sign.INTERRUPTED.icon),
     ).mapNotNull { (filter, outcome, look) ->
         val n = counts[outcome] ?: 0
         if (n == 0) null else FilterState(filter.name, tr(filter.label), role(look.first), look.second, n)
@@ -530,10 +532,10 @@ private fun RunLogCard(entry: RunLogEntry, onReplayHeld: (RunLogEntry) -> Unit, 
                     when (outcome) {
                         RunLogOutcome.Succeeded -> Icons.Filled.CheckCircle
                         RunLogOutcome.Failed -> Icons.Filled.Error
-                        RunLogOutcome.Skipped -> Icons.Filled.Info
+                        RunLogOutcome.Skipped -> Sign.SKIPPED.icon
                         RunLogOutcome.Cancelled -> Icons.Filled.Cancel
-                        RunLogOutcome.Held -> Icons.Filled.Info
-                        RunLogOutcome.Interrupted -> Icons.Filled.Error
+                        RunLogOutcome.Held -> Sign.HELD.icon
+                        RunLogOutcome.Interrupted -> Sign.INTERRUPTED.icon
                     },
                     contentDescription = when (outcome) {
                         RunLogOutcome.Succeeded -> stringResource(R.string.status_succeeded)
@@ -544,8 +546,17 @@ private fun RunLogCard(entry: RunLogEntry, onReplayHeld: (RunLogEntry) -> Unit, 
                         RunLogOutcome.Interrupted -> stringResource(R.string.status_interrupted)
                     },
                     tint = accent,
+                    // one sign per state, here and on the filter pill; a long press on it explains it
                     modifier = Modifier
                         .size(22.dp)
+                        .then(
+                            when (outcome) {
+                                RunLogOutcome.Skipped -> Modifier.explainsSign(Sign.SKIPPED)
+                                RunLogOutcome.Held -> Modifier.explainsSign(Sign.HELD)
+                                RunLogOutcome.Interrupted -> Modifier.explainsSign(Sign.INTERRUPTED)
+                                else -> Modifier
+                            }
+                        )
                         .clearAndSetSemantics { },
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

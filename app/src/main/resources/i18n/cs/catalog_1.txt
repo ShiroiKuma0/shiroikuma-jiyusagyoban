@@ -312,8 +312,8 @@
 : Upozornění
 = Pick Directory
 : Vybrat adresář
-= Open the system directory picker and store the chosen directory's path. Cancel stores an empty value
-: Otevře systémový výběr adresáře a uloží cestu ke zvolenému adresáři. Zrušení uloží prázdnou hodnotu
+= Open the directory dialog and store the chosen directory's path. Cancel stores an empty value
+: Otevře dialog pro výběr adresáře a uloží cestu ke zvolenému adresáři. Zrušení uloží prázdnou hodnotu
 = gets the path; %<name>_ok gets true/false. Default 'dir'
 : dostane cestu; %<name>_ok dostane true/false. Výchozí 'dir'
 = blank = wait until answered

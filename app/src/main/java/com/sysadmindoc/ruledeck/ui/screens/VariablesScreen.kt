@@ -1,5 +1,6 @@
 package com.sysadmindoc.ruledeck.ui.screens
 
+import com.sysadmindoc.ruledeck.ui.components.InfoSignIcon
 import androidx.compose.material.icons.filled.Lock
 import com.sysadmindoc.ruledeck.core.engine.variables.VariableGuard
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
@@ -265,7 +266,7 @@ private fun VariableEmptyState(title: String, body: String, onCreate: (() -> Uni
             verticalAlignment = Alignment.Top,
         ) {
             Icon(
-                Icons.Filled.Info,
+                InfoSignIcon,
                 contentDescription = tr("Info"),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp),

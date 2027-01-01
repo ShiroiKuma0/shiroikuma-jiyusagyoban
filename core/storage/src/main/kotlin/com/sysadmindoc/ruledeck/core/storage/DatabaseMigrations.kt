@@ -802,6 +802,16 @@ object DatabaseMigrations {
         }
     }
 
+    /**
+     * `tasks.kind` — what a task is for where 白い熊 has said so (`hand`, `service`); empty = the app
+     * tells by itself. The entity declares the default, so it is spelt out.
+     */
+    val MIGRATION_43_44 = object : Migration(43, 44) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `tasks` ADD COLUMN `kind` TEXT NOT NULL DEFAULT ''")
+        }
+    }
+
     fun getAllMigrations(): Array<Migration> {
         return arrayOf(
             MIGRATION_1_2,
@@ -846,6 +856,7 @@ object DatabaseMigrations {
             MIGRATION_40_41,
             MIGRATION_41_42,
             MIGRATION_42_43,
+            MIGRATION_43_44,
         )
     }
 }

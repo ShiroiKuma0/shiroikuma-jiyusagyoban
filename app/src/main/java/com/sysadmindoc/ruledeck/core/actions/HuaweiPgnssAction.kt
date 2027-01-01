@@ -91,6 +91,10 @@ class HuaweiPgnssAction : Action {
         }
 
         val cancelVar = args["cancel_var"]?.trim()?.ifEmpty { null }
+        // A task that tells of a failure itself — the scheduled rebuild, which stays quiet for the
+        // first failures and tries again — switches the app's own, loud notification off: one
+        // failure, one notification (白い熊, 2026-12-31).
+        val announceFailure = args["notify_failure"]?.trim()?.lowercase() !in setOf("false", "0", "off", "no")
         // OFF unless asked for. It was defaulted ON for one evening — the evening the satellite
         // data was broken and every run had to be gradeable without anyone remembering to ask
         // (白い熊, 2026-09-06) — and turned back off the moment the band fixed in 13 s again.
@@ -253,7 +257,7 @@ class HuaweiPgnssAction : Action {
                 MAX_RUN_MS / 60_000,
                 panel.phase.ifEmpty { null }?.let(::plain) ?: PanelSay.noProgress,
             )
-            GnssForecastReminder.buildFailed(ctx.app, why.en)
+            if (announceFailure) GnssForecastReminder.buildFailed(ctx.app, why.en)
             return panel.fail(store, panel.step, why)
         } catch (stopped: CancellationException) {
             // The engine or the user stopped the task. Propagate: a coroutine that swallows its own
@@ -274,7 +278,7 @@ class HuaweiPgnssAction : Action {
             // …and loud where it will actually be SEEN. The banner above is inside a panel; the
             // 2026-09-19 DNS failure sat in it unread for two days while the band's forecast ran
             // out underneath (白い熊, 2026-09-21).
-            GnssForecastReminder.buildFailed(ctx.app, why)
+            if (announceFailure) GnssForecastReminder.buildFailed(ctx.app, why)
             return panel.fail(store, panel.step, plain(why))
         } finally {
             // NonCancellable, for the reason spelled out in HuaweiSessionGuard: `withContext` calls

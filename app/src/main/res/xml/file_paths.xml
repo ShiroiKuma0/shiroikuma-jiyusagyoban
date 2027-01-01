@@ -7,4 +7,6 @@
     <external-path name="shared" path="." />
     <!-- 「印す」 in its sharing form: the drawn and cut copy of a screenshot, handed to the one target chosen. -->
     <cache-path name="shot_share" path="shot-share/" />
+    <!-- The share dialog: a text or a link that goes to a direct target as a small file. -->
+    <cache-path name="share" path="share/" />
 </paths>

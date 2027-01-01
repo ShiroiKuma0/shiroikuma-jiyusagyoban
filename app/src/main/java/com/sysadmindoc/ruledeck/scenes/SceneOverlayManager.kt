@@ -107,7 +107,23 @@ object SceneOverlayManager {
         var dismissRunnable: Runnable? = null,
         /** The scene of an edge strip, kept to ask again whether it paints anything. See [UnseenStrip]. */
         val strip: Scene? = null,
+        /** "left" or "right" for a side strip that takes touches — the windows a gap is cut into. */
+        val edge: String? = null,
+        /** The pieces of the window that take touches, in its own pixels; null = all of it. See [cut]. */
+        var cut: List<Box>? = null,
+        var insetsHooked: Boolean = false,
+        var insetsFailed: Boolean = false,
+        /** Where the window was before it was split around a gap (the fallback of [cut]). */
+        var home: Home? = null,
+        /** Builds the scene's view once more, for the second window of a split strip. */
+        val another: (() -> Pair<ComposeView, OverlayLifecycleOwner>)? = null,
+        var twin: Twin? = null,
     )
+
+    private class Home(val gravity: Int, val y: Int, val height: Int, val frame: Box)
+
+    /** The second window of a strip split around a gap: the part on the other side of it. */
+    private class Twin(val view: ComposeView, val owner: OverlayLifecycleOwner, val params: WindowManager.LayoutParams)
 
     /**
      * Follows the variables for the edge strips: a strip that paints nothing has a window of
@@ -133,6 +149,12 @@ object SceneOverlayManager {
             if (ov.params.alpha != alpha) {
                 ov.params.alpha = alpha
                 runCatching { ov.wm.updateViewLayout(ov.view, ov.params) }
+            }
+            ov.twin?.let { twin ->
+                if (twin.params.alpha != alpha) {
+                    twin.params.alpha = alpha
+                    runCatching { ov.wm.updateViewLayout(twin.view, twin.params) }
+                }
             }
         }
     }
@@ -195,7 +217,8 @@ object SceneOverlayManager {
                         runCatching { ov.wm.updateViewLayout(ov.view, ov.params) }
                     }
                 // A fraction-height edge strip re-sizes to its fraction of the new screen height.
-                ov.heightFraction > 0f -> {
+                // (One split around a gap is put back by [cut] first, when the screen changed.)
+                ov.heightFraction > 0f && ov.home == null -> {
                     val h = (ov.heightFraction * real.heightPixels).toInt()
                     if (ov.params.height != h) { ov.params.height = h; runCatching { ov.wm.updateViewLayout(ov.view, ov.params) } }
                 }
@@ -224,8 +247,9 @@ object SceneOverlayManager {
         val l = object : android.hardware.display.DisplayManager.DisplayListener {
             override fun onDisplayChanged(displayId: Int) {
                 // The metrics can lag the callback slightly on foldables; re-apply now and once more shortly.
+                dropGapsOfAnotherScreen()
                 resizeDynamicOverlays()
-                main.postDelayed({ resizeDynamicOverlays() }, 150)
+                main.postDelayed({ dropGapsOfAnotherScreen(); resizeDynamicOverlays() }, 150)
             }
             override fun onDisplayAdded(displayId: Int) {}
             override fun onDisplayRemoved(displayId: Int) {}
@@ -260,10 +284,15 @@ object SceneOverlayManager {
             // screenshot thumbnail, found by `Find on screen`). Only for a plain tap-through card.
             val absolute = xPx != null && yPx != null && !modal && !fullscreen && !fullWidth &&
                 heightFraction <= 0f && widthFraction <= 0f && !stretch
+            // A side strip with no gesture bound does nothing, so it takes no touches either: its third
+            // of the edge belongs to the app below (白い熊, 2026-12-31 — 右上, 左上 and 左下 of 画面操作 made
+            // the scroll bar grip of 白い熊 記事 dead there). A bottom strip stays as it is: bound or
+            // not, it keeps the system's own gesture off.
+            val idleSideStrip = heightFraction > 0f && widthFraction <= 0f && StripBindings.none(scene)
             val passThrough = !modal && when {
                 fullscreen -> true
                 fullWidth -> displayOnly
-                heightFraction > 0f || widthFraction > 0f -> false
+                heightFraction > 0f || widthFraction > 0f -> idleSideStrip
                 else -> displayOnly
             }
             // The bottom edge bar (widthFraction) is routed through the accessibility service as a
@@ -285,8 +314,8 @@ object SceneOverlayManager {
             val trusted = TrustedOverlay.wanted(modal, passThrough, widthFraction, heightFraction, absolute, dismissOnOutside)
             val a11y = if (trusted) ShiroiKumaAccessibilityService.service else null
             val wm = (a11y ?: app).getSystemService(Context.WINDOW_SERVICE) as WindowManager
-            val owner = OverlayLifecycleOwner().apply { onCreate() }
-            val composeView = ComposeView(a11y ?: app).apply {
+            // A function, because a side strip split around a gap needs the same view a second time.
+            fun sceneView(owner: OverlayLifecycleOwner) = ComposeView(a11y ?: app).apply {
                 setViewTreeLifecycleOwner(owner)
                 setViewTreeSavedStateRegistryOwner(owner)
                 setViewTreeViewModelStoreOwner(owner)
@@ -324,6 +353,8 @@ object SceneOverlayManager {
                     }
                 }
             }
+            val owner = OverlayLifecycleOwner().apply { onCreate() }
+            val composeView = sceneView(owner)
             val type = when {
                 a11y != null -> WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -364,7 +395,7 @@ object SceneOverlayManager {
                     // on the strip, not the app behind it (no mini-gap).
                     heightFraction > 0f || widthFraction > 0f ->
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or through
                     // Absolute x / y are pixels of the whole screen, so the window is laid out in it —
                     // not in the area under the status bar, which would shift it down by the bar's height.
                     absolute -> WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
@@ -480,9 +511,10 @@ object SceneOverlayManager {
                                 }
                             }
                         }
-                        // Bottom edge bar: hAlign picks the left / centre / right third (horizontal
-                        // gravity); flush at the very bottom edge.
-                        pos == "bottom" && (widthFraction > 0f || hAlign != null) -> {
+                        // Bottom or top edge bar: hAlign picks the left / centre / right third (horizontal
+                        // gravity); flush at the very edge. The top ones came with the tap that turns the
+                        // screen off (白い熊, 2027-01-01).
+                        (pos == "bottom" || pos == "top") && (widthFraction > 0f || hAlign != null) -> {
                             val vert = gravity and Gravity.VERTICAL_GRAVITY_MASK
                             gravity = vert or when (hAlign?.trim()?.lowercase()) {
                                 "left" -> Gravity.START
@@ -521,9 +553,13 @@ object SceneOverlayManager {
                     val overlay = Overlay(composeView, owner, params, wm, fullscreen, heightFraction, widthFraction, timeoutMs, stretchMarginPx = stretchMarginPx,
                         stretchHeightPx = (scene.heightDp.coerceAtLeast(1) * app.resources.displayMetrics.density).toInt(),
                         respawn = respawn.takeIf { a11y != null },
-                        strip = scene.takeIf { !modal && (heightFraction > 0f || widthFraction > 0f) })
+                        strip = scene.takeIf { !modal && (heightFraction > 0f || widthFraction > 0f) },
+                        edge = position?.trim()?.lowercase()
+                            ?.takeIf { !modal && !passThrough && heightFraction > 0f && it in EdgeGapBook.EDGES },
+                        another = { OverlayLifecycleOwner().apply { onCreate() }.let { sceneView(it) to it } })
                     if (overlay.strip != null) ensureUnseenWatch()
                     active[scene.id] = overlay
+                    noteStripWidths()
                     // Shown before the service was up (a start, an update): a plain window for now, and
                     // the trusted one takes its place as soon as the service connects.
                     if (a11y == null && respawn != null) pendingA11yRespawn[scene.id] = respawn
@@ -542,6 +578,12 @@ object SceneOverlayManager {
                             if (v.width > 0 && v.height > 0) {
                                 v.systemGestureExclusionRects = listOf(android.graphics.Rect(0, 0, v.width, v.height))
                             }
+                        }
+                    }
+                    // A strip shown while an app's grip is announced gets the gap once it has a place.
+                    if (overlay.edge != null) {
+                        composeView.addOnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
+                            if ((l != oldL || t != oldT || r != oldR || b != oldB) && !gapBook.isEmpty) applyGaps()
                         }
                     }
                     if (timeoutMs > 0) {
@@ -586,11 +628,17 @@ object SceneOverlayManager {
         main.post {
             if (suspended == on) return@post
             suspended = on
+            // No strip is on screen under the clock, and the app that comes back says anew where its grip is.
+            if (on && gapBook.clear()) applyGaps()
             active.values.forEach {
                 it.view.visibility = if (on) android.view.View.GONE else android.view.View.VISIBLE
                 if (on) it.owner.onStop() else it.owner.onResume()
             }
-            if (!on) refreshUnseen()
+            if (!on) {
+                refreshUnseen()
+                // What an app announced while the clock stood.
+                if (!gapBook.isEmpty) applyGaps()
+            }
         }
     }
 
@@ -608,8 +656,210 @@ object SceneOverlayManager {
         shownNames.remove(sceneId)
         pendingA11yRespawn.remove(sceneId)
         val overlay = active.remove(sceneId) ?: return
+        dropTwin(overlay)
         runCatching { overlay.wm.removeView(overlay.view) }
         overlay.owner.onDestroy()
+        if (overlay.edge != null) noteStripWidths()
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Gaps in the side strips for the scroll bar grip of the app in front. The rules are in
+    // [EdgeGapBook]; the contract with the apps is docs/sister-app-contract-edge-gap.md.
+    // ---------------------------------------------------------------------------------------------
+
+    private val gapBook = EdgeGapBook()
+
+    /** The width of the strips that take touches, per edge — read by the automation door on its own thread. */
+    @Volatile
+    private var stripWidths: Map<String, Int> = emptyMap()
+
+    /** The app the service named last, so that a repeated name costs the main thread nothing. */
+    @Volatile
+    private var frontTold: String? = null
+
+    /**
+     * How the last gap was cut: "insets" (the window says which pieces take touches), "split" (the
+     * strip becomes two windows), or empty while none was cut. The run trace gets a line when it changes.
+     */
+    @Volatile
+    var gapWay: String = ""
+        private set
+
+    private fun noteWay(way: String) {
+        if (gapWay == way) return
+        gapWay = way
+        com.sysadmindoc.ruledeck.core.engine.RunTrace.line("edge gap: cut by $way")
+    }
+
+    private val touchInsets: TouchInsets? by lazy { TouchInsets.open() }
+
+    private fun noteStripWidths() {
+        stripWidths = active.values.filter { it.edge != null }
+            .groupBy { it.edge!! }
+            .mapValues { (_, strips) -> strips.maxOf { it.params.width } }
+    }
+
+    /**
+     * [owner] says where its grip is on [edge] in screen pixels, or with a null [box] that it has none.
+     * Answers the width of our strip on that edge, 0 when there is none. From any thread.
+     */
+    internal fun edgeGap(owner: String, edge: String, box: Box?): Int {
+        main.post {
+            val app = appContext ?: return@post
+            val real = realMetrics(app.getSystemService(Context.WINDOW_SERVICE) as WindowManager)
+            // Before the first window event of this process the app in front is the last one known.
+            if (gapBook.front == null) ShiroiKumaAccessibilityService.recentApps.firstOrNull()?.let { gapBook.front(it, now()) }
+            if (gapBook.announce(owner, edge, box, real.widthPixels, real.heightPixels, real.density, now())) applyGaps()
+        }
+        return stripWidths[edge] ?: 0
+    }
+
+    /**
+     * [owner] hands back a short swipe in [direction] that began on its grip, [y] screen pixels down
+     * the [edge]: the strip at that height runs what it has bound for it, as if it had taken the swipe.
+     */
+    fun edgeSwipe(owner: String, edge: String, direction: String, y: Int) {
+        val key = EdgeGapBook.swipeKey(direction) ?: return
+        main.post {
+            if (suspended || !gapBook.mayAct(owner, edge)) return@post
+            val strip = active.values.firstOrNull { ov ->
+                ov.edge == edge && frameOf(ov)?.let { y >= it.top && y < it.bottom } == true
+            }?.strip ?: return@post
+            StripBindings.task(strip, key)?.let { runTask(it, strip.projectId) }
+        }
+    }
+
+    /** The accessibility service names the app in front. From any thread, at every change of a window. */
+    fun appInFront(pkg: String) {
+        if (pkg == frontTold) return
+        frontTold = pkg
+        main.post { if (gapBook.front(pkg, now())) applyGaps() }
+    }
+
+    private fun dropGapsOfAnotherScreen() {
+        if (gapBook.isEmpty) return
+        val app = appContext ?: return
+        val real = realMetrics(app.getSystemService(Context.WINDOW_SERVICE) as WindowManager)
+        if (gapBook.screen(real.widthPixels, real.heightPixels)) applyGaps()
+    }
+
+    private fun now(): Long = android.os.SystemClock.elapsedRealtime()
+
+    /** Where the window of [ov] lies on the screen — where it lay before it was made shorter. */
+    private fun frameOf(ov: Overlay): Box? {
+        ov.home?.let { return it.frame }
+        val v = ov.view
+        if (v.width <= 0 || v.height <= 0) return null
+        val at = IntArray(2).also { v.getLocationOnScreen(it) }
+        return Box(at[0], at[1], at[0] + v.width, at[1] + v.height)
+    }
+
+    private fun applyGaps() {
+        active.values.forEach { ov ->
+            val edge = ov.edge ?: return@forEach
+            val frame = frameOf(ov) ?: return@forEach
+            // Under the always-on clock no strip is on screen, and none is cut.
+            cut(ov, frame, gapBook.effective(edge)?.takeIf { !suspended }?.intersect(frame))
+        }
+    }
+
+    /**
+     * Takes [hole] (screen pixels, inside [frame]) out of what the window of [ov] takes touches on;
+     * null puts the whole window back.
+     *
+     * The window itself says which pieces of it are touchable where the platform lets us ask it to
+     * ([TouchInsets]); the strip then keeps its place and its size. Where it does not — 白い熊's Mate XT
+     * refused, 2026-12-31 — the strip is split: its window keeps the longer part, above or below the
+     * gap, and a second window of the same scene takes the other part. Nothing but the gap is lost.
+     */
+    private fun cut(ov: Overlay, frame: Box, hole: Box?) {
+        val pieces = hole?.let { h -> frame.minus(h).map { it.shifted(-frame.left, -frame.top) } }
+        if (pieces == ov.cut) return
+        ov.cut = pieces
+        val insets = touchInsets
+        if (insets != null && !ov.insetsFailed) {
+            if (!ov.insetsHooked) {
+                ov.insetsHooked = insets.hook(ov.view, pieces = { ov.cut }, onFault = {
+                    main.post {
+                        ov.insetsFailed = true
+                        val standing = ov.cut
+                        ov.cut = null
+                        if (standing != null && active.containsValue(ov)) applyGaps()
+                    }
+                })
+                if (!ov.insetsHooked) ov.insetsFailed = true
+            }
+            if (ov.insetsHooked) {
+                if (hole != null) noteWay("insets")
+                ov.view.requestLayout()
+                return
+            }
+        }
+        if (hole != null) noteWay("split")
+        split(ov, frame, hole)
+    }
+
+    private fun split(ov: Overlay, frame: Box, hole: Box?) {
+        val p = ov.params
+        if (hole == null) {
+            val home = ov.home ?: return
+            dropTwin(ov)
+            p.gravity = home.gravity
+            p.y = home.y
+            p.height = home.height
+            ov.home = null
+            runCatching { ov.wm.updateViewLayout(ov.view, p) }
+            return
+        }
+        if (ov.home == null) ov.home = Home(p.gravity, p.y, p.height, frame)
+        val above = hole.top - frame.top
+        val below = frame.bottom - hole.bottom
+        val keepsAbove = above >= below
+        p.gravity = (p.gravity and Gravity.HORIZONTAL_GRAVITY_MASK) or Gravity.TOP
+        p.y = if (keepsAbove) frame.top else hole.bottom
+        p.height = maxOf(above, below).coerceAtLeast(1)
+        runCatching { ov.wm.updateViewLayout(ov.view, p) }
+        val otherY = if (keepsAbove) hole.bottom else frame.top
+        val otherTall = minOf(above, below)
+        val twin = ov.twin
+        when {
+            otherTall <= 0 -> dropTwin(ov)
+            twin != null -> {
+                twin.params.y = otherY
+                twin.params.height = otherTall
+                runCatching { ov.wm.updateViewLayout(twin.view, twin.params) }
+            }
+            else -> {
+                val (view, owner) = ov.another?.invoke() ?: return
+                val params = WindowManager.LayoutParams(p.width, otherTall, p.type, p.flags, p.format).apply {
+                    gravity = p.gravity
+                    x = p.x
+                    y = otherY
+                    alpha = p.alpha
+                }
+                // As for the strip itself: the system's own edge gesture stays off this piece too.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                        if (v.width > 0 && v.height > 0) {
+                            v.systemGestureExclusionRects = listOf(android.graphics.Rect(0, 0, v.width, v.height))
+                        }
+                    }
+                }
+                runCatching { ov.wm.addView(view, params) }
+                    .onSuccess { owner.onResume(); ov.twin = Twin(view, owner, params) }
+                    .onFailure {
+                        AppLogger.warn(TAG, "edge gap: the second window of a split strip could not be added", it)
+                        owner.onDestroy()
+                    }
+            }
+        }
+    }
+
+    private fun dropTwin(ov: Overlay) {
+        val twin = ov.twin ?: return
+        ov.twin = null
+        runCatching { ov.wm.removeView(twin.view) }
+        twin.owner.onDestroy()
     }
 
     /**

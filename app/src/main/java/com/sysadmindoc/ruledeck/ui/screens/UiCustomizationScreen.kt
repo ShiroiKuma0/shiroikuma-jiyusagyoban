@@ -2,6 +2,11 @@ package com.sysadmindoc.ruledeck.ui.screens
 
 import com.sysadmindoc.ruledeck.ui.theme.ThemedSwitch
 import com.sysadmindoc.ruledeck.ui.components.Button
+import com.sysadmindoc.ruledeck.ui.components.rememberSaveFileAsk
+import com.sysadmindoc.ruledeck.ui.components.rememberOpenFileAsk
+import androidx.compose.material.icons.automirrored.filled.Label
+import androidx.compose.material.icons.filled.LinkOff
+import com.sysadmindoc.ruledeck.ui.components.rememberDirectoryAsk
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.BackHandler
@@ -136,6 +141,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.ImportExport
@@ -258,14 +264,15 @@ private fun ModelRow(slot: ModelSlot) {
     val prefs by ThemeStore.state.collectAsState()
     val current = prefs.ocrModelPath(slot)
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
+    val picker = rememberOpenFileAsk(tr("A model file for text recognition")) { uri ->
+        uri ?: return@rememberOpenFileAsk
         runCatching {
             context.contentResolver.takePersistableUriPermission(
                 uri, Intent.FLAG_GRANT_READ_URI_PERMISSION,
             )
         }
-        ThemeStore.update { it.withOcrModelPath(slot, uri.toString()) }
+        // The app's own file dialog answers with a path, which is stored as it is.
+        ThemeStore.update { it.withOcrModelPath(slot, if (uri.scheme == "file") uri.path.orEmpty() else uri.toString()) }
         // The old session still points at the old weights until it is dropped.
         OcrModels.close()
     }
@@ -391,9 +398,7 @@ fun UiCustomizationScreen(
     val diagStored by androidx.compose.runtime.produceState<Diag.Stored?>(null, diagRefresh, diagOn) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Diag.inventory(context) }
     }
-    val diagExport = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
-    ) { tree ->
+    val diagExport = rememberDirectoryAsk(tr("Where the diagnostic files are copied")) { tree ->
         if (tree != null) scope.launch {
             val done = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Diag.exportTo(context, tree) }
             snackbarHostState.showSnackbar(
@@ -520,14 +525,19 @@ fun UiCustomizationScreen(
             SettingsBackup.dirLabel(context) to SettingsBackup.latestExport(context)
         }
     }
-    val eximDirPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    val eximDirPicker = rememberDirectoryAsk(tr("Where backups are kept")) { uri ->
         if (uri != null) {
             SettingsBackup.setDirUri(context, uri)
             eximRefresh++
         }
     }
 
-    val fontImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    // The tag list, through which the search of the file dialog finds a tag by another word (black-yellow
+    // skill, “File dialog”, “The search”): an Org file, the same one 白い熊 書類管理 reads.
+    val tagListPicker = rememberOpenFileAsk(tr("The tag list, an Org file")) { uri ->
+        com.sysadmindoc.ruledeck.ui.components.tagListPathOf(uri)?.let { path -> ThemeStore.update { it.copy(tagListPath = path) } }
+    }
+    val fontImportLauncher = rememberOpenFileAsk(tr("A font file, .ttf or .otf")) { uri ->
         if (uri != null) {
             val name = ThemeStore.importFont(uri)
             if (name != null) {
@@ -1507,9 +1517,7 @@ fun UiCustomizationScreen(
                     opens = true,
                     icon = Icons.Filled.ImportExport,
                     onClick = {
-                        diagExport.launch(
-                            android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:tmp"),
-                        )
+                        diagExport.launch(android.net.Uri.fromFile(java.io.File("/sdcard/tmp")))
                     },
                 )
             }
@@ -1523,7 +1531,7 @@ fun UiCustomizationScreen(
                     onClick = {
                         val send = Diag.shareIntent(context)
                         if (send == null) scope.launch { snackbarHostState.showSnackbar(tr("Stored: nothing yet.")) }
-                        else runCatching { context.startActivity(android.content.Intent.createChooser(send, tr("Share"))) }
+                        else runCatching { com.sysadmindoc.ruledeck.ui.share.Share.open(context, send) }
                     },
                 )
             }
@@ -1593,6 +1601,33 @@ fun UiCustomizationScreen(
             else -> section.roles?.let { group ->
                 // The filter head's measures come first in its section (black-yellow skill, “Filters”).
                 if (group == RoleSection.FILTERS) filterMeasureRows(prefs)
+                // The file dialog's one setting that is not a colour: the tag list of its search.
+                if (group == RoleSection.FILES) {
+                    // The access the dialog lives on: its present state, and the way to Android's page for it.
+                    item(key = "file-all-files") { AllFilesRow() }
+                    item(key = "file-tag-list") {
+                        PillRow(
+                            level = 1,
+                            // A tag is 「タグ」 everywhere, as in every sister app (白い熊, 2027-01-01); the screenshot window said 「札」 before.
+                            label = trc("file", "Tag list"),
+                            description = prefs.tagListPath.ifEmpty { tr("Not set — choose the Org file with your tags") },
+                            opens = true,
+                            icon = Icons.AutoMirrored.Filled.Label,
+                            iconRole = IconRole.CONNECT,
+                            onClick = { tagListPicker.launch(arrayOf("*/*")) },
+                        )
+                    }
+                    if (prefs.tagListPath.isNotEmpty()) item(key = "file-tag-list-forget") {
+                        PillRow(
+                            level = 1,
+                            label = tr("Forget the tag list"),
+                            description = tr("The search of the file dialog then finds a tag by its own word only."),
+                            icon = Icons.Filled.LinkOff,
+                            iconRole = IconRole.BLOCK,
+                            onClick = { ThemeStore.update { it.copy(tagListPath = "") } },
+                        )
+                    }
+                }
                 items(UiRole.entries.filter { it.section == group }, key = { "role-${it.key}" }) { uiRole ->
                     RoleRow(level = 1, uiRole = uiRole, icon = section.icon, prefs = prefs) { roleTarget = it }
                 }
@@ -1856,6 +1891,8 @@ private fun roleSection(group: RoleSection): PageSection {
         RoleSection.ISLANDS -> Triple("Language islands", Icons.Filled.Translate, UiRole.SECTION_WORDS)
         RoleSection.FILTERS -> Triple("Filters", Icons.Filled.FilterList, UiRole.SECTION_CONTROLS)
         RoleSection.SHOTS -> Triple("Screenshots", Icons.Filled.Screenshot, UiRole.SECTION_REACH)
+        RoleSection.FILES -> Triple("File dialog", Icons.Filled.Folder, UiRole.SECTION_FRAME)
+        RoleSection.SHARE -> Triple("Share dialog", Icons.Filled.Share, UiRole.SECTION_REACH)
         RoleSection.SCREENS -> Triple("Shared screens", Icons.Filled.Smartphone, UiRole.SECTION_BASE)
     }
     return PageSection("role_" + group.name.lowercase(), group.title, chip, icon, color, group)
@@ -1891,6 +1928,8 @@ internal val PAGE_SECTIONS: List<PageSection> = listOf(
     roleSection(RoleSection.ISLANDS),
     roleSection(RoleSection.FILTERS),
     roleSection(RoleSection.SHOTS),
+    roleSection(RoleSection.FILES),
+    roleSection(RoleSection.SHARE),
     roleSection(RoleSection.SCREENS),
     PageSection("typography", "App font", "App font", Icons.Filled.TextFields, UiRole.SECTION_WORDS),
     PageSection("flash", "Flash / toast", "Flash / toast", Icons.Filled.Notifications, UiRole.SECTION_FLASH),
@@ -2717,6 +2756,35 @@ private fun ImportReviewPreview(level: Int, prefs: ThemePrefs) {
  * the section's one main action: thick frame, bold label. [destructive] lends it the Delete role.
  * Only the pill is the touch target, never the explanation.
  */
+/**
+ * “All files access”, in the section of the file dialog: the present state, read again whenever the page comes
+ * back to the front, and a tap opens Android's page with the switch. The app asks for it at its start too
+ * ([com.opentasker.ui.screens.SetupWarning]); without it files are chosen with Android's picker.
+ */
+@Composable
+private fun AllFilesRow() {
+    val context = LocalContext.current
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var granted by remember { mutableStateOf(com.sysadmindoc.ruledeck.ui.components.FileDialogPaths.allFiles()) }
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val watch = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) granted = com.sysadmindoc.ruledeck.ui.components.FileDialogPaths.allFiles()
+        }
+        owner.lifecycle.addObserver(watch)
+        onDispose { owner.lifecycle.removeObserver(watch) }
+    }
+    PillRow(
+        level = 1,
+        label = tr("All files access"),
+        description = if (granted) tr("Granted. The file dialog shows every directory.") else tr("Not granted. Files and directories are chosen with Android's picker."),
+        opens = true,
+        warn = !granted,
+        icon = Icons.Filled.Folder,
+        iconRole = if (granted) IconRole.VIEW else IconRole.CONNECT,
+        onClick = { com.sysadmindoc.ruledeck.ui.components.FileDialogPaths.openAllFilesPage(context) },
+    )
+}
+
 @Composable
 internal fun PillRow(
     level: Int,
@@ -3262,7 +3330,7 @@ private fun ExportImportPanel(
         }
     }
 
-    val dirPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    val dirPicker = rememberDirectoryAsk(tr("Where backups are kept")) { uri ->
         if (uri != null) {
             SettingsBackup.setDirUri(context, uri)
             refresh++
@@ -3270,14 +3338,12 @@ private fun ExportImportPanel(
         }
     }
     // No directory set: fall back to a save-as picker so export still works one-off.
-    val saveAsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip"),
-    ) { uri ->
+    val saveAsLauncher = rememberSaveFileAsk("application/zip", tr("A backup of the settings")) { uri ->
         if (uri != null) {
             runExport(uri.lastPathSegment ?: "export") { context.contentResolver.openOutputStream(uri) }
         }
     }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    val importLauncher = rememberOpenFileAsk(tr("A backup to import")) { uri ->
         if (uri != null) {
             scope.launch {
                 busy = true

@@ -1,5 +1,7 @@
 package com.sysadmindoc.ruledeck.ui.notifications
 
+import com.sysadmindoc.ruledeck.core.notifications.shownText
+import com.sysadmindoc.ruledeck.core.notifications.shownTitle
 import com.sysadmindoc.ruledeck.core.storage.NotificationHistoryEntity
 import java.time.Instant
 import java.time.LocalDate
@@ -29,7 +31,7 @@ object NotificationHistoryModel {
         if (!passes) return false
         val q = query.trim()
         if (q.isEmpty()) return true
-        return row.title.contains(q, ignoreCase = true) || row.text.contains(q, ignoreCase = true) ||
+        return row.shownTitle().contains(q, ignoreCase = true) || row.shownText().contains(q, ignoreCase = true) ||
             row.appLabel.contains(q, ignoreCase = true)
     }
 

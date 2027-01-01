@@ -32,3 +32,401 @@
 : pro event=file: sledovaný adresář, např. /sdcard/Pictures/Screenshots
 = for event=file: Screenshot_*, SVID_* — * and ? match the whole name; a regex with “Use regex matching”
 : pro event=file: Screenshot_*, SVID_* — * a ? se porovnávají s celým názvem; s volbou „Porovnávat regulárním výrazem“ jde o regulární výraz
+
+# The one file dialog (ui/components/FileDialog): choosing a directory, opening a file; its roles on the UI page
+
+= file|Location
+: Umístění
+= file|Open
+: Otevřít
+= Open %s
+: Otevřít %s
+= Where the picture is saved
+: Kam se obrázek uloží
+= End the search
+: Ukončit hledání
+= Search by name
+: Hledat podle názvu
+= Hidden ones are shown; tap to hide them
+: Skryté položky jsou zobrazeny; klepnutím je skryjete
+= Hidden ones are not shown; tap to show them
+: Skryté položky nejsou zobrazeny; klepnutím je zobrazíte
+= Internal storage
+: Vnitřní úložiště
+= %1$s of %2$s used
+: Využito %1$s z %2$s
+= %s free
+: Volné: %s
+= Reading…
+: Načítání…
+= Directories: %1$s, files: %2$s
+: Adresářů: %1$s, souborů: %2$s
+= New directory
+: Nový adresář
+= This directory cannot be read.
+: Tento adresář nelze přečíst.
+= Nothing is in this directory.
+: Tento adresář je prázdný.
+= Nothing here fits.
+: Nic tu neodpovídá.
+= A name cannot contain “/”.
+: Název nesmí obsahovat „/“.
+= “%s” is already there.
+: „%s“ už existuje.
+= The directory could not be made.
+: Adresář se nepodařilo vytvořit.
+= File dialog
+: Souborový dialog
+= Surround
+: Okolí
+= What shows of the app behind the dialog; drawn at 70 %
+: Co je z aplikace vidět za dialogem; kreslí se ze 70 %
+= What the dialog stands on
+: Na čem dialog stojí
+= The thick line round the dialog
+: Silná čára kolem dialogu
+= What the dialog is for, at its top
+: K čemu dialog slouží; stojí nahoře
+= Lines of explanation
+: Řádky s vysvětlením
+= The line under the title, the count above the list and the storage figures
+: Řádek pod nadpisem, počet nad seznamem a údaje o úložišti
+= Dividers
+: Oddělovače
+= The line under the head and under the list's count
+: Čára pod hlavičkou a pod počtem v seznamu
+= Boxes · frame
+: Rámečky · čára
+= The line round the path and round the list
+: Čára kolem cesty a kolem seznamu
+= A directory of the list, a file that can be opened, and the place in the path where you are
+: Adresář v seznamu, soubor, který lze otevřít, a místo v cestě, kde právě jste
+= Names · standing back
+: Názvy · v pozadí
+= Files while a directory is chosen, and files that cannot be opened
+: Soubory při výběru adresáře a soubory, které nelze otevřít
+= Icon · directory
+: Ikona · adresář
+= Directories: in the ring, in the path, in the list and on the main button
+: Adresáře: v kroužku, v cestě, v seznamu a na hlavním tlačítku
+= Icon · file
+: Ikona · soubor
+= Opening a file: in the ring and on the main button
+: Otevírání souboru: v kroužku a na hlavním tlačítku
+= The thick frame round a file that is marked for opening
+: Silný rámeček kolem souboru označeného k otevření
+= Storage bar
+: Ukazatel úložiště
+= The used part of the storage
+: Využitá část úložiště
+= Storage bar · nearly full
+: Ukazatel úložiště · téměř plné
+= The bar and the free space when less than a tenth is free
+: Ukazatel a volné místo, když je volná méně než desetina
+= Save file
+: Uložit soubor
+= Replace the file?
+: Nahradit soubor?
+= “%s” is already in this directory. Saving replaces it.
+: „%s“ už v tomto adresáři je. Uložením jej nahradíte.
+= Replace
+: Nahradit
+= A text file with the sentences
+: Textový soubor s větami
+= An article as HTML
+: Článek v HTML
+= A picture to read text from
+: Obrázek, ze kterého se přečte text
+= Where the export goes
+: Kam se export uloží
+= For the field of the action
+: Pro pole akce
+= A picture for the icon
+: Obrázek pro ikonu
+= An audio file with a cover picture
+: Zvukový soubor s obrázkem obalu
+= Pictures of pages
+: Obrázky stránek
+= Where the article is written
+: Kam se článek zapíše
+= A Tasker XML file
+: Soubor XML z Taskeru
+= The workspace as a bundle
+: Pracovní prostor jako balíček
+= A bundle to import
+: Balíček k importu
+= The chosen items as a bundle
+: Vybrané položky jako balíček
+= A model file for text recognition
+: Soubor modelu pro rozpoznávání textu
+= Where the diagnostic files are copied
+: Kam se zkopírují diagnostické soubory
+= Where backups are kept
+: Kam se ukládají zálohy
+= A font file, .ttf or .otf
+: Soubor písma, .ttf nebo .otf
+= A backup of the settings
+: Záloha nastavení
+= A backup to import
+: Záloha k importu
+= Saving a file: in the ring and on the main button
+: Ukládání souboru: v kroužku a na hlavním tlačítku
+= Icon · name
+: Ikona · název
+= The icons at the name of the file that is saved
+: Ikony u názvu ukládaného souboru
+= Name · label
+: Název · popisek
+= The words “File name” above the field
+: Slova „Název souboru“ nad polem
+= Name · text
+: Název · text
+= The name as it is typed
+: Název tak, jak se píše
+= Name · frame
+: Název · rámeček
+= The line round the name, heavier while it is written in
+: Čára kolem názvu; při psaní je silnější
+
+# The looks of the list, the orders, the places, a typed path, “Mark all”, the grip
+
+= Order of the list
+: Řazení seznamu
+= How the list looks
+: Vzhled seznamu
+= look|Columns
+: Sloupce
+= look|One column
+: Jeden sloupec
+= look|Compact
+: Zhuštěný
+= look|Tiles
+: Dlaždice
+= look|Large tiles
+: Velké dlaždice
+= order|By name
+: Podle názvu
+= order|Newest first
+: Nejnovější první
+= order|Largest first
+: Největší první
+= order|By kind
+: Podle typu
+= file|Storages
+: Úložiště
+= file|Used last
+: Naposledy použité adresáře
+= Storages and directories used last
+: Úložiště a naposledy použité adresáře
+= Type a path
+: Zadat cestu
+= Go to a path
+: Přejít na cestu
+= file|Path
+: Cesta
+= file|Go
+: Přejít
+= Nothing is at this path.
+: Na této cestě nic není.
+= Mark all
+: Označit vše
+= Mark none
+: Zrušit označení
+= Rows · line
+: Řádky · linka
+= The thin line between two entries of the list
+: Tenká linka mezi dvěma položkami seznamu
+= Scroll grip
+: Úchyt posuvníku
+= The grip at the right edge of a long list
+: Úchyt na pravém okraji dlouhého seznamu
+= Search, order, look and hidden ones, above the path
+: Hledání, řazení, vzhled a skryté položky, nad cestou
+
+# The search: the field, the pills, the info, the tag help, the results, the filters, the tag list, the roles
+= file|Save in
+: Uložit do
+= Search here and in all directories below
+: Hledat zde a ve všech adresářích níže
+= search|Search results
+: Výsledky hledání
+= Cannot read this expression: %1$s
+: Tento výraz nelze přečíst: %1$s
+= Name -- tags
+: Název -- štítky
+= Clear the search field
+: Vymazat pole hledání
+= search|Name
+: Název
+= search|Tags
+: Štítky
+= Regular expression
+: Regulární výraz
+= How to search
+: Jak hledat
+= All tags
+: Všechny štítky
+= Choose tags
+: Vybrat štítky
+= Tap to add, tap again to remove.
+: Klepnutím přidat, dalším klepnutím odebrat.
+= No name in this directory or below carries a tag.
+: V tomto adresáři ani pod ním nemá žádný název štítek.
+= search|Chosen
+: Vybrané
+= search|Codes
+: Kódy
+= search|Years
+: Roky
+= Not in the tag list
+: Mimo seznam štítků
+= search|Signs
+: Znaky
+= Examples (a tap puts them into the search field)
+: Příklady (klepnutím se vloží do pole hledání)
+= Search by tags
+: Hledání podle štítků
+= Before “ -- ” a part of the name, after it tags, codes and years.
+: Před „ -- “ část názvu, za ním štítky, kódy a roky.
+= The form of a name: Title (Author) -- [code] (year) tags.pdf
+: Tvar názvu: Titul (Autor) -- [kód] (rok) štítky.pdf
+= sumo in the name, and tagged 相撲
+: V názvu je sumo a má štítek 相撲
+= Has the code [227]
+: Má kód [227]
+= Of the year 2019; (2018~2020) is found too
+: Z roku 2019; najde se i (2018~2020)
+= Has both tags
+: Má oba štítky
+= Has either tag
+: Má jeden nebo druhý štítek
+= Tagged 相撲, but not 歴史
+: Má štítek 相撲, ale ne 歴史
+= Everything that is tagged
+: Vše, co má štítky
+= With a tag list set, sumo finds 相撲 too.
+: S nastaveným seznamem štítků najde sumo i 相撲.
+= Without “ -- ” the whole name is searched. Upper and lower case are not told apart.
+: Bez „ -- “ se hledá v celém názvu. Velká a malá písmena se nerozlišují.
+= Search by regular expression
+: Hledání regulárním výrazem
+= Finds a pattern of characters in the whole name. Upper and lower case are not told apart.
+: Hledá vzor znaků v celém názvu. Velká a malá písmena se nerozlišují.
+= Any one character / any number of them, also none
+: Jeden libovolný znak / libovolný počet, i žádný
+= The beginning of the name / its end
+: Začátek názvu / jeho konec
+= One of those in the brackets / \d one digit
+: Jeden ze znaků v závorkách / \d jedna číslice
+= What stands before it: any number of times, once or more, once or not at all, four times
+: To, co stojí před ním: libovolněkrát, jednou či vícekrát, jednou nebo vůbec, čtyřikrát
+= a or b / taken together as one
+: a nebo b / dohromady jako jeden celek
+= The sign itself, with \ before it
+: Samotný znak, s \ před ním
+= Ends with .pdf
+: Končí na .pdf
+= Begins with IMG_2026
+: Začíná na IMG_2026
+= Ends with .jpg or .png
+: Končí na .jpg nebo .png
+= Has [227] in it
+: Obsahuje [227]
+= Finds every name that contains the text, in the open directory and in all directories below it.
+: Najde všechny názvy, které obsahují zadaný text, v otevřeném adresáři i ve všech podadresářích.
+= Type “ -- ” to search for tags, codes and years behind it.
+: Napíšete-li „ -- “, můžete za ním hledat štítky, kódy a roky.
+= Capital and small letters are the same.
+: Velká a malá písmena se nerozlišují.
+= search|Kind
+: Typ
+= search|Pictures
+: Obrázky
+= search|Videos
+: Videa
+= search|Audio
+: Zvuk
+= search|Documents
+: Dokumenty
+= search|Archives
+: Archivy
+= search|Apps
+: Aplikace
+= search|Directories
+: Adresáře
+= search|Other
+: Ostatní
+= search|Untagged
+: Bez štítků
+= Shows only names without tags.
+: Zobrazí jen názvy bez štítků.
+= Shows only names that carry the tag “%1$s”. These chips are what the search found, the most used first.
+: Zobrazí jen názvy se štítkem „%1$s“. Tyto štítky jsou to, co hledání našlo, nejpoužívanější první.
+= the first %s are listed
+: zobrazeno prvních %s
+= Go to this directory
+: Přejít do tohoto adresáře
+= file|Tag list
+: Seznam štítků
+= Not set — choose the Org file with your tags
+: Nenastaveno — vyberte soubor Org se svými štítky
+= The tag list, an Org file
+: Seznam štítků, soubor Org
+= Forget the tag list
+: Zapomenout seznam štítků
+= The search of the file dialog then finds a tag by its own word only.
+: Hledání v dialogu souborů pak najde štítek jen podle jeho vlastního slova.
+= Search · name
+: Hledání · název
+= The sign “Aa” on the pill “Name”
+: Znak „Aa“ na pilulce „Název“
+= Search · tags
+: Hledání · štítky
+= The sign “--” on the pill “Tags”, the tag part of what is typed, the tags that are offered, and the filters “Tags” and “Untagged”
+: Znak „--“ na pilulce „Štítky“, část se štítky v tom, co se píše, nabízené štítky a filtry „Štítky“ a „Bez štítků“
+= Search · regular expression
+: Hledání · regulární výraz
+= The sign “^…$” on the pill “Regular expression”
+: Znak „^…$“ na pilulce „Regulární výraz“
+= Search · how to search
+: Hledání · jak hledat
+= The open book on the pill “How to search”
+: Otevřená kniha na pilulce „Jak hledat“
+= Search · unreadable expression
+: Hledání · nečitelný výraz
+= Why a regular expression cannot be read, above the list
+: Proč regulární výraz nelze přečíst, nad seznamem
+= Filter · kinds
+: Filtr · typy
+= The heading “Kind” and the chip “All”
+: Nadpis „Typ“ a štítek „Vše“
+= Filter · codes
+: Filtr · kódy
+= The codes a search found, like [227]
+: Kódy, které hledání našlo, například [227]
+= Filter · years
+: Filtr · roky
+= The years a search found, like (2019)
+: Roky, které hledání našlo, například (2019)
+= Kind · pictures
+: Typ · obrázky
+= Kind · videos
+: Typ · videa
+= Kind · audio
+: Typ · zvuk
+= Kind · documents
+: Typ · dokumenty
+= Kind · archives
+: Typ · archivy
+= Kind · apps
+: Typ · aplikace
+= Kind · directories
+: Typ · adresáře
+= Kind · other files
+: Typ · ostatní soubory
+= Its segment of the search's share bar, its chip and its icon
+: Jeho úsek v pruhu podílů hledání, jeho štítek a jeho ikona
+= Granted. The file dialog shows every directory.
+: Uděleno. Dialog souborů ukazuje všechny adresáře.
+= Not granted. Files and directories are chosen with Android's picker.
+: Neuděleno. Soubory a adresáře se vybírají v nástroji pro výběr systému Android.
