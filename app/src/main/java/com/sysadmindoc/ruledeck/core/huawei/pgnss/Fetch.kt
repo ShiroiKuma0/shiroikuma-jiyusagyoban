@@ -614,11 +614,28 @@ class PgnssFetcher(
             val dir = "$IAC_PATH/$year/"
             val listed = runCatching { Ftp.list(IAC_HOST, dir) }
             listed.exceptionOrNull()?.let { unlisted = it }
-            val names = listed.getOrDefault(emptyList())
-                .filter { AGL_NAME.matches(it) && it.substring(5, 11) <= stamp }
-                .sorted()
-            val newest = names.lastOrNull() ?: continue
-            return ftpDownload(newest, IAC_HOST, "$dir$newest", ::looksLikeAgl)
+            val candidates = aglCandidates(listed.getOrDefault(emptyList()), stamp)
+            if (candidates.isEmpty()) continue
+            // The best three and no more: the newest day from its preferred station, then what
+            // stands behind it. A file that is listed and will not come is rare, and the cache is
+            // the answer to a server that gives nothing at all.
+            var last: Throwable? = null
+            for (name in candidates.take(3)) {
+                val got = runCatching { ftpDownload(name, IAC_HOST, "$dir$name", ::looksLikeAgl) }
+                got.getOrNull()?.let { file ->
+                    if (!name.startsWith(AGL_SERIES.first())) {
+                        notes.add(
+                            "glonass almanac from the station series ${name.take(4)} ($name) — " +
+                                "${AGL_SERIES.first()} has no file that new",
+                        )
+                    }
+                    return file
+                }
+                last = got.exceptionOrNull()
+            }
+            throw IOException(
+                "the GLONASS almanac was listed and could not be fetched: ${last?.message}", last,
+            )
         }
         unlisted?.let {
             throw IOException("the almanac directory at $IAC_HOST could not be listed: ${it.message}", it)
@@ -1072,9 +1089,33 @@ class PgnssFetcher(
 
         private val EGM96_LINK = Regex("/getmodel/gfc/[0-9a-f]+/EGM96\\.gfc")
         private val WUM_ORB = Regex("WUM0MGXNRT_\\d{11}_02D_05M_ORB\\.SP3\\.gz")
-        private val AGL_NAME = Regex("MCCT_\\d{6}\\.agl")
+        /**
+         * The IAC's daily almanac, from whichever of its receiving stations has the day.
+         *
+         * The directory holds one series per station — `MCCT`, `NKRG`, until 2026-11-27 `MCCJ` —
+         * and only `MCCT` used to be read. In 2026 `NKRG` had ten days `MCCT` lacked (2026-09-24,
+         * 10-01 to 10-05, 10-16 to 10-19). Compared for 2026-11-27 and 2027-01-01, the two carry
+         * the same almanac: the reception stamp differs, and a few values by one step of their
+         * last digit.
+         */
+        private val AGL_NAME = Regex("[A-Z]{4}_\\d{6}\\.agl")
+
+        /** The stations in the order they are preferred for one and the same day. */
+        internal val AGL_SERIES = listOf("MCCT", "NKRG", "MCCJ")
+
+        /**
+         * The almanac files of a listing at or before [stamp] (`yyMMdd`), best first: the newest
+         * day, and within a day the station preferred in [AGL_SERIES], any other after them.
+         */
+        internal fun aglCandidates(names: Collection<String>, stamp: String): List<String> =
+            names.filter { AGL_NAME.matches(it) && it.substring(5, 11) <= stamp }
+                .sortedWith(
+                    compareByDescending<String> { it.substring(5, 11) }
+                        .thenBy { AGL_SERIES.indexOf(it.take(4)).let { i -> if (i < 0) AGL_SERIES.size else i } }
+                        .thenBy { it },
+                )
         private val ISO_IN_NAME = Regex("""\d{4}-\d{2}-\d{2}""")
-        private val MCCT_IN_NAME = Regex("""MCCT_(\d{2})(\d{2})(\d{2})""")
+        private val MCCT_IN_NAME = Regex("""[A-Z]{4}_(\d{2})(\d{2})(\d{2})\.agl""")
 
         /** OkHttp configured for large, slow, redirect-crossing downloads. */
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()

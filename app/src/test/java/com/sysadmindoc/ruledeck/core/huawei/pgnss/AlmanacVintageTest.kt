@@ -104,4 +104,21 @@ class AlmanacVintageTest {
     fun `the staleness bound sits between a day and the three that were measured`() {
         assertEquals(1L, PgnssSources.ALMANAC_STALE_DAYS)
     }
+
+    @Test
+    fun `the newest day wins, and on one day the preferred station`() {
+        val listing = listOf(
+            "MCCT_261230.agl", "MCCT_261230.agp", "NKRG_261230.agl", "NKRG_261231.agl",
+            "NKRG_261231.agp", "MCCJ_261127.agl", "KLCH_261231.agl", "MCCT_270102.agl", "readme.txt",
+        )
+        assertEquals(
+            listOf("NKRG_261231.agl", "KLCH_261231.agl", "MCCT_261230.agl", "NKRG_261230.agl", "MCCJ_261127.agl"),
+            PgnssFetcher.aglCandidates(listing, "261231"),
+        )
+    }
+
+    @Test
+    fun `another station's file carries its day like MCCT's`() {
+        assertEquals(LocalDate.of(2026, 12, 31), fetcher.vintageOf("NKRG_261231.agl"))
+    }
 }
