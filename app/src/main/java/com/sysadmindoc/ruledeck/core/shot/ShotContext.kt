@@ -51,11 +51,15 @@ data class ShotContext(
         const val CONVERSATION = "conversation"
         const val KANJI = "kanji"
 
+        /** One day of a picture diary: `date` is that day (`2019-08-14`), `title` its caption, `page` the picture of several. */
+        const val DAY = "day"
+
         /**
          * `language` of the book or page; `reading` and `entry_kind` of a dictionary entry; `from_link`,
-         * `from_title`, `from_text` and `from_app` — where the word was met, when it was looked up from there.
+         * `from_title`, `from_text` and `from_app` — where the word was met, when it was looked up from there;
+         * `date` and `page` of a [DAY].
          */
-        val EXTRA_KEYS = listOf("language", "reading", "entry_kind", "from_link", "from_title", "from_text", "from_app")
+        val EXTRA_KEYS = listOf("language", "reading", "entry_kind", "from_link", "from_title", "from_text", "from_app", "date", "page")
     }
 }
 
@@ -120,7 +124,7 @@ object ShotLink {
     }
 
     /** An entry, a video at its second, a conversation: the app that was asked gives the link, and opens it again itself. */
-    private val OWN = setOf(ShotContext.ENTRY, ShotContext.VIDEO, ShotContext.CONVERSATION)
+    private val OWN = setOf(ShotContext.ENTRY, ShotContext.VIDEO, ShotContext.CONVERSATION, ShotContext.DAY)
     private val APP_LINK = Regex("""[a-z][a-z0-9+.\-]{1,40}:[^\s<>"]{1,4000}""")
     private val NEVER = setOf("file", "content", "javascript", "intent", "data", "android-app")
 

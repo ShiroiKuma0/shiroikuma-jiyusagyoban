@@ -30,6 +30,18 @@ object ShotStore {
     fun release(path: String) = claimed.remove(real(path))
     fun isClaimed(path: String) = real(path) in claimed
 
+    /** Pictures a button beside the thumbnail was tapped for, and until when its task has to take them. */
+    private val held = ConcurrentHashMap<String, Long>()
+
+    fun hold(path: String, ms: Long = HOLD_MS) {
+        held[real(path)] = System.currentTimeMillis() + ms
+    }
+
+    fun isHeld(path: String, now: Long = System.currentTimeMillis()): Boolean {
+        held.entries.removeIf { it.value < now }
+        return held.containsKey(real(path))
+    }
+
     /** Files being filed: a long scrollshot takes longer than the step that began with it. */
     private val inWork = ConcurrentHashMap.newKeySet<String>()
 
@@ -117,4 +129,7 @@ object ShotStore {
     private const val KEEP_MS = 24 * 60 * 60 * 1000L
     private const val NEAR_MS = 200_000L
     private const val AGAIN_MS = 6 * 60 * 60 * 1000L
+
+    /** A task started by a tap renames or claims its picture within a second or two; this is the room it gets. */
+    private const val HOLD_MS = 20_000L
 }

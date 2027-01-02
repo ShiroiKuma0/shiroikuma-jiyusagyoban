@@ -24,8 +24,8 @@
 : 分類はその下のディレクトリになります
 = Rules for the category
 : 分類の規則
-= one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules
-: 一行に一つ、上から最初に合ったもの：網 = kind:page, site:*.example.org — 条件は app: site: kind: title: text: code:、* は任意の文字。空欄なら組み込みの規則
+= one per line, the first that fits wins: 読み物 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules
+: 一行に一つ、上から最初に合ったもの：読み物 = kind:page, site:*.example.org — 条件は app: site: kind: title: text: code:、* は任意の文字。空欄なら組み込みの規則
 = Quality
 : 画質
 = of the WebP picture, 1–99. Default 80
@@ -292,3 +292,31 @@
 : 残すスクリーンショットの名前の始まり
 = default 000_
 : 既定は 000_
+= Bar after filing stays (seconds)
+: 整理後の案内を出しておく秒数
+= the bar at the bottom that says where the picture went, with Delete, Rename, Move and OK. Default 6; 0: no bar
+: 画像の行き先を知らせる画面下の案内。「削除」「改名」「移動」「OK」が付きます。既定は 6、0 なら出しません
+= Filed in %s
+: %s に整理しました
+= shot|Rename
+: 改名
+= shot|Move
+: 移動
+= Move to
+: 移動先
+= The picture could not be deleted: %s
+: 画像を削除できませんでした：%s
+= The picture could not be renamed: %s
+: 画像の名前を変えられませんでした：%s
+= The picture could not be moved: %s
+: 画像を移動できませんでした：%s
+= Deleted: %s
+: 削除しました：%s
+= Wait for the buttons beside the thumbnail
+: サムネイルの横のボタンを待つ
+= a screenshot is left alone while its buttons stand there, and for a moment after one was tapped. Default off
+: ボタンが出ている間と、どれかを押した直後は、そのスクリーンショットに触れません。既定はオフ
+= Word on “Keep”
+: 「残す」の文字
+= what the button says, for example the prefix the picture gets: 000_…. Empty: Keep
+: ボタンに出す文字。たとえば画像に付く接頭辞：000_…。空なら「残す」

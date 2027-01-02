@@ -11,7 +11,7 @@ The pills “To PC” and “Keep” decide, nothing else does.
 | | sent to the PC, or kept | for reference |
 | --- | --- | --- |
 | name | `000_2026-12-27_14-30-05_<package>.jpg` | `2026-12-27_14-30-05 <site, book or app> -- [06][277].webp` |
-| place | `Pictures/Screenshots` | `<%Kaimei_RefDir>/<category>/` |
+| place | `Pictures/Screenshots` | `<%Kaimei_RefDir>/<directory of the category>/` |
 | content | the untouched JPEG, or with what was drawn into it | WebP with link, title and highlights |
 
 The name is the lock: sending and keeping rename to `000_…` at the tap, filing takes only files still
@@ -64,7 +64,13 @@ named `Screenshot_…`. “Keep” (「自動改名 残す」, since 1.8.0+000) 
    changes only the name of that saved file, to the `000_…` one of a kept screenshot, and switches
    “Save” on. Cancel and Back file as usual.
 4. 「自動改名 画面」 runs `image.enrich` over the directory, once the thumbnail, a scrollshot or the editor
-   is gone and the file is older than `%Kaimei_SendSeconds` + 4 seconds.
+   is gone. Until 1.8.8+001 the file also had to be older than `%Kaimei_SendSeconds` + 4 seconds, and
+   the task looked every three seconds: the bar came 6 to 8 seconds after the pills had gone (measured
+   2027-01-02: screenshot 15:37:25.6, pills gone 28.8, bar 34.8). Now `hold_pills` makes the action
+   itself leave a picture alone while pills stand (`ShotPills.showing`) and for 20 seconds after one
+   was tapped (`ShotStore.hold` — its task renames or claims the picture meanwhile); the task looks
+   every 0.3 s, twice 0.4 s apart once the window is gone, and again after half a second while a
+   picture waits.
 
 `ShotEnricher.file` does the filing: decode, match the answer by time and app, read QR codes, choose the category, draw the marker, encode, write the
 XMP into a `.part` file, read that back and compare, rename, and only then move or delete the
@@ -76,6 +82,71 @@ setting that was not loaded must never cost a picture.
 **The text of the screen is not kept** (白い熊, 2026-12-27, since 1.7.3+000): the link leads to it. Only what was
 highlighted is, with the paragraph round it. The words an app gave still serve the rule `text:`, which therefore
 holds only for 火狐, 記事, 書籍閲覧 and pictures that went through the window.
+
+## The categories and their directories (since 1.8.8+000)
+
+白い熊 gave the categories their full names and codes on 2027-01-02; the parent is `[06][742] 切り抜き`.
+The name before “=” in `%Kaimei_RefRules` is the directory; `ShotRules.plain` takes the codes off for
+what is shown in the bar and kept in `sk:category` and `dc:subject`.
+
+| directory | until 1.8.7 | what goes there |
+| --- | --- | --- |
+| `[06][742][227][719] 日本語の言葉` | 辞書 | `kind:entry`, 辞書 |
+| `[06][742][607][00] 書籍の一節` | 本 | `kind:book` |
+| `[06][742][60] 地図` | 地図 | maps |
+| `[06][742][414] やり取り` | 会話 | chats and mail |
+| `[06][742][17][193] 動画の一場面` | 動画 | `kind:video` |
+| `[06][742][263] あの日の一枚` | — | `kind:day`, a day of 百万瞬間 |
+| `[06][742][332] 読み物` | 網 | `kind:page`, `kind:article` |
+| `[06][742][314] 読み取り` | 符号 | `code:*` |
+| `[06][742][021] その他` | 他 | the rest |
+
+The bundle generator renames the lines of rules that still carry an old name and adds the line of the
+day; a line 白い熊 added keeps its name. Pictures filed before keep the old word in `sk:category`.
+
+## A day of 百万瞬間 (since 1.8.8+000)
+
+Kind `day`: `date` (`yyyy-MM-dd`), `title` (the caption), `page` (from 1). `ShotNaming.day` names the
+picture by that day, without a time — `2019-08-14 白い熊 百万瞬間 -- [06][277]`, the caption in place of
+the app's label, `2019-08-14_2 …` for a second picture of the day (白い熊, 2027-01-02). The moment of the
+screenshot stays in `xmp:CreateDate` and as the file's date.
+
+`ShotDay.fetch` asks the app for the picture itself (provider method `day_picture`: `fd`, `date`,
+`page`) and `ShotEnricher` files that in place of the screenshot — unless something was drawn or cut in
+the window, which was done to the screenshot. Without an answer the screenshot is filed, and the run
+trace says why (“day picture: …”).
+
+百万瞬間 0.4.1+000 has both methods (its report of 2027-01-02). Without `page` the screen showed a page
+of the book, a composition of the day's photos, and `day_picture` gives that page drawn large (JPEG,
+longer side 4000 px); with `page` = N one photo was open, and the bytes are that photo's own file —
+HEIC is possible, and a photo turned by hand has only its EXIF orientation changed. So the enricher
+turns the pixels upright and then keeps no EXIF (since 1.8.8+001), and a photo too large to decode
+that is not a JPEG is left for the screenshot. Page 1 and the composed page both name themselves
+`2019-08-14`; the second gets `_2` after the tags and nothing is overwritten. The link is
+`shiroikuma-hyakumanshunkan://day?date=2019-08-14[&page=2]`.
+
+## The bar after a filing (since 1.8.8+000)
+
+`scenes/ShotNotice`: after every filing — `ShotEnricher.file`, `filePages`, and `share` with “Save” —
+a bar at the bottom of the screen shows a thumbnail, “Filed in 切り抜き › 読み物” and the name, with
+Delete (red), Rename (light blue, the name's role), Move (heavy blue, the directory's role) and OK
+(the main pill). On a wide screen it begins where a bar of 420 dp in the middle would begin and
+runs to 8 dp before the right edge; on the folded one it fills the width (白い熊, 2027-01-02, after the
+first sight of it on two panels). It goes after `notice_seconds` (`%Kaimei_NoticeSeconds`, 6; 0 = no bar, and then the
+flash of `show` speaks again), at OK, or at a swipe down. Variant 1.3 of the preview of 2027-01-02;
+a long name loses its end.
+
+- Plain views in a `TYPE_ACCESSIBILITY_OVERLAY` window on the main thread, not touch-modal: the app
+  below stays usable. Only while a name is written is it focusable, with `SOFT_INPUT_ADJUST_RESIZE`
+  and the keyboard's insets fitted, so that it stands above the keyboard.
+- It waits while the screenshot app is on screen (up to 90 s) and `screen.context` hides it: a window
+  that comes up over a running scrollshot lies in its next frame and ends it.
+- `ShotAfter` does the work: `delete`; `rename` — `ShotNameParts` takes a name apart into prefix
+  (date-time or day), what it shows, and the tail (tags, and the number of a part), and only the
+  middle is written anew; `move` into another directory of the rules. A taken name gets `_2`, and the
+  links in the quotes file follow the picture (`ShotQuotes.moved`).
+- Preview: `ui/shot/ShotNoticePreviews.kt`. **Not yet seen on the phone** as of 1.8.8+000: the
+  keyboard over the rename field and the place of the bar on the three shapes of the screen.
 
 ## The whole page (since 1.7.4+000)
 
@@ -131,7 +202,7 @@ Provider method `screen_state` at the authority `<package>.automation`; the call
 app. 火狐, 記事 and 書籍閲覧 have it. A flat bundle:
 
 - `result` — `OK` or `ERROR:<why>`; an error means no link.
-- `kind` (`page`, `article`, `book`, `place`), `url`, `title`, `author`, `private`. For a `place` on a map
+- `kind` (`page`, `article`, `book`, `place`; since 1.8.8+000 `day`), `url`, `title`, `author`, `private`. For a `place` on a map
   the `url` is `geo:<lat>,<lon>?z=<zoom>`; any other form is refused, and the app asked opens it again.
 - Since 1.8.0+000 also `entry` (a dictionary entry), `video` and `conversation`. Their `url` is whatever
   opens that entry, that position or that conversation again in the app asked — any scheme but

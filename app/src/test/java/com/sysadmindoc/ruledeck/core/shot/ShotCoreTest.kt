@@ -148,14 +148,20 @@ class ShotCoreTest {
     @Test fun theFirstRuleThatFitsWins() {
         val (rules, bad) = ShotRules.parse(ShotRules.DEFAULT)
         assertEquals(emptyList<String>(), bad)
-        assertEquals("本", rules.category(ShotFacts(kind = "book")))
-        assertEquals("辞書", rules.category(ShotFacts(kind = "entry", app = "shiroikuma.jisho")))
-        assertEquals("地図", rules.category(ShotFacts(kind = "page", site = "mapy.cz")))
-        assertEquals("網", rules.category(ShotFacts(kind = "article", site = "ct24.cz")))
-        assertEquals("会話", rules.category(ShotFacts(app = "shiroikuma.jami", codes = listOf("x"))))
-        assertEquals("動画", rules.category(ShotFacts(kind = "video", app = "shiroikuma.jiyudoga", site = "youtu.be")))
-        assertEquals("符号", rules.category(ShotFacts(app = "a.b", codes = listOf("x"))))
-        assertEquals("他", rules.category(ShotFacts(app = "a.b")))
+        assertEquals("[06][742][607][00] 書籍の一節", rules.category(ShotFacts(kind = "book")))
+        assertEquals("[06][742][227][719] 日本語の言葉", rules.category(ShotFacts(kind = "entry", app = "shiroikuma.jisho")))
+        assertEquals("[06][742][60] 地図", rules.category(ShotFacts(kind = "page", site = "mapy.cz")))
+        assertEquals("[06][742][332] 読み物", rules.category(ShotFacts(kind = "article", site = "ct24.cz")))
+        assertEquals("[06][742][414] やり取り", rules.category(ShotFacts(app = "shiroikuma.jami", codes = listOf("x"))))
+        assertEquals("[06][742][17][193] 動画の一場面", rules.category(ShotFacts(kind = "video", app = "shiroikuma.jiyudoga", site = "youtu.be")))
+        assertEquals("[06][742][314] 読み取り", rules.category(ShotFacts(app = "a.b", codes = listOf("x"))))
+        assertEquals("[06][742][021] その他", rules.category(ShotFacts(app = "a.b")))
+        assertEquals("[06][742][263] あの日の一枚", rules.category(ShotFacts(kind = "day", app = "shiroikuma.hyakumanshunkan")))
+        // What is shown and kept in the picture is the word without its codes.
+        assertEquals("読み物", ShotRules.plain("[06][742][332] 読み物"))
+        assertEquals("切り抜き", ShotRules.plain("[06][742] 切り抜き"))
+        assertEquals("plain", ShotRules.plain("plain"))
+        assertEquals(9, rules.names.size)
     }
 
     @Test fun badRulesAreNamedAndACategoryStaysOneDirectory() {

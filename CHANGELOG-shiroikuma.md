@@ -5,6 +5,99 @@ upstream commit the release is built on; from `1.1.0+000` the version is the for
 [RuleDeck](https://github.com/SysAdminDoc/RuleDeck)'s own changelog (the project was called
 OpenTasker until its 1.0.0) is upstream's `CHANGELOG.md`, kept as upstream wrote it.
 
+## 1.8.8+004 — 2027-01-02
+
+### 白い熊 自由作業盤
+
+##### Screenshots: yellow on the blue pills (1.8.8+004)
+
+- **The blue pills “To PC” and “Share” beside the thumbnail have their word and icon in yellow**; they
+  were white.
+
+## 1.8.8+003 — 2027-01-02
+
+### 白い熊 自由作業盤
+
+The pill “Keep” says what it does, and tells where the picture stays.
+
+##### Screenshots: the pill “000_…” (1.8.8+003)
+
+- **The pill “Keep” beside the thumbnail now says “000_…”**, the prefix the picture gets, in every
+  language (`keep_label` of the action; the task passes `%Kaimei_ShotNew…`).
+- **After a tap on it a flash shows the directory and the new file name.**
+
+## 1.8.8+002 — 2027-01-02
+
+### 白い熊 自由作業盤
+
+The bar after a filing comes at once, and is as wide as the screen allows.
+
+##### Screenshots: the bar after a filing (1.8.8+002)
+
+- **The bar comes as soon as the pills are gone.** A screenshot used to be filed only when it was nine
+  seconds old, and the task looked every three seconds, so the bar came 6 to 8 seconds after the pills
+  had gone. Now the picture is filed the moment its pills are gone untouched.
+- A tap on a pill still wins: the picture is left to that pill's task. Nothing is filed while the
+  thumbnail, a scrollshot or the editor is on the screen, as before.
+- **On a wide screen the bar runs almost to the right edge**, from where it began before; on the
+  folded screen it fills the width as it did.
+
+## 1.8.8+001 — 2027-01-02
+
+### 白い熊 自由作業盤
+
+Two faults in the filing of a day of 百万瞬間, found before the first such picture was filed.
+
+##### Screenshots: a day of 百万瞬間 (1.8.8+001)
+
+- **A photo that lies on its side in its file is filed upright.** A photo turned by hand in 百万瞬間
+  keeps its pixels and only gets a note of how to turn it; the pixels are now turned before filing.
+- **A very large photo that is not a JPEG no longer stops the filing**: the screenshot is filed in its
+  place. (A large JPEG is kept as the file it is, as before.)
+- 百万瞬間 0.4.1+000 answers both methods: a page of the book is handed over drawn large, a single
+  photo as its own file.
+
+## 1.8.8+000 — 2027-01-02
+
+### 白い熊 自由作業盤
+
+A filed screenshot now says where it went, and can be deleted, renamed or moved from there. The
+categories have their full names, and a day of 百万瞬間 has one of its own.
+
+##### Screenshots: the bar after a filing (1.8.8+000)
+
+- **After every filing a bar comes up at the bottom of the screen**: a small copy of the picture, the
+  category it went into, and its name. It asks for nothing and goes after `%Kaimei_NoticeSeconds`
+  seconds (6); the line along its top runs out with that time. A swipe down sends it away.
+- **“Delete”** (red) removes the filed picture — for a screenshot that was never meant to be kept.
+- **“Rename”** (light blue) opens a field with what the name shows; the date and time before it and the
+  tags after it stay. A long name in the bar loses its end.
+- **“Move”** (heavy blue) lists the categories; the one the picture is in has the thick frame.
+- **“OK”** closes the bar at once.
+- A quote's link in the Org file follows a picture that is renamed or moved.
+- The bar never comes up while a screenshot is being taken, and goes before the next one.
+- With the bar on, the flash “Filed: …” of `%Kaimei_RefShow` is silent; with `%Kaimei_NoticeSeconds` 0
+  it speaks as before.
+
+##### Screenshots: the categories have their full names (1.8.8+000)
+
+- The parent is `[06][742] 切り抜き`, and the categories are `[06][742][227][719] 日本語の言葉` (was 辞書),
+  `[06][742][607][00] 書籍の一節` (本), `[06][742][60] 地図`, `[06][742][414] やり取り` (会話),
+  `[06][742][17][193] 動画の一場面` (動画), `[06][742][332] 読み物` (網), `[06][742][314] 読み取り` (符号)
+  and `[06][742][021] その他` (他).
+- The bar and the picture's data show a category by its word, without the codes.
+- Pictures filed before keep the old word in their data; their files move with their directories.
+
+##### Screenshots: a day of 百万瞬間 (1.8.8+000)
+
+- **A new category, `[06][742][263] あの日の一枚`**, for a day looked at again in 百万瞬間.
+- **The name is that day, without a time**: `2019-08-14 白い熊 百万瞬間 -- [06][277].webp`, with the day's
+  caption in place of the app's name where it has one, and `2019-08-14_2 …` for a second picture.
+- **The picture itself is filed, not the screenshot**, where 百万瞬間 hands it over — unless something was
+  marked, drawn or cut in the highlight window.
+- This needs a 百万瞬間 that tells its day; the contract has gone to its chat. Until then its
+  screenshots are filed like any other app's.
+
 ## 1.8.7+004 — 2027-01-01
 
 ### 白い熊 自由作業盤

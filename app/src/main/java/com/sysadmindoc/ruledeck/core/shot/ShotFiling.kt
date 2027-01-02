@@ -35,14 +35,20 @@ data class ShotFacts(
     val reading: String = "",
     /** What kind of entry: a word, or [ShotContext.KANJI]. */
     val detail: String = "",
+    /** The day a picture diary showed, `2019-08-14`, and which of that day's pictures (from 1), or empty. */
+    val date: String = "",
+    val page: String = "",
 )
 
 /**
  * The rules that choose the category directory, one per line, the first that fits wins:
  *
- *     本 = kind:book, app:org.example.reader*
- *     網 = kind:page, site:*.wikipedia.org
- *     他 = *
+ *     [06][742][607][00] 書籍の一節 = kind:book, app:org.example.reader*
+ *     [06][742][332] 読み物 = kind:page, site:*.wikipedia.org
+ *     [06][742][021] その他 = *
+ *
+ * The name before “=” is the directory; what is shown and kept in the picture is that name without its
+ * codes ([plain]).
  *
  * A condition is `app:`, `site:`, `kind:`, `title:`, `text:` or `code:` with `*` for any characters;
  * `title:` and `text:` are found anywhere.
@@ -54,17 +60,26 @@ class ShotRules private constructor(private val rules: List<Pair<String, List<(S
     /** Every line that fits, in their order: the tags of a picture are read this way. */
     fun all(facts: ShotFacts): List<String> = rules.filter { rule -> rule.second.any { it(facts) } }.map { it.first }.distinct()
 
+    /** The names of all lines, in their order: the directories a picture can be moved into. */
+    val names: List<String> get() = rules.map { it.first }.distinct()
+
     companion object {
         val DEFAULT = """
-            辞書 = kind:entry, app:shiroikuma.jisho
-            本 = kind:book
-            地図 = app:shiroikuma.chizu, app:*.maps, site:mapy.*, site:maps.*
-            会話 = app:shiroikuma.jami, app:shiroikuma.messeji, app:shiroikuma.simplex, app:shiroikuma.arcanechat, app:shiroikuma.fairemail
-            動画 = kind:video
-            網 = kind:page, kind:article
-            符号 = code:*
-            他 = *
+            [06][742][227][719] 日本語の言葉 = kind:entry, app:shiroikuma.jisho
+            [06][742][607][00] 書籍の一節 = kind:book
+            [06][742][60] 地図 = app:shiroikuma.chizu, app:*.maps, site:mapy.*, site:maps.*
+            [06][742][414] やり取り = app:shiroikuma.jami, app:shiroikuma.messeji, app:shiroikuma.simplex, app:shiroikuma.arcanechat, app:shiroikuma.fairemail
+            [06][742][17][193] 動画の一場面 = kind:video
+            [06][742][263] あの日の一枚 = kind:day
+            [06][742][332] 読み物 = kind:page, kind:article
+            [06][742][314] 読み取り = code:*
+            [06][742][021] その他 = *
         """.trimIndent()
+
+        /** A directory's name without the codes before it: `[06][742][332] 読み物` → `読み物`. */
+        fun plain(name: String): String = name.replace(CODES, "").trim().ifEmpty { name.trim() }
+
+        private val CODES = Regex("""^(\[[^\]]*\]\s*)+""")
 
         /** The tags every filed picture gets, and those of pages and articles (白い熊, 2026-12-29). */
         val DEFAULT_TAGS = """

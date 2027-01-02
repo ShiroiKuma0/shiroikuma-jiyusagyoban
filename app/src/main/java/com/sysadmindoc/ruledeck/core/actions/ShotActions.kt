@@ -55,6 +55,8 @@ class ScreenContextAction : Action {
             ?: return ActionResult.Failure("no app in front is known yet")
         val at = System.currentTimeMillis()
         val app = ctx.app
+        // The bar of the last filing must not be in the picture that follows.
+        com.sysadmindoc.ruledeck.scenes.ShotNotice.hide()
         ShotStore.scope.launch(Dispatchers.IO) {
             runCatching { ShotStore.save(app, ShotStore.ask(app, front, at)) }
         }
@@ -71,7 +73,8 @@ internal fun shotOptions(args: Map<String, String>, density: Float = 1f) = ShotO
     originals = args["originals"].orEmpty().trim().trimEnd('/').let { if (it.equals(ShotOptions.DELETE, ignoreCase = true)) ShotOptions.DELETE else it },
     ocr = args["ocr"]?.trim()?.lowercase() !in OFF,
     colour = colourOf(args["colour"]) ?: ShotMarker.DEFAULT_COLOUR,
-    flash = args["show"]?.trim()?.lowercase() in setOf("true", "1", "yes", "on"),
+    // The bar says where a picture went; the flash is for when there is no bar.
+    flash = args["show"]?.trim()?.lowercase() in setOf("true", "1", "yes", "on") && noticeSecondsOf(args) <= 0f,
     penColour = colourOf(args["pen_colour"]) ?: ShotPen.DEFAULT_COLOUR,
     penWidth = penWidthOf(args["pen_width"]) * density,
     sendTask = args["send_task"].orEmpty().trim(),
@@ -82,7 +85,12 @@ internal fun shotOptions(args: Map<String, String>, density: Float = 1f) = ShotO
     share = args["mode"]?.trim()?.lowercase() == "share",
     shareDirectory = args["share_directory"].orEmpty().trim().trimEnd('/').ifEmpty { "/sdcard/tmp" },
     keepPrefix = args["keep_prefix"].orEmpty().trim().ifEmpty { "000_" },
+    noticeSeconds = noticeSecondsOf(args),
 )
+
+/** How long the bar after a filing stays; a setting that was not loaded is the default, 0 is no bar. */
+internal fun noticeSecondsOf(args: Map<String, String>): Float =
+    (args["notice_seconds"]?.trim()?.replace(',', '.')?.toFloatOrNull() ?: 6f).coerceIn(0f, 120f)
 
 private fun colourOf(text: String?): Int? =
     text?.trim()?.ifEmpty { null }?.let { runCatching { Color.parseColor(it) }.getOrNull() }
@@ -129,7 +137,11 @@ class ImageEnrichAction : Action {
         // left alone for a while instead of being tried again with every screenshot (白い熊, 2026-12-27).
         val (busy, free) = all.filter { !ShotStore.isClaimed(it.path) && (source.isFile || !ShotStore.failedLately(it)) }
             .partition { ShotStore.isInWork(it.path) }
-        val (young, ready) = free.partition { now - it.lastModified() < age }
+        // With `hold_pills` a picture is filed as soon as the buttons beside its thumbnail are gone untouched,
+        // not a fixed time after it was taken (白い熊, 2027-01-02: the bar “appears too late”).
+        val holding = args["hold_pills"]?.trim()?.lowercase() in setOf("true", "1", "yes", "on")
+        val pills = holding && ShotPills.showing
+        val (young, ready) = free.partition { now - it.lastModified() < age || (holding && (pills || ShotStore.isHeld(it.path))) }
         ready.forEach { ShotStore.beginWork(it.path) }
 
         val app = ctx.app
@@ -205,6 +217,8 @@ class ShotPillsAction : Action {
         fun pill(task: String?, word: String, icon: Int, colour: String?, default: Int, outlined: Boolean = false): ShotPills.Pill? {
             val name = task?.trim()?.ifEmpty { null } ?: return null
             return ShotPills.Pill(word, icon, colourOf(colour) ?: default, outlined) {
+                // Its task takes the picture in a moment: the filing must not be quicker.
+                ShotStore.hold(path)
                 ShotStore.scope.launch {
                     val db = RuleDeckApp_NoHilt.db
                     val found = withContext(Dispatchers.IO) { resolveTaskByName(db, name, null) } ?: return@launch
@@ -227,7 +241,7 @@ class ShotPillsAction : Action {
         )
         val below = listOfNotNull(
             pill(args["share_task"], tr("Share"), R.drawable.ic_shot_share, args["share_colour"], SHARE_GROUND),
-            pill(args["keep_task"], tr("Keep"), R.drawable.ic_shot_keep, args["keep_colour"], KEEP_GROUND),
+            pill(args["keep_task"], args["keep_label"].orEmpty().trim().ifEmpty { tr("Keep") }, R.drawable.ic_shot_keep, args["keep_colour"], KEEP_GROUND),
         )
         val pills = listOfNotNull(page) + middle + below
         fun words(key: String, default: String) = args[key].orEmpty().ifBlank { default }.split(',').map { it.trim() }.filter { it.isNotEmpty() }

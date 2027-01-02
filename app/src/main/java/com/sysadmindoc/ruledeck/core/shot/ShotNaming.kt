@@ -32,7 +32,7 @@ object ShotNaming {
     fun stamp(at: Long): String = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date(at))
 
     fun name(at: Long, facts: ShotFacts, appLabel: String, quote: String?, tags: List<String>, room: Int = LIMIT - RESERVED): String {
-        val stamp = stamp(at)
+        val stamp = day(facts) ?: stamp(at)
         val subject = subject(facts, appLabel)
         var tagPart = tagPart(tags)
         // Tags are kept whole; only a list that alone would fill the name loses its last ones.
@@ -53,6 +53,18 @@ object ShotNaming {
         return (if (shown.isEmpty()) stamp + tagPart else "$stamp $shown$tagPart").trimEnd('.', ' ')
     }
 
+    /**
+     * A day of a picture diary is named by that day, not by the moment it was looked at (白い熊, 2027-01-02):
+     * `2019-08-14`, and `2019-08-14_2` for the second picture of the day.
+     */
+    fun day(facts: ShotFacts): String? {
+        if (facts.kind != ShotContext.DAY || !DAY.matches(facts.date)) return null
+        val page = facts.page.trim().toIntOrNull()?.takeIf { it in 2..9999 }
+        return if (page == null) facts.date else "${facts.date}_$page"
+    }
+
+    private val DAY = Regex("""\d{4}-\d{2}-\d{2}""")
+
     /** What the picture shows, in one piece: book and author, the site, the entry, the place or the app. */
     fun subject(facts: ShotFacts, appLabel: String): String = when {
         facts.kind == ShotContext.BOOK && facts.title.isNotEmpty() ->
@@ -70,7 +82,7 @@ object ShotNaming {
         else -> cut(clean(appLabel.ifEmpty { facts.app }), SUBJECT_BYTES)
     }
 
-    private val NAMED = setOf(ShotContext.VIDEO, ShotContext.CONVERSATION)
+    private val NAMED = setOf(ShotContext.VIDEO, ShotContext.CONVERSATION, ShotContext.DAY)
 
     fun tagPart(tags: List<String>): String = if (tags.isEmpty()) "" else " -- " + tags.joinToString(" ")
 
@@ -168,6 +180,29 @@ object ShotNaming {
         val space = head.lastIndexOf(' ')
         val whole = if (space > head.length * 2 / 3) head.substring(0, space) else head
         return whole.trimEnd(' ', ',', ';', '；', '、', '-', '–', '—') + ELLIPSIS
+    }
+}
+
+/**
+ * A filed name taken apart, so that what it shows can be written anew: [prefix] is the date-time (or the
+ * day), [subject] what stands between it and the tags, [tail] the tags with “ -- ” and what follows them.
+ */
+data class ShotNameParts(val prefix: String, val subject: String, val tail: String) {
+    /** The name with another [text] as what it shows; the prefix and the tags stay, and are never cut. */
+    fun with(text: String, room: Int = ShotNaming.LIMIT - 9): String {
+        val left = room - ShotNaming.bytes(prefix) - 1 - ShotNaming.bytes(tail)
+        val shown = ShotNaming.cut(ShotNaming.clean(text), left)
+        return (if (shown.isEmpty()) prefix.trimEnd(';') + tail else "$prefix $shown$tail").trimEnd('.', ' ')
+    }
+
+    companion object {
+        fun of(name: String): ShotNameParts {
+            val at = name.lastIndexOf(ShotTags.SEPARATOR)
+            val head = if (at < 0) name else name.substring(0, at)
+            val tail = if (at < 0) "" else name.substring(at)
+            val space = head.indexOf(' ')
+            return if (space < 0) ShotNameParts(head, "", tail) else ShotNameParts(head.substring(0, space), head.substring(space + 1), tail)
+        }
     }
 }
 

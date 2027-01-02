@@ -68,6 +68,8 @@ data class ShotOptions(
     val shareDirectory: String = "/sdcard/tmp",
     /** What begins the name of a screenshot that is kept as it is: `000_`. */
     val keepPrefix: String = "000_",
+    /** How long the bar that says where a picture was filed stays, in seconds; 0 = no bar. */
+    val noticeSeconds: Float = 6f,
 ) {
     fun colourOf(kind: Int) = if (kind == ShotMark.LOOKUP) lookupColour else colour
 
@@ -99,6 +101,11 @@ object ShotEnricher {
 
     suspend fun file(app: Context, source: File, drawing: ShotDrawing, o: ShotOptions): ShotFiled = mutex.withLock {
         withContext(Dispatchers.Default) { enrich(app, source, drawing, o) }
+    }.also { notice(listOf(it), o) }
+
+    /** The bar at the bottom of the screen: where the picture went, and what can still be done with it. */
+    private fun notice(filed: List<ShotFiled>, o: ShotOptions) {
+        if (o.noticeSeconds > 0 && filed.isNotEmpty()) runCatching { com.sysadmindoc.ruledeck.scenes.ShotNotice.show(filed.map { it.file }, o) }
     }
 
     /**
@@ -128,7 +135,7 @@ object ShotEnricher {
             }
             ShotShared(copy, filed)
         }
-    }
+    }.also { shared -> shared.filed?.let { notice(listOf(it), o) } }
 
     /** `Screenshot_20261229_143005_app.jpg` → `000_2026-12-29_14-30-05_app`, as the task 「送る」 names it. */
     fun keptName(name: String, at: Long, prefix: String): String {
@@ -148,7 +155,7 @@ object ShotEnricher {
             withContext(Dispatchers.IO) { giveUp(source, o) }
             filed
         }
-    }
+    }.also { notice(it, o) }
 
     /**
      * Puts the drawing into the picture of a page that is filed already as [target]. [page] is the untouched
@@ -230,25 +237,33 @@ object ShotEnricher {
         nameAs: String? = null,
     ): ShotFiled {
         o.fault()?.let { error(it) }
-        val original = withContext(Dispatchers.IO) { source.readBytes() }
-        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(original, 0, original.size, size)
-        val width = size.outWidth
-        val height = size.outHeight
-        if (width <= 0 || height <= 0) error("not a picture: ${source.name}")
+        val shot = withContext(Dispatchers.IO) { source.readBytes() }
+        val shotSize = sizeOf(shot) ?: error("not a picture: ${source.name}")
+        val named = ShotFileName.parse(source.name)
+        val at = named?.at ?: source.lastModified()
+        val context = known ?: contextOf(app, named, at, shotSize.first, shotSize.second)
+        val packageName = named?.app ?: context?.app.orEmpty()
+        val silent = context?.private == true || shotAppListed(o.skip, packageName)
+        // A day of a picture diary: the picture itself in place of its screenshot, unless something was
+        // drawn into the screenshot or cut from it — that was done to what the screen showed.
+        val day = context?.takeIf { known == null && into == null && nameAs == null && !silent && it.kind == ShotContext.DAY && drawing.isEmpty && drawing.crop == null }
+            ?.let { withContext(Dispatchers.IO) { ShotDay.fetch(app, it) } }
+            // A photo too large to be decoded can only be kept as the JPEG it is; any other is left, and the screenshot filed.
+            ?.takeIf { b -> sizeOf(b)?.let { (w, h) -> ShotContainer.isJpeg(b) || !tooLarge(w, h) } == true }
+        val original = day ?: shot
+        val (width, height) = sizeOf(original)!!
         // Too long for WebP or for the memory, and nothing to draw: the picture stays as it is and only gets
         // its data. A scrollshot of 2048 × 30106 is 235 MB as numbers, more than the app may hold.
         val strip = drawing.isEmpty && drawing.crop == null && (maxOf(width, height) > WEBP_LIMIT || tooLarge(width, height)) && ShotContainer.isJpeg(original)
         if (!strip && tooLarge(width, height)) error("the picture is too large to be drawn on: $width × $height")
-        val bitmap = if (strip) null else decode(original) ?: error("not a picture: ${source.name}")
-        val named = ShotFileName.parse(source.name)
-        val at = named?.at ?: source.lastModified()
-        val context = known ?: contextOf(app, named, at, width, height)
-        val packageName = named?.app ?: context?.app.orEmpty()
-        val silent = context?.private == true || shotAppListed(o.skip, packageName)
+        // A photo may lie on its side in the file, with a note of how to turn it. Decoding does not read that
+        // note, and not every viewer reads it in a WebP: the pixels are turned, and the note is not kept.
+        val turn = if (day == null || strip) 1 else orientationOf(day)
+        val bitmap = if (strip) null else (decode(original) ?: error("not a picture: ${source.name}")).let { if (turn == 1) it else upright(it, turn) }
+        val exif = if (turn == 1) ShotContainer.jpegExif(original) else null
 
         // A whole page is not searched for codes: its pixels as numbers would fill the memory for nothing.
-        val pixels = bitmap?.takeIf { !ours }?.let { b -> IntArray(width * height).also { b.getPixels(it, 0, width, 0, 0, width, height) } }
+        val pixels = bitmap?.takeIf { !ours && day == null }?.let { b -> IntArray(width * height).also { b.getPixels(it, 0, width, 0, 0, width, height) } }
 
         // What stands on the screen is not kept: only what was highlighted, and the paragraphs round it.
         val units = if (silent) emptyList() else drawing.units.ifEmpty { wordsOf(app, context, pixels, width, height, drawing, o) }
@@ -271,9 +286,13 @@ object ShotEnricher {
             language = if (silent) "" else context?.extra?.get("language").orEmpty(),
             reading = if (silent) "" else context?.extra?.get("reading").orEmpty(),
             detail = context?.extra?.get("entry_kind").orEmpty(),
+            date = if (silent) "" else context?.extra?.get("date").orEmpty(),
+            page = if (silent) "" else context?.extra?.get("page").orEmpty(),
         )
         val tags = tagsOf(facts, drawing, o)
-        val category = ShotRules.parse(o.rules.ifBlank { ShotRules.DEFAULT }).first.category(facts)
+        // The directory is the rule's whole name; what the picture keeps of it is the word without the codes.
+        val directoryName = ShotRules.parse(o.rules.ifBlank { ShotRules.DEFAULT }).first.category(facts)
+        val category = ShotRules.plain(directoryName)
         val plain = ShotInfo(
             id = "uuid:${UUID.randomUUID()}",
             createdAt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).format(Date(at)),
@@ -304,11 +323,11 @@ object ShotEnricher {
             jpeg(original, info)
         } else {
             if (maxOf(drawn.width, drawn.height) > WEBP_LIMIT) jpeg(compress(drawn, Bitmap.CompressFormat.JPEG, JPEG_QUALITY), info)
-            else ShotContainer.withXmpWebp(compress(drawn, webp(), o.quality.coerceIn(1, 99)), ShotXmp.build(info), ShotContainer.jpegExif(original), drawn.width, drawn.height)
+            else ShotContainer.withXmpWebp(compress(drawn, webp(), o.quality.coerceIn(1, 99)), ShotXmp.build(info), exif, drawn.width, drawn.height)
         }
 
         return withContext(Dispatchers.IO) {
-            val directory = (into ?: File(o.directory, category)).apply { mkdirs() }
+            val directory = (into ?: File(o.directory, directoryName)).apply { mkdirs() }
             check(directory.isDirectory) { "cannot make the directory $directory" }
             val extension = if (ShotContainer.isWebp(bytes)) "webp" else "jpg"
             val name = (nameAs ?: ShotNaming.name(at, facts, label, quoteOf(info), tags)) + suffix
@@ -486,7 +505,37 @@ object ShotEnricher {
         (BitmapFactory.decodeByteArray(back, 0, back.size, small) ?: error("the new file cannot be decoded")).recycle()
     }
 
-    private fun free(directory: File, name: String, extension: String): File {
+    /** How the file says its picture is to be turned (the EXIF orientation, 1–8); 1 is upright, and so is no answer. */
+    private fun orientationOf(bytes: ByteArray): Int = runCatching {
+        android.media.ExifInterface(java.io.ByteArrayInputStream(bytes))
+            .getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL)
+    }.getOrDefault(1).takeIf { it in 1..8 } ?: 1
+
+    /** [bitmap] as the orientation [turn] means it to be seen. */
+    private fun upright(bitmap: Bitmap, turn: Int): Bitmap {
+        val m = android.graphics.Matrix()
+        when (turn) {
+            2 -> m.setScale(-1f, 1f)
+            3 -> m.setRotate(180f)
+            4 -> m.setScale(1f, -1f)
+            5 -> { m.setRotate(90f); m.postScale(-1f, 1f) }
+            6 -> m.setRotate(90f)
+            7 -> { m.setRotate(270f); m.postScale(-1f, 1f) }
+            8 -> m.setRotate(270f)
+            else -> return bitmap
+        }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, m, true)
+    }
+
+    /** Width and height of a picture, or null when it is none. */
+    private fun sizeOf(bytes: ByteArray): Pair<Int, Int>? {
+        val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, size)
+        return (size.outWidth to size.outHeight).takeIf { size.outWidth > 0 && size.outHeight > 0 }
+    }
+
+    /** A name in [directory] that is not taken: [name], or with “_2”, “_3” … after it. */
+    fun free(directory: File, name: String, extension: String): File {
         var n = 1
         while (true) {
             val file = File(directory, if (n == 1) "$name.$extension" else "${name}_$n.$extension")

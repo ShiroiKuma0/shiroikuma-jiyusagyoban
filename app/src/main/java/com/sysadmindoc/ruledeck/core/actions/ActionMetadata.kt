@@ -1568,13 +1568,15 @@ fun registerActionMetadata() {
             fields = listOf(
                 ActionField("path", "Picture or directory", required = true, hint = "one screenshot, or a directory whose screenshots are filed one after the other"),
                 ActionField("names", "Names in the directory", hint = "how the names begin, separated by spaces, e.g. Screenshot_"),
+                ActionField("hold_pills", "Wait for the buttons beside the thumbnail", FieldType.CHECKBOX, hint = "a screenshot is left alone while its buttons stand there, and for a moment after one was tapped. Default off"),
                 ActionField("min_age", "Leave out the last … seconds", FieldType.NUMBER, hint = "in a directory: files changed more recently wait for the next pass. Default 0"),
                 ActionField("directory", "Directory", required = true, hint = "the categories become subdirectories of it"),
-                ActionField("rules", "Rules for the category", FieldType.MULTILINE, hint = "one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules"),
+                ActionField("rules", "Rules for the category", FieldType.MULTILINE, hint = "one per line, the first that fits wins: 読み物 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules"),
                 ActionField("quality", "Quality", FieldType.NUMBER, hint = "of the WebP picture, 1–99. Default 80"),
                 ActionField("skip", "Apps without a link", hint = "package names separated by spaces, * allowed — banks and the like"),
                 ActionField("originals", "Keep the originals in", required = true, hint = "a directory, or the word delete: then the original is removed once the new file has been read back and checked"),
                 ActionField("tag_rules", "Rules for the tags", FieldType.MULTILINE, hint = "one per line, every line that fits gives its tag: [76] = kind:page, kind:article — with the conditions of the category rules. Empty: the built-in rules"),
+                ActionField("notice_seconds", "Bar after filing stays (seconds)", FieldType.NUMBER, hint = "the bar at the bottom that says where the picture went, with Delete, Rename, Move and OK. Default 6; 0: no bar"),
                 ActionField("prefix", "Store under (prefix)", hint = "default shot → %shot_count, %shot_waiting, %shot_failed, %shot_error, and of the last one %shot_path, %shot_category, %shot_link"),
             )
         )
@@ -1594,6 +1596,7 @@ fun registerActionMetadata() {
                 ActionField("page_task", "Task of “Whole page”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
                 ActionField("share_task", "Task of “Share”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
                 ActionField("keep_task", "Task of “Keep”", hint = "the task's name; it gets the picture's path as %shot_path. Empty: no such button"),
+                ActionField("keep_label", "Word on “Keep”", hint = "what the button says, for example the prefix the picture gets: 000_…. Empty: Keep"),
                 ActionField("mark_apps", "Apps with “Highlight”", hint = "package names separated by spaces, * for any characters. Default *"),
                 ActionField("page_apps", "Apps with “Whole page”", hint = "package names separated by spaces. Only 白い熊 火狐 can draw a whole page: shiroikuma.kako. Empty: nowhere"),
                 ActionField("timeout", "Seconds they stay", FieldType.NUMBER, hint = "default 5. A touch beside them removes them earlier"),
@@ -1620,7 +1623,7 @@ fun registerActionMetadata() {
             fields = listOf(
                 ActionField("path", "Picture", required = true, hint = "the file of the screenshot"),
                 ActionField("directory", "Directory", required = true, hint = "the categories become subdirectories of it"),
-                ActionField("rules", "Rules for the category", FieldType.MULTILINE, hint = "one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules"),
+                ActionField("rules", "Rules for the category", FieldType.MULTILINE, hint = "one per line, the first that fits wins: 読み物 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules"),
                 ActionField("quality", "Quality", FieldType.NUMBER, hint = "of the WebP picture, 1–99. Default 80"),
                 ActionField("skip", "Apps without a link", hint = "package names separated by spaces, * allowed — banks and the like"),
                 ActionField("originals", "Keep the originals in", required = true, hint = "a directory, or the word delete: then the original is removed once the new file has been read back and checked"),
@@ -1636,6 +1639,7 @@ fun registerActionMetadata() {
                 ActionField("mode", "Opened to share", hint = "the word share: the window ends in the list of apps that take a picture, and files the picture only if asked to there. Empty: it files on closing"),
                 ActionField("share_directory", "Directory of “Save” when sharing", hint = "where the shared picture is filed if “Save” is switched on there. Default /sdcard/tmp"),
                 ActionField("keep_prefix", "Name of a kept screenshot begins with", hint = "default 000_"),
+                ActionField("notice_seconds", "Bar after filing stays (seconds)", FieldType.NUMBER, hint = "the bar at the bottom that says where the picture went, with Delete, Rename, Move and OK. Default 6; 0: no bar"),
                 ActionField("show", "Say where it was filed", FieldType.CHECKBOX, hint = "a short flash after filing. Default off; a failure is always shown"),
             )
         )
@@ -1650,7 +1654,7 @@ fun registerActionMetadata() {
             fields = listOf(
                 ActionField("path", "Picture", required = true, hint = "the file of the screenshot"),
                 ActionField("directory", "Directory", required = true, hint = "the categories become subdirectories of it"),
-                ActionField("rules", "Rules for the category", FieldType.MULTILINE, hint = "one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules"),
+                ActionField("rules", "Rules for the category", FieldType.MULTILINE, hint = "one per line, the first that fits wins: 読み物 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules"),
                 ActionField("quality", "Quality", FieldType.NUMBER, hint = "of the WebP picture, 1–99. Default 80"),
                 ActionField("skip", "Apps without a link", hint = "package names separated by spaces, * allowed — banks and the like"),
                 ActionField("originals", "Keep the originals in", required = true, hint = "a directory, or the word delete: then the original is removed once the new file has been read back and checked"),
@@ -1666,6 +1670,7 @@ fun registerActionMetadata() {
                 ActionField("pen_width", "Thickness of the pen", FieldType.NUMBER, hint = "in dp, 1–40. Default 4"),
                 ActionField("gap", "Distance from the thumbnail (px)", FieldType.NUMBER, hint = "default 24"),
                 ActionField("shift", "Shift down (px)", FieldType.NUMBER, hint = "negative moves them up. Default 0: level with the middle of the thumbnail"),
+                ActionField("notice_seconds", "Bar after filing stays (seconds)", FieldType.NUMBER, hint = "the bar at the bottom that says where the picture went, with Delete, Rename, Move and OK. Default 6; 0: no bar"),
             )
         )
     )

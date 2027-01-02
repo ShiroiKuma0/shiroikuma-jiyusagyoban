@@ -24,8 +24,8 @@
 : kategorie se stanou jeho podadresáři
 = Rules for the category
 : Pravidla pro kategorii
-= one per line, the first that fits wins: 網 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules
-: jedno na řádek, platí první vyhovující: 網 = kind:page, site:*.example.org — podmínky app: site: kind: title: text: code: a * pro libovolné znaky. Prázdné: vestavěná pravidla
+= one per line, the first that fits wins: 読み物 = kind:page, site:*.example.org — with app: site: kind: title: text: code: and * for any characters. Empty: the built-in rules
+: jedno na řádek, platí první vyhovující: 読み物 = kind:page, site:*.example.org — podmínky app: site: kind: title: text: code: a * pro libovolné znaky. Prázdné: vestavěná pravidla
 = Quality
 : Kvalita
 = of the WebP picture, 1–99. Default 80
@@ -292,3 +292,31 @@
 : Začátek názvu ponechaného snímku
 = default 000_
 : výchozí 000_
+= Bar after filing stays (seconds)
+: Jak dlouho zůstane lišta po zařazení (sekundy)
+= the bar at the bottom that says where the picture went, with Delete, Rename, Move and OK. Default 6; 0: no bar
+: lišta dole, která říká, kam se obrázek zařadil, s tlačítky Smazat, Přejmenovat, Přesunout a OK. Výchozí 6; 0: bez lišty
+= Filed in %s
+: Zařazeno do: %s
+= shot|Rename
+: Přejmenovat
+= shot|Move
+: Přesunout
+= Move to
+: Přesunout do
+= The picture could not be deleted: %s
+: Obrázek se nepodařilo smazat: %s
+= The picture could not be renamed: %s
+: Obrázek se nepodařilo přejmenovat: %s
+= The picture could not be moved: %s
+: Obrázek se nepodařilo přesunout: %s
+= Deleted: %s
+: Smazáno: %s
+= Wait for the buttons beside the thumbnail
+: Počkat na tlačítka vedle náhledu
+= a screenshot is left alone while its buttons stand there, and for a moment after one was tapped. Default off
+: snímek se nechá být, dokud u něj tlačítka stojí, a chvíli po klepnutí na některé z nich. Výchozí vypnuto
+= Word on “Keep”
+: Nápis na „Ponechat“
+= what the button says, for example the prefix the picture gets: 000_…. Empty: Keep
+: co je na tlačítku, například předpona, kterou snímek dostane: 000_…. Prázdné: Ponechat

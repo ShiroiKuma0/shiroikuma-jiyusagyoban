@@ -94,6 +94,10 @@ object ShotPills {
     }
     private val looks = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Whether buttons stand beside a thumbnail right now: the picture they are for is not filed meanwhile. */
+    @Volatile var showing = false
+        private set
+
     // Touched on [hand] only.
     private var shown: View? = null
     private var shownBy: WindowManager? = null
@@ -255,6 +259,7 @@ object ShotPills {
     private fun remove() {
         val view = shown ?: return
         shown = null
+        showing = false
         // The service may have gone, and its windows with it.
         runCatching { shownBy?.removeViewImmediate(view) }
         shownBy = null
@@ -305,7 +310,7 @@ object ShotPills {
         }
         val wm = service.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         return runCatching { wm.addView(view, params) }.fold(
-            onSuccess = { shown = view; shownBy = wm; null },
+            onSuccess = { shown = view; shownBy = wm; showing = true; null },
             onFailure = {
                 AppLogger.warn("ShotPills", "the buttons could not be shown", it)
                 "the buttons could not be shown: ${it.message}"
@@ -348,7 +353,7 @@ object ShotPills {
         }
     }
 
-    /** Black on a light ground, white on a dark one. */
+    /** Black on a light ground, our yellow on a dark one — the blue “To PC” and “Share” (白い熊, 2027-01-02); it was white. */
     private fun inkOn(ground: Int): Int =
-        if (0.299f * Color.red(ground) + 0.587f * Color.green(ground) + 0.114f * Color.blue(ground) > 127.5f) Color.BLACK else Color.WHITE
+        if (0.299f * Color.red(ground) + 0.587f * Color.green(ground) + 0.114f * Color.blue(ground) > 127.5f) Color.BLACK else 0xFFFFFF00.toInt()
 }

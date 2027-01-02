@@ -87,6 +87,25 @@ object ShotQuotes {
         return (List(from.size - same) { ".." } + to.drop(same)).joinToString("/")
     }
 
+    /**
+     * A picture went from [from] to [to]: the links to it in [file] follow. Nothing is written where no
+     * link names it.
+     */
+    fun moved(file: File, from: String, to: String) {
+        if (!file.isFile) return
+        val directory = file.absoluteFile.parentFile ?: return
+        val old = "[[file:${target(relative(directory.path, from))}]"
+        val before = file.readText()
+        if (old !in before) return
+        val part = File(directory, ".${file.name}.part")
+        try {
+            FileOutputStream(part).use { it.write(before.replace(old, "[[file:${target(relative(directory.path, to))}]").toByteArray()); it.fd.sync() }
+            check(part.renameTo(file)) { "cannot write ${file.path}" }
+        } finally {
+            part.delete()
+        }
+    }
+
     /** Writes the entries into [file]; the file is replaced only by one that was written whole. */
     fun append(file: File, entries: List<Entry>) {
         if (entries.isEmpty()) return

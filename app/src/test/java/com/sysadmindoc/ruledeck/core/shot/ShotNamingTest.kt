@@ -214,4 +214,62 @@ class ShotNamingTest {
         )
         assertEquals(info, ShotXmp.parse(ShotXmp.build(info)))
     }
+
+    @Test fun aDayOfAPictureDiaryIsNamedByThatDayWithoutATime() {
+        val day = ShotFacts(kind = "day", app = "shiroikuma.hyakumanshunkan", date = "2019-08-14")
+        assertEquals("2019-08-14 白い熊 百万瞬間 -- [06][277]", ShotNaming.name(at, day, "白い熊 百万瞬間", null, all))
+        // Its caption stands in place of the app; a second picture of the day has its number after the date.
+        assertEquals("2019-08-14 Ficek at the lake -- [06][277]", ShotNaming.name(at, day.copy(title = "Ficek at the lake"), "白い熊 百万瞬間", null, all))
+        assertEquals("2019-08-14_2 白い熊 百万瞬間 -- [06][277]", ShotNaming.name(at, day.copy(page = "2"), "白い熊 百万瞬間", null, all))
+        assertEquals("2019-08-14 白い熊 百万瞬間 -- [06][277]", ShotNaming.name(at, day.copy(page = "1"), "白い熊 百万瞬間", null, all))
+        // Without a day that can be read, the moment of the screenshot names it, as everywhere else.
+        assertEquals("2026-12-29_14-30-05 白い熊 百万瞬間 -- [06][277]", ShotNaming.name(at, day.copy(date = "14. 8. 2019"), "白い熊 百万瞬間", null, all))
+        assertEquals("2026-12-29_14-30-05 白い熊 百万瞬間 -- [06][277]", ShotNaming.name(at, day.copy(kind = "none"), "白い熊 百万瞬間", null, all))
+    }
+
+    @Test fun whatANameShowsIsWrittenAnewBetweenItsDateAndItsTags() {
+        val plain = ShotNameParts.of("2027-01-02_14-30-05 mobilmania.cz -- [06][277] [76]")
+        assertEquals(ShotNameParts("2027-01-02_14-30-05", "mobilmania.cz", " -- [06][277] [76]"), plain)
+        assertEquals("2027-01-02_14-30-05 Mate XT review -- [06][277] [76]", plain.with("Mate XT review"))
+        // What a name cannot hold becomes its full-width twin; “ -- ” stays once, before the tags.
+        assertEquals("2027-01-02_14-30-05 a？ – b -- [06][277] [76]", plain.with(" a? -- b "))
+        assertEquals("2027-01-02_14-30-05 -- [06][277] [76]", plain.with("  "))
+        // The number of a part of a long page stands after the tags and stays there.
+        assertEquals("2027-01-02_14-30-05 x -- [06][277] [76]_2", ShotNameParts.of("2027-01-02_14-30-05 e.org -- [06][277] [76]_2").with("x"))
+        // A quote, a day, a name without tags.
+        val quote = ShotNameParts.of("2026-12-29_14-30-05; “Q.”; Walden; Thoreau -- [06][277]")
+        assertEquals("2026-12-29_14-30-05; “Q.”; Walden -- [06][277]", quote.with("“Q.”; Walden"))
+        assertEquals("2026-12-29_14-30-05 -- [06][277]", quote.with(""))
+        assertEquals("2019-08-14 Lake -- [06][277]", ShotNameParts.of("2019-08-14 白い熊 百万瞬間 -- [06][277]").with("Lake"))
+        assertEquals("2027-01-02_14-30-05 x", ShotNameParts.of("2027-01-02_14-30-05").with("x"))
+        // The tags are never cut: a long text loses its end.
+        val long = plain.with("word ".repeat(80))
+        assertTrue(long.endsWith("… -- [06][277] [76]"))
+        assertTrue(ShotNaming.bytes(long) <= ShotNaming.LIMIT - 9)
+    }
+
+    @Test fun aFiledPictureIsRenamedMovedAndDeleted() {
+        val root = java.nio.file.Files.createTempDirectory("shots").toFile()
+        try {
+            val web = File(root, "[06][742][332] 読み物").apply { mkdirs() }
+            val file = File(web, "2027-01-02_14-30-05 e.org -- [06][277] [76].webp").apply { writeText("x") }
+            val org = File(root, "nukigaki.org").apply { writeText("[[file:\\[06\\]\\[742\\]\\[332\\] 読み物/${file.name.replace("[", "\\[").replace("]", "\\]")}][Picture]]\n") }
+            val renamed = ShotAfter.rename(listOf(file), "Example", org.path).single()
+            assertEquals("2027-01-02_14-30-05 Example -- [06][277] [76].webp", renamed.name)
+            assertTrue(renamed.isFile && !file.exists())
+            // A taken name gets a number, and nothing is overwritten.
+            File(root, "[06][742][021] その他").mkdirs()
+            File(root, "[06][742][021] その他/${renamed.name}").writeText("other")
+            val moved = ShotAfter.move(listOf(renamed), root, "[06][742][021] その他", org.path).single()
+            assertEquals("2027-01-02_14-30-05 Example -- [06][277] [76]_2.webp", moved.name)
+            assertEquals("x", moved.readText())
+            // The quote's link has followed the picture both times.
+            assertTrue(org.readText(), "その他/2027-01-02_14-30-05 Example" in org.readText())
+            assertEquals(moved, ShotAfter.move(listOf(moved), root, "[06][742][021] その他").single())
+            ShotAfter.delete(listOf(moved))
+            assertFalse(moved.exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
 }
